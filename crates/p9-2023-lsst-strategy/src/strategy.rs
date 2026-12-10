@@ -34,6 +34,10 @@ use serde::{Deserialize, Serialize};
 /// Published LSST single-visit and co-added depths and footprint parameters,
 /// used only as labelled reference constants (never tuned to a target answer).
 pub mod published {
+    /// Length of the LSST main survey (years; the ten-year Wide-Fast-Deep
+    /// baseline over which [`STACK_DEPTH_R`] and [`VISITS_PER_FIELD`] accrue).
+    pub const SURVEY_YEARS: u32 = 10;
+
     /// Median `r`-band single-visit 5σ point-source depth (LSST System &
     /// Survey design; Bianco et al. 2022 / Schwamb et al. 2023 baseline).
     pub const SINGLE_VISIT_DEPTH_R: f64 = 24.5;

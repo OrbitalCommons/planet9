@@ -6,8 +6,10 @@
 //!    the doubly-averaged quadrupole + octupole disturbing function for an
 //!    interior test particle and an exterior eccentric perturber,
 //!
-//!      H = −(gm_p/a_p)·[ (α²/4)(1 + 3e²/2)/(1−e_p²)^{3/2}
-//!          − (15/16) α³ e e_p (1 + 3e²/4) cos Δϖ / (1−e_p²)^{5/2} ]
+//!    ```text
+//!    H = −(gm_p/a_p)·[ (α²/4)(1 + 3e²/2)/(1−e_p²)^{3/2}
+//!        − (15/16) α³ e e_p (1 + 3e²/4) cos Δϖ / (1−e_p²)^{5/2} ]
+//!    ```
 //!
 //!    (standard coplanar octupole form, e.g. Lee & Peale 2003 Eq. 5;
 //!    Naoz 2016 test-particle limit). Only the cos Δϖ harmonic appears at

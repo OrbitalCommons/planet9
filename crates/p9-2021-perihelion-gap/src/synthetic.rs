@@ -246,7 +246,7 @@ mod tests {
         // The located minimum-density bin sits within the published 50-65 AU
         // window, near the centre.
         assert!(
-            center >= GAP_Q_LOW_AU && center <= GAP_Q_HIGH_AU,
+            (GAP_Q_LOW_AU..=GAP_Q_HIGH_AU).contains(&center),
             "gap center {center} outside published window"
         );
         assert!(

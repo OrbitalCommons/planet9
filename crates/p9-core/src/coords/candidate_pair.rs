@@ -184,12 +184,14 @@ pub fn apparent_separation_ephemeris_arcmin(
 ) -> f64 {
     let state1 = earth.earth_state(t1);
     let state2 = earth.earth_state(t2);
-    apparent_separation_from_states_arcmin(&state1, &state2, d_au, a_au, e, lambda1, t1, t2)
+    let dt_days = t2.tdb() - t1.tdb();
+    apparent_separation_from_states_arcmin(&state1, &state2, d_au, a_au, e, lambda1, dt_days)
 }
 
 /// `apparent_separation_ephemeris_arcmin` with precomputed Earth states
 /// (the grid scans below reuse a handful of epochs across thousands of
 /// geometries, so kernel evaluations are hoisted out of the inner loops).
+/// `dt_days` is the TDB interval from the first epoch to the second.
 fn apparent_separation_from_states_arcmin(
     state1: &EarthState,
     state2: &EarthState,
@@ -197,14 +199,12 @@ fn apparent_separation_from_states_arcmin(
     a_au: f64,
     e: f64,
     lambda1: f64,
-    t1: &Time,
-    t2: &Time,
+    dt_days: f64,
 ) -> f64 {
     let mu = transverse_rate_rad_day(d_au, a_au, e); // rad/day
     let pos_at = |lambda: f64| Vector3::new(d_au * lambda.cos(), d_au * lambda.sin(), 0.0);
 
     let g1 = apparent_direction_from(state1, |dt| pos_at(lambda1 + mu * dt));
-    let dt_days = t2.tdb() - t1.tdb();
     let g2 = apparent_direction_from(state2, |dt| pos_at(lambda1 + mu * (dt_days + dt)));
     g1.angle(&g2) * ARCMIN_PER_RAD
 }
@@ -256,8 +256,10 @@ pub fn separation_window_ephemeris(
             let lambda1 = k as f64 * std::f64::consts::TAU / N_LAMBDA as f64;
             for (t1, s1) in t1s.iter().zip(&states1) {
                 for (t2, s2) in t2s.iter().zip(&states2) {
-                    let s =
-                        apparent_separation_from_states_arcmin(s1, s2, d_au, a, e, lambda1, t1, t2);
+                    let dt_days = t2.tdb() - t1.tdb();
+                    let s = apparent_separation_from_states_arcmin(
+                        s1, s2, d_au, a, e, lambda1, dt_days,
+                    );
                     sep_min = sep_min.min(s);
                     sep_max = sep_max.max(s);
                 }

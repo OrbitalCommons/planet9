@@ -35,8 +35,48 @@ pub struct PolicyRow {
     pub residual: f64,
     pub conceded_to_rubin: f64,
     pub unique: f64,
+    /// Disjoint shares of the same normalized prior, including balanced
+    /// whole-percent labels for film displays.
+    pub partition: PriorPartition,
     /// Probability captured at each of [`BUDGETS_H`].
     pub captured: Vec<f64>,
+}
+
+#[derive(Serialize)]
+pub struct PriorPartition {
+    pub ground: f64,
+    pub rubin: f64,
+    pub space_only: f64,
+    /// Largest-remainder apportionment, in ground/Rubin/space-only order.
+    /// These sum to 100 even when independent rounding would give 101.
+    pub whole_percent: [u8; 3],
+}
+
+impl PriorPartition {
+    fn new(ground_weight: f64, rubin_weight: f64, space_weight: f64) -> Self {
+        let total = ground_weight + rubin_weight + space_weight;
+        let ground = ground_weight / total;
+        let rubin = rubin_weight / total;
+        // Form the final share from the subtotal to conserve the prior;
+        // clamp round-off at the zero-share boundary.
+        let space_only = (1.0 - (ground + rubin)).max(0.0);
+        let exact = [ground * 100.0, rubin * 100.0, space_only * 100.0];
+        let mut whole_percent = exact.map(|p| p.floor() as u8);
+        let mut order = [0, 1, 2];
+        order.sort_by(|&a, &b| {
+            (exact[b] - whole_percent[b] as f64).total_cmp(&(exact[a] - whole_percent[a] as f64))
+        });
+        let remaining = 100 - whole_percent.iter().map(|&p| p as usize).sum::<usize>();
+        for &k in order.iter().take(remaining) {
+            whole_percent[k] += 1;
+        }
+        Self {
+            ground,
+            rubin,
+            space_only,
+            whole_percent,
+        }
+    }
 }
 
 #[derive(Serialize)]
@@ -188,6 +228,11 @@ fn policy_row(draws: &[Draw], tiling: &Tiles, scope: &SpaceTelescope, policy: Po
         residual: sky.residual_total,
         conceded_to_rubin: sky.conceded_to_rubin,
         unique: sky.unique_total,
+        partition: PriorPartition::new(
+            sky.found_by_ground,
+            sky.conceded_to_rubin,
+            sky.unique_total,
+        ),
         captured: BUDGETS_H.iter().map(|&h| f.captured_at(h)).collect(),
     }
 }
@@ -1153,4 +1198,30 @@ pub fn calendar_figure(r: &Report) -> String {
         }
     }
     g.finish()
+}
+
+#[cfg(test)]
+mod partition_tests {
+    use super::PriorPartition;
+
+    #[test]
+    fn normalized_partition_and_display_labels_conserve_the_prior() {
+        // Independent rounding gives 74 + 17 + 10 = 101.
+        let p = PriorPartition::new(0.7365, 0.166, 0.0975);
+        assert!((p.ground + p.rubin + p.space_only - 1.0).abs() < 1e-15);
+        assert_eq!(p.whole_percent, [74, 16, 10]);
+        let scaled = PriorPartition::new(7.365, 1.66, 0.975);
+        assert_eq!(scaled.whole_percent, p.whole_percent);
+        for (g, r, s) in [
+            (1.0, 0.0, 0.0),
+            (0.0, 1.0, 0.0),
+            (0.0, 0.0, 1.0),
+            (0.7358988723916293, 0.0, 0.26410112760837073),
+        ] {
+            let p = PriorPartition::new(g, r, s);
+            assert!(p.ground >= 0.0 && p.rubin >= 0.0 && p.space_only >= 0.0);
+            assert!((p.ground + p.rubin + p.space_only - 1.0).abs() < 1e-15);
+            assert_eq!(p.whole_percent.iter().sum::<u8>(), 100);
+        }
+    }
 }

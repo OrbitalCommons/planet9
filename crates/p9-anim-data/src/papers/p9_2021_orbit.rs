@@ -132,6 +132,7 @@ pub fn export() -> Value {
         "mean_varpi_deg": rayleigh.mean_direction * RAD2DEG,
         "confidence": rayleigh.confidence,
         "confidence_mc_bias": mc_bias.confidence,
+        "p_mc_bias": mc_bias.p_value,
         "confidence_mc_flat": mc_flat.confidence,
         "paper_confidence": PAPER_CONFIDENCE,
         "sigma": p_value_to_sigma(rayleigh.p_value),

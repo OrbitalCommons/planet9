@@ -8,6 +8,10 @@
 
 pub use p9_core::data::etno::{Etno, BROWN_2017_SAMPLE};
 
+/// Nominal semimajor-axis cut of the paper's sample (AU; Brown 2017, Table 1:
+/// a > 230 AU). 2000 CR105 at a ≈ 228 AU is the paper's one exception.
+pub const SAMPLE_A_MIN_AU: f64 = 230.0;
+
 /// The 10 KBOs used in the paper's primary analysis (Brown 2017, Table 1).
 pub fn paper_sample_a230() -> Vec<Etno> {
     BROWN_2017_SAMPLE.to_vec()
@@ -45,8 +49,8 @@ mod tests {
                 assert!((kbo.a - 228.0).abs() < 1.0);
             } else {
                 assert!(
-                    kbo.a > 230.0,
-                    "{} has a = {:.0} (expected > 230)",
+                    kbo.a > SAMPLE_A_MIN_AU,
+                    "{} has a = {:.0} (expected > {SAMPLE_A_MIN_AU})",
                     kbo.name,
                     kbo.a
                 );

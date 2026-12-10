@@ -1,7 +1,11 @@
-# Ordered scene list for the Planet Nine film. The assembler renders/concatenates
-# in this order. Each entry: {file, scene}. Paper scenes are appended as they land.
+# Ordered scene list for the Planet Nine film. The assembler plays the groups
+# top to bottom and the entries of each group in order. An entry is either a
+# scene, {file, scene}, or an act marker, {act, title, question, leaves[, trend]},
+# which opens an act: every paper up to the next marker belongs to it.
+# p9_manim/manifest.py is the only reader of this file.
 preface:
   - {file: scenes/preface/preface_a_foundations.py, scene: P00Hook}
+  - {file: scenes/frame/opening.py,                 scene: Roadmap}
   - {file: scenes/preface/preface_a_foundations.py, scene: P01Ellipse}
   - {file: scenes/preface/preface_a_foundations.py, scene: P02KeplerLaws}
   - {file: scenes/preface/preface_b_elements.py,    scene: P03Elements}
@@ -22,9 +26,17 @@ preface:
 
 # Per-paper scenes, grouped into acts and ordered by arXiv posting date within
 # each act (dates live in ledger/<crate>.yaml). The assembler plays each paper as
-# Claim_<crate> -> its scene -> Adds_<crate>.
+# Claim_<crate> -> its scene -> Adds_<crate>, opens each act with ActCard_<act>
+# and closes it with ActRecap_<act> (then the act's `trend` scene, if it has one).
+# `question` is what the act asks; `leaves` is where it leaves the argument.
 papers:
-  # Act I -- the evidence and its critics
+  - {file: scenes/frame/opening.py, scene: HowWeReproduce}
+  - act: I
+    title: The evidence and its critics
+    question: Do the distant orbits really line up, or did we only look where they are?
+    leaves: The alignment survives in the samples its discoverers trust and fades in the
+      surveys that can model their own bias. Both sides are still arguing over the same few dozen orbits.
+    trend: {file: scenes/frame/trends.py, scene: ClusteringSeeSaw}
   - {file: scenes/papers/p9_2016_evidence/scene.py, scene: Evidence2016}  # 2016-01  Batygin & Brown (2016)
   - {file: scenes/papers/p9_2016_constraints/scene.py, scene: Constraints2016}  # 2016-03  Brown & Batygin (2016)
   - {file: scenes/papers/p9_2016_sheppard_etnos/scene.py, scene: SheppardEtnos2016}  # 2016-08  Sheppard & Trujillo (2016)
@@ -42,7 +54,12 @@ papers:
   - {file: scenes/papers/p9_2025_clustering/scene.py, scene: Clustering2025}  # 2025-03  Pichierri & Batygin (2025)
   - {file: scenes/papers/p9_2025_new_discoveries/scene.py, scene: NewDiscoveries2025}  # 2025-05  Cheng, Li & Yang (2025)
   - {file: scenes/papers/p9_2026_apsidal_clustering/scene.py, scene: ApsidalClustering2026}  # 2026-04  Siraj, Chyba & Tremaine (2026)
-  # Act II -- the dynamics: how Planet Nine sculpts the belt
+  - act: II
+    title: 'The dynamics: how Planet Nine sculpts the belt'
+    question: If the planet is there, what exactly would it do to the orbits around it?
+    leaves: One planet can confine perihelia, lift them clear of Neptune and tip orbits on
+      their sides. Where it should sit keeps moving as the models and the sample change.
+    trend: {file: scenes/frame/trends.py, scene: OrbitDrift}
   - {file: scenes/papers/p9_2016_resonance_prediction/scene.py, scene: ResonancePrediction2016}  # 2016-03  Malhotra, Volk & Wang (2016)
   - {file: scenes/papers/p9_2016_commensurabilities/scene.py, scene: Commensurabilities2016}  # 2016-04  de la Fuente Marcos, de la Fuente Marcos & Aarseth (2016)
   - {file: scenes/papers/p9_2016_secular_resonance/scene.py, scene: SecularResonance2016}  # 2016-05  Beust (2016)
@@ -63,9 +80,13 @@ papers:
   - {file: scenes/papers/p9_2021_stability/scene.py, scene: Stability2021}  # 2021-10  Batygin, Mardling & Nesvorny (2021)
   - {file: scenes/papers/p9_2024_neptune_crossing/scene.py, scene: NeptuneCrossing2024}  # 2024-04  Batygin et al. (2024)
   - {file: scenes/papers/p9_2024_oort_selfgrav/scene.py, scene: OortSelfgrav2024}  # 2024-05  Batygin & Nesvorný (2024)
-  - {file: scenes/papers/p9_2025_perturbation/scene.py, scene: Perturbation2025}  # 2025-06  Belyakov & Batygin (2025)
+  - {file: scenes/papers/p9_2025_perturbation/scene.py, scene: Perturbation2025}  # 2025-08 Belyakov & Batygin (2025)
   - {file: scenes/papers/p9_2026_cluster_inclinations/scene.py, scene: ClusterInclinations2026}  # 2026-07  Bansal et al. (2026)
-  # Act III -- indirect signatures: feeling the planet
+  - act: III
+    title: 'Indirect signatures: feeling the planet'
+    question: Can we weigh a planet nobody has seen, from its pull on the ones we track?
+    leaves: Ranging and precession rule out parts of the orbit rather than find the planet,
+      and the Sun's tilt is something Planet Nine could explain but does not prove.
   - {file: scenes/papers/p9_2016_iorio_precession/scene.py, scene: Iorio2016}  # 2015-12  Iorio (2015)
   - {file: scenes/papers/p9_2016_cassini_ranging/scene.py, scene: CassiniRanging2016}  # 2016-02  Fienga et al. (2016)
   - {file: scenes/papers/p9_2016_holman_payne/scene.py, scene: HolmanPayne2016}  # 2016-04  Holman & Payne (2016)
@@ -74,7 +95,12 @@ papers:
   - {file: scenes/papers/p9_2016_obliquity_lai/scene.py, scene: ObliquityLai2016}  # 2016-08  Lai (2016)
   - {file: scenes/papers/p9_2022_uranus_tilt/scene.py, scene: UranusTilt2022}  # 2022-07  Lu & Laughlin (2022)
   - {file: scenes/papers/p9_2026_iorio_precession/scene.py, scene: Iorio2026}  # 2026-01  Iorio (2026)
-  # Act IV -- the hunt: models, searches and forecasts
+  - act: IV
+    title: 'The hunt: models, searches and forecasts'
+    question: How bright would it be, who has looked, and how much sky is left?
+    leaves: Every search so far has come back empty, and each one removes the bright,
+      nearby orbits first. What survives is far, faint and close to the Milky Way.
+    trend: {file: scenes/frame/trends.py, scene: ExclusionStaircase}
   - {file: scenes/papers/p9_2016_cowan_thermal/scene.py, scene: CowanThermal2016}  # 2016-02  Cowan, Holder & Kaib (2016)
   - {file: scenes/papers/p9_2016_linder_evolution/scene.py, scene: LinderEvolution2016}  # 2016-02  Linder & Mordasini (2016)
   - {file: scenes/papers/p9_2016_fortney_thermal/scene.py, scene: FortneyThermal2016}  # 2016-04  Fortney et al. (2016)
@@ -97,7 +123,11 @@ papers:
   - {file: scenes/papers/p9_2025_stacking/scene.py, scene: Stacking2025}  # 2025-09  Geringer-Sameth, Golovich & Iwabuchi (2025)
   - {file: scenes/papers/p9_2026_alpha_slope/scene.py, scene: AlphaSlope2026}  # 2026-05  Eldadi & Loeb (2026)
   - {file: scenes/papers/p9_2026_stellar_companions/scene.py, scene: StellarCompanions2026}  # 2026-06  Benakli (2026)
-  # Act V -- alternatives: explanations without Planet Nine
+  - act: V
+    title: 'Alternatives: explanations without Planet Nine'
+    question: What else could line the orbits up?
+    leaves: A massive disc, a passing star, modified gravity or a smaller, closer planet
+      each explain part of the pattern. None of them has been ruled out either.
   - {file: scenes/papers/p9_2016_inclination_instability/scene.py, scene: InclinationInstability2016}  # 2015-09  Madigan & McCourt (2015)
   - {file: scenes/papers/p9_2019_selfgrav_disk/scene.py, scene: SelfgravDisk2019}  # 2018-04  Sefilian & Touma (2018)
   - {file: scenes/papers/p9_2023_mond_efe/scene.py, scene: MondEfe2023}  # 2023-04  Brown & Mathur (2023)
@@ -106,9 +136,24 @@ papers:
   - {file: scenes/papers/p9_2025_planet_y/scene.py, scene: PlanetY2025}  # 2025-08  Siraj, Chyba & Tremaine (2025)
   - {file: scenes/papers/p9_2026_flyby_evolution/scene.py, scene: FlybyEvolution2026}  # 2026-09  Pfalzner, Wagner & Bischoff (2026)
 
+# How well the reproductions landed, over all five acts.
+scorecard:
+  - {file: scenes/frame/scorecard.py, scene: Scorecard}
+
+# What this workspace found when it put the papers side by side.
+synthesis:
+  - {file: scenes/synthesis/reach.py, scene: SynthesisReach}
+  - {file: scenes/synthesis/four_numbers.py, scene: SynthesisFourNumbers}
+  - {file: scenes/synthesis/census.py, scene: SynthesisCensus}
+  - {file: scenes/synthesis/null_search.py, scene: SynthesisNullSearch}
+  - {file: scenes/synthesis/cassini_sky.py, scene: SynthesisCassiniSky}
+
 finale:
   - {file: scenes/finale/search_hull.py, scene: CarvingTheSky}
   - {file: scenes/finale/search_hull.py, scene: WhereItHides}
   - {file: scenes/finale/search_hull.py, scene: WhatRubinTakes}
   - {file: scenes/finale/space_strategy.py, scene: WhereToImage}
   - {file: scenes/finale/space_strategy.py, scene: WhatItBuys}
+
+credits:
+  - {file: scenes/frame/closing.py, scene: Credits}

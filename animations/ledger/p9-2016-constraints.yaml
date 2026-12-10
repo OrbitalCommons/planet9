@@ -22,3 +22,5 @@ result:
   key: orbit_fraction_wide
   fmt: pct0
   published: 0.667
+  # Half a percentage point is the coarse orbit-coverage display tolerance.
+  tolerance_absolute: 0.005

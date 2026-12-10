@@ -203,7 +203,7 @@ mod tests {
             (2.0..3.5).contains(&r_earths),
             "R = {r_earths:.2} R⊕ — expected few-Earth-mass ice giant"
         );
-        assert!(REF_CANDIDATE.mass_lo_earth >= 3.0 && REF_CANDIDATE.mass_hi_earth <= 5.0);
+        const { assert!(REF_CANDIDATE.mass_lo_earth >= 3.0 && REF_CANDIDATE.mass_hi_earth <= 5.0) };
     }
 
     #[test]

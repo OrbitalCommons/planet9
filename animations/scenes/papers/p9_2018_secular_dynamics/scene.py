@@ -25,25 +25,26 @@ from manim import (
     Dot,
     FadeIn,
     FadeOut,
-    Line,
     Scene,
     ValueTracker,
     VGroup,
     VMobject,
     always_redraw,
     linear,
+    rate_functions,
 )
 
 import p9_manim as P
-from p9_manim import dataio, layout, orbits, paper, timing, widgets
+from p9_manim import dataio, layout, orbits, paper, widgets
 
 CRATE = "p9-2018-secular-dynamics"
 
-AGE_GYR = 4.5              # age of the Solar System, a scale reference
-PLANE_CENTRE = np.array([-3.55, 0.05, 0.0])
-PLANE_SIDE = 4.7
-SUN_POS = np.array([4.05, 0.25, 0.0])
-AU_SCALE = 0.0044          # scene units per AU in the top view
+PLANE_CENTRE = np.array([-3.2, 0.5, 0.0])
+PLANE_SIDE = 4.3
+PLANE_LIM = 0.92           # half-width of the plotted plane, in eccentricity
+RIM_E = 0.9                # the dashed rim: the largest eccentricity mapped
+SUN_POS = np.array([3.8, 0.5, 0.0])
+AU_SCALE = 0.004           # scene units per AU in the top view
 
 
 def contour_path(axis, grid, level):
@@ -77,7 +78,7 @@ def contour_map(ax, portrait, n_levels=22):
     grid = portrait["h_grid"]
     vals = np.array([v for row in grid for v in row if v is not None])
     levels = np.quantile(vals, np.linspace(0.02, 0.98, n_levels))
-    vm = VMobject(stroke_color=P.MUTED, stroke_width=1.3, stroke_opacity=0.75)
+    vm = VMobject(stroke_color=P.FG, stroke_width=1.3, stroke_opacity=0.4)
     for lev in levels:
         for p0, p1 in contour_path(axis, grid, lev):
             vm.start_new_path(ax.c2p(*p0))
@@ -87,24 +88,23 @@ def contour_map(ax, portrait, n_levels=22):
 
 def plane():
     """The (k, h) eccentricity-vector plane, P9's perihelion along +k."""
-    lim = 0.92
+    lim = PLANE_LIM
     ax = widgets.axes([-lim, lim, 0.5], [-lim, lim, 0.5], x_length=PLANE_SIDE,
                       y_length=PLANE_SIDE, shift_down=0)
     ax.move_to(PLANE_CENTRE)
     ax.set_stroke(opacity=0.5)
-    rim = DashedVMobject(Circle(radius=ax.x_axis.unit_size * 0.9, color=P.MUTED,
+    rim = DashedVMobject(Circle(radius=ax.x_axis.unit_size * RIM_E, color=P.MUTED,
                                 stroke_width=1.5), num_dashes=60).move_to(ax.c2p(0, 0))
-    rim_lab = layout.label("e = 0.9", font_size=13, color=P.MUTED)
-    rim_lab.move_to(ax.c2p(0.5, 0.83))
-    xl = layout.label("k = e cos Δϖ", font_size=15, color=P.FG)
-    xl.next_to(ax, DOWN, buff=0.08)
-    yl = layout.label("h = e sin Δϖ", font_size=15, color=P.FG).rotate(np.pi / 2)
-    yl.next_to(ax, LEFT, buff=0.08)
-    toward = Arrow(ax.c2p(0.45, -0.62), ax.c2p(0.88, -0.62), buff=0, color=P.BLUE,
-                   stroke_width=3, max_tip_length_to_length_ratio=0.2)
-    toward_lab = layout.label("toward P9's perihelion", font_size=13, color=P.BLUE)
-    toward_lab.next_to(toward, DOWN, buff=0.06).align_to(toward, RIGHT)
-    return ax, VGroup(ax, rim, rim_lab, xl, yl, toward, toward_lab)
+    key = VGroup(
+        layout.label("arrow length: how stretched the orbit is", font_size=16, color=P.FG),
+        layout.label("arrow direction: which way the orbit points", font_size=16, color=P.FG),
+    ).arrange(DOWN, buff=0.1, aligned_edge=LEFT)
+    key.next_to(ax, DOWN, buff=0.12)
+    aligned = layout.label("lined up with\nPlanet Nine", font_size=16, color=P.BLUE)
+    aligned.next_to(ax, RIGHT, buff=0.1)
+    anti = layout.label("opposite\nPlanet Nine", font_size=16, color=P.BLUE)
+    anti.next_to(ax, LEFT, buff=0.1)
+    return ax, VGroup(ax, rim, key, aligned, anti)
 
 
 def top_view(p9):
@@ -113,13 +113,13 @@ def top_view(p9):
     p9_orbit = orbits.ellipse_orbit(p9["a_au"] * s, p9["e"], color=P.BLUE, varpi=0.0,
                                     stroke_width=2.5).shift(SUN_POS)
     peri = SUN_POS + np.array([p9["a_au"] * (1 - p9["e"]) * s, 0, 0])
-    p9_lab = layout.label(f"Planet Nine  a = {p9['a_au']:.0f} AU, e = {p9['e']:.1f}",
-                          font_size=13, color=P.BLUE)
-    p9_lab.move_to(SUN_POS + np.array([-1.75, 2.35, 0]))
-    nep = Circle(radius=30 * s, color=P.MUTED, stroke_width=1).move_to(SUN_POS)
+    p9_lab = layout.label("Planet Nine's orbit", font_size=17, color=P.BLUE, weight="BOLD")
+    p9_lab.next_to(p9_orbit, UP, buff=0.12)
+    nep = Circle(radius=dataio.body("Neptune")["a_au"] * s, color=P.MUTED,
+                 stroke_width=1).move_to(SUN_POS)
     sun = orbits.sun(radius=0.08).move_to(SUN_POS)
-    title = layout.label("seen from above", font_size=15, color=P.MUTED)
-    title.move_to(SUN_POS + np.array([-1.75, 2.75, 0]))
+    title = layout.label("seen from above", font_size=16, color=P.FG)
+    title.next_to(p9_lab, UP, buff=0.1)
     return VGroup(title, p9_orbit, p9_lab, nep, sun, Dot(peri, radius=0.05, color=P.BLUE))
 
 
@@ -161,8 +161,8 @@ def tracer(ax, portrait):
 
     orbit = always_redraw(etno)
     stamp = always_redraw(lambda: layout.label(
-        f"t = {clock.get_value():3.0f} Myr", font_size=16, color=P.FG).move_to(
-            ax.c2p(-0.66, 0.84)))
+        f"{clock.get_value():3.0f} million years", font_size=17, color=P.FG,
+        weight="BOLD").move_to(ax.c2p(0, PLANE_LIM) + UP * 0.22))
     return clock, float(t[-1]), trail, VGroup(vec, dot, orbit, stamp)
 
 
@@ -172,103 +172,120 @@ def run(scene, clock, period, trail, run_time):
     trail.clear_updaters()
 
 
+def orbit_label(portrait):
+    lab = layout.label(f"test orbit at {portrait['a_au']:.0f} AU, closest approach "
+                       f"{portrait['q_au']:.0f} AU", font_size=16, color=P.GREEN)
+    return lab.move_to(SUN_POS + np.array([-0.5, -2.45, 0]))
+
+
 class SecularDynamics2018(Scene):
     def construct(self):
         d = (dataio.section("papers") or {})[CRATE]
         p9 = d["p9"]
         inner, outer = d["portraits"]
+        age_myr = d["solar_system_age_gyr"] * 1000
         self.add(paper.scene_header(CRATE))
 
         # 1. the plane: one point is one orbit
         ax, frame = plane()
         view = top_view(p9)
-        self.play(FadeIn(frame), FadeIn(view), run_time=1.2)
-        lab_a = layout.label(f"TNO at a = {inner['a_au']:.0f} AU, perihelion "
-                             f"{inner['q_au']:.0f} AU", font_size=15, color=P.GREEN)
-        lab_a.move_to(SUN_POS + np.array([0.3, -2.45, 0]))
+        self.play(FadeIn(frame), FadeIn(view), run_time=1.0)
+        lab_a = orbit_label(inner)
         clock, T_in, trail, live = tracer(ax, inner)
-        cap = layout.caption("One point is one orbit: its distance from the centre is e, "
-                             "its angle is where the perihelion points", font_size=20)
-        self.play(FadeIn(live), FadeIn(lab_a), FadeIn(cap), run_time=0.8)
-        timing.hold_to_read(self, cap, settle=0.6)
+        self.play(FadeIn(live), FadeIn(lab_a), run_time=0.6)
+        cap = layout.say(self, "Each point on the left map is one orbit, drawn on the right.",
+                         settle=0.4)
 
         # 2. at 150 AU the apse circulates
         cmap = contour_map(ax, inner)
-        cap2 = layout.caption("Grey curves: paths of constant secular energy that an orbit must follow",
-                              font_size=20)
-        self.play(Create(cmap), FadeOut(cap), FadeIn(cap2), run_time=1.6)
-        timing.hold_to_read(self, cap2, settle=0.3)
+        cap = layout.say(self, "Averaged over many laps, the orbit must drift along a grey curve.",
+                         cap, hold=False)
+        self.play(Create(cmap), run_time=2.2)
+        self.wait(0.8)
+        cap = layout.say(
+            self, f"At {inner['a_au']:.0f} AU the giant planets win. "
+            "The orbit swings all the way round.", cap, hold=False)
         run(self, clock, T_in, trail, run_time=6.0)
-        cap3 = layout.caption(f"At {inner['a_au']:.0f} AU the giants win: the apse swings all the "
-                              f"way round every {T_in:.0f} Myr", font_size=20)
-        self.play(FadeOut(cap2), FadeIn(cap3))
-        timing.hold_to_read(self, cap3, settle=0.8)
+        self.wait(0.6)
 
         # 3. at 300 AU the apse librates about anti-alignment
         cmap2 = contour_map(ax, outer)
-        lab_b = layout.label(f"TNO at a = {outer['a_au']:.0f} AU, perihelion "
-                             f"{outer['q_au']:.0f} AU", font_size=15, color=P.GREEN)
-        lab_b.move_to(lab_a)
-        self.play(FadeOut(VGroup(live, trail, cmap, lab_a, cap3)), run_time=0.8)
+        lab_b = orbit_label(outer)
         clock2, T_out, trail2, live2 = tracer(ax, outer)
-        self.play(Create(cmap2), FadeIn(lab_b), FadeIn(live2), run_time=1.4)
+        self.play(FadeOut(VGroup(live, trail, cmap, lab_a)), run_time=0.5)
+        self.play(Create(cmap2), FadeIn(lab_b), FadeIn(live2), run_time=1.2)
+        cap = layout.say(
+            self, f"At {outer['a_au']:.0f} AU Planet Nine wins. "
+            "The orbit only rocks, opposite the planet.", cap, hold=False)
         run(self, clock2, T_out, trail2, run_time=6.0)
         lo, hi = outer["dvarpi_min_deg"], outer["dvarpi_max_deg"]
-        rays = VGroup(*[DashedLine(ax.c2p(0, 0), ax.c2p(0.9 * np.cos(np.radians(g)),
-                                                        0.9 * np.sin(np.radians(g))),
+        rays = VGroup(*[DashedLine(ax.c2p(0, 0), ax.c2p(RIM_E * np.cos(np.radians(g)),
+                                                        RIM_E * np.sin(np.radians(g))),
                                    color=P.ORANGE, stroke_width=2) for g in (lo, hi)])
-        half = 0.5 * (hi - lo)
-        cap4 = layout.caption(f"At {outer['a_au']:.0f} AU P9 wins: the apse only rocks "
-                              f"±{half:.0f}° about anti-alignment, every {T_out:.0f} Myr",
-                              font_size=20)
-        self.play(Create(rays), FadeIn(cap4))
-        timing.hold_to_read(self, cap4, settle=1.0)
-        self.play(FadeOut(VGroup(frame, view, cmap2, live2, trail2, rays, lab_b, cap4)))
+        swing = layout.label(f"it rocks ±{0.5 * (hi - lo):.0f}° either side of opposite",
+                             font_size=17, color=P.ORANGE)
+        swing.next_to(lab_b, UP, buff=0.14)
+        self.play(Create(rays), FadeIn(swing), run_time=0.8)
+        self.wait(1.6)
+        self.play(FadeOut(VGroup(frame, view, cmap2, live2, trail2, rays, lab_b, swing)),
+                  FadeOut(cap), run_time=0.5)
 
         # 4. why the switch: the giants' precession clock runs out
         pre = d["precession"]
         a_arr = np.array(pre["a_au"])
         lg = np.log10(np.array(pre["period_myr"]) / 1000.0) + 2.0  # 0 = 10 Myr
+        lg_age = np.log10(age_myr / 1000.0) + 2.0
         ax2, labels = widgets.labeled_axes(
-            [75, 475, 50], [0, 4, 1], x_label="TNO semi-major axis a (AU)",
-            y_label="giants' precession period", y_rotate=True, numbers=False,
-            x_length=9.6, y_length=4.2, shift_down=-0.45, font_size=20)
-        ax2.x_axis.add_numbers(range(100, 475, 50))
+            [75, 475, 50], [0, 4, 1], x_label="average distance of the orbit from the Sun (AU)",
+            numbers=False, x_length=9.0, y_length=4.0, shift_down=-0.4, font_size=22)
+        ax2.x_axis.add_numbers(range(100, 475, 50), font_size=22)
         labels[0].next_to(ax2, DOWN, buff=0.12)
-        yticks = VGroup(*[layout.label(t, font_size=14, color=P.FG)
+        VGroup(ax2, labels).shift(RIGHT * 0.9)
+        yticks = VGroup(*[layout.label(t, font_size=16, color=P.FG)
                           .next_to(ax2.c2p(75, v), LEFT, buff=0.12)
-                          for v, t in zip(range(0, 5), ["10 Myr", "100 Myr", "1 Gyr",
-                                                           "10 Gyr", "100 Gyr"])])
-        labels[1].next_to(yticks, LEFT, buff=0.12)
+                          for v, t in zip(range(0, 5), ["10 million yr", "100 million yr",
+                                                           "1 billion yr", "10 billion yr",
+                                                           "100 billion yr"])])
+        labels.add(layout.label("time for one full turn of the orbit", font_size=16, color=P.FG)
+                   .rotate(np.pi / 2).next_to(yticks, LEFT, buff=0.12))
         curve = widgets.curve(ax2, a_arr, lg, color=P.ORANGE)
-        age = DashedLine(ax2.c2p(75, np.log10(AGE_GYR) + 2), ax2.c2p(475, np.log10(AGE_GYR) + 2),
-                         color=P.MUTED, stroke_width=2)
-        age_lab = layout.label(f"age of the Solar System, {AGE_GYR} Gyr", font_size=14,
-                               color=P.MUTED).next_to(age, DOWN, buff=0.08).align_to(age, RIGHT)
-        self.play(Create(ax2), FadeIn(labels), FadeIn(yticks))
-        self.play(Create(curve), run_time=1.6)
-        self.play(Create(age), FadeIn(age_lab))
-        cap5 = layout.caption("The giant planets turn a wide orbit ever more slowly: period grows as a^3.5",
-                              font_size=20)
-        self.play(FadeIn(cap5))
-        timing.hold_to_read(self, cap5, settle=0.6)
+        age = DashedLine(ax2.c2p(75, lg_age), ax2.c2p(475, lg_age), color=P.FG, stroke_width=2)
+        age_lab = layout.label("age of the Solar System", font_size=16, color=P.FG)
+        age_lab.next_to(age, DOWN, buff=0.08).align_to(age, RIGHT)
+        self.play(Create(ax2), FadeIn(labels), FadeIn(yticks), run_time=0.6)
+        cap = layout.say(self, "Farther out, the giant planets turn an orbit ever more slowly.",
+                         hold=False)
+        self.play(Create(curve), run_time=2.0)
+        self.play(Create(age), FadeIn(age_lab), run_time=0.8)
+
+        # a probe rides the curve up to where one turn takes the Solar System's age
+        a_cross = float(np.interp(lg_age, lg, a_arr))
+        probe_a = ValueTracker(float(a_arr[0]))
+        probe = always_redraw(lambda: Dot(
+            ax2.c2p(probe_a.get_value(), float(np.interp(probe_a.get_value(), a_arr, lg))),
+            radius=0.09, color=P.ORANGE).set_z_index(5))
+        self.play(FadeIn(probe), run_time=0.3)
+        self.play(probe_a.animate.set_value(a_cross), run_time=2.0,
+                  rate_func=rate_functions.smooth)
+        probe.clear_updaters()
 
         a_crit = d["a_crit_au"]
         a_pub = d["published_a_threshold_au"]
-        m_crit = widgets.marker_line(ax2, a_crit, (0, 4), f"reproduced a = {a_crit:.0f} AU",
-                                     color=P.GREEN, side=LEFT)
-        m_pub = widgets.marker_line(ax2, a_pub, (0, 3.55), f"paper a ≳ {a_pub:.0f} AU",
-                                    color=P.FG, side=RIGHT)
-        zone = layout.label("apse librates:\nP9 in control", font_size=16, color=P.GREEN)
+        m_crit = widgets.marker_line(ax2, a_crit, (0, 4), f"switch here: {a_crit:.0f} AU",
+                                     color=P.GREEN, font_size=16, side=LEFT)
+        m_pub = widgets.marker_line(ax2, a_pub, (0, 3.5), f"paper: about {a_pub:.0f} AU",
+                                    color=P.FG, font_size=16, side=RIGHT)
+        zone = layout.label("Planet Nine\nin control", font_size=18, color=P.BLUE)
         zone.move_to(ax2.c2p(410, 1.0))
-        spin = layout.label("apse circulates:\ngiants in control", font_size=16, color=P.MUTED)
-        spin.move_to(ax2.c2p(140, 3.3))
-        cap6 = layout.caption("Near where one giant-planet turn outlasts the Solar System, "
-                              "P9 takes over", font_size=20)
-        self.play(Create(m_crit), Create(m_pub), FadeIn(zone), FadeIn(spin), FadeOut(cap5),
-                  FadeIn(cap6), run_time=1.4)
-        timing.hold_to_read(self, cap6, settle=1.2)
-        self.play(FadeOut(cap6))
+        spin = layout.label("giant planets\nin control", font_size=18, color=P.FG)
+        spin.move_to(ax2.c2p(125, 3.1))
+        cap = layout.say(self, "Planet Nine takes over near where one turn outlasts the "
+                         "Solar System.", cap, hold=False)
+        self.play(Create(m_crit), Create(m_pub), run_time=1.0)
+        self.play(FadeIn(zone), FadeIn(spin), run_time=0.8)
+        self.wait(2.2)
+        self.play(FadeOut(cap), run_time=0.3)
 
         layout.show_takeaway(
-            self, "Secular torques alone confine the apses once the giants' precession is too slow.")
+            self, f"Past about {a_crit:.0f} AU, Planet Nine's steady pull alone "
+            "holds orbits opposite it.", settle=1.0)

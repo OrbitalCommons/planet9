@@ -52,7 +52,10 @@ had reached 2 oppositions (MPC arc to 2026-05-21) but still carries U = 9,
 and MPC/SBDB disagree on a by 1.5% (531.2 vs 523.1), so both the
 condition-code rule and the `discrepant` flag catch it. Implementation
 note: SBDB's census query returns null `n_opp` — opposition counts come
-from the MPC file in the merge.
+from the MPC file in the merge. The stored quality record is therefore a
+hybrid (arc and U from SBDB, oppositions from MPC); the 2015 DR370 demotion
+on 2026-12-09 shows how it can misdescribe a single fit (see design/09
+OQ-8).
 
 ## Poller algorithm
 

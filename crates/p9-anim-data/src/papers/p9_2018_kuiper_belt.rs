@@ -4,7 +4,7 @@ use p9_2017_dynamics::hamiltonian::SecularHamiltonianParams;
 use p9_2018_kuiper_belt::simulation::{
     KuiperBeltConfig, delta_varpi_values, perihelion_distances, run_simulation,
 };
-use p9_core::constants::YEAR_DAYS;
+use p9_core::constants::{GYR_DAYS, YEAR_DAYS};
 use serde_json::{Value, json};
 
 use super::p9_2017_dynamics::portrait;
@@ -130,6 +130,16 @@ pub fn export() -> Value {
         "e9": cfg.p9.e,
         "m9_earth": cfg.p9.mass_earth,
         "t_myr": T_MYR,
+        "published_run_gyr": cfg.t_total / GYR_DAYS,
+        // Khain+ (2018), Sec. II, Fig. 1 discussion:
+        // https://arxiv.org/html/1804.11281v1 . These are ALIGNED survivors
+        // divided by the original narrow/broad populations, not total survival.
+        "published_narrow_aligned_survivor_fraction": 0.0014,
+        "published_broad_aligned_survivor_fraction": 0.0370,
+        // Same discussion: medians for detectable broad-population objects
+        // after d^-4 weighting, not raw population medians or fitted peaks.
+        "published_broad_detectable_antialigned_median_q_au": 44.16,
+        "published_broad_detectable_aligned_median_q_au": 100.29,
         "a_window": [A_WINDOW.0, A_WINDOW.1],
         "narrow_q": [KuiperBeltConfig::narrow().q_min, KuiperBeltConfig::narrow().q_max],
         "broad_q": [cfg.q_min, cfg.q_max],

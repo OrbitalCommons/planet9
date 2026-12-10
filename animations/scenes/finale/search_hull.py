@@ -5,9 +5,10 @@ CarvingTheSky puts one Brown & Batygin (2021) reference population on tonight's
 sky and erases it survey by survey (ZTF, DES, Pan-STARRS1). WhereItHides shows
 the survivors in distance and brightness and why they are far and faint.
 WhatRubinTakes runs the Rubin/LSST baseline over the survivors and shows what it
-leaves. Every number is read from ``anim.json -> preface -> finale``
-(``crates/p9-anim-data/src/preface/finale.rs``); the space-telescope scenes that
-follow are in space_strategy.py.
+leaves. The baseline reads ``anim.json -> preface -> finale``
+(``crates/p9-anim-data/src/preface/finale.rs``). The final handoff reads the
+oriented-prior partition from ``figures/space_strategy.json``, also used by
+the space-telescope scenes that follow in space_strategy.py.
 """
 import numpy as np
 from manim import (
@@ -17,11 +18,11 @@ from manim import (
     UP,
     Circle,
     Create,
-    DashedLine,
     Dot,
     FadeIn,
     FadeOut,
     GrowFromEdge,
+    Indicate,
     Line,
     Rectangle,
     Scene,
@@ -34,7 +35,8 @@ from manim import (
 )
 
 import p9_manim as P
-from p9_manim import dataio, layout, ledger, orbits, sky, timing
+from p9_manim import dataio, layout, ledger, orbits, sky
+from p9_manim.plot import Plot
 
 DOT_OPACITY = 0.85
 # draw every SHOW-th orbit (all of them enter every quoted fraction)
@@ -80,12 +82,12 @@ def _carve(dots, before, after, flash=P.RED, run_time=2.6):
 class _Gauge(VGroup):
     """A horizontal 'share of the prediction' bar filled left to right."""
 
-    def __init__(self, title, width=7.6, height=0.26, centre=(0.9, 2.62, 0)):
+    def __init__(self, title, width=7.6, height=0.34, centre=(0.9, 2.62, 0)):
         super().__init__()
         self.w, self.h = width, height
         self.track = Rectangle(width=width, height=height, color=P.MUTED, stroke_width=1.2)
         self.track.set_fill(P.TEAL, opacity=0.12).move_to(centre)
-        self.title = layout.label(title, font_size=15, color=P.FG)
+        self.title = layout.label(title, font_size=17, color=P.FG)
         self.title.next_to(self.track, LEFT, buff=0.2)
         self.add(self.track, self.title)
         self.filled = 0.0
@@ -102,13 +104,13 @@ class _Gauge(VGroup):
         return seg
 
     def seg_label(self, seg, text, color):
-        lab = layout.label(text, font_size=12, color=color)
+        lab = layout.label(text, font_size=16, color=color, weight="BOLD")
         if lab.width + 0.1 < seg.width:
             return lab.move_to(seg)
-        return lab.next_to(seg, DOWN, buff=0.06)
+        return lab.next_to(seg, DOWN, buff=0.05)
 
     def value(self, text, color=P.FG):
-        lab = layout.label(text, font_size=17, color=color, weight="BOLD")
+        lab = layout.label(text, font_size=20, color=color, weight="BOLD")
         return lab.next_to(self.track, RIGHT, buff=0.2)
 
 
@@ -119,9 +121,9 @@ def _survivor_map(d, width=12.0):
     e_ra, e_dec = min(s["ecliptic"], key=lambda p: abs(p[0] - 20.0))
     g_ra, g_dec = min(s["galactic_plane"], key=lambda p: abs(p[0] - 330.0) + abs(p[1] - 40.0))
     tags = VGroup(
-        layout.label("ecliptic", font_size=12, color=P.ORANGE).next_to(m.p(e_ra, e_dec), DOWN,
+        layout.label("ecliptic", font_size=16, color=P.ORANGE).next_to(m.p(e_ra, e_dec), DOWN,
                                                                        buff=0.12),
-        layout.label("Milky Way", font_size=12, color=P.PURPLE).next_to(m.p(g_ra, g_dec), RIGHT,
+        layout.label("Milky Way", font_size=16, color=P.PURPLE).next_to(m.p(g_ra, g_dec), RIGHT,
                                                                         buff=0.12),
     )
     o = d["orbits"]
@@ -136,105 +138,75 @@ class CarvingTheSky(Scene):
     def construct(self):
         d = _finale()
         o = d["orbits"]
-        self.add(_header("What the searches have ruled out"))
+        self.add(_header("Unweighted baseline: through PS1 2024"))
 
         m, refs, dots = _survivor_map(d)
-        self.play(FadeIn(m), Create(refs), run_time=1.0)
-        cap = layout.caption(
-            "Each dot: one orbit the 2021 fit allows, "
-            "placed where the planet would be tonight.", font_size=20)
-        self.play(FadeIn(dots, lag_ratio=0.0005), FadeIn(cap), run_time=1.6)
-        timing.hold_to_read(self, cap, settle=1.0)
-
         gauge = _Gauge("ruled out")
         value = gauge.value("0%")
-        self.play(FadeIn(gauge), FadeIn(value), FadeOut(cap), run_time=0.6)
+        self.play(FadeIn(m), Create(refs), run_time=0.9)
+        self.play(FadeIn(dots, lag_ratio=0.0005), run_time=1.4)
+        cap = layout.say(
+            self, "Each dot is one predicted orbit, placed where the planet would be tonight",
+            hold=False)
+        self.play(FadeIn(gauge), FadeIn(value), run_time=0.6)
+        self.wait(1.4)
 
-        keys, before = [], np.ones(len(dots))
+        keys, before, foot = [], np.ones(len(dots)), None
         for sv in d["surveys"]:
             keys.append(sv["key"])
             after = _survival(o, keys)[::SHOW]
             if sv["key"] == "p_des":
-                foot = VGroup(*[m.box(ra - 1, ra + 1, dec - 1, dec + 1,
-                                      color=P.PURPLE,
-                                      opacity=0.16, stroke_width=0)
-                                for ra, dec in d["des_cells"] if dec > -61])
+                new_foot = VGroup(*[m.box(ra - 1, ra + 1, dec - 1, dec + 1,
+                                          color=P.PURPLE,
+                                          opacity=0.16, stroke_width=0)
+                                    for ra, dec in d["des_cells"] if dec > -61])
                 text = (f"DES ({sv['year']}): {sv['area_deg2']:.0f} deg² of southern sky "
                         f"to r {sv['depth_r']:.1f}. Deep, but narrow.")
             else:
-                foot = m.dec_band(sv["dec_min"], 90, color=P.PURPLE, opacity=0.08,
-                                  stroke_width=1.2)
+                new_foot = m.dec_band(sv["dec_min"], 90, color=P.PURPLE, opacity=0.08,
+                                      stroke_width=1.2)
                 text = (f"{sv['name']} ({sv['year']}): everything north of "
-                        f"{sv['dec_min']:.0f}°, down to V {sv['depth_v']:.1f}.")
-            cap = layout.caption(text, font_size=20)
+                        f"{sv['dec_min']:.0f}°, down to V {sv['depth_v']:.1f}")
             share = sv["cumulative"] - gauge.filled
             seg = gauge.segment(share, P.RED, opacity=0.35 + 0.2 * len(keys))
             seg_lab = gauge.seg_label(seg, SHORT.get(sv["name"], sv["name"]), P.FG)
             new_value = gauge.value(f"{100 * sv['cumulative']:.0f}%", P.RED)
-            self.play(FadeIn(foot), FadeIn(cap), run_time=0.8)
+            cap = layout.say(self, text, cap, hold=False)
+            swap = [FadeIn(new_foot)] + ([FadeOut(foot)] if foot is not None else [])
+            self.play(*swap, run_time=0.7)
             self.play(_carve(dots, before, after), GrowFromEdge(seg, LEFT),
-                      Transform(value, new_value), run_time=2.6)
+                      Transform(value, new_value), run_time=2.4)
             self.play(FadeIn(seg_lab), run_time=0.3)
-            timing.hold_to_read(self, cap, settle=0.8)
-            self.play(FadeOut(foot), FadeOut(cap), run_time=0.5)
-            before = after
+            self.wait(0.9)
+            before, foot = after, new_foot
 
         published = ledger.entry("p9-2024-panstarrs")["result"]["published"]
-        tick = Line(UP * 0.24, DOWN * 0.24, color=P.FG, stroke_width=2.5)
+        tick = Line(UP * 0.28, DOWN * 0.28, color=P.FG, stroke_width=2.5)
         tick.move_to([gauge.x(published), gauge.track.get_center()[1], 0])
-        tick_lab = layout.label(f"paper: {100 * published:.0f}%", font_size=12, color=P.FG)
+        tick_lab = layout.label(f"paper: {100 * published:.0f}%", font_size=16, color=P.FG)
         tick_lab.next_to(tick, UP, buff=0.05)
-        cap = layout.caption(
-            f"Our reproduction: {100 * d['surveys'][-1]['cumulative']:.0f}% ruled out; "
-            f"the Pan-STARRS1 paper reports {100 * published:.0f}%.", font_size=20)
-        self.play(Create(tick), FadeIn(tick_lab), FadeIn(cap))
-        timing.hold_to_read(self, cap, settle=0.8)
+        cap = layout.say(
+            self, f"Through PS1 2024: model {100 * d['surveys'][-1]['cumulative']:.0f}%; "
+            f"paper {100 * published:.0f}%", cap, hold=False)
+        self.play(FadeOut(foot), Create(tick), FadeIn(tick_lab), run_time=0.8)
+        self.wait(1.6)
 
-        cap2 = layout.caption(
-            f"The {100 * d['hiding']['remaining']:.0f}% that survives is still spread "
-            "around the sky: position alone no longer narrows it.", font_size=20)
-        self.play(FadeOut(cap), FadeIn(cap2))
-        timing.hold_to_read(self, cap2, settle=0.8)
-        self.play(FadeOut(cap2))
+        cap = layout.say(
+            self, f"This baseline leaves {100 * d['hiding']['remaining']:.0f}%, "
+            "before the later PS1 stack", cap, hold=False)
+        self.play(Indicate(dots, color=P.TEAL, scale_factor=1.02), run_time=1.2)
+        self.wait(1.2)
+        self.play(FadeOut(cap), run_time=0.3)
 
         layout.show_takeaway(
-            self, f"ZTF, DES and Pan-STARRS1 have erased "
-                  f"{100 * d['surveys'][-1]['cumulative']:.0f}% of the predicted orbits.")
+            self, f"Through PS1 2024, the unweighted baseline excludes "
+                  f"{100 * d['surveys'][-1]['cumulative']:.0f}%.", settle=1.0)
 
 
-class _DistV(VGroup):
-    """Distance (AU) across, magnitude down (bright at the top), drawn by hand
-    so the axes sit on the plot edges rather than crossing at zero."""
-
-    D0, D1, V0, V1 = 100.0, 1100.0, 16.0, 25.0
-
-    def __init__(self, left=-5.9, right=2.3, bottom=-2.05, top=2.45):
-        super().__init__()
-        self.box = (left, right, bottom, top)
-        frame = VGroup(Line([left, bottom, 0], [right, bottom, 0]),
-                       Line([left, bottom, 0], [left, top, 0])).set_stroke(P.MUTED, 1.6)
-        ticks = VGroup()
-        for dist in range(100, 1101, 200):
-            p = self.c2p(dist, self.V1)
-            ticks.add(Line(p, p + DOWN * 0.08).set_stroke(P.MUTED, 1.6),
-                      layout.label(f"{dist}", font_size=14, color=P.FG)
-                      .next_to(p, DOWN, buff=0.14))
-        for v in range(16, 26, 2):
-            p = self.c2p(self.D0, v)
-            ticks.add(Line(p, p + LEFT * 0.08).set_stroke(P.MUTED, 1.6),
-                      layout.label(f"{v}", font_size=14, color=P.FG)
-                      .next_to(p, LEFT, buff=0.14))
-        xlab = layout.label("distance from the Sun today (AU)", font_size=16, color=P.FG)
-        xlab.next_to(ticks, DOWN, buff=0.12).set_x((left + right) / 2)
-        ylab = layout.label("brightness V  (fainter ↓)", font_size=16, color=P.FG)
-        ylab.rotate(np.pi / 2).next_to(ticks, LEFT, buff=0.15).set_y((bottom + top) / 2)
-        self.add(frame, ticks, xlab, ylab)
-
-    def c2p(self, dist, v):
-        left, right, bottom, top = self.box
-        x = left + (dist - self.D0) / (self.D1 - self.D0) * (right - left)
-        y = top - (v - self.V0) / (self.V1 - self.V0) * (top - bottom)
-        return np.array([x, y, 0.0])
+def _stack(items, buff=0.1):
+    """Left-aligned rows of (text, font size, colour, weight)."""
+    g = VGroup(*[layout.label(t, font_size=s, color=c, weight=w) for t, s, c, w in items])
+    return g.arrange(DOWN, buff=buff, aligned_edge=LEFT)
 
 
 class WhereItHides(Scene):
@@ -246,119 +218,134 @@ class WhereItHides(Scene):
         self.add(_header("Where it could still hide: far and faint"))
 
         # 1. the prediction in distance x brightness, carved by the searches
-        ax = _DistV()
-        self.play(FadeIn(ax), run_time=1.0)
+        d_lo, d_hi, v_lo, v_hi = 100, 1100, 16, 25
+        pl = Plot([d_lo, d_hi], [v_hi, v_lo], range(d_lo, d_hi + 1, 200), range(v_lo, v_hi, 2),
+                  "distance from the Sun today (AU)", "brightness V  (fainter ↓)", width=6.8,
+                  height=4.2, centre=(-1.9, 0.5))
         dist, v = np.asarray(o["dist"])[::SHOW], np.asarray(o["v"])[::SHOW]
-        keep = (dist >= 100) & (dist <= 1100) & (v >= 16) & (v <= 25)
-        dots = VGroup(*[Dot(ax.c2p(x, y), radius=0.022, color=P.TEAL).set_opacity(DOT_OPACITY)
+        keep = (dist >= d_lo) & (dist <= d_hi) & (v >= v_lo) & (v <= v_hi)
+        dots = VGroup(*[Dot(pl.p(x, y), radius=0.022, color=P.TEAL).set_opacity(DOT_OPACITY)
                         for x, y in zip(dist[keep], v[keep])])
-        cap = layout.caption("The same orbits by distance and brightness: farther means fainter.",
-                             font_size=20)
-        self.play(FadeIn(dots, lag_ratio=0.0005), FadeIn(cap), run_time=1.4)
-        timing.hold_to_read(self, cap, settle=0.6)
+        self.play(FadeIn(pl), run_time=0.8)
+        self.play(FadeIn(dots, lag_ratio=0.0005), run_time=1.3)
+        cap = layout.say(self, "The same orbits by distance and brightness: farther means "
+                         "fainter", hold=False)
+        self.wait(1.6)
 
         limits = VGroup()
         for sv in d["surveys"]:
             depth = sv.get("depth_v")
             if depth is None:
                 continue
-            ln = DashedLine(ax.c2p(100, depth), ax.c2p(1100, depth), color=P.RED,
-                            stroke_width=2, dash_length=0.1)
-            lab = layout.label(f"{sv['name']} limit V {depth:.1f}", font_size=12, color=P.RED)
-            lab.next_to(ax.c2p(1100, depth), LEFT, buff=0.08).shift(UP * 0.14)
+            ln = pl.hline(depth, P.RED, stroke_width=2)
+            lab = layout.label(f"{sv['name']} limit V {depth:.1f}", font_size=17, color=P.RED,
+                               weight="BOLD")
+            lab.next_to(pl.p(d_hi, depth), UP, buff=0.07).align_to(pl.p(d_hi, depth), RIGHT)
             limits.add(VGroup(ln, lab))
         survive = _survival(o, [s["key"] for s in d["surveys"]])[::SHOW][keep]
-        cap2 = layout.caption(
-            "Each search erased what was brighter than its limit, inside its own sky.",
-            font_size=20)
-        self.play(FadeOut(cap), FadeIn(cap2), Create(limits), run_time=0.9)
-        self.play(_carve(dots, np.ones(len(dots)), survive), run_time=2.6)
-        timing.hold_to_read(self, cap2, settle=0.8)
+        cap = layout.say(self, "Each search erased what was brighter than its limit, in its "
+                         "own sky", cap, hold=False)
+        self.play(Create(limits), run_time=0.9)
+        self.play(_carve(dots, np.ones(len(dots)), survive), run_time=2.4)
+        self.wait(1.2)
 
         # 2. familiar anchors for the typical survivor
         vm, dm = h["v_median_survivors"], h["dist_median_survivors"]
-        vline = DashedLine(ax.c2p(dm, 25), ax.c2p(dm, 16), color=P.TEAL, stroke_width=2,
-                           dash_length=0.08)
-        hline = DashedLine(ax.c2p(100, vm), ax.c2p(1100, vm), color=P.TEAL, stroke_width=2,
-                           dash_length=0.08)
-        panel = VGroup(
-            layout.label("typical survivor", font_size=16, color=P.TEAL, weight="BOLD"),
-            layout.label(f"V {vm:.1f}", font_size=26, color=P.FG, weight="BOLD"),
-            layout.label(f"{h['fainter_than_pluto']:,.0f}× fainter than Pluto",
-                         font_size=14, color=P.FG),
-            layout.label(f"(Pluto: V {h['pluto_v']:.1f})", font_size=12, color=P.MUTED),
-            layout.label(f"{dm:.0f} AU", font_size=26, color=P.FG, weight="BOLD"),
-            layout.label(f"{h['times_neptune']:.0f}× Neptune's distance",
-                         font_size=14, color=P.FG),
-            layout.label(f"(Neptune: {h['neptune_au']:.0f} AU)", font_size=12, color=P.MUTED),
-        ).arrange(DOWN, buff=0.12, aligned_edge=LEFT)
-        panel[4].shift(DOWN * 0.25)
-        panel[5:].shift(DOWN * 0.25)
-        panel.move_to([4.95, 0.3, 0])
-        cap3 = layout.caption("Half of the surviving probability is fainter, and farther, "
-                              "than these lines.", font_size=20)
-        self.play(Create(vline), Create(hline), FadeIn(panel, lag_ratio=0.1), FadeOut(cap2),
-                  FadeIn(cap3), run_time=1.4)
-        timing.hold_to_read(self, cap3, panel, settle=1.0)
-        self.play(*[FadeOut(x) for x in [ax, dots, limits, vline, hline, panel, cap3]],
-                  run_time=0.7)
+        vline = pl.vline(dm, P.TEAL, stroke_width=2.5)
+        hline = pl.hline(vm, P.TEAL, stroke_width=2.5)
+        faint = _stack([
+            ("typical survivor", 18, P.TEAL, "BOLD"),
+            (f"V {vm:.1f}", 26, P.FG, "BOLD"),
+            (f"{h['fainter_than_pluto']:,.0f}× fainter than Pluto", 17, P.FG, "NORMAL"),
+            (f"(Pluto: V {h['pluto_v']:.1f})", 16, P.SUBTLE, "NORMAL"),
+        ])
+        far = _stack([
+            (f"{dm:.0f} AU", 26, P.FG, "BOLD"),
+            (f"{h['times_neptune']:.0f}× Neptune's distance", 17, P.FG, "NORMAL"),
+            (f"(Neptune: {h['neptune_au']:.0f} AU)", 16, P.SUBTLE, "NORMAL"),
+        ])
+        panel = VGroup(faint, far).arrange(DOWN, buff=0.4, aligned_edge=LEFT)
+        panel.move_to([4.5, 0.6, 0])
+        cap = layout.say(self, "Half of the surviving probability is fainter and farther than "
+                         "these lines", cap, hold=False)
+        self.play(Create(hline), FadeIn(faint), run_time=0.9)
+        self.play(Create(vline), FadeIn(far), run_time=0.9)
+        self.wait(2.2)
 
         # 3. why far: Kepler's clock on the 2021 best-fit orbit
         c = d["orbit_clock"]
         scale = 5.2 / (c["q"] + c["big_q"])
-        sun_x = -0.6
-        pts = np.array(c["points"]) * scale + np.array([sun_x, 0.2])
+        sun_at = np.array([-1.1, 0.2, 0.0])
+        pts = np.array(c["points"]) * scale + sun_at[:2]
         ell = VMobject(color=P.BLUE, stroke_width=2.2)
         ell.set_points_smoothly([[x, y, 0] for x, y in np.vstack([pts, pts[:1]])])
-        sun = orbits.sun(radius=0.12).move_to([sun_x, 0.2, 0])
-        ring = Circle(radius=c["a"] * scale, color=P.MUTED, stroke_width=1.4)
+        sun = orbits.sun(radius=0.12).move_to(sun_at)
+        ring = Circle(radius=c["a"] * scale, color=P.SUBTLE, stroke_width=1.4)
         ring.move_to(sun).set_stroke(opacity=0.8)
-        ring_lab = layout.label(f"mean distance a = {c['a']:.0f} AU", font_size=13, color=P.MUTED)
+        ring_lab = layout.label(f"mean distance, {c['a']:.0f} AU", font_size=16, color=P.SUBTLE)
         ring_lab.next_to(ring, UP, buff=0.08)
         nep = Circle(radius=h["neptune_au"] * scale, color=P.FG, stroke_width=1.4).move_to(sun)
-        nep_lab = layout.label("Neptune", font_size=12, color=P.FG)
-        nep_lab.next_to(nep, DOWN, buff=0.14)
+        nep_lab = layout.label("Neptune's orbit", font_size=16, color=P.FG)
+        nep_lab.move_to(sun_at + np.array([0.3, -1.0, 0.0]))
+        nep_lead = Line(nep.get_bottom() + DOWN * 0.04, nep_lab.get_top() + UP * 0.06
+                        + LEFT * 0.3, color=P.FG, stroke_width=1.4)
         r = np.hypot(*(np.array(c["points"]).T))
-        ticks = VGroup(*[Dot([x, y, 0], radius=0.07,
-                             color=P.TEAL if rr > c["a"] else P.MUTED)
-                         for (x, y), rr in zip(pts, r)])
-        peri = layout.label(f"perihelion {c['q']:.0f} AU\nV {c['v_peri']:.1f}", font_size=13,
-                            color=P.FG).next_to(ring, RIGHT, buff=0.15)
-        aph = layout.label(f"aphelion {c['big_q']:.0f} AU\nV {c['v_aph']:.1f}", font_size=13,
-                           color=P.FG).next_to([*pts[len(pts) // 2], 0], LEFT, buff=0.2)
-        cap4 = layout.caption(
-            f"The 2021 best-fit orbit, one dot every {c['period_yr'] / len(pts):.0f} years: "
-            "it crawls where it is far.", font_size=20)
-        self.play(Create(ell), FadeIn(sun), Create(ring), FadeIn(ring_lab), Create(nep),
-                  FadeIn(nep_lab), FadeIn(cap4), run_time=1.2)
+        beyond = r > c["a"]
+        ticks = VGroup(*[Dot([x, y, 0], radius=0.07, color=P.TEAL if b else P.SUBTLE)
+                         for (x, y), b in zip(pts, beyond)])
+        outer = VGroup(*[t for t, b in zip(ticks, beyond) if b])
+        peri = _stack([(f"perihelion {c['q']:.0f} AU", 16, P.FG, "NORMAL"),
+                       (f"V {c['v_peri']:.1f}", 16, P.FG, "NORMAL")], buff=0.06)
+        peri.next_to(ring, RIGHT, buff=0.15)
+        aph = _stack([(f"aphelion {c['big_q']:.0f} AU", 16, P.FG, "NORMAL"),
+                      (f"V {c['v_aph']:.1f}", 16, P.FG, "NORMAL")], buff=0.06)
+        aph.next_to([*pts[len(pts) // 2], 0], LEFT, buff=0.2)
+        self.play(FadeOut(VGroup(pl, dots, limits, vline, hline, panel)), FadeOut(cap),
+                  Create(ell), FadeIn(sun), Create(nep), FadeIn(nep_lab), Create(nep_lead),
+                  run_time=1.0)
+        cap = layout.say(
+            self, f"The best-fit orbit, one dot every {c['period_yr'] / len(pts):.0f} years: "
+            "it crawls where it is far", hold=False)
         self.play(FadeIn(ticks, lag_ratio=0.15), FadeIn(peri), FadeIn(aph), run_time=2.0)
-        timing.hold_to_read(self, cap4, peri, aph, settle=0.8)
+        self.wait(1.2)
+        cap = layout.say(
+            self, f"It spends {100 * c['time_beyond_a']:.0f}% of each orbit beyond its mean "
+            "distance", cap, hold=False)
+        self.play(Create(ring), FadeIn(ring_lab), run_time=0.8)
+        self.play(Indicate(outer, color=P.TEAL, scale_factor=1.3), run_time=1.0)
+        self.wait(1.0)
 
         bars = VGroup()
-        rows = [("every predicted orbit", h["beyond_a_share_prior"], P.MUTED),
-                ("the survivors", h["beyond_a_share_survivors"], P.TEAL)]
-        head = layout.label("share beyond its mean distance", font_size=14, color=P.FG)
-        for name, frac, col in rows:
-            track = Rectangle(width=2.6, height=0.24, color=P.MUTED, stroke_width=1)
-            fill = Rectangle(width=2.6 * frac, height=0.24, stroke_width=0)
+        shares = [("all predicted orbits", h["beyond_a_share_prior"], P.SUBTLE),
+                  ("the survivors", h["beyond_a_share_survivors"], P.TEAL)]
+        head = _stack([("now beyond their", 17, P.FG, "NORMAL"),
+                       ("own mean distance", 17, P.FG, "NORMAL")], buff=0.06)
+        fills = []
+        for name, frac, col in shares:
+            track = Rectangle(width=2.4, height=0.3, color=P.MUTED, stroke_width=1)
+            fill = Rectangle(width=2.4 * frac, height=0.3, stroke_width=0)
             fill.set_fill(col, opacity=0.8).align_to(track, LEFT)
-            val = layout.label(f"{100 * frac:.0f}%", font_size=14, color=col, weight="BOLD")
+            val = layout.label(f"{100 * frac:.0f}%", font_size=18, color=col, weight="BOLD")
             val.next_to(track, RIGHT, buff=0.1)
-            lab = layout.label(name, font_size=13, color=P.FG).next_to(track, UP, buff=0.06)
+            lab = layout.label(name, font_size=16, color=P.FG).next_to(track, UP, buff=0.07)
             lab.align_to(track, LEFT)
             bars.add(VGroup(lab, track, fill, val))
-        bars.arrange(DOWN, buff=0.22, aligned_edge=LEFT)
-        box = VGroup(head, bars).arrange(DOWN, buff=0.2, aligned_edge=LEFT)
-        box.move_to([4.9, -1.6, 0])
-        cap5 = layout.caption(
-            f"It spends {100 * c['time_beyond_a']:.0f}% of each orbit beyond a, "
-            "and the searches caught the near side first.", font_size=20)
-        self.play(FadeOut(cap4), FadeIn(cap5), FadeIn(box, lag_ratio=0.1), run_time=1.0)
-        timing.hold_to_read(self, cap5, box, settle=1.0)
-        self.play(FadeOut(cap5))
+            fills.append(fill)
+        bars.arrange(DOWN, buff=0.28, aligned_edge=LEFT)
+        box = VGroup(head, bars).arrange(DOWN, buff=0.25, aligned_edge=LEFT)
+        box.move_to([5.1, -0.9, 0])
+        cap = layout.say(self, "The searches caught the near ones first, so the survivors are "
+                         "farther still", cap, hold=False)
+        self.play(FadeIn(head), run_time=0.4)
+        for row, fill in zip(bars, fills):
+            self.play(FadeIn(VGroup(row[0], row[1], row[3])), GrowFromEdge(fill, LEFT),
+                      run_time=0.8)
+        self.wait(1.8)
+        self.play(FadeOut(cap), run_time=0.3)
 
         layout.show_takeaway(
-            self, f"What survives is V ≈ {vm:.0f} and ~{round(dm, -1):.0f} AU away, near aphelion.")
+            self, f"What survives is far and faint: about {round(dm, -1):.0f} AU away, "
+                  f"near V {vm:.0f}.", settle=1.0)
 
 
 class WhatRubinTakes(Scene):
@@ -367,7 +354,7 @@ class WhatRubinTakes(Scene):
     def construct(self):
         d = _finale()
         o, rb = d["orbits"], d["rubin"]
-        self.add(_header("What Rubin will settle, and what it leaves"))
+        self.add(_header("From the baseline to the space-search plan"))
 
         m, refs, dots = _survivor_map(d)
         survive = _survival(o, [s["key"] for s in d["surveys"]])[::SHOW]
@@ -376,44 +363,72 @@ class WhatRubinTakes(Scene):
         gauge = _Gauge("the prediction")
         excluded = gauge.segment(d["surveys"][-1]["cumulative"], P.RED, opacity=0.8)
         ex_lab = gauge.seg_label(excluded, "ruled out", P.FG)
-        cap = layout.caption(
-            f"Start from the survivors: {100 * d['hiding']['remaining']:.0f}% "
-            "of the prediction.", font_size=20)
-        self.play(FadeIn(m), Create(refs), FadeIn(dots), FadeIn(gauge), FadeIn(excluded),
-                  FadeIn(ex_lab), FadeIn(cap), run_time=1.4)
-        timing.hold_to_read(self, cap, settle=0.6)
+        self.play(FadeIn(m), Create(refs), FadeIn(dots), run_time=1.0)
+        self.play(FadeIn(gauge), GrowFromEdge(excluded, LEFT), FadeIn(ex_lab), run_time=0.9)
+        cap = layout.say(
+            self, f"Before the later PS1 stack, {100 * d['hiding']['remaining']:.0f}% "
+            "survives the baseline searches", hold=False)
+        self.wait(2.6)
 
         foot = m.dec_band(rb["dec_min"], rb["dec_max"], color=P.PURPLE, opacity=0.12,
                           stroke_width=1.6)
-        edge = layout.label(f"Rubin's northern limit, {rb['dec_max']:+.0f}°", font_size=13,
-                            color=P.PURPLE)
+        edge = layout.label(f"Rubin's northern limit, {rb['dec_max']:+.0f}°", font_size=16,
+                            color=P.PURPLE, weight="BOLD")
         edge.add_background_rectangle(color=P.BG, opacity=0.85, buff=0.04)
         edge.next_to(m.p(235, rb["dec_max"]), UP, buff=0.06)
-        cap2 = layout.caption(
-            f"Rubin/LSST: ten years south of {rb['dec_max']:+.0f}°, to r {rb['depth_r']:.1f}, "
-            f"skipping the Milky Way (|b| < {rb['gal_b_min']:.0f}°).", font_size=20)
-        self.play(FadeIn(foot), FadeIn(edge), FadeOut(cap), FadeIn(cap2), run_time=0.9)
-        timing.hold_to_read(self, cap2, settle=0.6)
+        cap = layout.say(
+            self, f"Rubin: ten years south of {rb['dec_max']:+.0f}°, to r {rb['depth_r']:.1f}, "
+            f"skipping the Milky Way (|b| < {rb['gal_b_min']:.0f}°)", cap, hold=False)
+        self.play(GrowFromEdge(foot, DOWN), run_time=1.2)
+        self.play(FadeIn(edge), run_time=0.4)
+        self.wait(2.4)
 
         after = survive * (1.0 - np.asarray(o["p_rubin"])[::SHOW])
         seg = gauge.segment(rb["of_prediction"], P.PURPLE, opacity=0.8)
         seg_lab = gauge.seg_label(seg, "Rubin", P.FG)
         left = gauge.value(f"{100 * rb['left_after']:.0f}% left", P.TEAL)
-        cap3 = layout.caption(
-            f"It should find the planet on {100 * rb['of_survivors']:.0f}% of the surviving "
-            "orbits.", font_size=20)
-        self.play(FadeOut(cap2), FadeIn(cap3), run_time=0.4)
+        cap = layout.say(
+            self, f"It should find the planet on {100 * rb['of_survivors']:.0f}% of the "
+            "surviving orbits", cap, hold=False)
         self.play(_carve(dots, survive, after, flash=P.PURPLE), GrowFromEdge(seg, LEFT),
-                  FadeIn(seg_lab), FadeIn(left), run_time=2.8)
-        timing.hold_to_read(self, cap3, settle=0.8)
+                  run_time=3.0)
+        self.play(FadeIn(seg_lab), FadeIn(left), run_time=0.5)
+        self.wait(1.8)
 
-        cap4 = layout.caption(
-            f"Of what it misses, {100 * rb['left_north_share']:.0f}% is north of "
-            f"{rb['dec_max']:+.0f}° and {100 * rb['left_plane_share']:.0f}% is in the "
-            "Milky Way's plane.", font_size=20)
-        self.play(FadeOut(foot), FadeOut(cap3), FadeIn(cap4), run_time=0.8)
-        timing.hold_to_read(self, cap4, settle=1.2)
-        self.play(FadeOut(cap4))
+        north = m.dec_band(rb["dec_max"], 90, color=P.TEAL, opacity=0.14, stroke_width=1.6)
+        cap = layout.say(
+            self, f"Main survey only: {100 * rb['left_after']:.0f}% of the original population "
+            "remains. No northern spur.", cap, hold=False)
+        self.play(FadeOut(foot), FadeIn(north), refs[1].animate.set_stroke(opacity=1.0),
+                  run_time=1.0)
+        self.play(Indicate(left, color=P.TEAL, scale_factor=1.15), run_time=0.9)
+        self.wait(2.4)
+        self.play(FadeOut(cap), run_time=0.3)
 
+        # The next scenes use the oriented, crowding-weighted prior and concede
+        # Rubin's northern spur too. Do not relabel the baseline dots with it.
+        part = dataio.space_strategy()["policies"][2]["partition"]
+        whole = part["whole_percent"]
+        bar, labels = VGroup(), VGroup()
+        cursor, width = -5.8, 11.6
+        for key, pct, name, colour in zip(
+                ("ground", "rubin", "space_only"), whole,
+                ("ground", "Rubin", "space only"), (P.RED, P.PURPLE, P.TEAL)):
+            segment = Rectangle(width=width * part[key], height=0.65, stroke_width=1, color=P.BG)
+            segment.set_fill(colour, opacity=0.8).move_to([cursor + width * part[key] / 2, 0.6, 0])
+            bar.add(segment)
+            labels.add(layout.label(f"{pct}%", font_size=20, weight="BOLD").move_to(segment))
+            labels.add(layout.label(name, font_size=16, color=colour).next_to(segment, DOWN, buff=0.18))
+            cursor += width * part[key]
+        note = VGroup(
+            layout.label("The space plan weighs each orbit by how it could be oriented,",
+                         font_size=18, color=P.SUBTLE),
+            layout.label("allows for crowded star fields, and counts Rubin's northern spur",
+                         font_size=18, color=P.SUBTLE),
+        ).arrange(DOWN, buff=0.16).move_to([0, 1.8, 0])
+        self.play(FadeOut(VGroup(m, refs, dots, gauge, excluded, ex_lab, edge, seg, seg_lab,
+                                 left, north)), FadeIn(note), run_time=0.7)
+        self.play(GrowFromEdge(bar, LEFT), FadeIn(labels), run_time=1.4)
         layout.show_takeaway(
-            self, "Rubin can settle half of what is left; the rest hides north and in the plane.")
+            self, f"The space plan uses {whole[0]}% ground, {whole[1]}% Rubin, "
+                  f"and {whole[2]}% space only.", settle=1.0)

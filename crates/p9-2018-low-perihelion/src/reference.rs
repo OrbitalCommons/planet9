@@ -77,7 +77,7 @@ mod tests {
     fn low_q9_minimum_is_below_canonical() {
         // The whole point of the paper: the explored perihelion floor sits far
         // below the canonical detached orbit.
-        assert!(LOW_Q9_MIN_AU < BB_Q9_AU);
+        const _: () = assert!(LOW_Q9_MIN_AU < BB_Q9_AU);
         assert_relative_eq!(LOW_Q9_MIN_AU, 70.0, epsilon = 1e-9);
     }
 

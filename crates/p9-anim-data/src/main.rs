@@ -2,8 +2,10 @@
 //! manim film, so the visualisations are derived from data rather than
 //! hand-tuned constants. Writes `animations/data/anim.json`.
 
+mod comparison;
 mod papers;
 mod preface;
+mod synthesis;
 
 use std::collections::BTreeMap;
 
@@ -302,6 +304,8 @@ fn main() {
     out.insert("sky", sky());
     out.insert("papers", serde_json::to_value(papers::all()).unwrap());
     out.insert("preface", serde_json::to_value(preface::all()).unwrap());
+
+    out.insert("synthesis", synthesis::export(&out["papers"]));
 
     let json = serde_json::to_string_pretty(&out).unwrap();
     std::fs::create_dir_all("animations/data").unwrap();

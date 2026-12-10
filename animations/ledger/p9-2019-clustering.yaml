@@ -7,9 +7,7 @@ kind: evidence
 headline: Fourteen orbits, both alignments at once
 claim: With the survey bias modelled in perihelion direction and in orbital pole together,
   the fourteen known distant orbits are still too aligned to be chance.
-adds: The sample grows from 10 to 14 and the test covers perihelion direction and orbital
-  plane jointly. The chance of clustering this strong in both is 0.2%. OSSOS alone, with four
-  such objects, could not have detected it.
+adds: 'The paper expands the sample from ten to fourteen objects and quotes a 0.2% joint clustering chance after accounting for survey bias. Our Monte Carlo estimate is 0.24%.'
 track: clustering
 clustering:
   sigma: '@sigma'
@@ -23,3 +21,5 @@ result:
   key: p_combined
   fmt: pct2
   published: 0.002
+  # Paper rounding (0.0005) plus two Monte Carlo SE (~0.00018), rounded up.
+  tolerance_absolute: 0.0007

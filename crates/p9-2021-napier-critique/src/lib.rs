@@ -27,6 +27,7 @@
 //!   1. naive Rayleigh p < 0.05 (clustered under the wrong null);
 //!   2. debiased consistency p ∈ [0.17, 0.94] (consistent with isotropy);
 //!   3. the debiased p ≫ the naive p (debiasing flips the conclusion).
+//!
 //! The published 17%–94% band is kept as the labelled reference constant
 //! `critique::NAPIER_2021_CONSISTENCY_BAND`.
 //!

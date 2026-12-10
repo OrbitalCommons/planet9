@@ -29,12 +29,12 @@ class Plot(VGroup):
         for v in x_ticks:
             at = self.p(v, y_range[0])
             marks.add(Line(at, at + DOWN * 0.08, color=T.MUTED, stroke_width=1.5))
-            marks.add(layout.label(self._text(x_fmt, v), font_size=15, color=T.MUTED)
+            marks.add(layout.label(self._text(x_fmt, v), font_size=17, color=T.SUBTLE)
                       .next_to(at, DOWN, buff=0.14))
         widest = 0.0
         for v in y_ticks:
             at = self.p(x_range[0], v)
-            lab = layout.label(self._text(y_fmt, v), font_size=15, color=T.MUTED)
+            lab = layout.label(self._text(y_fmt, v), font_size=17, color=T.SUBTLE)
             lab.next_to(at, LEFT, buff=0.14)
             widest = max(widest, lab.width)
             marks.add(Line(at, at + LEFT * 0.08, color=T.MUTED, stroke_width=1.5), lab)

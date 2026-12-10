@@ -8,7 +8,8 @@ from manim import config, Text
 # ---- palette ----
 BG = "#1a1b26"      # background
 FG = "#c0caf5"      # primary text / axes
-MUTED = "#565f89"   # gridlines / secondary
+MUTED = "#565f89"   # gridlines / furniture nobody has to read
+SUBTLE = "#9aa5ce"  # secondary text that must still be readable (ticks, units)
 BLUE = "#7aa2f7"    # Planet Nine itself
 GREEN = "#9ece6a"   # observed / real data (ETNOs, detections)
 RED = "#f7768e"     # exclusions / nulls / ruled-out

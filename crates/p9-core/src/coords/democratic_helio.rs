@@ -15,9 +15,10 @@ use crate::types::{MassiveBody, StateVector};
 
 /// Convert from heliocentric positions + velocities to democratic heliocentric.
 /// In DH coords:
-///   - Positions remain heliocentric
-///   - Momenta (velocities) become barycentric:
-///     v_DH_i = v_helio_i - v_bary
+/// - Positions remain heliocentric
+/// - Momenta (velocities) become barycentric:
+///   v_DH_i = v_helio_i - v_bary
+///
 /// where v_bary = sum(m_i * v_i) / M_total (including the Sun at rest in heliocentric frame).
 ///
 /// Returns the barycentric velocity of the system.

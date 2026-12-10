@@ -281,7 +281,7 @@ mod tests {
         // Particle currently outside the changeover sphere but crossing it
         // during the step: the start-only check would miss this.
         let jup = jupiter();
-        let r_crit = changeover_radii(&[jup.clone()], 3.0);
+        let r_crit = changeover_radii(std::slice::from_ref(&jup), 3.0);
         assert!(r_crit[0] > 1.0 && r_crit[0] < 1.2, "r_crit = {}", r_crit[0]);
 
         let dt = 300.0;
@@ -292,7 +292,13 @@ mod tests {
             jup.state.vel + Vector3::new(0.0, 0.02, 0.0),
         );
 
-        let flagged = find_close_encounters(&[particle], &[true], &[jup.clone()], &r_crit, dt);
+        let flagged = find_close_encounters(
+            &[particle],
+            &[true],
+            std::slice::from_ref(&jup),
+            &r_crit,
+            dt,
+        );
         assert!(flagged[0], "mid-step crossing must be flagged");
 
         // Start-distance check alone would say "no encounter":

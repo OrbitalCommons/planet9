@@ -42,6 +42,10 @@ const NEPTUNE_AU: f64 = 30.07;
 const NEPTUNE_T_OBS_K: f64 = 59.0;
 /// The Moon's mean apparent diameter (arcsec), the everyday angular anchor.
 const MOON_DIAMETER_ARCSEC: f64 = 1865.0;
+/// Reference distances (AU) the preface quotes Planet Nine's brightness at:
+/// a typical present distance, and half of it for the doubling comparison.
+const R_REF_AU: f64 = 600.0;
+const R_NEAR_AU: f64 = R_REF_AU / 2.0;
 
 fn log_grid(lo: f64, hi: f64, n: usize) -> Vec<f64> {
     let (a, b) = (lo.log10(), hi.log10());
@@ -106,8 +110,10 @@ fn reflected() -> Value {
             "r_au": PLUTO_NOW_AU,
             "v": apparent_magnitude(pluto_h, PLUTO_NOW_AU, opposition_delta(PLUTO_NOW_AU)),
         },
-        "v_300": v_at(300.0),
-        "v_600": v_at(600.0),
+        "r_near_au": R_NEAR_AU,
+        "r_ref_au": R_REF_AU,
+        "v_300": v_at(R_NEAR_AU),
+        "v_600": v_at(R_REF_AU),
         "surveys": surveys,
     })
 }

@@ -184,6 +184,7 @@ pub fn flux_vs_distance_plot(
     svg
 }
 
+#[allow(clippy::too_many_arguments)]
 fn draw_curve(
     svg: &mut String,
     distances: &[f64],

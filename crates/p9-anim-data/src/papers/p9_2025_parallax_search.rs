@@ -18,6 +18,9 @@ use serde_json::{Value, json};
 const N_POP: usize = 3000;
 /// Nights between the two visits of the 2023 campaign (24 and 25 September).
 const NIGHTS_APART: f64 = 1.0;
+/// Distances used for the named nightly-shift examples (AU).
+const SHIFT_500_DISTANCE_AU: f64 = 500.0;
+const SHIFT_700_DISTANCE_AU: f64 = 700.0;
 /// Whole sky in square degrees.
 const SKY_DEG2: f64 = 41_252.96;
 
@@ -93,8 +96,10 @@ pub fn export() -> Value {
         "orbital_arcsec": orbital,
         "net_arcsec": net,
         "ratio": ratio,
-        "shift_500": apparent_sky_rate_at_opposition(500.0) * NIGHTS_APART,
-        "shift_700": apparent_sky_rate_at_opposition(700.0) * NIGHTS_APART,
+        "shift_500_distance_au": SHIFT_500_DISTANCE_AU,
+        "shift_700_distance_au": SHIFT_700_DISTANCE_AU,
+        "shift_500": apparent_sky_rate_at_opposition(SHIFT_500_DISTANCE_AU) * NIGHTS_APART,
+        "shift_700": apparent_sky_rate_at_opposition(SHIFT_700_DISTANCE_AU) * NIGHTS_APART,
         "ratio_500": epoch_parallax_arcsec(500.0, NIGHTS_APART)
             / orbital_drift_arcsec(500.0, NIGHTS_APART),
         "distance_for_shift": [

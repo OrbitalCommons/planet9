@@ -139,8 +139,17 @@ pub struct SkyPosterior {
     pub cloud: Vec<PosSample>,
 }
 
-/// Build the ensemble posterior. `per_study` MC draws are taken from each
-/// solution; `cloud_keep` thins the returned cloud. `weight` is a per-draw
+/// Monte Carlo sampling plan for [`ensemble_scored`]: `per_study` draws are
+/// taken from each solution (study `i` seeded with `seed + i`), and the
+/// returned cloud is thinned to ~`cloud_keep` draws.
+#[derive(Clone, Copy, Debug)]
+pub struct SamplingPlan {
+    pub per_study: usize,
+    pub seed: u64,
+    pub cloud_keep: usize,
+}
+
+/// Build the ensemble posterior, sampled according to `plan`. `weight` is a per-draw
 /// prior weight (pass `|_| 1.0` for the uniform-phase posterior, or a
 /// ν-prior weight to condition on the Cassini-ranging phase constraint —
 /// the cloud itself stays unweighted for plotting). The three scorers are
@@ -149,14 +158,17 @@ pub struct SkyPosterior {
 pub fn ensemble_scored(
     studies: &[OrbitSolution],
     grid: &SkyGrid,
-    per_study: usize,
-    seed: u64,
-    cloud_keep: usize,
+    plan: SamplingPlan,
     weight: impl Fn(&PosSample) -> f64,
     survival: impl Fn(&PosSample) -> f64,
     scope_reach: impl Fn(&PosSample) -> bool,
     lsst_reach: impl Fn(&PosSample) -> bool,
 ) -> SkyPosterior {
+    let SamplingPlan {
+        per_study,
+        seed,
+        cloud_keep,
+    } = plan;
     let n = grid.len();
     let mut count = vec![0.0_f64; n];
     let mut sum_dist = vec![0.0_f64; n];
@@ -182,7 +194,7 @@ pub fn ensemble_scored(
             // clamped onto the edge rows; the cloud keeps them so the
             // (distance, V) panel remains unbiased.
             let Some(idx) = grid.index(s.ra_deg, s.dec_deg) else {
-                if drawn % cloud_stride == 0 {
+                if drawn.is_multiple_of(cloud_stride) {
                     cloud.push(s);
                 }
                 drawn += 1;
@@ -202,7 +214,7 @@ pub fn ensemble_scored(
             if lsst_reach(&s) {
                 sum_lsst[idx] += w;
             }
-            if drawn % cloud_stride == 0 {
+            if drawn.is_multiple_of(cloud_stride) {
                 cloud.push(s);
             }
             drawn += 1;
@@ -254,9 +266,11 @@ pub fn ensemble(
     ensemble_scored(
         studies,
         grid,
-        per_study,
-        seed,
-        cloud_keep,
+        SamplingPlan {
+            per_study,
+            seed,
+            cloud_keep,
+        },
         |_| 1.0,
         |_| 1.0,
         |_| false,
@@ -322,9 +336,11 @@ mod tests {
         let nu = ensemble_scored(
             &studies,
             &grid,
-            4000,
-            7,
-            2000,
+            SamplingPlan {
+                per_study: 4000,
+                seed: 7,
+                cloud_keep: 2000,
+            },
             |s| p9_survey::ephemeris::nu_weight(s.nu_deg),
             |_| 1.0,
             |_| false,

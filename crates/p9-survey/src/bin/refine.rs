@@ -62,8 +62,8 @@ fn main() {
         if arc_dec_hi <= RUBIN_DEC_MAX_DEG { "entirely south of" } else { "straddling" },
     );
     println!(
-        "  {:26} {:>9} {:>9}   {:>8} {:>8}   {}",
-        "solution (V)", "resid R+S", "resid+eph", "4d R+S", "4d+eph", "ephemeris-cut field"
+        "  {:26} {:>9} {:>9}   {:>8} {:>8}   ephemeris-cut field",
+        "solution (V)", "resid R+S", "resid+eph", "4d R+S", "4d+eph"
     );
     println!("  {}", "-".repeat(96));
 

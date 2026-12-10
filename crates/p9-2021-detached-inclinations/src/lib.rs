@@ -129,15 +129,11 @@ mod tests {
         let forced_rad = |p: &DetachedParticle| {
             (forcing::forced_inclination_typed(p.a, p.e, p.i_free, &p9) / radians(1.0)).value
         };
-        let inner: Vec<f64> = pop
-            .iter()
-            .filter(|p| p.a < a_mid)
-            .map(|p| forced_rad(p))
-            .collect();
+        let inner: Vec<f64> = pop.iter().filter(|p| p.a < a_mid).map(forced_rad).collect();
         let outer: Vec<f64> = pop
             .iter()
             .filter(|p| p.a >= a_mid)
-            .map(|p| forced_rad(p))
+            .map(forced_rad)
             .collect();
 
         let mean_inner = mean(&inner) * RAD2DEG;

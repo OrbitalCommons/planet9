@@ -21,6 +21,7 @@ from manim import (
     Dot,
     FadeIn,
     FadeOut,
+    LaggedStart,
     Line,
     Polygon,
     Scene,
@@ -32,7 +33,7 @@ from manim import (
 )
 
 import p9_manim as P
-from p9_manim import dataio, layout, orbits, paper, timing, widgets
+from p9_manim import dataio, layout, orbits, paper, widgets
 
 CRATE = "p9-2016-inclined-tnos"
 
@@ -59,13 +60,13 @@ def log_axes(x_lo, x_hi, y_hi, x_length, y_length):
                       x_length=x_length, y_length=y_length, shift_down=0)
     ticks = VGroup()
     for a in (30, 100, 300):
-        ticks.add(layout.label(f"{a}", font_size=13, color=P.MUTED)
-                  .next_to(ax.c2p(np.log10(a), 0), DOWN, buff=0.1))
+        ticks.add(layout.label(f"{a}", font_size=16, color=P.FG)
+                  .next_to(ax.c2p(np.log10(a), 0), DOWN, buff=0.12))
         ticks.add(Line(ax.c2p(np.log10(a), 0), ax.c2p(np.log10(a), 0) + UP * 0.08,
                        color=P.MUTED, stroke_width=1.5))
     for i in range(30, int(y_hi) + 1, 30):
-        ticks.add(layout.label(f"{i}°", font_size=13, color=P.MUTED)
-                  .next_to(ax.c2p(np.log10(x_lo), i), LEFT, buff=0.1))
+        ticks.add(layout.label(f"{i}°", font_size=16, color=P.FG)
+                  .next_to(ax.c2p(np.log10(x_lo), i), LEFT, buff=0.12))
     return ax, ticks
 
 
@@ -81,23 +82,26 @@ class InclinedTnos2016(Scene):
         # 1. one test orbit, tipped by the planet
         ax, labels = widgets.labeled_axes(
             [0, t_end, 10], [0, 120, 30], x_label="time (Myr)",
-            y_label="inclination (deg)", y_rotate=True, numbers=True,
-            x_length=6.4, y_length=4.2, shift_down=-0.25)
+            numbers=True, x_length=6.4, y_length=4.2, shift_down=-0.25, font_size=20)
+        labels.add(layout.label("inclination (deg)", font_size=17, color=P.FG)
+                   .rotate(np.pi / 2).next_to(ax, LEFT, buff=0.15))
         VGroup(ax, labels).shift(LEFT * 2.9)
         perp = DashedLine(ax.c2p(0, 90), ax.c2p(t_end, 90), color=P.MUTED, stroke_width=1.6)
-        perp_lab = layout.label("90°: perpendicular to the planets", font_size=14,
-                                color=P.MUTED).next_to(ax.c2p(0, 90), UP + RIGHT, buff=0.08)
+        perp_lab = layout.label("90°: perpendicular to the planets", font_size=16,
+                                color=P.FG).next_to(ax.c2p(0, 90), UP + RIGHT, buff=0.1)
 
         plane = Line(DIAL_AT + LEFT * (DIAL_W / 2 + 0.4), DIAL_AT + RIGHT * (DIAL_W / 2 + 0.4),
-                     color=P.MUTED, stroke_width=2.2)
-        plane_arrow = Arrow(DIAL_AT, DIAL_AT + UP * 1.35, buff=0, color=P.MUTED,
-                            stroke_width=3, max_tip_length_to_length_ratio=0.2)
+                     color=P.FG, stroke_width=2.2).set_opacity(0.7)
+        plane_arrow = Arrow(DIAL_AT, DIAL_AT + UP * 1.35, buff=0, color=P.FG,
+                            stroke_width=3, max_tip_length_to_length_ratio=0.2).set_opacity(0.7)
         plane_lab = VGroup(
-            layout.label("edge-on view", font_size=15, color=P.FG, weight="BOLD"),
-            layout.label("grey: planets' plane and spin axis", font_size=14, color=P.MUTED),
-            layout.label("orange: the test orbit and its spin axis", font_size=14,
+            layout.label("seen edge-on", font_size=17, color=P.FG, weight="BOLD"),
+            layout.label("white: the planets' plane and its axis", font_size=16, color=P.FG),
+            layout.label("orange: the test orbit and its axis", font_size=16,
                          color=P.ORANGE),
-        ).arrange(DOWN, buff=0.08, aligned_edge=LEFT)
+            layout.label(f"starts at {track['a0_au']:.0f} AU; Planet Nine at "
+                         f"{d['planet']['a_au']:.0f} AU", font_size=16, color=P.FG),
+        ).arrange(DOWN, buff=0.09, aligned_edge=LEFT)
         plane_lab.next_to(DIAL_AT + DOWN * 1.75, DOWN, buff=0)
         sun = orbits.sun(radius=0.07).move_to(DIAL_AT)
 
@@ -123,24 +127,22 @@ class InclinedTnos2016(Scene):
         readout = always_redraw(lambda: layout.label(
             f"t = {clock.get_value():4.1f} Myr    i = {i_now():5.1f}°", font_size=18,
             color=P.ORANGE).move_to(DIAL_AT + np.array([0, 2.05, 0])))
-        cap = layout.caption(
-            f"One test object starting at a = {track['a0_au']:.0f} AU, "
-            f"Planet Nine at {d['planet']['a_au']:.0f} AU", font_size=22)
         self.play(Create(ax), FadeIn(labels), Create(perp), FadeIn(perp_lab),
-                  FadeIn(plane), FadeIn(plane_arrow), FadeIn(plane_lab), FadeIn(sun),
-                  FadeIn(cap))
+                  FadeIn(plane), FadeIn(plane_arrow), FadeIn(plane_lab), FadeIn(sun))
         self.add(curve, head, dial, readout)
-        timing.hold_to_read(self, cap, settle=0.3)
-        cap2 = layout.caption(
-            "Planet Nine's slow pull tips the orbit; once its spin axis dips below the plane "
-            "(i > 90°) it runs backwards", font_size=20)
-        self.play(FadeOut(cap), FadeIn(cap2))
-        self.play(clock.animate.set_value(t_end), run_time=8.0, rate_func=rate_functions.linear)
-        timing.hold_to_read(self, cap2, settle=0.8)
+        cap = layout.say(self, "One test orbit, slowly tipped over by Planet Nine's pull.",
+                         hold=False)
+        # run to the moment the orbit stands perpendicular, then on past it
+        t_flip = float(ts[np.nonzero(incl >= 90.0)[0][0]])
+        self.play(clock.animate.set_value(t_flip), run_time=7.0 * t_flip / t_end,
+                  rate_func=rate_functions.linear)
+        cap = layout.say(self, "Past 90° it circles the Sun backwards.", cap, hold=False)
+        self.play(clock.animate.set_value(t_end), run_time=2.6, rate_func=rate_functions.linear)
+        self.wait(1.0)
         for m in (curve, head, dial, readout):
             m.clear_updaters()
         self.play(FadeOut(VGroup(ax, labels, perp, perp_lab, plane, plane_arrow, plane_lab,
-                                 sun, curve, head, dial, readout, cap2)))
+                                 sun, curve, head, dial, readout)), run_time=0.5)
 
         # 2. the whole run: inclinations before and after
         h = d["histogram"]
@@ -148,76 +150,88 @@ class InclinedTnos2016(Scene):
         width = centres[1] - centres[0]
         edges = np.append(centres - width / 2, centres[-1] + width / 2)
         top = max(max(h["start"]), max(h["end"])) + 2
+        start_max = edges[np.nonzero(h["start"])[0][-1] + 1]
         ax2, labels2 = widgets.labeled_axes(
             [0, 120, 30], [0, top, 5], x_label="inclination (deg)",
-            y_label="test objects", y_rotate=True, numbers=True,
-            x_length=9.0, y_length=3.9, shift_down=-0.25)
-        start = widgets.histogram(ax2, edges[:13], h["start"][:12], color=P.MUTED, opacity=0.5)
+            numbers=True, x_length=9.0, y_length=3.9, shift_down=-0.25, font_size=20)
+        labels2.add(layout.label("test orbits", font_size=17, color=P.FG)
+                    .rotate(np.pi / 2).next_to(ax2, LEFT, buff=0.15))
+        start = widgets.histogram(ax2, edges[:13], h["start"][:12], color=P.FG, opacity=0.3)
         end = widgets.histogram(ax2, edges[:13], h["end"][:12], color=P.ORANGE, opacity=0.65)
-        mark = widgets.marker_line(ax2, high, (0, top), f"{high:.0f}°", color=P.FG, side=UP)
+        mark = widgets.marker_line(ax2, high, (0, top), f"{high:.0f}°", color=P.FG,
+                                   font_size=16, side=UP)
         key = VGroup(
-            layout.label(f"start: all within {edges[np.nonzero(h['start'])[0][-1] + 1]:.0f}°",
-                         font_size=16, color=P.MUTED),
-            layout.label(f"after {t_end:.0f} Myr", font_size=16, color=P.ORANGE),
+            layout.label("at the start", font_size=17, color=P.FG),
+            layout.label(f"after {t_end:.0f} Myr", font_size=17, color=P.ORANGE),
         ).arrange(DOWN, buff=0.12, aligned_edge=LEFT)
-        key.move_to(ax2.c2p(92, 0.78 * top))
-        cap3 = layout.caption(
-            f"{d['n_particles']} scattered-disk objects, integrated {t_end:.0f} Myr", font_size=22)
-        self.play(Create(ax2), FadeIn(labels2), FadeIn(cap3))
-        self.play(FadeIn(start, lag_ratio=0.1), FadeIn(key[0]), run_time=1.0)
-        self.play(FadeIn(end, lag_ratio=0.1), FadeIn(key[1]), start.animate.set_opacity(0.25),
-                  run_time=1.4)
-        self.play(Create(mark))
+        key.move_to(ax2.c2p(92, 0.82 * top))
+        self.play(Create(ax2), FadeIn(labels2), run_time=0.8)
+        cap = layout.say(
+            self, f"{d['n_particles']} test orbits, all starting within {start_max:.0f}° "
+            "of the planets' plane.", cap, hold=False)
+        self.play(FadeIn(start, shift=UP * 0.3, lag_ratio=0.4), FadeIn(key[0]), run_time=2.2)
+        self.wait(1.2)
+        cap = layout.say(
+            self, f"After {t_end:.0f} Myr, {d['n_high']} are tipped past {high:.0f}° "
+            f"and {d['n_retrograde']} runs backwards.", cap, hold=False)
+        self.play(FadeIn(end, lag_ratio=0.15), FadeIn(key[1]), start.animate.set_opacity(0.12),
+                  run_time=1.8)
         tally = paper.result_readout(
             f"tipped past {high:.0f}°", f"{d['n_high']} of {d['n_particles']}",
-            color=P.ORANGE).scale(0.62)
-        tally.move_to(ax2.c2p(92, 0.4 * top))
-        cap4 = layout.caption(
-            f"{d['n_high']} climb past {high:.0f}°, {d['n_retrograde']} beyond 90° "
-            f"(up to {d['max_i_deg']:.0f}°)", font_size=22)
-        self.play(FadeIn(tally), FadeOut(cap3), FadeIn(cap4))
-        timing.hold_to_read(self, cap4, tally, settle=1.0)
-        self.play(FadeOut(VGroup(ax2, labels2, start, end, mark, key, tally, cap4)))
+            color=P.ORANGE).scale(0.8)
+        tally[1][0].set_color(P.FG)
+        tally.move_to(ax2.c2p(92, 0.45 * top))
+        self.play(Create(mark), FadeIn(tally), run_time=0.9)
+        self.wait(1.6)
+        self.play(FadeOut(VGroup(ax2, labels2, start, end, mark, key, tally)), run_time=0.5)
 
         # 3. where they sit against the real steep objects
         ax3, ticks3 = log_axes(20, 700, 150, x_length=9.0, y_length=4.0)
-        VGroup(ax3, ticks3).shift(np.array([-0.4, 0.35, 0]) - ax3.get_center())
+        VGroup(ax3, ticks3).shift(np.array([-0.2, 0.35, 0]) - ax3.get_center())
         xl = layout.label("semi-major axis (AU, log scale)", font_size=17, color=P.FG)
-        xl.next_to(ax3, DOWN, buff=0.4)
-        yl = layout.label("inclination", font_size=15, color=P.FG).rotate(np.pi / 2)
-        yl.next_to(ax3, LEFT, buff=0.55)
-        a_lo, a_hi = ax3.c2p(np.log10(20), high), ax3.c2p(np.log10(100), 150)
-        zone = Polygon(a_lo, [a_hi[0], a_lo[1], 0], a_hi, [a_lo[0], a_hi[1], 0],
-                       stroke_width=1.2, color=P.GREEN).set_fill(P.GREEN, opacity=0.07)
-        zone_lab = layout.label("steep objects inside 100 AU", font_size=14, color=P.GREEN)
-        zone_lab.next_to(zone, DOWN, buff=0.08)
+        xl.next_to(ax3, DOWN, buff=0.45)
+        yl = layout.label("inclination", font_size=17, color=P.FG).rotate(np.pi / 2)
+        yl.next_to(ax3, LEFT, buff=0.7)
 
         start_dots = VGroup(*[
-            Dot(ax3.c2p(np.log10(c["a0_au"]), c["i0_deg"]), radius=0.045, color=P.MUTED)
-            for c in d["cloud"]])
-        peak_dots = VGroup(*[
-            Dot(ax3.c2p(np.log10(c["a_peak_au"]), c["i_peak_deg"]), radius=0.055,
-                color=P.ORANGE if c["i_peak_deg"] > high else P.MUTED)
-            for c in d["cloud"]])
-        known = VGroup()
-        for o in d["known"]:
-            p = ax3.c2p(np.log10(o["a_au"]), o["i_deg"])
-            known.add(VGroup(Dot(p, radius=0.07, color=P.GREEN),
-                             layout.label(o["name"], font_size=14, color=P.GREEN)
-                             .next_to(p, RIGHT, buff=0.08)))
-        cap5 = layout.caption("Each test object: where it started, then its steepest state",
-                              font_size=22)
+            Dot(ax3.c2p(np.log10(c["a0_au"]), c["i0_deg"]), radius=0.05, color=P.FG)
+            .set_opacity(0.55) for c in d["cloud"]])
         self.play(Create(ax3), FadeIn(ticks3), FadeIn(xl), FadeIn(yl), FadeIn(start_dots),
-                  FadeIn(cap5))
-        self.play(*[d0.animate.move_to(d1.get_center()).set_color(d1.get_color())
-                    for d0, d1 in zip(start_dots, peak_dots)], run_time=2.0)
-        timing.hold_to_read(self, cap5, settle=0.4)
-        cap6 = layout.caption(
-            "Real steep objects (green) sit inside 100 AU; ours still need Neptune to pull them in",
-            font_size=22)
-        self.play(FadeIn(zone), FadeIn(zone_lab), FadeIn(known), FadeOut(cap5), FadeIn(cap6))
-        timing.hold_to_read(self, cap6, settle=1.0)
-        self.play(FadeOut(cap6))
+                  FadeOut(cap), run_time=0.9)
+        cap = layout.say(self, "Each test orbit climbs from its start to its steepest tilt.",
+                         hold=False)
+        climb = []
+        for dot, c in zip(start_dots, d["cloud"]):
+            tipped = c["i_peak_deg"] > high
+            climb.append(dot.animate.move_to(
+                ax3.c2p(np.log10(c["a_peak_au"]), c["i_peak_deg"]))
+                .set_color(P.ORANGE if tipped else P.FG).set_opacity(1.0 if tipped else 0.55))
+        self.play(*climb, run_time=2.8)
+        self.wait(0.8)
+
+        # the real steep objects, boxed; a label goes left where a neighbour sits to its right
+        spots = [ax3.c2p(np.log10(o["a_au"]), o["i_deg"]) for o in d["known"]]
+        known = VGroup()
+        for o, p in zip(d["known"], spots):
+            crowded = any(0 < q[0] - p[0] < 1.4 and abs(q[1] - p[1]) < 0.32 for q in spots)
+            known.add(VGroup(Dot(p, radius=0.07, color=P.GREEN),
+                             layout.label(o["name"], font_size=16, color=P.GREEN)
+                             .next_to(p, LEFT if crowded else RIGHT, buff=0.1)))
+        z_lo = ax3.c2p(np.log10(20), min(o["i_deg"] for o in d["known"]) - 12)
+        z_hi = [known.get_right()[0] + 0.15, ax3.c2p(0, 150)[1], 0]
+        zone = Polygon(z_lo, [z_hi[0], z_lo[1], 0], z_hi, [z_lo[0], z_hi[1], 0],
+                       stroke_width=1.2, color=P.GREEN).set_fill(P.GREEN, opacity=0.07)
+        zone_lab = layout.label("real steep objects", font_size=16, color=P.GREEN)
+        zone_lab.next_to(zone, DOWN, buff=0.1)
+        cap = layout.say(
+            self, "The real steep objects orbit much closer in. "
+            + ("None of ours got there." if d["n_delivered"] == 0
+               else f"{d['n_delivered']} of ours got there."), cap, hold=False)
+        self.play(FadeIn(zone), FadeIn(zone_lab),
+                  LaggedStart(*[FadeIn(k, scale=1.4) for k in known], lag_ratio=0.5),
+                  run_time=2.8)
+        self.wait(1.2)
+        self.play(FadeOut(cap), run_time=0.3)
 
         layout.show_takeaway(
-            self, "Planet Nine tips distant orbits steep and even retrograde.")
+            self, "Planet Nine tips distant orbits steep and even retrograde.", settle=1.0)

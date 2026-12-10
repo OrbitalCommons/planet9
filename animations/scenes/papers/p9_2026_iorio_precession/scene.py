@@ -9,7 +9,7 @@ carries the perihelion precession alone.
 Everything drawn comes from anim.json -> papers -> p9-2026-iorio-precession:
 the bound in the mass-distance plane, each candidate's reach from perihelion to
 aphelion, and Saturn's induced precession against Planet Nine's true anomaly;
-the paper's bound and verdicts appear as labelled comparisons.
+the paper's bound and allowed ranges appear as labelled comparisons.
 """
 import numpy as np
 from manim import (
@@ -20,8 +20,10 @@ from manim import (
     Create,
     DashedLine,
     DashedVMobject,
+    Dot,
     FadeIn,
     FadeOut,
+    LaggedStart,
     Line,
     Polygon,
     Scene,
@@ -29,49 +31,14 @@ from manim import (
 )
 
 import p9_manim as P
-from p9_manim import dataio, layout, paper, timing, widgets
+from p9_manim import dataio, layout, paper, timing
+from p9_manim.plot import Plot
 
 CRATE = "p9-2026-iorio-precession"
 
 
-class Plot(VGroup):
-    """Axes anchored at their lower-left corner, with optional log scales and
-    hand-placed tick labels. ``c2p`` takes data values."""
-
-    def __init__(self, x, y, x_ticks, y_ticks, x_label, y_label, size=(10.0, 4.2),
-                 centre=(0.0, 0.2), xlog=False, ylog=False, tick_size=15):
-        super().__init__()
-        self.xlog, self.ylog = xlog, ylog
-        self.x, self.y = x, y
-        self.w, self.h = size
-        self.corner = np.array([centre[0] - self.w / 2, centre[1] - self.h / 2, 0.0])
-        self.add(Line(self.c2p(x[0], y[0]), self.c2p(x[1], y[0]), color=P.MUTED, stroke_width=2),
-                 Line(self.c2p(x[0], y[0]), self.c2p(x[0], y[1]), color=P.MUTED, stroke_width=2))
-        xt, yt = VGroup(), VGroup()
-        for v, text in x_ticks.items():
-            p = self.c2p(v, y[0])
-            self.add(Line(p, p + DOWN * 0.08, color=P.MUTED, stroke_width=2))
-            xt.add(layout.label(text, font_size=tick_size, color=P.MUTED).next_to(p, DOWN, buff=0.14))
-        for v, text in y_ticks.items():
-            p = self.c2p(x[0], v)
-            self.add(Line(p, p + LEFT * 0.08, color=P.MUTED, stroke_width=2))
-            yt.add(layout.label(text, font_size=tick_size, color=P.MUTED).next_to(p, LEFT, buff=0.14))
-        self.add(xt, yt)
-        self.add(layout.label(x_label, font_size=18).next_to(xt, DOWN, buff=0.14)
-                 .set_x(self.corner[0] + self.w / 2))
-        self.add(layout.label(y_label, font_size=15).rotate(np.pi / 2).next_to(yt, LEFT, buff=0.14)
-                 .set_y(self.corner[1] + self.h / 2))
-
-    @staticmethod
-    def _f(v, log):
-        return np.log10(v) if log else v
-
-    def c2p(self, x, y):
-        fx = (self._f(x, self.xlog) - self._f(self.x[0], self.xlog)) / (
-            self._f(self.x[1], self.xlog) - self._f(self.x[0], self.xlog))
-        fy = (self._f(y, self.ylog) - self._f(self.y[0], self.ylog)) / (
-            self._f(self.y[1], self.ylog) - self._f(self.y[0], self.ylog))
-        return self.corner + np.array([fx * self.w, fy * self.h, 0.0])
+def key_row(swatch, text, color):
+    return VGroup(swatch, layout.label(text, font_size=16, color=color)).arrange(RIGHT, buff=0.18)
 
 
 class Iorio2026(Scene):
@@ -84,146 +51,160 @@ class Iorio2026(Scene):
 
         # 1. the bound in the mass-distance plane, and what each candidate spans
         x0, x1, y0, y1 = 30.0, 1000.0, 0.03, 15.0
-        ax = Plot(
-            (x0, x1), (y0, y1),
-            {30: "30", 100: "100", 300: "300", 1000: "1000"},
-            {0.03: "0.03", 0.1: "0.1", 0.3: "0.3", 1: "1", 3: "3", 10: "10"},
-            "distance from the Sun  (AU)", "mass  (M⊕)",
-            size=(8.0, 4.2), centre=(-2.1, 0.45), xlog=True, ylog=True)
+        ax = Plot((x0, x1), (y0, y1), [30, 100, 300, 1000], [0.03, 0.1, 0.3, 1, 3, 10],
+                  "distance from the Sun  (AU)", "mass  (Earth masses)",
+                  width=7.4, height=4.2, centre=(-1.9, 0.4), x_log=True, y_log=True)
         mass = np.array(edge["mass_earth"])
         dist = np.array(edge["distance_au"])
         keep = (mass >= y0) & (mass <= y1)
-        wall = widgets.curve(ax, dist[keep], mass[keep], color=P.RED, stroke_width=3.0)
-        shade = Polygon(ax.c2p(x0, mass[keep][0]),
-                        *[ax.c2p(x, m) for x, m in zip(dist[keep], mass[keep])],
-                        ax.c2p(x0, mass[keep][-1]), stroke_width=0).set_fill(P.RED, opacity=0.14)
+        wall = ax.curve(dist[keep], mass[keep], P.RED)
+        shade = Polygon(ax.p(x0, mass[keep][0]),
+                        *[ax.p(x, m) for x, m in zip(dist[keep], mass[keep])],
+                        ax.p(x0, mass[keep][-1]), stroke_width=0).set_fill(P.RED, opacity=0.14)
         paper_wall = DashedVMobject(
-            widgets.curve(ax, np.array(edge["published_bound_distance_au"])[keep], mass[keep],
-                          color=P.FG, stroke_width=2.0), num_dashes=40)
+            ax.curve(np.array(edge["published_bound_distance_au"])[keep], mass[keep], P.FG,
+                     stroke_width=2.0)[0], num_dashes=40)
         key = VGroup(
-            VGroup(Line(LEFT * 0.2, RIGHT * 0.2, color=P.RED, stroke_width=3),
-                   layout.label(
-                       f"reproduced: Saturn's perihelion\nturns {bound:g} mas per century",
-                       font_size=14, color=P.RED, line_spacing=0.9)).arrange(RIGHT, buff=0.15),
-            VGroup(DashedLine(LEFT * 0.2, RIGHT * 0.2, color=P.FG, stroke_width=2),
-                   layout.label(
-                       f"the paper's bound:\n{pub['bound_mas_cy']:g} mas per century",
-                       font_size=14, line_spacing=0.9)).arrange(RIGHT, buff=0.15),
-            VGroup(Line(LEFT * 0.2, RIGHT * 0.2, color=P.TEAL, stroke_width=5),
-                   layout.label("part of an orbit\nSaturn allows", font_size=14, color=P.TEAL,
-                                line_spacing=0.9)).arrange(RIGHT, buff=0.15),
-        ).arrange(DOWN, buff=0.22, aligned_edge=LEFT)
-        key.move_to([4.7, -0.75, 0])
+            key_row(Line(LEFT * 0.22, RIGHT * 0.22, color=P.RED, stroke_width=3),
+                    f"bound used here: {bound:g} mas per century", P.RED),
+            key_row(DashedLine(LEFT * 0.22, RIGHT * 0.22, color=P.FG, stroke_width=2),
+                    f"the paper's bound: {pub['bound_mas_cy']:g}", P.FG),
+            key_row(Line(LEFT * 0.22, RIGHT * 0.22, color=P.TEAL, stroke_width=6),
+                    "part of an orbit Saturn allows", P.TEAL),
+            key_row(Line(LEFT * 0.22, RIGHT * 0.22, color=P.RED, stroke_width=6),
+                    "part it rules out", P.RED),
+        ).arrange(DOWN, buff=0.2, aligned_edge=LEFT)
+        key.move_to([4.55, -0.55, 0])
 
-        cap = layout.caption(
-            "Closer than this line, a planet would turn Saturn's orbit faster than Cassini allows",
-            font_size=22)
-        self.play(FadeIn(ax), run_time=0.9)
-        self.play(FadeIn(shade), Create(wall), Create(paper_wall), FadeIn(key[0]),
-                  FadeIn(key[1]), FadeIn(cap), run_time=1.6)
-        timing.hold_to_read(self, cap, key[0], key[1], settle=0.8)
+        self.play(FadeIn(ax), run_time=0.8)
+        cap = layout.say(self, "In the red zone a planet would turn Saturn's orbit faster than "
+                         "Cassini saw.", hold=False)
+        self.play(Create(wall), FadeIn(shade), FadeIn(key[0]), run_time=1.6)
+        self.play(Create(paper_wall), FadeIn(key[1]), run_time=1.2)
+        timing.hold_to_read(self, cap, settle=0.3, extra=-1.0)
 
-        spans, names = VGroup(), VGroup()
+        rows = VGroup()
         survivors = {}
         for c in cases:
             q, big_q, r_crit, m = (c["perihelion_au"], c["aphelion_au"],
                                    c["critical_distance_au"], c["mass_earth"])
             cut = min(max(r_crit, q), big_q)
+            row = VGroup()
             if cut > q:
-                spans.add(Line(ax.c2p(q, m), ax.c2p(cut, m), color=P.RED, stroke_width=6))
+                row.add(Line(ax.p(q, m), ax.p(cut, m), color=P.RED, stroke_width=6))
             if cut < big_q:
-                survivors[c["name"]] = Line(ax.c2p(cut, m), ax.c2p(big_q, m), color=P.TEAL,
+                survivors[c["name"]] = Line(ax.p(cut, m), ax.p(big_q, m), color=P.TEAL,
                                             stroke_width=6)
-                spans.add(survivors[c["name"]])
-            far = c["published_min_distance_au"]
-            if far is not None and far < big_q:
-                p = ax.c2p(far, m)
-                spans.add(Line(p + DOWN * 0.11, p + UP * 0.11, color=P.FG, stroke_width=3))
-            says = f"paper: {c['published_verdict']}"
+                row.add(survivors[c["name"]])
+            lab = layout.label(c["name"], font_size=16)
             if big_q > 2.0 * q:
-                lab = layout.label(f"{c['name']}  ({says})", font_size=15)
-                lab.next_to(ax.c2p(big_q, m), RIGHT, buff=0.12)
+                # a long, far-reaching orbit: name it past its aphelion
+                lab.next_to(ax.p(big_q, m), RIGHT, buff=0.14)
             elif r_crit <= q:
-                lab = layout.label(f"{c['name']}\n({says})", font_size=15, line_spacing=0.9)
-                lab.next_to(ax.c2p(big_q, m), RIGHT, buff=0.12)
+                # wholly allowed: the space to its right is clear of the bound
+                lab.next_to(ax.p(big_q, m), RIGHT, buff=0.14)
+            elif cut < big_q:
+                lab.next_to(ax.p(q, m), LEFT, buff=0.14)
             else:
-                lab = layout.label(f"{c['name']}\n({says})", font_size=15, line_spacing=0.9)
-                lab.next_to(ax.c2p(q, m), LEFT, buff=0.12)
-            names.add(lab)
-        cap2 = layout.caption(
-            "Each candidate from perihelion to aphelion: only the far part of an orbit survives",
-            font_size=22)
-        self.play(FadeIn(spans, lag_ratio=0.1), FadeIn(names), FadeIn(key[2]), FadeOut(cap),
-                  FadeIn(cap2), run_time=1.6)
-        timing.hold_to_read(self, cap2, names, settle=1.0)
-
-        cap3 = layout.caption(
-            f"Paper: Planet X is ruled out; Planet Y only as a Mercury-mass body beyond "
-            f"{pub['planet_y_mercury_min_a_au']:.0f} AU", font_size=22)
-        self.play(FadeOut(cap2), FadeIn(cap3), run_time=0.6)
-        timing.hold_to_read(self, cap3, settle=0.6)
+                lab.next_to(ax.p(big_q, m), UP, buff=0.12).align_to(ax.p(big_q, m), RIGHT)
+            row.add(lab)
+            rows.add(row)
+        cap = layout.say(self, "Each bar is one candidate orbit, from its nearest point to its "
+                         "farthest.", cap, hold=False)
+        self.play(LaggedStart(*[FadeIn(r, shift=RIGHT * 0.15) for r in rows], lag_ratio=0.5),
+                  FadeIn(key[2]), FadeIn(key[3]), run_time=3.2)
+        timing.hold_to_read(self, cap, settle=0.0, extra=-2.0)
+        cap = layout.say(self, "Only the teal stretch of each orbit is still allowed.", cap)
 
         # at the paper's tighter bound the reproduction closes Planet X too
         px = next(c for c in cases if c["name"].startswith("Planet X"))
         closes = px["critical_distance_paper_bound_au"] >= px["aphelion_au"]
-        verdict = "closes here too" if closes else "still stays open here"
-        cap3b = layout.caption(
-            f"At the paper's {pub['bound_mas_cy']:g} bound, Planet X's last arc {verdict} "
-            f"({px['critical_distance_paper_bound_au']:.1f} vs {px['aphelion_au']:.1f} AU)",
-            font_size=22)
-        anims = [FadeOut(cap3), FadeIn(cap3b)]
-        if closes and px["name"] in survivors:
-            anims.append(survivors[px["name"]].animate.set_color(P.RED))
-        self.play(*anims, run_time=1.0)
-        timing.hold_to_read(self, cap3b, settle=0.8)
-        self.play(FadeOut(VGroup(ax, wall, shade, paper_wall, key, spans, names, cap3b)))
+        if closes:
+            cap = layout.say(self, "At the paper's tighter bound, Planet X loses its last "
+                             "stretch.", cap, hold=False)
+            if px["name"] in survivors:
+                self.play(survivors[px["name"]].animate.set_color(P.RED), run_time=1.0)
+        else:
+            cap = layout.say(self, "Even at the paper's tighter bound, Planet X keeps a "
+                             "stretch here.", cap, hold=False)
+        timing.hold_to_read(self, cap, settle=0.4)
 
         # 2. Planet Nine: Saturn's precession against where the planet is
-        ax2 = Plot(
-            (0, 360), (0.05, 10),
-            {v: f"{v}°" for v in range(0, 361, 60)},
-            {0.1: "0.1", 0.3: "0.3", 1: "1", 3: "3", 10: "10"},
-            "true anomaly of Planet Nine  (0° = perihelion)",
-            "Saturn's induced precession  (mas per century)",
-            size=(9.2, 4.1), centre=(-0.75, 0.55), ylog=True)
         nines = [c for c in cases if c["published_allowed_deg"] is not None]
         shades = (P.BLUE, P.ORANGE)
-        curves = VGroup()
-        for c, color in zip(nines, shades):
-            curves.add(widgets.curve(ax2, c["f_deg"], c["rate_mas_cy"], color=color,
-                                     stroke_width=3.2))
-        limit = Line(ax2.c2p(0, bound), ax2.c2p(360, bound), color=P.RED, stroke_width=2.5)
-        limit_p = DashedLine(ax2.c2p(0, pub["bound_mas_cy"]), ax2.c2p(360, pub["bound_mas_cy"]),
+        ax2 = Plot((0, 360), (0.05, 10), list(range(0, 361, 60)), [0.1, 0.3, 1, 3, 10],
+                   "where Planet Nine is on its orbit  (0° = nearest the Sun)",
+                   "Saturn's turning  (mas per century)",
+                   width=8.2, height=3.0, centre=(-1.4, -0.15), y_log=True, x_fmt="{:g}°")
+        curves = VGroup(*[ax2.curve(c["f_deg"], c["rate_mas_cy"], color, stroke_width=3.2)
+                          for c, color in zip(nines, shades)])
+        right = ax2.p(360, bound)[0]
+        limit = Line(ax2.p(0, bound), ax2.p(360, bound), color=P.RED, stroke_width=2.5)
+        limit_p = DashedLine(ax2.p(0, pub["bound_mas_cy"]), ax2.p(360, pub["bound_mas_cy"]),
                              color=P.FG, stroke_width=2)
-        limits = VGroup(
-            limit, limit_p,
-            layout.label(f"reproduced bound: {bound:g}", font_size=15, color=P.RED)
-            .next_to(ax2.c2p(360, bound), RIGHT, buff=0.12).shift(UP * 0.06),
-            layout.label(f"the paper's bound: {pub['bound_mas_cy']:g}", font_size=15)
-            .next_to(ax2.c2p(360, pub["bound_mas_cy"]), RIGHT, buff=0.12).shift(DOWN * 0.06),
-        )
-        heights = ((6.5, 4.3), (2.7, 1.8))
-        bars = VGroup()
-        for c, color, (h_mine, h_paper) in zip(nines, shades, heights):
+        limit_lab = layout.label(f"bound used here: {bound:g}", font_size=16, color=P.RED)
+        limit_lab.next_to(ax2.p(360, bound), RIGHT, buff=0.2).shift(UP * 0.12)
+        limit_p_lab = layout.label(f"the paper's bound: {pub['bound_mas_cy']:g}", font_size=16)
+        limit_p_lab.next_to(ax2.p(360, pub["bound_mas_cy"]), RIGHT, buff=0.2).shift(DOWN * 0.14)
+
+        # the allowed stretch of the orbit, one row per result, above the plot
+        row_y = iter((2.85, 2.5, 2.05, 1.7))
+        mine, theirs, drops = VGroup(), VGroup(), VGroup()
+        for c, color in zip(nines, shades):
             lo, hi = c["allowed_from_deg"], c["allowed_to_deg"]
             plo, phi = c["published_allowed_deg"]
-            bars.add(Line(ax2.c2p(lo, h_mine), ax2.c2p(hi, h_mine), color=color, stroke_width=4))
-            bars.add(layout.label(
-                f"{c['mass_earth']:g} M⊕, reproduced: {lo:.0f}° to {hi:.0f}°", font_size=15,
-                color=color).next_to(ax2.c2p(180, h_mine), UP, buff=0.05))
-            bars.add(Line(ax2.c2p(plo, h_paper), ax2.c2p(phi, h_paper), color=P.FG,
-                          stroke_width=4))
-            bars.add(layout.label(f"paper: {plo:.0f}° to {phi:.0f}°", font_size=15)
-                     .next_to(ax2.c2p(phi, h_paper), RIGHT, buff=0.1))
-        nine = nines[0]
-        cap4 = layout.caption(
-            f"Planet Nine, {nine['a_au']:.0f} AU and e = {nine['e']:.2f}: "
-            "slow enough only on the far side of its orbit", font_size=22)
-        self.play(FadeIn(ax2), run_time=0.9)
-        self.play(Create(curves), FadeIn(limits), FadeIn(cap4), run_time=1.8)
-        self.play(FadeIn(bars), run_time=0.8)
-        timing.hold_to_read(self, cap4, bars, settle=1.2)
-        self.play(FadeOut(cap4), run_time=0.4)
+            y = next(row_y)
+            bar = Line([ax2.p(lo, bound)[0], y, 0], [ax2.p(hi, bound)[0], y, 0], color=color,
+                       stroke_width=6)
+            lab = layout.label(f"{c['mass_earth']:g} M⊕ here: {lo:.0f}° to {hi:.0f}°",
+                               font_size=16, color=color)
+            lab.move_to([right + 0.2, y, 0], aligned_edge=LEFT)
+            mine.add(VGroup(bar, lab))
+            for edge_deg in (lo, hi):
+                drops.add(DashedLine([ax2.p(edge_deg, bound)[0], y, 0], ax2.p(edge_deg, bound),
+                                     color=color, stroke_width=1.4).set_stroke(opacity=0.6))
+            y = next(row_y)
+            bar = Line([ax2.p(plo, bound)[0], y, 0], [ax2.p(phi, bound)[0], y, 0], color=P.FG,
+                       stroke_width=6)
+            lab = layout.label(f"paper: {plo:.0f}° to {phi:.0f}°", font_size=16)
+            lab.move_to([right + 0.2, y, 0], aligned_edge=LEFT)
+            theirs.add(VGroup(bar, lab))
 
+        self.play(FadeOut(VGroup(ax, wall, shade, paper_wall, key, rows)), FadeOut(cap),
+                  FadeIn(ax2), run_time=0.9)
+        cap = layout.say(self, "Planet Nine pulls hardest on Saturn when it is nearest the Sun.",
+                         hold=False)
+        self.play(Create(curves), run_time=2.0)
+        self.play(Create(limit), FadeIn(limit_lab), Create(limit_p), FadeIn(limit_p_lab),
+                  run_time=1.0)
+
+        # the lighter planet rides its curve for the rest of the scene: teal
+        # where Saturn allows it, red where it does not
+        f_deg, rate = np.array(nines[0]["f_deg"]), np.array(nines[0]["rate_mas_cy"])
+        probe = Dot(ax2.p(f_deg[0], rate[0]), radius=0.1, color=P.RED).set_z_index(5)
+        probe.at_deg = 0.0
+
+        def ride(m, dt):
+            m.at_deg = (m.at_deg + dt * 360.0 / 8.0) % 360.0
+            now = float(np.interp(m.at_deg, f_deg, rate))
+            m.move_to(ax2.p(m.at_deg, now)).set_color(P.TEAL if now < bound else P.RED)
+
+        probe.add_updater(ride)
+        self.add(probe)
+        timing.hold_to_read(self, cap, settle=0.0, extra=-1.5)
+        cap = layout.say(self, "Only on the far side of its orbit does it slip under the bound.",
+                         cap, hold=False)
+        self.play(LaggedStart(*[Create(x) for x in drops], lag_ratio=0.2),
+                  LaggedStart(*[FadeIn(m) for m in mine], lag_ratio=0.5), run_time=2.2)
+        timing.hold_to_read(self, cap, settle=0.0, extra=-1.0)
+        cap = layout.say(self, "The paper uses all of Saturn's orbit and allows a narrower "
+                         "stretch.", cap, hold=False)
+        self.play(LaggedStart(*[FadeIn(t) for t in theirs], lag_ratio=0.5), run_time=1.4)
+        timing.hold_to_read(self, cap, settle=0.3)
+        self.play(FadeOut(cap), run_time=0.3)
+
+        light = nines[0]
         layout.show_takeaway(
-            self, "Saturn allows Planet Nine only near aphelion; Planets X and Y fare worse.")
+            self, f"Saturn keeps a {light['mass_earth']:g} M⊕ Planet Nine beyond "
+                  f"{d['p9_light_min_distance_au']:.0f} AU here, "
+                  f"{pub['p9_light_min_distance_au']:.0f} AU in the paper.", settle=1.5)

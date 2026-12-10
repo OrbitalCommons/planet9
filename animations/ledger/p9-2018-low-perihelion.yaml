@@ -8,9 +8,7 @@ kind: dynamics
 headline: A Planet Nine that swings in to 90 AU
 claim: Planet Nine need not keep its perihelion at 200–400 AU; one that dips below 100 AU might
   cluster the distant TNOs just as well, or better.
-adds: Low-perihelion planets are back in play. q9 = 60–100 AU gives tighter angular clustering than
-  q9 ≈ 300 AU, and q9 ≈ 90 AU still spares the classical Kuiper belt, which q9 = 60 AU
-  does not.
+adds: 'The paper finds tighter confinement for Planet Nine perihelia of 60–100 AU than at 300 AU; 90 AU can spare the cold belt, while 60 AU does not. Our reduced calculation compares 280 AU with 70 AU.'
 track: orbit
 # The paper's preferred planet (its a9 = 1500 AU, q9 = 90 AU, i9 = 30°, 16.5 M⊕ model);
 # e = 1 - 90/1500. The crate reproduces the q9 trend, not this fit.

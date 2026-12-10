@@ -7,9 +7,7 @@ kind: forecast
 headline: A window for hidden companions
 claim: The Sun's nearest companion might be a dark object bound at hundreds to thousands of
   AU, felt only through gravity, rather than an ordinary star at a parsec.
-adds: Planetary ephemerides allow a mass growing as distance cubed, 1 Earth mass at 300 AU,
-  38 at 1000 AU, a Jupiter near 2000 AU. Smooth dark matter supplies less than a Pluto mass
-  inside 1000 AU, so such a companion must be a compact bound object.
+adds: 'The paper excludes a one Earth-mass companion near 300 AU, 38 Earth masses at 1,000 AU and a Jupiter at 2,000 AU. Our interpolated envelope gives 40 Earth masses at 1,000 AU. Its dark-matter bound is below Pluto’s mass inside 1,000 AU.'
 track: none
 result:
   label: largest mass allowed at 1000 AU

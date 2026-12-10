@@ -53,7 +53,7 @@ pub fn find_required_inclination(
     tolerance_deg: f64,
 ) -> Option<(f64, f64)> {
     let q = a9 * (1.0 - e9);
-    if q < 150.0 || q > 350.0 {
+    if !(150.0..=350.0).contains(&q) {
         return None;
     }
 
@@ -127,7 +127,7 @@ pub fn parameter_survey(mass_earth: f64) -> Vec<SurveyResult> {
     for &a9 in &a_values {
         for &e9 in &e_values {
             let q = a9 * (1.0 - e9);
-            if q < 150.0 || q > 350.0 {
+            if !(150.0..=350.0).contains(&q) {
                 continue;
             }
 

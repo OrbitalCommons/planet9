@@ -81,6 +81,9 @@ pub fn export() -> Value {
         "q9_canonical_au": BB_Q9_AU,
         "e9_range": [E9_SWEEP_LO, E9_SWEEP_HI],
         "q9_floor_au": LOW_Q9_MIN_AU,
+        // Caceres & Gomes (2018), Secs. 4-5, arXiv:1808.01248:
+        // a viable low-perihelion case (a9 = 1500 AU), NOT a best-fit preference.
+        "published_viable_q9_au": 90.0,
         "p9_varpi_deg": (bb.omega + bb.omega_big).to_degrees().rem_euclid(360.0),
         "mass_earth": P9_MASS_EARTH,
         "test_a_au": TEST_ETNO_A_AU,

@@ -8,19 +8,48 @@ scene module per topic. See issue #185 for the full design.
 
 ```
 animations/
-  p9_manim/        shared style + reusable mobjects (theme, layout, orbits, sky,
-                   gauges, ledger, contribution, dataio)
+  p9_manim/        shared style + reusable mobjects (theme, layout, plot, sky,
+                   orbits, stage, widgets, timing, paper, cards, gauges,
+                   contribution, acts), the film's data (dataio, ledger,
+                   manifest, content: the preface Learn cards)
   ledger/<crate>.yaml         one dated entry per paper: citation, claim, what it
-                              added, and the gauge it moves
+                              added, the gauge it moves, and how its reproduced
+                              number compares with the published one
   scenes/
-    preface/       Act 0 — orbital-mechanics + observational-astronomy primer (P00–P13)
+    preface/       orbital-mechanics + observational-astronomy primer (P00–P13)
     papers/<crate>/scene.py   one module per reproduced paper
-    companions.py  auto-generated Claim_/Adds_/Learn_ beats
+    frame/         Roadmap, HowWeReproduce, the act-closing trend scenes,
+                   Scorecard, Credits
+    synthesis/     what the reproductions say taken together
+    finale/        where the planet can still hide, and what Rubin and a space
+                   telescope would each take
+    companions.py  auto-generated Claim_/Adds_/Learn_ beats and act cards/recaps
   tools/contact_sheet.py      render a scene and tile frames for review
-  manifest.yaml    ordered scene list (preface + papers by act and date + finale)
+  tests/           unit tests for the ledger comparison rules and the tally
+  assembler.py     render every scene (cached per scene) and join the film
+  serve.py         stream out/ over HTTP with range requests
+  manifest.yaml    ordered scene list: preface, papers by act and date (with
+                   act markers), scorecard, synthesis, finale, credits
   STYLE.md         how a paper is put on screen
+  EQUATIONS.md     the equations the scenes draw
   Makefile         render helpers
 ```
+
+## Running order
+
+P00Hook → Roadmap → the rest of the preface → HowWeReproduce → five acts of
+papers, each opened by an act card and closed by a recap (Acts I, II and IV
+also by a trend scene that follows one quantity through every paper that moved
+it) → Scorecard → synthesis → finale → Credits. `make list` prints the order.
+
+`p9_manim/manifest.py` expands `manifest.yaml` into that order. Each paper
+plays as `Claim_<crate>`, its scene, `Adds_<crate>`; each preface scene named
+in `content.PREFACE_LEARNING` is followed by its `Learn_<scene>` card; each act
+opens with `ActCard_<act>` and closes with `ActRecap_<act>`. All of these
+companions are generated in `scenes/companions.py`. The manifest holds 18
+preface scenes (17 with a Learn card), 76 papers (Act I 17, II 22, III 8, IV 22, V 7), 3 trend
+scenes, 5 synthesis and 5 finale scenes; with the companions the film is 290
+scenes.
 
 ## What each paper contributes
 
@@ -31,28 +60,62 @@ fraction of predicted orbits ruled out, size of the sample), with the number
 reproduced in this workspace set against the published one. See
 [STYLE.md](STYLE.md).
 
+Each comparison follows the rules in `p9_manim/ledger.py` `agreement()` (see
+STYLE.md). The Scorecard tallies them: 28 within, 22 outside, 26 not compared.
+
 The film is **data-driven**: physics numbers come from the Rust crates (collected
 into `animations/data/anim.json` by `cargo run --release -p p9-anim-data`), loaded by
-`p9_manim.dataio`. Python only draws what Rust computed.
+`p9_manim.dataio`. Python only draws what Rust computed. The two space-strategy
+finale scenes also read `figures/space_strategy.json`, written by
+`cargo run --release -p p9-space-strategy`.
+
+Use one `CARGO_TARGET_DIR` per worktree when regenerating `anim.json`: every
+worktree builds `p9-anim-data` to the same binary path, so a shared target
+directory lets one branch silently write another's exports. `make data` does
+this for you.
 
 ## Setup
 
 ```bash
-pip install --user -r animations/requirements.txt   # manim 0.20.x
+pip install --user -r animations/requirements.txt pyyaml   # manim 0.20.1
 # needs system ffmpeg + LaTeX (latex/dvisvgm) + cairo, all standard.
 ```
+
+The Makefile uses a virtualenv at `~/.cache/p9-manim-env` if one exists.
+
+## Tests
+
+```bash
+PYTHONPATH=animations ~/.cache/p9-manim-env/bin/python3 -m unittest discover -s animations/tests
+```
+
+Run from the repo root with a Python that has manim and PyYAML (the system
+`python3` usually lacks manim). pytest is not installed in the manim env.
 
 ## Render
 
 ```bash
 cd animations
-make preface              # render the whole preface at 480p15 (Q=l)
-make file  FILE=scenes/preface/preface_a_foundations.py
+make                      # list the targets
+make data                 # regenerate data/anim.json from the Rust crates
+make film                 # every scene at 480p15, joined: out/planet9_film.mp4
+make film Q=h JOBS=6      # 1080p60: out/planet9_film_1080p60.mp4
+make film ONLY='Scorecard|Roadmap'   # render the matching scenes only; no join
+make sheet FILE=scenes/frame/scorecard.py SCENE=Scorecard   # /tmp/Scorecard.png
 make scene FILE=scenes/preface/preface_a_foundations.py SCENE=P01Ellipse
-make preface Q=h          # 1080p60
+make clean                # remove media/, out/ and this worktree's render cache
 ```
 
-Rendered video/image artifacts land in `media/` (gitignored).
+From the repo root, `make anim-data` and `make film` call the same targets.
+
+`make film` caches each scene under `/tmp/p9film/<worktree>/`, keyed on the
+scene file, `p9_manim/`, the ledger, the manifest, `scenes/companions.py`,
+`anim.json` and `figures/space_strategy.json`, so only what changed is
+rendered again. A scene that fails to render fails the build and no film is
+written. Before joining, the assembler checks that every clip exists (ffmpeg
+would stop at the first missing one and still exit 0); if any is missing,
+usually because its inputs changed mid-render, it exits and asks for another
+run. The film lands in `out/` (gitignored).
 
 ## Preface curriculum
 
@@ -64,4 +127,11 @@ reflected light and thermal emission (P09–P10) → slow movers and selection b
 (P11) → indirect fingerprints: Cassini ranging and the solar obliquity (P12) →
 the predicted orbits carved away survey by survey (P13). Targets a
 physics-literate audience new to astro/orbital mechanics. Their numbers come
-from `crates/p9-anim-data/src/preface/`, one module per scene file.
+from `crates/p9-anim-data/src/preface/`, one module per scene file (the same
+directory holds `finale.rs` for the finale).
+
+Most preface scenes are followed by a Learn card. Its text lives in
+`p9_manim/content.py` `PREFACE_LEARNING` as `{key, note, text}`: one key number
+or symbol, a line saying what it is, and a short learning revealed sentence by
+sentence. Numbers are written as placeholders such as
+`{e_detection.reflected.v_600:.1f}`, filled from `anim.json -> preface`.

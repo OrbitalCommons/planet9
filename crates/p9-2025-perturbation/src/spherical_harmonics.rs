@@ -83,25 +83,37 @@ pub fn hexadecapole_coefficients() -> Vec<MultipoleCoefficients> {
     ]
 }
 
+/// Hansen-coefficient table for the octupole term: the resonance indices j
+/// and the matching X^{-4,1}_j and X^{-4,3}_j values (all the same length).
+#[derive(Debug, Clone, Copy)]
+pub struct OctupoleHansenTable<'a> {
+    pub j_values: &'a [i64],
+    pub neg4_1: &'a [f64],
+    pub neg4_3: &'a [f64],
+}
+
 /// Octupole disturbing function contribution.
 ///
 /// R^oct = (Gm_N alpha^3 / 8a) * sum_j [3 X^{-4,1}_j cos(jM - (M_N - omega))
 ///         + 5 X^{-4,3}_j cos(jM - 3(M_N - omega))]
 ///
-/// `j_values[i]` is the resonance index of `hansen_neg4_1[i]` /
-/// `hansen_neg4_3[i]` (the previous version derived j from `enumerate()`,
+/// `hansen.j_values[i]` is the resonance index of `hansen.neg4_1[i]` /
+/// `hansen.neg4_3[i]` (the previous version derived j from `enumerate()`,
 /// silently wrong for tables not starting at j = 0).
 pub fn octupole_disturbing_function(
     alpha: f64,
     gm_n: f64,
     a: f64,
-    j_values: &[i64],
-    hansen_neg4_1: &[f64],
-    hansen_neg4_3: &[f64],
+    hansen: &OctupoleHansenTable,
     m_anom: f64,
     m_neptune: f64,
     omega: f64,
 ) -> f64 {
+    let OctupoleHansenTable {
+        j_values,
+        neg4_1: hansen_neg4_1,
+        neg4_3: hansen_neg4_3,
+    } = *hansen;
     assert_eq!(j_values.len(), hansen_neg4_1.len());
     assert_eq!(j_values.len(), hansen_neg4_3.len());
 
@@ -238,15 +250,17 @@ mod tests {
         let j_values = [7_i64];
         let x1 = [1.0];
         let x3 = [0.0];
-        let r_aligned =
-            octupole_disturbing_function(0.15, 1e-8, 200.0, &j_values, &x1, &x3, 0.0, 0.0, 0.0);
+        let hansen = OctupoleHansenTable {
+            j_values: &j_values,
+            neg4_1: &x1,
+            neg4_3: &x3,
+        };
+        let r_aligned = octupole_disturbing_function(0.15, 1e-8, 200.0, &hansen, 0.0, 0.0, 0.0);
         let r_anti = octupole_disturbing_function(
             0.15,
             1e-8,
             200.0,
-            &j_values,
-            &x1,
-            &x3,
+            &hansen,
             std::f64::consts::PI / 7.0,
             0.0,
             0.0,

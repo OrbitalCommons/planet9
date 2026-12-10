@@ -50,8 +50,11 @@ class SkyMap(VGroup):
             if grid and 0 < ra_h < 24:
                 self.graticule.add(Line([x, self._y(self.dec_lo), 0], [x, self._y(self.dec_hi), 0],
                                         color=T.MUTED, stroke_width=0.6).set_stroke(opacity=0.35))
-            lab = layout.label(f"{ra_h % 24}h", font_size=12, color=T.MUTED)
-            lab.move_to([x, self._y(self.dec_lo) - 0.2, 0])
+            # The middle label names the axis, so no title is needed under
+            # the map, where the caption goes.
+            lab = layout.label(f"RA {ra_h}h" if ra_h == 12 else f"{ra_h % 24}h", font_size=16,
+                               color=T.SUBTLE)
+            lab.move_to([x, self._y(self.dec_lo) - 0.22, 0])
             self.labels.add(lab)
         step = 30
         first = int(np.ceil(self.dec_lo / step) * step)
@@ -60,12 +63,9 @@ class SkyMap(VGroup):
             if grid and self.dec_lo < dec < self.dec_hi:
                 self.graticule.add(Line([self._x(359.999), y, 0], [self._x(0.0), y, 0],
                                         color=T.MUTED, stroke_width=0.6).set_stroke(opacity=0.35))
-            lab = layout.label(f"{dec:+d}°", font_size=12, color=T.MUTED)
-            lab.move_to([self.origin[0] - self.map_w / 2 - 0.35, y, 0])
+            lab = layout.label(f"{dec:+d}°", font_size=16, color=T.SUBTLE)
+            lab.next_to([self.origin[0] - self.map_w / 2, y, 0], LEFT, buff=0.12)
             self.labels.add(lab)
-        axis = layout.label("right ascension  (east ←)", font_size=12, color=T.MUTED)
-        axis.move_to([self.origin[0], self._y(self.dec_lo) - 0.48, 0])
-        self.labels.add(axis)
         self.add(self.graticule, self.labels)
         self._anchor = Dot(self.origin, radius=1e-3).set_opacity(0)
         self._corner = Dot(self.origin + np.array([self.map_w / 2, self.map_h / 2, 0]),
@@ -136,7 +136,7 @@ class SkyMap(VGroup):
         )
         return ecl, gal
 
-    def legend(self, items, font_size=13):
+    def legend(self, items, font_size=16):
         """A row of (label, colour) keys under the map."""
         row = VGroup()
         for text, col in items:
@@ -144,7 +144,7 @@ class SkyMap(VGroup):
             lab = layout.label(text, font_size=font_size, color=T.FG)
             row.add(VGroup(swatch, lab).arrange(buff=0.1))
         row.arrange(buff=0.45)
-        row.next_to(self.frame, DOWN, buff=0.62)
+        row.next_to(self.frame, DOWN, buff=0.5)
         return row
 
     def dots(self, samples, color=T.TEAL, radius=0.025, opacity=0.8):

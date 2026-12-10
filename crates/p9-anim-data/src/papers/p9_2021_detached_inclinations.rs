@@ -4,6 +4,10 @@ use p9_2021_detached_inclinations::forcing::{
     forced_inclination_typed, giant_planet_frequency_typed, planet_nine_frequency_typed,
 };
 use p9_2021_detached_inclinations::nominal_inclined_p9;
+use p9_2021_detached_inclinations::population::{
+    PopulationConfig, build_population, dispersion, fraction_above, mean, observed_inclinations,
+    observed_inclinations_no_p9,
+};
 use p9_2021_detached_inclinations::reference::KOZAI_LIDOV_FLOOR_DEG;
 use p9_core::constants::DEG2RAD;
 use p9_core::units::{julian_year, radians};
@@ -13,8 +17,33 @@ use serde_json::{Value, json};
 const Q_CURVE_AU: f64 = 45.0;
 const I_CURVE_DEG: f64 = 10.0;
 
+fn inclination_summary(inclinations: &[f64], edges_deg: &[f64]) -> Value {
+    let degrees: Vec<f64> = inclinations.iter().map(|i| i / DEG2RAD).collect();
+    let counts: Vec<usize> = edges_deg
+        .windows(2)
+        .map(|w| {
+            degrees
+                .iter()
+                .filter(|&&i| i >= w[0] && (i < w[1] || (i == 180.0 && w[1] == 180.0)))
+                .count()
+        })
+        .collect();
+    json!({
+        "inclinations_deg": degrees,
+        "counts": counts,
+        "mean_deg": mean(inclinations) / DEG2RAD,
+        "dispersion_deg": dispersion(inclinations) / DEG2RAD,
+        "fraction_above_floor": fraction_above(inclinations, KOZAI_LIDOV_FLOOR_DEG * DEG2RAD),
+    })
+}
+
 pub fn export() -> Value {
     let p9 = nominal_inclined_p9();
+    let cfg = PopulationConfig::default();
+    let population = build_population(&cfg);
+    let with_p9 = observed_inclinations(&population, &p9);
+    let without_p9 = observed_inclinations_no_p9(&population);
+    let edges_deg: Vec<f64> = (0..=90).map(|k| 2.0 * k as f64).collect();
 
     // The tug of war along the belt: the giant planets hold the orbit plane
     // down, Planet Nine pulls it toward its own.
@@ -52,5 +81,18 @@ pub fn export() -> Value {
         "curve": curve,
         "a_equal_au": a_equal,
         "floor_deg": KOZAI_LIDOV_FLOOR_DEG,
+        // Seeded reduced linear-secular population, not survey-debiased data
+        // or the paper's N-body migration model.
+        "inclination_distribution": {
+            "model": "seeded linear secular detached population",
+            "n": population.len(),
+            "seed": cfg.seed,
+            "a_range_au": [cfg.a_min, cfg.a_max],
+            "q_min_au": cfg.q_min,
+            "free_sigma_deg": cfg.i_free_sigma / DEG2RAD,
+            "edges_deg": edges_deg,
+            "with_p9": inclination_summary(&with_p9, &edges_deg),
+            "without_p9": inclination_summary(&without_p9, &edges_deg),
+        },
     })
 }

@@ -16,22 +16,24 @@ from manim import (
     UP,
     Circle,
     Create,
-    DashedLine,
     DashedVMobject,
     FadeIn,
     FadeOut,
+    GrowFromCenter,
+    Line,
     Polygon,
     Scene,
     VGroup,
 )
 
 import p9_manim as P
-from p9_manim import dataio, layout, paper, timing, widgets
+from p9_manim import dataio, layout, paper
+from p9_manim.plot import Plot
 
 CRATE = "p9-2025-russell-albedo"
 
 
-def rows(items, font_size=15, buff=0.14, align=LEFT):
+def rows(items, font_size=17, buff=0.1, align=LEFT):
     g = VGroup(*[layout.label(t, font_size=font_size, color=c) for t, c in items])
     return g.arrange(DOWN, buff=buff, aligned_edge=align)
 
@@ -40,8 +42,8 @@ def globe(radius_earth, albedo, scale, color, title, lines, baseline):
     """A disc drawn to scale, brightness following the albedo, with its facts."""
     disc = Circle(radius=radius_earth * scale, color=color, stroke_width=2)
     disc.set_fill(color, opacity=0.15 + 1.2 * albedo)
-    head = layout.label(title, font_size=16, color=color, weight="BOLD")
-    body = VGroup(*[layout.label(t, font_size=14, color=P.FG) for t in lines])
+    head = layout.label(title, font_size=18, color=color, weight="BOLD")
+    body = VGroup(*[layout.label(t, font_size=17, color=P.FG) for t in lines])
     body.arrange(DOWN, buff=0.1)
     text = VGroup(head, body).arrange(DOWN, buff=0.14)
     disc.move_to([0, baseline + radius_earth * scale, 0])
@@ -60,100 +62,104 @@ class RussellAlbedo2025(Scene):
 
         # 1. what a 6.6 Earth-mass planet is made of, to scale
         scale = 0.42
-        base = -0.6
-        earth = globe(1.0, 0.3, scale, P.MUTED, "Earth", ["1 R⊕"], base)
-        small = globe(faint["radius_earth"], faint["albedo"], scale, P.BLUE, "mini-Neptune, thin",
-                      [f"{faint['radius_earth']:.1f} R⊕",
+        base = -0.1
+        earth = globe(1.0, 0.3, scale, P.SUBTLE, "Earth", ["for scale"], base)
+        small = globe(faint["radius_earth"], faint["albedo"], scale, P.BLUE, "thin envelope",
+                      [f"{faint['radius_earth']:.1f} Earth radii",
                        f"{100 * faint['envelope_fraction']:.1f}% hydrogen and helium",
                        f"reflects {100 * faint['albedo']:.0f}%"], base)
         large = globe(bright["radius_earth"], bright["albedo"], scale, P.BLUE,
-                      "mini-Neptune, thick",
-                      [f"{bright['radius_earth']:.1f} R⊕",
+                      "thick envelope",
+                      [f"{bright['radius_earth']:.1f} Earth radii",
                        f"{100 * bright['envelope_fraction']:.1f}% hydrogen and helium",
                        f"reflects {100 * bright['albedo']:.0f}%"], base)
         old = globe(nep["radius_earth"], nep["albedo"], scale, P.PURPLE,
                     "scaled-down Neptune",
-                    [f"{nep['radius_earth']:.1f} R⊕", "what the searches assumed",
+                    [f"{nep['radius_earth']:.1f} Earth radii", "what searches assumed",
                      f"reflects {100 * nep['albedo']:.0f}%"], base)
-        for g, x in ((earth, -5.4), (small, -2.2), (large, 1.2), (old, 4.8)):
+        for g, x in ((earth, -5.6), (small, -2.5), (large, 1.1), (old, 4.8)):
             g.shift(RIGHT * x)
-        cap = layout.caption(
-            f"Cold exoplanets of {pub['mass_earth']:.1f} M⊕ are mini-Neptunes: "
-            "rock and ice under a thin envelope", font_size=21)
-        self.play(FadeIn(earth), FadeIn(cap), run_time=0.8)
-        self.play(FadeIn(small), FadeIn(large), run_time=1.2)
-        timing.hold_to_read(self, cap, small[1], large[1], settle=0.6)
-        cap_b = layout.caption(
-            f"Smaller than the {nep['radius_earth']:.1f} R⊕ scaled-down Neptune, so it "
-            "reflects less sunlight", font_size=21)
-        self.play(FadeIn(old), FadeOut(cap), FadeIn(cap_b), run_time=1.0)
-        timing.hold_to_read(self, cap_b, old[1], settle=0.8)
-        self.play(FadeOut(VGroup(earth, small, large, old, cap_b)))
+        self.play(GrowFromCenter(earth[0]), FadeIn(earth[1]), run_time=0.7)
+        cap = layout.say(
+            self, f"Known cold planets of {pub['mass_earth']:.1f} Earth masses are "
+            "mini-Neptunes", hold=False)
+        self.play(GrowFromCenter(small[0]), FadeIn(small[1]), run_time=0.9)
+        self.play(GrowFromCenter(large[0]), FadeIn(large[1]), run_time=0.9)
+        self.wait(1.8)
+        cap = layout.say(self, "Searches had assumed a bigger, scaled-down Neptune", cap,
+                         hold=False)
+        self.play(GrowFromCenter(old[0]), FadeIn(old[1]), run_time=1.0)
+        self.wait(2.0)
 
         # 2. how bright that makes it
         dist = np.array(d["distance_au"])
-        ax, labels = widgets.labeled_axes(
-            [300, 1000, 100], [18, 25, 1], x_label="heliocentric distance (AU)",
-            y_label="apparent magnitude V  (fainter ↑)", y_rotate=True, numbers=True,
-            x_length=7.4, y_length=4.2, shift_down=-0.3)
-        VGroup(ax, labels).shift(LEFT * 2.3)
+        x_lo, x_hi = 300, 1000
+        pl = Plot([x_lo, x_hi], [18, 25], [300, 500, 700, 900], [18, 20, 22, 24],
+                  "distance from the Sun (AU)", "apparent magnitude V  (fainter ↑)", width=6.8,
+                  height=4.2, centre=(-1.9, 0.5))
         band = Polygon(
-            *[ax.c2p(x, y) for x, y in zip(dist, faint["v_curve"])],
-            *[ax.c2p(x, y) for x, y in zip(dist[::-1], bright["v_curve"][::-1])],
+            *[pl.p(x, y) for x, y in zip(dist, faint["v_curve"])],
+            *[pl.p(x, y) for x, y in zip(dist[::-1], bright["v_curve"][::-1])],
             stroke_width=0).set_fill(P.BLUE, opacity=0.3)
-        c_faint = widgets.curve(ax, dist, faint["v_curve"], color=P.BLUE, stroke_width=2.5)
-        c_bright = widgets.curve(ax, dist, bright["v_curve"], color=P.BLUE, stroke_width=2.5)
-        c_old = DashedVMobject(
-            widgets.curve(ax, dist, nep["v_curve"], color=P.PURPLE, stroke_width=2.5),
-            num_dashes=40)
-        depths = VGroup()
-        for name, mag in (("Pan-STARRS1", d["depths"]["ps1"]), ("DES", d["depths"]["des"])):
-            line = DashedLine(ax.c2p(300, mag), ax.c2p(1000, mag), color=P.MUTED,
-                              stroke_width=1.6)
-            lab = layout.label(f"{name} depth {mag:.1f}", font_size=13, color=P.MUTED)
-            if name == "DES":
-                lab.next_to(ax.c2p(300, mag), UP, buff=0.05).shift(RIGHT * 0.95)
-            else:
-                lab.next_to(ax.c2p(1000, mag), DOWN, buff=0.06).shift(LEFT * 1.1)
-            depths.add(VGroup(line, lab))
-        key = rows([
-            ("mini-Neptune, thick to thin envelope", P.BLUE),
-            ("scaled-down Neptune", P.PURPLE),
-        ])
-        key.move_to([4.55, 2.4, 0])
-        cap2 = layout.caption("Reflected sunlight fades as the fourth power of distance",
-                              font_size=21)
-        self.play(Create(ax), FadeIn(labels), run_time=0.9)
-        self.play(FadeIn(depths), Create(c_old), FadeIn(key[1]), FadeIn(cap2), run_time=1.0)
-        self.play(FadeIn(band), Create(c_faint), Create(c_bright), FadeIn(key[0]),
-                  run_time=1.2)
-        timing.hold_to_read(self, cap2, key, settle=0.5)
-
-        here = DashedLine(ax.c2p(r_star, 18), ax.c2p(r_star, 25), color=P.FG, stroke_width=1.6)
-        span = VGroup(*[
-            widgets.curve(ax, [r_star, r_star], [bright["v"], faint["v"]], color=P.TEAL,
-                          stroke_width=6)])
-        facts = rows([
+        c_faint = pl.curve(dist, faint["v_curve"], P.BLUE, stroke_width=2.5)
+        c_bright = pl.curve(dist, bright["v_curve"], P.BLUE, stroke_width=2.5)
+        c_old = VGroup(*[DashedVMobject(seg, num_dashes=40)
+                         for seg in pl.curve(dist, nep["v_curve"], P.PURPLE, stroke_width=2.5)])
+        ps1 = VGroup(pl.hline(d["depths"]["ps1"], P.FG, stroke_width=2),
+                     layout.label(f"Pan-STARRS1 sees to {d['depths']['ps1']:.1f}", font_size=17,
+                                  color=P.FG))
+        ps1[1].next_to(pl.p(x_hi, d["depths"]["ps1"]), DOWN, buff=0.1).align_to(
+            pl.p(x_hi, 18), RIGHT)
+        des = VGroup(pl.hline(d["depths"]["des"], P.FG, stroke_width=2),
+                     layout.label(f"DES sees to {d['depths']['des']:.1f}", font_size=17,
+                                  color=P.FG))
+        des[1].next_to(pl.p(x_lo, d["depths"]["des"]), UP, buff=0.1).align_to(
+            pl.p(x_lo, 18), LEFT).shift(RIGHT * 0.15)
+        key_old = VGroup(Line(LEFT * 0.2, RIGHT * 0.2, color=P.PURPLE, stroke_width=3),
+                         layout.label("scaled-down Neptune", font_size=17, color=P.PURPLE)
+                         ).arrange(RIGHT, buff=0.14)
+        key_new = VGroup(Line(LEFT * 0.2, RIGHT * 0.2, color=P.BLUE, stroke_width=6)
+                         .set_opacity(0.6),
+                         layout.label("mini-Neptune, thick to thin", font_size=17, color=P.BLUE)
+                         ).arrange(RIGHT, buff=0.14)
+        key = VGroup(key_old, key_new).arrange(DOWN, buff=0.14, aligned_edge=LEFT)
+        facts_h = rows([
             ("absolute magnitude H", P.FG),
             (f"{d['h_bright']:.1f} to {d['h_faint']:.1f}", P.TEAL),
-            (f"paper: {pub['h'][0]:.1f} to {pub['h'][1]:.1f}", P.MUTED),
-            (f"apparent magnitude at {r_star:.0f} AU", P.FG),
+            (f"paper: {pub['h'][0]:.1f} to {pub['h'][1]:.1f}", P.FG),
+        ])
+        facts_v = rows([
+            (f"at {r_star:.0f} AU", P.FG),
             (f"V = {d['v_bright']:.1f} to {d['v_faint']:.1f}", P.TEAL),
-            (f"paper: {pub['v'][0]:.1f} to {pub['v'][1]:.1f}", P.MUTED),
-            ("disk seen from Earth", P.FG),
-            (f"{faint['disk_arcsec']:.2f}″ to {bright['disk_arcsec']:.2f}″ across", P.TEAL),
-        ], font_size=15, buff=0.1)
-        facts[3:].shift(DOWN * 0.2)
-        facts[6:].shift(DOWN * 0.2)
-        facts.next_to(key, DOWN, buff=0.4, aligned_edge=LEFT)
-        cap3 = layout.caption(
-            f"No distance is published: {r_star:.0f} AU is solved here to match the "
-            "paper's magnitudes", font_size=21)
-        self.play(Create(here), Create(span), FadeIn(facts, lag_ratio=0.1), FadeOut(cap2),
-                  FadeIn(cap3), run_time=1.4)
-        timing.hold_to_read(self, cap3, facts, settle=1.0)
-        self.play(FadeOut(cap3))
+            (f"paper: {pub['v'][0]:.1f} to {pub['v'][1]:.1f}", P.FG),
+            ("(distance fitted here to", P.SUBTLE),
+            ("the paper's magnitudes)", P.SUBTLE),
+        ])
+        side = VGroup(key, facts_h, facts_v).arrange(DOWN, buff=0.4, aligned_edge=LEFT)
+        side.move_to([4.5, 0.6, 0])
+        self.play(FadeOut(VGroup(earth, small, large, old)), FadeOut(cap), FadeIn(pl),
+                  run_time=0.9)
+        self.play(Create(c_old), FadeIn(key_old), run_time=1.2)
+        cap = layout.say(self, "Reflected sunlight fades steeply with distance", hold=False)
+        self.play(Create(ps1[0]), FadeIn(ps1[1]), Create(des[0]), FadeIn(des[1]), run_time=0.9)
+        self.wait(1.2)
+        cap = layout.say(self, "A mini-Neptune is as faint as that, or fainter", cap,
+                         hold=False)
+        self.play(FadeIn(band), Create(c_faint), Create(c_bright), FadeIn(key_new),
+                  run_time=1.4)
+        self.play(FadeIn(facts_h), run_time=0.5)
+        self.wait(1.4)
+
+        here = pl.vline(r_star, P.FG, stroke_width=2)
+        span = Line(pl.p(r_star, d["v_bright"]), pl.p(r_star, d["v_faint"]), color=P.TEAL,
+                    stroke_width=7)
+        cap = layout.say(
+            self, f"At {r_star:.0f} AU it would be too faint for Pan-STARRS1", cap, hold=False)
+        self.play(Create(here), run_time=0.7)
+        self.play(Create(span), FadeIn(facts_v), run_time=0.8)
+        self.wait(2.6)
+        self.play(FadeOut(cap), run_time=0.3)
 
         layout.show_takeaway(
             self, "A mini-Neptune Planet Nine is smaller than assumed and shines near "
-                  f"V = {0.5 * (d['v_bright'] + d['v_faint']):.0f}.")
+                  f"V = {0.5 * (d['v_bright'] + d['v_faint']):.0f}.", settle=1.0)

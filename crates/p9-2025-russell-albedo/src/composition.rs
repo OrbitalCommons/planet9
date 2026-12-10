@@ -45,26 +45,28 @@ pub const LARGE_COLD: Composition = Composition {
 mod tests {
     use super::*;
 
+    const _: () = assert!(SMALL_WARM.radius_earth < LARGE_COLD.radius_earth);
+    // The mapping that reproduces the H range: bigger, colder → brighter.
+    const _: () = assert!(LARGE_COLD.albedo > SMALL_WARM.albedo);
+    // Thicker envelope inflates the radius.
+    const _: () = assert!(LARGE_COLD.envelope_fraction > SMALL_WARM.envelope_fraction);
+
     #[test]
     fn endpoints_bracket_the_published_radius_range() {
         assert_eq!(SMALL_WARM.radius_earth, 2.0);
         assert_eq!(LARGE_COLD.radius_earth, 2.6);
-        assert!(SMALL_WARM.radius_earth < LARGE_COLD.radius_earth);
     }
 
     #[test]
     fn larger_radius_pairs_with_higher_albedo() {
-        // The mapping that reproduces the H range: bigger, colder → brighter.
-        assert!(LARGE_COLD.albedo > SMALL_WARM.albedo);
         assert_eq!(SMALL_WARM.albedo, 0.33);
         assert_eq!(LARGE_COLD.albedo, 0.47);
     }
 
     #[test]
     fn envelope_fractions_match_published_bounds() {
-        // 0.6%–3.5% H-He by mass; thicker envelope inflates the radius.
+        // 0.6%–3.5% H-He by mass.
         assert!((SMALL_WARM.envelope_fraction - 0.006).abs() < 1e-12);
         assert!((LARGE_COLD.envelope_fraction - 0.035).abs() < 1e-12);
-        assert!(LARGE_COLD.envelope_fraction > SMALL_WARM.envelope_fraction);
     }
 }

@@ -12,6 +12,10 @@ pub struct DistantKbo {
     pub elements: OrbitalElements,
 }
 
+/// Semimajor-axis cut of the clustering sample (AU; Brown & Batygin 2019 use
+/// the KBOs with a > 230 AU). The OSSOS subset obeys the same cut.
+pub const SAMPLE_A_MIN_AU: f64 = 230.0;
+
 /// The 14 KBOs with a > 230 AU and q > 30 AU as of July 2018.
 ///
 /// Elements from MPC/JPL, approximate values in ecliptic J2000.
@@ -194,8 +198,8 @@ mod tests {
     fn test_all_above_230_au() {
         for kbo in paper_sample_a230() {
             assert!(
-                kbo.elements.a >= 230.0,
-                "{} has a = {} < 230 AU",
+                kbo.elements.a >= SAMPLE_A_MIN_AU,
+                "{} has a = {} < {SAMPLE_A_MIN_AU} AU",
                 kbo.name,
                 kbo.elements.a
             );

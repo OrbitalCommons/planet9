@@ -204,7 +204,7 @@ mod tests {
         // Angles straddling 0: arithmetic mean would give π, circular gives ~0.
         let angles = [0.1, TWO_PI - 0.1];
         let mean = circular_mean(&angles).unwrap();
-        assert!(mean < 0.01 || mean > TWO_PI - 0.01, "mean = {mean}");
+        assert!(!(0.01..=TWO_PI - 0.01).contains(&mean), "mean = {mean}");
     }
 
     #[test]

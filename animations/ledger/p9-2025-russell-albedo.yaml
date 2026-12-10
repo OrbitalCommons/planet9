@@ -8,9 +8,7 @@ kind: physical
 headline: A mini-Neptune at magnitude 22
 claim: Cold exoplanets of measured mass and radius show what a 6.6 Earth-mass planet is made
   of, and therefore how large and how reflective Planet Nine should be.
-adds: Planet Nine is most likely a mini-Neptune of 2.0-2.6 Earth radii with a 0.6-3.5% hydrogen-helium
-  envelope and albedo 0.33-0.47. That gives absolute magnitude -6.1 to -5.2 and V = 21.9 to
-  22.7, with a disk large telescopes could resolve.
+adds: 'The paper models a 6.6 Earth-mass planet with radius 2–2.6 Earths and a 0.6%–3.5% gas envelope: albedo 0.33–0.47, H = −6.1 to −5.2 and V = 21.9–22.7. Our bright-end calculation gives H = −6.2.'
 track: none
 result:
   label: absolute magnitude, bright end

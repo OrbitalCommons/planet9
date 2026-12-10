@@ -24,6 +24,9 @@ const N_EPOCHS: usize = 24;
 const RADIUS_M: f64 = 1.0e6;
 const ALBEDO: f64 = 0.1;
 const TEMPERATURE_K: f64 = 40.0;
+/// Deliberate zero-point drift in this reproduction's sensitivity experiment;
+/// not a measured calibration error from the paper.
+const CALIBRATION_STEP_MAG: f64 = 0.1;
 
 fn epochs(d_min: f64, d_max: f64) -> Vec<f64> {
     (0..N_EPOCHS)
@@ -88,7 +91,8 @@ pub fn export() -> Value {
         .map(|&m| alpha_with_drift(PLUTO_RANGE_AU.0, PLUTO_RANGE_AU.1, m))
         .collect();
     let pluto_clean = alpha_with_drift(PLUTO_RANGE_AU.0, PLUTO_RANGE_AU.1, 0.0);
-    let per_tenth = alpha_with_drift(PLUTO_RANGE_AU.0, PLUTO_RANGE_AU.1, 0.1) - pluto_clean;
+    let per_tenth =
+        alpha_with_drift(PLUTO_RANGE_AU.0, PLUTO_RANGE_AU.1, CALIBRATION_STEP_MAG) - pluto_clean;
     // Drift that carries the fitted slope from the reflected to the
     // self-luminous window, by bisection (the slope rises with drift).
     let edge = ALPHA_SELF_LUMINOUS - ALPHA_TOLERANCE;
@@ -109,12 +113,15 @@ pub fn export() -> Value {
     let span_error: Vec<f64> = spans
         .iter()
         .map(|&s| {
-            (alpha_with_drift(40.0, 40.0 * s, 0.1) - alpha_with_drift(40.0, 40.0 * s, 0.0)).abs()
+            (alpha_with_drift(40.0, 40.0 * s, CALIBRATION_STEP_MAG)
+                - alpha_with_drift(40.0, 40.0 * s, 0.0))
+            .abs()
         })
         .collect();
 
     let funnel = PUBLISHED_FUNNEL;
     json!({
+        "calibration_step_mag": CALIBRATION_STEP_MAG,
         "alpha_reflected": fit_reflected.alpha,
         "alpha_thermal": fit_thermal.alpha,
         "class_reflected": class_name(fit_reflected.alpha),

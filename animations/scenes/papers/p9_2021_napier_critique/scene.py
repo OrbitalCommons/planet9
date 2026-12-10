@@ -28,7 +28,7 @@ from manim import (
 )
 
 import p9_manim as P
-from p9_manim import dataio, layout, paper, timing, widgets
+from p9_manim import dataio, layout, paper, stage, timing, widgets
 
 CRATE = "p9-2021-napier-critique"
 
@@ -45,10 +45,10 @@ class Dial(VGroup):
             a, b = self.p(deg, radius), self.p(deg, radius + (0.12 if deg % 90 == 0 else 0.06))
             self.add(Line(a, b, color=P.MUTED, stroke_width=1.2))
         for deg in (0, 90, 180, 270):
-            lab = layout.label(f"{deg}°", font_size=13, color=P.MUTED)
-            self.add(lab.move_to(self.p(deg, radius + 0.38)))
+            lab = layout.label(f"{deg}°", font_size=17, color=P.FG)
+            self.add(lab.move_to(self.p(deg, radius + 0.4)))
         if title:
-            t = layout.label(title, font_size=15, color=P.FG)
+            t = layout.label(title, font_size=19, color=P.FG)
             self.add(t.move_to(self.centre + DOWN * (radius + 0.85)))
 
     def p(self, deg, r=None):
@@ -85,73 +85,69 @@ class NapierCritique2021(Scene):
         seen = dial.dots(varpis)
         mean = Arrow(dial.centre, dial.p(d["mean_varpi_deg"], dial.radius * d["r_bar"]),
                      buff=0, color=P.GREEN, stroke_width=4, max_tip_length_to_length_ratio=0.18)
-        cap = layout.caption(f"{n} distant objects (the paper used {d['paper_n_sample']}): "
-                             "perihelia bunched on one side", font_size=22)
         naive = VGroup(
-            layout.label(f"alignment strength  R = {d['r_bar']:.2f}", font_size=20, color=P.GREEN),
+            layout.label(f"alignment strength  R = {d['r_bar']:.2f}", font_size=21, color=P.GREEN),
             layout.label(f"if any direction were equally likely:  p = {pct(d['rayleigh_p'])}",
-                         font_size=20, color=P.FG),
+                         font_size=21, color=P.FG),
         ).arrange(DOWN, buff=0.3, aligned_edge=LEFT)
-        naive.move_to([3.2, 1.6, 0])
-        self.play(FadeIn(dial), FadeIn(cap))
+        naive.move_to([0.2, 1.9, 0], aligned_edge=LEFT)
+        self.play(FadeIn(dial), run_time=0.6)
+        cap = layout.say(self, f"{n} distant objects (the paper used {d['paper_n_sample']}), "
+                               f"perihelia bunched on one side", hold=False)
         self.play(LaggedStart(*[FadeIn(x, scale=1.8) for x in seen], lag_ratio=0.1),
                   run_time=1.2)
         self.play(Create(mean), FadeIn(naive))
-        timing.hold_to_read(self, cap, naive, settle=0.8)
+        timing.hold_to_read(self, cap, naive, settle=0.2)
 
-        # 2. but the surveys did not look everywhere
+        # 2. but the surveys did not look everywhere. The bias drawn here is the
+        # crate's stand-in, not the paper's survey simulator: say so on screen.
         w_max = max(sel["weight"])
         lobe = dial.polar(sel["lon_deg"], sel["weight"], w_max, 1.9, P.PURPLE)
-        cap2 = layout.caption("Surveys find objects near perihelion, and they favoured one side",
-                              font_size=22)
         note = VGroup(
-            layout.label("survey sensitivity to ϖ", font_size=20, color=P.PURPLE, weight="BOLD"),
+            layout.label("stand-in survey sensitivity to ϖ", font_size=21, color=P.PURPLE,
+                         weight="BOLD"),
             layout.label(f"{sel['contrast']:.0f} times higher toward "
-                         f"ϖ = {sel['phi1_deg']:.0f}° than away from it", font_size=18,
+                         f"ϖ = {sel['phi1_deg']:.0f}° than away", font_size=20,
                          color=P.FG),
-            layout.label("stand-in for the DES, OSSOS and Sheppard-Trujillo\n"
-                         "pointing histories the paper simulates", font_size=15, color=P.FG,
-                         line_spacing=0.9),
         ).arrange(DOWN, buff=0.25, aligned_edge=LEFT)
         note.next_to(naive, DOWN, buff=0.6, aligned_edge=LEFT)
-        self.play(FadeIn(lobe), FadeOut(cap), FadeIn(cap2), run_time=1.2)
-        self.play(FadeIn(note))
-        timing.hold_to_read(self, cap2, note, settle=1.0)
-        self.play(FadeOut(VGroup(dial, seen, mean, lobe, naive, note, cap2)))
+        cap = layout.say(self, "Surveys favoured one side. Here a simple stand-in, not the "
+                               "paper's simulator", cap, hold=False)
+        self.play(FadeIn(lobe), FadeIn(note), run_time=1.2)
+        timing.hold_to_read(self, cap, note, settle=0.3)
 
         # 3. how aligned is a uniform population, seen through the surveys?
         top = 3.5
-        ax, labels = widgets.labeled_axes(
-            [0, 1, 0.2], [0, top, 1], x_label=f"alignment strength R of {n} longitudes",
-            y_label="probability density", y_rotate=True, numbers=True,
-            x_length=9.6, y_length=4.1, shift_down=-0.35)
+        ax, labels = stage.plot_axes(
+            [0, 1, 0.2], [0, top, 1], 9.6, 4.1, (-0.6, 0.35, 0),
+            [(v / 10, f"{v / 10:.1f}") for v in range(2, 11, 2)],
+            [(v, f"{v}") for v in range(1, int(top) + 1)],
+            xlabel=f"alignment strength R of {n} longitudes", ylabel="probability density")
         flat = widgets.histogram(ax, nul["edges"], nul["flat"], color=P.MUTED, opacity=0.55)
         biased = widgets.histogram(ax, nul["edges"], nul["selection"], color=P.PURPLE,
                                    opacity=0.5)
         obs = widgets.marker_line(ax, d["r_bar"], (0, top), f"observed  R = {d['r_bar']:.2f}",
-                                  color=P.GREEN, font_size=16, side=UP)
-        flat_lab = layout.label(f"uniform population, uniform survey\n"
-                                f"{pct(d['rayleigh_p'])} are this aligned", font_size=16,
+                                  color=P.GREEN, font_size=19, side=UP)
+        flat_lab = layout.label(f"uniform sky, uniform survey\n"
+                                f"{pct(d['rayleigh_p'])} are this aligned", font_size=19,
                                 color=P.FG, line_spacing=0.9)
-        flat_lab.move_to(ax.c2p(0.7, 3.1), aligned_edge=LEFT)
-        sel_lab = layout.label(f"uniform population, seen by the surveys\n"
-                               f"{pct(d['consistency_p'])} are this aligned", font_size=16,
+        flat_lab.move_to(ax.c2p(0.7, 3.15), aligned_edge=LEFT)
+        sel_lab = layout.label(f"uniform sky, seen by the surveys\n"
+                               f"{pct(d['consistency_p'])} are this aligned", font_size=19,
                                color=P.PURPLE, weight="BOLD", line_spacing=0.9)
-        sel_lab.move_to(ax.c2p(0.7, 2.45), aligned_edge=LEFT)
-        cap3 = layout.caption("Draw uniform populations and measure how aligned they look",
-                              font_size=22)
-        self.play(Create(ax), FadeIn(labels), FadeIn(cap3))
+        sel_lab.move_to(ax.c2p(0.7, 2.3), aligned_edge=LEFT)
+        self.play(FadeOut(VGroup(dial, seen, mean, lobe, naive, note)), run_time=0.5)
+        cap = layout.say(self, "Draw uniform populations and measure how aligned they look", cap,
+                         hold=False)
+        self.play(Create(ax), FadeIn(labels), run_time=0.8)
         self.play(FadeIn(flat, lag_ratio=0.05), FadeIn(flat_lab), run_time=1.2)
         self.play(Create(obs))
-        timing.hold_to_read(self, cap3, flat_lab, settle=0.6)
+        timing.hold_to_read(self, cap, flat_lab, settle=0.2)
         band = d["paper_band"]
-        cap4 = layout.caption(
-            f"Through the surveys the alignment is ordinary  (paper: {pct(band[0])} to "
-            f"{pct(band[1])})", font_size=22)
-        self.play(FadeIn(biased, lag_ratio=0.05), FadeIn(sel_lab), FadeOut(cap3), FadeIn(cap4),
-                  run_time=1.4)
-        timing.hold_to_read(self, cap4, sel_lab, settle=1.2)
-        self.play(FadeOut(VGroup(ax, labels, flat, biased, obs, flat_lab, sel_lab, cap4)))
+        cap = layout.say(self, f"Through the surveys the alignment is ordinary  "
+                               f"(paper: {pct(band[0])} to {pct(band[1])})", cap, hold=False)
+        self.play(FadeIn(biased, lag_ratio=0.05), FadeIn(sel_lab), run_time=1.4)
+        timing.hold_to_read(self, cap, sel_lab, settle=0.3)
 
         # 4. the verdict depends on where the surveys looked
         dial2 = Dial(radius=1.8, centre=(-3.3, 0.5, 0.0), title="longitude of perihelion ϖ")
@@ -159,21 +155,23 @@ class NapierCritique2021(Scene):
         lobe2 = dial2.polar(sel["lon_deg"], sel["weight"], w_max, 1.7, P.PURPLE)
         on = layout.label(
             f"survey bias points at the cluster:  p = {pct(d['p_directional_aligned'])}",
-            font_size=20, color=P.PURPLE)
+            font_size=21, color=P.PURPLE)
         off = layout.label(
             f"same bias, turned 90° away:  p = {pct(d['p_directional_rotated'])}",
-            font_size=20, color=P.ORANGE)
-        rows = VGroup(on, off).arrange(DOWN, buff=0.4, aligned_edge=LEFT).move_to([3.2, 0.7, 0])
+            font_size=21, color=P.ORANGE)
+        rows = VGroup(on, off).arrange(DOWN, buff=0.4, aligned_edge=LEFT)
+        rows.move_to([0.2, 0.7, 0], aligned_edge=LEFT)
         off.set_opacity(0)
-        cap5 = layout.caption("So the answer rests on knowing exactly where each survey looked",
-                              font_size=22)
-        self.play(FadeIn(dial2), FadeIn(seen2), FadeIn(lobe2), FadeIn(on), FadeIn(cap5))
-        self.wait(0.8)
+        self.play(FadeOut(VGroup(ax, labels, flat, biased, obs, flat_lab, sel_lab)),
+                  run_time=0.5)
+        self.play(FadeIn(dial2), FadeIn(seen2), FadeIn(lobe2), FadeIn(on), run_time=0.8)
+        cap = layout.say(self, "So the answer rests on knowing exactly where each survey looked",
+                         cap, hold=False)
         self.play(Rotate(lobe2, np.pi / 2, about_point=dial2.centre), run_time=1.6)
         self.play(lobe2.animate.set_color(P.ORANGE), off.animate.set_opacity(1))
-        timing.hold_to_read(self, cap5, rows, settle=1.2)
-        self.play(FadeOut(cap5))
+        timing.hold_to_read(self, cap, settle=0.3)
+        self.play(FadeOut(cap), run_time=0.3)
 
         layout.show_takeaway(
             self, f"Seen through the surveys, random orbits align this well "
-                  f"{pct(d['consistency_p'])} of the time.")
+                  f"{pct(d['consistency_p'])} of the time.", settle=1.0)

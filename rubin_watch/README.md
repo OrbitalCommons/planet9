@@ -6,20 +6,22 @@ accumulating sky coverage flows into the search-hull/viability maps, and the
 alert stream is mined for the ultra-slow movers (d ≳ 200 AU) that sit at the
 edge of Rubin's own linking pipeline — the regime where Planet Nine lives.
 
-This directory will hold the operational ledgers and run reports; the system
-is specified in `design/`. Nothing here runs yet — the design is the current
-deliverable.
+This directory holds the operational census and coverage ledgers; run reports
+live in `reports/rubin-watch/`. MPC/SBDB ingestion, coverage mapping, broker
+intake and the slow-mover linker are implemented. The runbooks describe their
+manual runs; `design/` records the architecture and remaining work.
 
 ## Why now
 
-LSST survey operations began 2026-06-30. The April 2026 early-data release
-already put ~11,000 asteroids and ~380 TNOs through the MPC, including
-**2025 LS2** (a = 523 AU, e = 0.917, q = 43.2 AU, ϖ = 336°) — a bona-fide
-ETNO by our vetted-sample cuts whose longitude of perihelion lands ~76° off
-the ϖ ≈ 52° cluster mean. Every object like it moves the clustering, gap,
-and posterior statistics this workspace maintains. Our frozen tables go
-stale in months at Rubin's discovery rate; this system keeps them current
-and turns each discovery into a recomputed verdict.
+The December 2026 census now contains 486 objects, including 116 additions
+since July. New detections and revised orbit solutions both change the live
+statistics. **2025 LS2**, for example, meets the geometric ETNO cut but remains
+provisional (a ≈ 505 AU, U = 5, 350-day arc in the December sync): geometric
+membership alone does not establish a vetted orbit.
+
+The watcher recomputes the live census statistics and flags differences from
+the frozen paper samples. It does not automatically update those frozen
+tables or re-fit the Planet Nine posterior; adoption remains a reviewed step.
 
 ## Document map
 
@@ -48,6 +50,27 @@ and turns each discovery into a recomputed verdict.
 
 ## Status
 
+- 2026-12-09 — **Second MPC sync** (first since the seed). Ledger 370 →
+  486 minor planets (184 → 190 vetted, 186 → 296 provisional): 116 new,
+  of which 6 land in the ETNO class (a ≥ 250, q ≥ 40) — 2025 MC403
+  (a ≈ 864 AU), 2026 EW147, 2026 HZ21, 2026 EP142, 2026 HP19, 2026 BT17 —
+  all single-opposition (arcs 29–111 d, U 6–8), so all `provisional` and
+  none enter the vetted statistic. Cut-defined vetted sample: n = 20 →
+  19, R̄ = 0.175 → 0.229, Rayleigh p = 0.55 → 0.37; vetted+provisional
+  n = 22 → 28, R̄ = 0.203 → 0.126, p = 0.41 → 0.64; frozen baseline
+  unchanged (n = 10, R̄ = 0.649, p = 0.011). **The vetted move is not a
+  discovery effect**: it is entirely the demotion of 2015 DR370, whose
+  selected JPL solution changed from a 4,080-day, 48-observation fit (U = 4)
+  to a 5-day, 6-observation discovery-arc fit (U = 9, epoch in 2015).
+  Fresh responses archived with the report confirm that MPC still retains
+  101 observations over 2015–2026 and two oppositions, but assigns U = 8.
+  This is a source-solution discrepancy, not evidence that the observations
+  disappeared. Keep DR370 provisional: neither current source meets U ≤ 5.
+  The earlier unarchived solution-date and uncertainty quotations are now
+  independently supported by the saved JPL response. 2025 LS2 is now
+  a = 505 ± 88 AU (SBDB, U = 5, 350-d arc), still provisional. Not in
+  scope of the census cut: 2026 ED138 (Rubin's dwarf-planet candidate,
+  a = 42.9 AU). See `reports/rubin-watch/2026-12-09-mpc.md`.
 - 2026-07-23 — **First real 90-day slow-mover search run.** Diagnosed the
   silent Data Transfer failures (jobs gate each night on the statistics
   API; the LSST archive stalled at 07-14 — submitter now pre-checks),
@@ -122,7 +145,8 @@ and turns each discovery into a recomputed verdict.
 - **Stationary point** — epoch where a distant object's apparent motion
   crosses zero as Earth's reflex reverses; a linking hazard and a false-match
   source (see design/05).
-- **ETNO** — extreme trans-Neptunian object; our vetted class is a ≥ 250 AU,
-  q ≥ 40 AU (see design/02 for the full class table).
+- **ETNO** — extreme trans-Neptunian object; the geometric class cut is
+  a ≥ 250 AU, q ≥ 40 AU. Vetted tier additionally requires at least two
+  oppositions, an arc of at least 400 days, U ≤ 5 and e < 1 (see design/02).
 - **PPDB / RSP** — Prompt Products Database / Rubin Science Platform
   (data-rights gated; deliberately not on our critical path).

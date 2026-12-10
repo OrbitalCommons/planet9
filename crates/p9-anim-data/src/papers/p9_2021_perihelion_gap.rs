@@ -3,7 +3,7 @@
 use p9_2021_perihelion_gap::boundaries::scattering_boundary;
 use p9_2021_perihelion_gap::distribution::{Histogram, count_in_window, dip_statistic};
 use p9_2021_perihelion_gap::published::{
-    GAP_ECCENTRICITY_FLOOR, GAP_Q_HIGH_AU, GAP_Q_LOW_AU, GAP_RELATIVE_ABUNDANCE,
+    GAP_ECCENTRICITY_FLOOR, GAP_Q_HIGH_AU, GAP_Q_LOW_AU, GAP_RELATIVE_ABUNDANCE, IOC_Q_FLOOR_AU,
 };
 use p9_2021_perihelion_gap::sample::{
     EXTENDED_DISTANT_TNOS, observed_perihelia, paper_epoch_perihelia,
@@ -102,5 +102,8 @@ pub fn export() -> Value {
         "paper_epoch": paper,
         "today": today,
         "published_gap_relative_abundance": GAP_RELATIVE_ABUNDANCE,
+        // The denominator population documented beside GAP_RELATIVE_ABUNDANCE
+        // in the reproduction's published module, not the 12-AU flank statistic.
+        "published_abundance_comparison_q_au": [IOC_Q_FLOOR_AU, 100.0],
     })
 }

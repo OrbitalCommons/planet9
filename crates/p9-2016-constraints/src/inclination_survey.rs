@@ -217,13 +217,6 @@ pub fn run_inclination_grid(
         .collect()
 }
 
-/// Compute the pole angle of an orbit relative to the ecliptic.
-///
-/// The orbital pole is at (sin(i)sin(Ω), -sin(i)cos(Ω), cos(i)) in ecliptic coords.
-/// The pole angle is arccos(cos(i)) = i for inclination.
-/// But the paper's "pole angle" refers to the angular distance between the
-/// orbital pole and a reference direction.
-
 #[cfg(test)]
 mod tests {
     use super::*;

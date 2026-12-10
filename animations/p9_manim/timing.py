@@ -7,9 +7,10 @@ viewer gets a beat of no motion.
 """
 import textwrap
 
-# Comfortable on-screen reading speed (slower than prose: viewers also parse
-# diagrams and equations). Words per minute.
-WPM = 170.0
+# On-screen reading speed in words per minute: about the silent reading rate
+# for prose. The settle pause after each hold is what leaves time for the
+# picture.
+WPM = 230.0
 MIN_SECONDS = 1.6
 # Extra seconds of stillness after the reading time elapses (the "pause").
 SETTLE = 2.0
@@ -21,7 +22,9 @@ def _text_of(obj):
         return ""
     if isinstance(obj, str):
         return obj
-    t = getattr(obj, "text", None)
+    # manim's Text.text has its whitespace stripped (one "word" however long the
+    # sentence); original_text is what was asked for.
+    t = getattr(obj, "original_text", None) or getattr(obj, "text", None)
     if isinstance(t, str):
         return t
     ts = getattr(obj, "tex_string", None)

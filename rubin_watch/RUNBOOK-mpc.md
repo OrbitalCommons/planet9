@@ -19,11 +19,19 @@ Offline replay against fixtures: `--fixtures crates/p9-rubin-watch/tests/fixture
 
 ## Reading the delta report (`reports/rubin-watch/YYYY-MM-DD-mpc.md`)
 
-- **Trigger** — new/promoted/reclassified objects with elements and quality.
+- **Trigger** — new, promoted, demoted, renamed and reclassified objects with
+  elements and quality, plus the count of refreshed element sets.
   A `discrepant` entry means MPC and SBDB disagree beyond the drift
   tolerances; the ledger keeps both element sets (`elements` = SBDB,
   `elements_alt` = MPC). Common for fresh Rubin discoveries riding the a–e
   degeneracy; it resolves on later oppositions.
+- **Demoted** — a vetted object that drops to provisional moves the vetted
+  statistic by itself. Before quoting the new number, compare the old and new
+  arc, observation count and U, and fetch the current SBDB and MPC records
+  for the object. 2015 DR370 (2026-12-09) is the worked example: SBDB had
+  switched to a 5-day discovery-arc fit while MPC still held the long arc,
+  and the whole vetted-sample change came from that one demotion. See the
+  follow-up section of `reports/rubin-watch/2026-12-09-mpc.md`.
 - **B1/B2 table** — read the *vetted* row for anything you'd quote; the
   provisional column is advisory. The frozen-baseline row should be stable
   run over run (it is computed from the paper crate's own sample).

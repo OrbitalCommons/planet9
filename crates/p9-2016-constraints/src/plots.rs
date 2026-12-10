@@ -138,7 +138,7 @@ pub fn brightness_curve_plot(
     .unwrap();
 
     // Plot brightness curve
-    let mut path = format!("M");
+    let mut path = "M".to_string();
     for (i, &(nu, _, v)) in curve.iter().enumerate() {
         let px = margin + (nu + std::f64::consts::PI) / TWO_PI * plot_w;
         let py = margin + (v - v_min) / v_range * plot_h; // Brighter (lower V) at top

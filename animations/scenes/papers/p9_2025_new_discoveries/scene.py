@@ -18,6 +18,7 @@ from manim import (
     Dot,
     FadeIn,
     FadeOut,
+    Indicate,
     LaggedStart,
     Line,
     Scene,
@@ -44,11 +45,11 @@ class Dial(VGroup):
             a, b = self.p(deg, radius), self.p(deg, radius + (0.12 if deg % 90 == 0 else 0.06))
             self.add(Line(a, b, color=P.MUTED, stroke_width=1.2))
         for deg in (0, 90, 180, 270):
-            lab = layout.label(f"{deg}°", font_size=13, color=P.MUTED)
-            self.add(lab.move_to(self.p(deg, radius + 0.36)))
+            lab = layout.label(f"{deg}°", font_size=16, color=P.MUTED)
+            self.add(lab.move_to(self.p(deg, radius + 0.4)))
         if title:
-            t = layout.label(title, font_size=15, color=P.FG)
-            self.add(t.move_to(self.centre + UP * (radius + 0.8)))
+            t = layout.label(title, font_size=17, color=P.FG)
+            self.add(t.move_to(self.centre + UP * (radius + 0.75)))
 
     def p(self, deg, r=None):
         r = self.radius if r is None else r
@@ -107,10 +108,10 @@ class NewDiscoveries2025(Scene):
         bar_au = 500.0
         bar = Line([0, 0, 0], [s * bar_au, 0, 0], color=P.MUTED, stroke_width=2)
         bar.move_to([-5.6, -2.55, 0])
-        bar_lab = layout.label(f"{bar_au:.0f} AU", font_size=14, color=P.MUTED)
+        bar_lab = layout.label(f"{bar_au:.0f} AU", font_size=16, color=P.MUTED)
         bar_lab.next_to(bar, UP, buff=0.08)
 
-        dial = Dial(radius=1.45, centre=(4.2, 0.95, 0.0), title="longitude of perihelion ϖ")
+        dial = Dial(radius=1.35, centre=(4.2, 0.75, 0.0), title="longitude of perihelion ϖ")
         dots = VGroup(*[dial.dot(o["varpi_deg"], P.GREEN) for o in base])
         mean = dial.resultant(before)
         rows = VGroup(
@@ -118,18 +119,22 @@ class NewDiscoveries2025(Scene):
             stat_row("with 2017 OF201", with_of, P.RED),
             stat_row("with Ammonite too", with_both, P.RED, weight="BOLD"),
         ).arrange(DOWN, buff=0.22, aligned_edge=LEFT)
-        rows.move_to([4.2, -1.95, 0])
+        rows.move_to([4.2, -1.85, 0])
 
         # 1. the sample as it stood
-        cap = layout.caption(
-            f"The {before['n']} distant orbits seen from above: perihelia bunched on one side",
-            font_size=22)
-        self.play(FadeIn(sun), FadeIn(bar), FadeIn(bar_lab), FadeIn(dial), FadeIn(cap))
+        self.play(FadeIn(sun), FadeIn(bar), FadeIn(bar_lab), FadeIn(dial))
+        cap = layout.say(
+            self, f"The {before['n']} distant orbits seen from above: perihelia bunched on one side",
+            hold=False)
         self.play(LaggedStart(*[Create(c) for c in swarm], lag_ratio=0.1),
                   LaggedStart(*[FadeIn(x, scale=1.8) for x in dots], lag_ratio=0.1),
                   run_time=2.2)
         self.play(Create(mean), FadeIn(rows[0]))
-        timing.hold_to_read(self, cap, rows[0], settle=0.8)
+        timing.hold_to_read(self, cap, settle=0)
+        cap = layout.say(self, "The arrow is their average direction; its length is the "
+                               "alignment R", cap, hold=False)
+        self.play(Indicate(mean, color=P.FG, scale_factor=1.15), run_time=1.0)
+        timing.hold_to_read(self, cap, settle=0)
 
         # 2. 2017 OF201
         o_of = path_curve(of["path"], s, origin, P.RED, 3.0)
@@ -137,13 +142,13 @@ class NewDiscoveries2025(Scene):
             f"2017 OF201\na = {of['a']:.0f} AU,  q = {of['q']:.0f} AU", font_size=16,
             color=P.RED, weight="BOLD", line_spacing=0.9)
         of_tag.move_to([-2.4, 2.7, 0])
-        cap2 = layout.caption(
-            f"2017 OF201 reaches {of['aphelion']:,.0f} AU and points "
-            f"{of['offset_deg']:.0f}° away from the cluster", font_size=22)
-        self.play(Create(o_of), FadeOut(cap), FadeIn(cap2), run_time=2.0)
+        cap = layout.say(
+            self, f"2017 OF201 reaches {of['aphelion']:,.0f} AU and points "
+                  f"{of['offset_deg']:.0f}° away from the cluster", cap, hold=False)
+        self.play(Create(o_of), run_time=2.0)
         self.play(FadeIn(of_tag), FadeIn(dial.dot(of["varpi_deg"], P.RED, radius=0.1)),
                   Transform(mean, dial.resultant(with_of)), FadeIn(rows[1]))
-        timing.hold_to_read(self, cap2, of_tag, rows[1], settle=1.0)
+        timing.hold_to_read(self, cap, settle=0.3)
 
         # 3. Ammonite
         o_am = path_curve(am["path"], s, origin, P.RED, 3.0)
@@ -154,15 +159,15 @@ class NewDiscoveries2025(Scene):
         am_tag.move_to([-0.3, am_tip[1] + 0.3, 0])
         am_ptr = Line(am_tag.get_left() + LEFT * 0.08, am_tip, color=P.RED, stroke_width=1.5)
         am_tag = VGroup(am_tag, am_ptr)
-        cap3 = layout.caption(
-            f"Ammonite (Chen et al. 2025), a fourth Sedna-like orbit, points "
-            f"{am['offset_deg']:.0f}° away", font_size=22)
-        self.play(Create(o_am), FadeOut(cap2), FadeIn(cap3), run_time=1.6)
+        cap = layout.say(
+            self, f"Ammonite (Chen et al. 2025), a fourth Sedna-like orbit, points "
+                  f"{am['offset_deg']:.0f}° away", cap, hold=False)
+        self.play(Create(o_am), run_time=1.6)
         self.play(FadeIn(am_tag), FadeIn(dial.dot(am["varpi_deg"], P.RED, radius=0.1)),
                   Transform(mean, dial.resultant(with_both)), FadeIn(rows[2]))
-        timing.hold_to_read(self, cap3, am_tag, rows[2], settle=1.2)
-        self.play(FadeOut(cap3), FadeOut(bar), FadeOut(bar_lab))
+        timing.hold_to_read(self, cap, settle=0.3)
+        self.play(FadeOut(cap), FadeOut(bar), FadeOut(bar_lab))
 
         layout.show_takeaway(
             self, f"Both newcomers point off the cluster: alignment falls from "
-                  f"{before['r_bar']:.2f} to {with_both['r_bar']:.2f}.")
+                  f"{before['r_bar']:.2f} to {with_both['r_bar']:.2f}.", settle=1.5)
