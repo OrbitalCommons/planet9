@@ -1,6 +1,6 @@
-# Where a small space telescope should image
+# Where a space telescope should image
 
-A strategy for the JBT 0.5 m + SPENCER concept (0.485 m, 0.32 deg² field,
+A strategy for Cosmic Frontier Aperture1 (0.485 m, 0.32 deg² field,
 0.13″ pixels, V ≈ 23.8 in 300 s) to find Planet Nine, and what it yields in
 distant trans-Neptunian objects along the way.
 

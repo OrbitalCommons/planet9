@@ -17,6 +17,7 @@ from manim import (
     VGroup,
 )
 
+from . import layout
 from . import theme as T
 
 
@@ -46,22 +47,42 @@ def axes(x_range, y_range, x_length=9.0, y_length=3.9, font_size=16, shift_down=
     return ax
 
 
+def _text_numbers(ax, font_size):
+    """Swap manim's tick numbers for SUBTLE sans Text. manim sets them as TeX
+    digits about 70% of the height of a Text label at the same nominal size, so
+    a "16 pt" axis read as 11 pt. Replaced in place, so ``axis.numbers`` and
+    ``ax.coordinate_labels`` still hold them."""
+    for axis, side in ((ax.x_axis, DOWN), (ax.y_axis, LEFT)):
+        nums = getattr(axis, "numbers", None)
+        if nums is None:
+            continue
+        swapped = []
+        for m in nums:
+            text = f"{m.number:.{m.num_decimal_places}f}".replace("-", "−")
+            t = layout.label(text, font_size=font_size, color=T.SUBTLE)
+            swapped.append(t.next_to(axis.n2p(m.number), side, buff=0.2))
+        nums.submobjects = swapped
+
+
 def labeled_axes(x_range, y_range, x_label=None, y_label=None, y_rotate=False,
                  numbers=False, **kw):
     """Standard Axes plus x/y labels in the house style. Returns (ax, labels).
 
-    ``numbers=True`` adds tick numbers and places the labels clear of them.
-    ``y_rotate=True`` turns the y label to run up the axis (left of the numbers)
-    instead of sitting above the axis top."""
+    ``numbers=True`` adds tick numbers (sans Text, at least 18 pt) and places
+    the labels clear of them. ``y_rotate=True`` turns the y label to run up the
+    axis (left of the numbers) instead of sitting above the axis top."""
     ax = axes(x_range, y_range, **kw)
     if numbers:
         ax.add_coordinates()
+        # A caller's font_size was tuned for TeX digits; 0.75 of it is the
+        # same visual size in Text.
+        _text_numbers(ax, max(18, round(0.75 * kw.get("font_size", 16))))
     extras = VGroup()
     if x_label:
         extras.add(Text(x_label, color=T.FG, font_size=18)
                    .next_to(ax, DOWN, buff=0.12 if numbers else 0.25))
     if y_label:
-        yl = Text(y_label, color=T.FG, font_size=15)
+        yl = Text(y_label, color=T.FG, font_size=16)
         if y_rotate:
             yl.rotate(np.pi / 2).next_to(ax, LEFT, buff=0.12)
         else:
@@ -133,7 +154,7 @@ def curve(ax, xs, ys, color=None, stroke_width=3.0):
     return m
 
 
-def marker_line(ax, x, y_range, text, color=None, font_size=14, side=None):
+def marker_line(ax, x, y_range, text, color=None, font_size=16, side=None):
     """A dashed vertical marker at ``x`` with a label at its top."""
     from manim import RIGHT, DashedLine
     from . import layout

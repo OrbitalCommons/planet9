@@ -108,7 +108,7 @@ pub fn export() -> Value {
         "a": p9.a,
         "e": p9.e,
         "i": p9.i.to_degrees(),
-        "p9": p9_orbit_json("Planet Nine", &p9),
+        "p9": p9_orbit_json("Planet9", &p9),
         "albedo": ALBEDO,
         "orbit": orbit,
         "v_perihelion": v_peri,

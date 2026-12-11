@@ -17,6 +17,10 @@ use rand::Rng;
 use crate::bias_function::{self, BiasParams};
 use crate::kbo_sample::Etno;
 
+/// Published combined ϖ + ω clustering probability (Brown 2017: 0.025%,
+/// with orbital poles). The paper-number regression test checks against it.
+pub const PAPER_P_COMBINED: f64 = 2.5e-4;
+
 /// Result of a clustering test.
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 pub struct ClusteringResult {
@@ -225,7 +229,7 @@ mod tests {
     fn test_paper_combined_probability() {
         let kbos = kbo_sample::paper_sample_a230();
         let result = monte_carlo_clustering_test(&kbos, 1_000_000, 42);
-        let paper = 2.5e-4;
+        let paper = PAPER_P_COMBINED;
         assert!(
             result.p_combined > paper / 3.0 && result.p_combined < paper * 3.0,
             "p_combined = {:.2e} not within a factor of 3 of the paper's {:.1e}",

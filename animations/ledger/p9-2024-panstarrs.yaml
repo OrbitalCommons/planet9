@@ -7,9 +7,7 @@ kind: search
 headline: A magnitude deeper, same sky
 claim: Pan-STARRS1 covers the sky north of -30° to V = 21.5, a magnitude deeper than ZTF, so
   it should link most of the predicted orbits that ZTF and DES could not reach.
-adds: No Planet Nine in Pan-STARRS1. With ZTF and DES, about three quarters of the predicted
-  orbits (paper 78%) are now ruled out. The survivors are fainter, near V = 22, and move the best
-  estimate out to a = 500 AU and 6.6 Earth masses.
+adds: 'Our model excludes 72% of the reference population through the 2024 PS1 search; the paper reports 78%. Its surviving population has typical V ≈ 22, a ≈ 500 AU and mass ≈ 6.6 Earths. Later searches are not included here.'
 track: excluded
 excluded:
   label: PS1

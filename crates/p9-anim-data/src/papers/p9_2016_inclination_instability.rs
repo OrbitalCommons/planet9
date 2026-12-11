@@ -6,6 +6,7 @@ use p9_2016_inclination_instability::growth::{
 use p9_2016_inclination_instability::suppression::{
     Stability, classify, critical_mass_earth, giant_planet_j2_eff,
 };
+use p9_2016_obliquity_gomes::reference::SOLAR_SYSTEM_AGE_GYR;
 use p9_core::constants::{EARTH_MASS_SOLAR, TWO_PI, YEAR_DAYS};
 use p9_core::units::days;
 use serde_json::{Value, json};
@@ -64,6 +65,7 @@ pub fn export() -> Value {
     };
 
     json!({
+        "age_myr": SOLAR_SYSTEM_AGE_GYR * 1000.0,
         "fiducial": {
             "mass_earth": FIDUCIAL_MASS_EARTH,
             "a_au": FIDUCIAL_A_AU,

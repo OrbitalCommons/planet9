@@ -18,10 +18,8 @@ from manim import (
     LEFT,
     RIGHT,
     UP,
-    Arrow,
     Circle,
     Create,
-    DashedLine,
     DashedVMobject,
     Dot,
     FadeIn,
@@ -34,12 +32,13 @@ from manim import (
 )
 
 import p9_manim as P
-from p9_manim import dataio, layout, paper, timing, widgets
+from p9_manim import dataio, layout, paper, widgets
+from p9_manim.plot import Plot
 
 CRATE = "p9-2016-obliquity-gomes"
 
-DEG = 0.36  # scene units per degree on the pole plot
-ORIGIN = np.array([-2.6, 0.2, 0.0])
+DEG = 0.42  # scene units per degree on the pole plot
+ORIGIN = np.array([-2.2, 0.15, 0.0])
 
 
 def pole(x_deg, y_deg):
@@ -62,10 +61,10 @@ def pole_track(case, color):
     return cone, walked, axis, pts
 
 
-def walker(pts, t_gyr, tilt_deg, color):
+def walker(pts, t_gyr, tilt_deg, color, slot):
     """A pole that walks the track as ``clock`` runs over the age of the Solar
     System, the chord from the Sun's spin axis to it (the tilt, to scale) and a
-    live readout of that tilt."""
+    live readout of that tilt, written where ``slot`` sits."""
     clock = ValueTracker(0.0)
 
     def k():
@@ -75,9 +74,9 @@ def walker(pts, t_gyr, tilt_deg, color):
     chord = always_redraw(lambda: Line(pole(0, 0), pts[k()], color=P.FG, stroke_width=2.4))
 
     def readout():
-        lab = layout.label(f"{t_gyr[k()]:.1f} Gyr:  tilt {tilt_deg[k()]:.1f}°", font_size=17,
-                           color=color, weight="BOLD")
-        return lab.move_to([0.0, -2.35, 0], aligned_edge=LEFT)
+        lab = layout.label(f"after {t_gyr[k()]:.1f} Gyr:  tilt {tilt_deg[k()]:.1f}°",
+                           font_size=18, color=color, weight="BOLD")
+        return lab.move_to(slot.get_left(), aligned_edge=LEFT)
 
     return clock, tip, chord, always_redraw(readout)
 
@@ -108,109 +107,119 @@ class ObliquityGomes2016(Scene):
         ring_lab = layout.label(f"observed tilt  {target:.1f}°", font_size=16, color=P.GREEN)
         ring_lab.next_to(pole(0, target), UP, buff=0.08)
 
-        cap = layout.caption(
-            "Looking down the Sun's spin axis: where does the planets' plane point?",
-            font_size=22)
-        self.play(FadeIn(spin), FadeIn(spin_lab), Create(ring), FadeIn(ring_lab), FadeIn(cap),
-                  run_time=1.4)
-        timing.hold_to_read(self, cap, settle=0.6)
+        self.play(FadeIn(spin), FadeIn(spin_lab), Create(ring), FadeIn(ring_lab), run_time=1.2)
+        cap = layout.say(self, "Look down the Sun's spin axis. Where does the planets' pole point?",
+                         hold=False)
+        self.wait(1.6)
 
         def notes(case, color, title):
+            """Title, orbit and lap time; the last row is the slot the live tilt
+            readout is written into."""
             g = VGroup(
                 layout.label(title, font_size=18, color=color, weight="BOLD"),
                 layout.label(
                     f"{case['mass_earth']:.0f} M⊕, {case['a_au']:.0f} AU, "
                     f"e = {case['e']:.2f}, inclined {case['i9_deg']:.0f}°",
                     font_size=16, color=color),
-                layout.label(f"circle radius  {case['forced_inclination_deg']:.1f}°",
-                             font_size=16),
                 layout.label(f"one lap takes  {case['precession_period_gyr']:.0f} Gyr",
                              font_size=16),
-                layout.label(f"tilt after {d['age_gyr']:.1f} Gyr  {case['tilt_today_deg']:.1f}°",
-                             font_size=16, weight="BOLD"),
-            ).arrange(DOWN, buff=0.13, aligned_edge=LEFT)
+                layout.label(f"after {d['age_gyr']:.1f} Gyr:  tilt 0.0°", font_size=18,
+                             weight="BOLD").set_opacity(0),
+            ).arrange(DOWN, buff=0.15, aligned_edge=LEFT)
             return g
 
         cone, walked, axis, pts = pole_track(nominal, P.BLUE)
-        clock, tip, chord, live = walker(pts, nominal["t_gyr"], nominal["tilt_deg"], P.BLUE)
         n1 = notes(nominal, P.BLUE, "Batygin & Brown's planet")
-        n1.move_to([4.2, 1.55, 0])
-        pivot_txt = layout.label("pivot: total angular momentum,\nPlanet Nine included",
-                                 font_size=15, color=P.FG, line_spacing=0.9)
-        pivot_txt.move_to([axis.get_x(), -2.45, 0])
-        pivot_lab = VGroup(pivot_txt, Arrow(pivot_txt.get_top(), axis.get_center(), buff=0.1,
-                                            color=P.MUTED, stroke_width=2,
-                                            max_tip_length_to_length_ratio=0.08))
-        cap2 = layout.caption(
-            "Planet Nine makes the planets' pole circle a pivot, slowly leaving the Sun behind",
-            font_size=22)
-        self.play(Create(cone), FadeIn(axis), FadeIn(pivot_lab), FadeIn(n1[:2]), FadeOut(cap),
-                  FadeIn(cap2), run_time=1.2)
+        n1.move_to([1.5, 1.75, 0], aligned_edge=LEFT)
+        clock, tip, chord, live = walker(pts, nominal["t_gyr"], nominal["tilt_deg"], P.BLUE,
+                                         n1[3])
+        pivot_lab = layout.label("pivot", font_size=16, color=P.BLUE)
+        pivot_lab.next_to(axis, DOWN, buff=0.15)
+        self.play(Create(cone), FadeIn(axis), FadeIn(pivot_lab), run_time=1.4)
+        self.play(FadeIn(n1[:3], lag_ratio=0.3), run_time=1.0)
+        cap = layout.say(self, "Planet9 makes that pole circle a pivot, away from the Sun.",
+                         cap, hold=False)
         self.add(chord, tip, live)
         self.play(Create(walked), clock.animate.set_value(len(pts) - 1), rate_func=lambda s: s,
-                  run_time=4.0)
-        self.play(FadeIn(n1[2:]), run_time=0.6)
-        timing.hold_to_read(self, cap2, n1, settle=0.8)
+                  run_time=3.5)
+        cap = layout.say(
+            self, f"In {d['age_gyr']:.1f} Gyr Batygin and Brown's planet tilts it only "
+                  f"{nominal['tilt_today_deg']:.1f}°.", cap)
 
         cone2, walked2, axis2, pts2 = pole_track(solved, P.ORANGE)
-        clock2, tip2, chord2, live2 = walker(pts2, solved["t_gyr"], solved["tilt_deg"], P.ORANGE)
-        n2 = notes(solved, P.ORANGE, "The orbit that reaches the tilt")
-        n2.next_to(n1, DOWN, buff=0.4, aligned_edge=LEFT)
-        cap3 = layout.caption(
-            "A more eccentric orbit turns the plane faster and reaches the observed tilt",
-            font_size=22)
-        self.play(Create(cone2), FadeIn(axis2), FadeIn(n2[:2]), FadeOut(cap2), FadeIn(cap3),
-                  FadeOut(chord), FadeOut(live), FadeOut(pivot_lab), run_time=1.2)
+        n2 = notes(solved, P.ORANGE, "A more eccentric orbit")
+        n2.next_to(n1, DOWN, buff=0.45, aligned_edge=LEFT)
+        clock2, tip2, chord2, live2 = walker(pts2, solved["t_gyr"], solved["tilt_deg"], P.ORANGE,
+                                             n2[3])
+        self.play(Create(cone2), FadeIn(axis2), FadeIn(n2[:3]), FadeOut(chord),
+                  FadeOut(pivot_lab), run_time=1.0)
+        cap = layout.say(self, "A more eccentric orbit circles faster and reaches the observed tilt.",
+                         cap, hold=False)
         self.add(chord2, tip2, live2)
         self.play(Create(walked2), clock2.animate.set_value(len(pts2) - 1),
-                  rate_func=lambda s: s, run_time=4.0)
-        self.play(FadeIn(n2[2:]), run_time=0.6)
-        timing.hold_to_read(self, cap3, n2, settle=1.0)
-        self.play(FadeOut(VGroup(spin, spin_lab, ring, ring_lab, cone, walked, axis, tip,
-                                 cone2, walked2, axis2, tip2, chord2, live2, n1, n2, cap3)))
+                  rate_func=lambda s: s, run_time=3.5)
+        self.wait(1.5)
 
         # 2. which eccentricity gives the tilt
         top = 9.0
-        ax, labels = widgets.labeled_axes(
-            [0, 0.9, 0.1], [0, top, 1], x_label="eccentricity of Planet Nine",
-            y_label=f"tilt after {d['age_gyr']:.1f} Gyr  (deg)", y_rotate=True, numbers=True,
-            x_length=9.6, y_length=4.2, shift_down=-0.35, font_size=22)
-        VGroup(ax, labels).shift(LEFT * 0.9)
-        goal = DashedLine(ax.c2p(0, target), ax.c2p(0.9, target), color=P.GREEN,
-                          stroke_width=2.5)
+        ax = Plot((0, 0.9), (0, top), [0, 0.2, 0.4, 0.6, 0.8], range(0, int(top) + 1, 2),
+                  "eccentricity of Planet9", f"tilt after {d['age_gyr']:.1f} Gyr",
+                  width=9.6, height=4.1, centre=(0.2, 0.6), y_fmt="{:g}°")
+        goal = ax.hline(target, P.GREEN, stroke_width=2.5)
         goal_lab = layout.label(f"observed  {target:.1f}°", font_size=16, color=P.GREEN)
-        goal_lab.next_to(ax.c2p(0, target), UP, buff=0.08).shift(RIGHT * 0.95)
+        goal_lab.next_to(ax.p(0, target), DOWN, buff=0.1, aligned_edge=LEFT).shift(RIGHT * 0.2)
 
-        curves, marks, legend = VGroup(), VGroup(), VGroup()
-        for scan, color in zip(d["eccentricity_scans"], (P.TEAL, P.ORANGE)):
-            e = np.array(scan["e"])
-            tilt = np.minimum(np.array(scan["tilt_deg"]), top)
-            curves.add(widgets.curve(ax, e, tilt, color=color, stroke_width=3.2))
-            marks.add(Dot(ax.c2p(scan["required_e"], target), radius=0.08, color=color)
-                      .set_z_index(4))
-            marks.add(DashedLine(ax.c2p(scan["published_required_e"], 0),
-                                 ax.c2p(scan["published_required_e"], target), color=P.FG,
-                                 stroke_width=1.6))
+        curves, names, marks, legend = VGroup(), VGroup(), VGroup(), VGroup()
+        for scan, color, side in zip(d["eccentricity_scans"], (P.TEAL, P.ORANGE), (UP, DOWN)):
+            curves.add(ax.curve(scan["e"], np.minimum(scan["tilt_deg"], top), color,
+                                stroke_width=3.2))
+            names.add(layout.label(f"{scan['a_au']:.0f} AU", font_size=16, color=color)
+                      .next_to(ax.p(scan["e"][0], scan["tilt_deg"][0]), side, buff=0.12,
+                               aligned_edge=LEFT).shift(RIGHT * 0.2))
+            marks.add(VGroup(
+                ax.vline(scan["published_required_e"], P.FG, y_to=target),
+                Dot(ax.p(scan["required_e"], target), radius=0.09, color=color).set_z_index(4)))
             legend.add(layout.label(
-                f"{scan['a_au']:.0f} AU:  reproduced e = {scan['required_e']:.2f},  "
-                f"paper {scan['published_required_e']:.2f}", font_size=16, color=color))
-        legend.add(layout.label(
-            f"all for {nominal['mass_earth']:.0f} M⊕ inclined {nominal['i9_deg']:.0f}°",
-            font_size=16, color=P.MUTED))
-        legend.arrange(DOWN, buff=0.13, aligned_edge=LEFT)
-        legend.move_to(ax.c2p(0.25, 7.9))
-        bb = Dot(ax.c2p(nominal["e"], nominal["tilt_today_deg"]), radius=0.08,
+                f"{scan['a_au']:.0f} AU needs e = {scan['required_e']:.2f}   "
+                f"(paper: {scan['published_required_e']:.2f})", font_size=16, color=color))
+        legend.arrange(DOWN, buff=0.15, aligned_edge=LEFT)
+        legend.move_to(ax.p(0, top), aligned_edge=LEFT).shift(RIGHT * 0.25 + DOWN * 0.45)
+        bb = Dot(ax.p(nominal["e"], nominal["tilt_today_deg"]), radius=0.09,
                  color=P.BLUE).set_z_index(4)
         bb_lab = layout.label("Batygin & Brown", font_size=16, color=P.BLUE)
-        bb_lab.next_to(bb, UP, buff=0.08).shift(LEFT * 0.6)
+        bb_lab.next_to(bb, DOWN, buff=0.3)
 
-        cap4 = layout.caption(
-            "The analytic map, read backwards: the tilt fixes the eccentricity", font_size=22)
-        self.play(Create(ax), FadeIn(labels), Create(goal), FadeIn(goal_lab), run_time=1.0)
-        self.play(Create(curves), FadeIn(cap4), run_time=1.8)
-        self.play(FadeIn(marks), FadeIn(legend), FadeIn(bb), FadeIn(bb_lab), run_time=0.8)
-        timing.hold_to_read(self, cap4, legend, settle=1.2)
-        self.play(FadeOut(cap4), run_time=0.4)
+        self.play(FadeOut(VGroup(spin, spin_lab, ring, ring_lab, cone, walked, axis, tip,
+                                 cone2, walked2, axis2, tip2, chord2, live, live2, n1, n2)),
+                  FadeOut(cap), FadeIn(ax), FadeIn(goal), FadeIn(goal_lab), run_time=0.9)
+        cap = layout.say(
+            self, f"Now scan the eccentricity of a {nominal['mass_earth']:.0f} M⊕ planet "
+                  f"inclined {nominal['i9_deg']:.0f}°.", hold=False)
+        self.play(Create(curves), FadeIn(names), run_time=2.0)
+        self.play(FadeIn(bb), FadeIn(bb_lab), run_time=0.5)
+        self.wait(0.8)
+
+        # slide Batygin & Brown's orbit up its curve until the tilt fits
+        wide = next(s for s in d["eccentricity_scans"] if s["a_au"] == nominal["a_au"])
+        k_wide = d["eccentricity_scans"].index(wide)
+        ecc = ValueTracker(nominal["e"])
+
+        def tilt_at():
+            return float(np.interp(ecc.get_value(), wide["e"], wide["tilt_deg"]))
+
+        bead = always_redraw(lambda: Dot(ax.p(ecc.get_value(), tilt_at()), radius=0.1,
+                                         color=P.FG).set_z_index(6))
+        live3 = always_redraw(lambda: layout.label(
+            f"e = {ecc.get_value():.2f}:  tilt {tilt_at():.1f}°", font_size=18, color=P.ORANGE,
+            weight="BOLD").move_to(ax.p(0.3, 0.8), aligned_edge=LEFT))
+        cap = layout.say(self, "Raise the eccentricity until the tilt fits.", cap, hold=False)
+        self.add(bead, live3)
+        self.play(ecc.animate.set_value(wide["required_e"]), run_time=2.5)
+        self.play(FadeOut(bead), FadeIn(marks[k_wide]), FadeIn(legend[k_wide]), run_time=0.6)
+        self.play(FadeIn(marks[1 - k_wide]), FadeIn(legend[1 - k_wide]), run_time=0.6)
+        self.wait(1.5)
+        self.play(FadeOut(cap), run_time=0.3)
 
         layout.show_takeaway(
-            self, "Read this way, the Sun's tilt is a measurement of Planet Nine's orbit.")
+            self, f"The Sun's tilt needs e = {wide['required_e']:.2f} at {wide['a_au']:.0f} AU, "
+                  f"matching the paper's {wide['published_required_e']:.2f}.", settle=1.0)

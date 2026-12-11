@@ -37,12 +37,13 @@ mod tests {
         synthetic_population,
     };
 
+    // Distant population perihelia bracket the giant-planet decoupling
+    // scale and sit well interior to P9's perihelion.
+    const _: () = assert!(Q_P9_AU > 300.0 && Q_P9_AU < A_P9_AU);
+
     #[test]
     fn perihelion_identity_holds() {
         assert!((Q_P9_AU - A_P9_AU * (1.0 - E_P9)).abs() < 1e-12);
-        // Distant population perihelia bracket the giant-planet decoupling
-        // scale and sit well interior to P9's perihelion.
-        assert!(Q_P9_AU > 300.0 && Q_P9_AU < A_P9_AU);
     }
 
     #[test]

@@ -48,9 +48,10 @@ fn albedo_endpoints_match_published_range() {
         1e-9,
         "albedo(large/cold)",
     );
-    // Larger, colder radius is the higher-albedo endpoint.
-    assert!(LARGE_COLD.albedo > SMALL_WARM.albedo);
 }
+
+// Larger, colder radius is the higher-albedo endpoint.
+const _: () = assert!(LARGE_COLD.albedo > SMALL_WARM.albedo);
 
 #[test]
 fn envelope_fractions_match_published_range() {

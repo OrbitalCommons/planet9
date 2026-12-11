@@ -1,8 +1,8 @@
 //! Film export for `p9-2017-bias`: the numbers its scene and ledger entry draw.
 
 use p9_2017_bias::bias_function::{BiasParams, angular_bias};
-use p9_2017_bias::clustering_test::monte_carlo_clustering_test;
-use p9_2017_bias::kbo_sample::{longitudes_of_perihelion, paper_sample_a230};
+use p9_2017_bias::clustering_test::{PAPER_P_COMBINED, monte_carlo_clustering_test};
+use p9_2017_bias::kbo_sample::{SAMPLE_A_MIN_AU, longitudes_of_perihelion, paper_sample_a230};
 use p9_core::analysis::circular::{circular_mean, mean_resultant_length};
 use p9_core::analysis::stats::p_value_to_sigma;
 use p9_core::constants::TWO_PI;
@@ -94,6 +94,9 @@ pub fn export() -> Value {
     json!({
         "objects": objects,
         "n_sample": kbos.len(),
+        "a_min_au": SAMPLE_A_MIN_AU,
+        // source: Brown 2017, combined ϖ + ω probability with orbital poles (0.025%)
+        "published_p_combined": PAPER_P_COMBINED,
         "r_bar": r_bar,
         "mean_varpi_deg": mean_varpi.to_degrees().rem_euclid(360.0),
         "p_varpi": test.p_varpi,

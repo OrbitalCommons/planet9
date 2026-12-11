@@ -169,5 +169,10 @@ pub fn export() -> Value {
             "i_deg": TROJAN_I_DEG,
             "jupiter_a_au": JUPITER_A_AU,
         },
+        // Köhne & Batygin (2020), abstract and Section 2.1,
+        // https://arxiv.org/html/2008.11242v1 : backward N-body clones,
+        // not the coplanar secular calculation exported above.
+        "published_clone_inclination_range_deg": [90.0, 135.0],
+        "published_clone_backward_span_myr": 100.0,
     })
 }

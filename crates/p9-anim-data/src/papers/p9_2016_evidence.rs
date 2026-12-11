@@ -125,7 +125,7 @@ pub fn export() -> Value {
         "a": p9.a,
         "e": p9.e,
         "i": p9.i.to_degrees(),
-        "p9": p9_orbit_json("Planet Nine", &p9),
+        "p9": p9_orbit_json("Planet9", &p9),
         "p9_offset_deg": wrap_to_pi(p9_varpi - mean_varpi).to_degrees().abs(),
     })
 }

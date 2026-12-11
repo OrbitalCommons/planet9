@@ -5,14 +5,12 @@ arxiv: '2602.00802'
 date: 2026-01
 kind: indirect
 headline: Saturn's verdict on three planets
-claim: Saturn's orbital precessions, known to metre level from Cassini, bound where Planet Nine
+claim: Saturn's orbital precessions, known to metre level from Cassini, bound where Planet9
   and the newer Planet X and Planet Y can be.
-adds: Planet X is ruled out, and Planet Y survives only as a Mercury-mass body beyond about 125
-  AU. Planet Nine survives near aphelion, at true anomaly 140°-220° and at least 560 AU away
-  for 4.9 M⊕. Indicative bounds, not a full ephemeris fit.
+adds: 'The paper’s precession bounds disfavor Planet X, put a Mercury-mass Planet Y beyond 125 AU, and a 4.9 Earth-mass Planet9 beyond roughly 560 AU near true anomaly 140°–220°. Our reduced bound is 348 AU, not a reproduction of 560 AU.'
 track: none
 result:
-  label: nearest a 4.9 M⊕ Planet Nine can be
+  label: nearest a 4.9 M⊕ Planet9 can be
   key: p9_light_min_distance_au
   fmt: au
   published: 560.0

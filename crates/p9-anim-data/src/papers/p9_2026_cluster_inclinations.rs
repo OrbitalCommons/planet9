@@ -14,7 +14,7 @@ use p9_2026_cluster_inclinations::simulation::{
 use p9_2026_cluster_inclinations::width::{
     SelectionCuts, mean_pole, relative_inclinations, rotation_to_pole,
 };
-use p9_core::constants::{DEG2RAD, YEAR_DAYS};
+use p9_core::constants::{DEG2RAD, GYR_DAYS, YEAR_DAYS};
 use serde_json::{Value, json};
 
 /// Film-scale integration, far smaller than the crate's reduced-scale test
@@ -136,6 +136,9 @@ pub fn export() -> Value {
         "probabilities_best": sorted_probabilities(fit.w_best_deg, &betas, &incs),
         "probabilities_26": sorted_probabilities(26.0, &betas, &incs),
         "published": {
+            "integration_gyr": RunConfig::paper_scale(
+                BirthEnvironment::ClusterFree, CLUSTER_FREE_P9[0],
+            ).t_days / GYR_DAYS,
             "w_obs_deg": W_OBS_DEG,
             "w_obs_1sigma_deg": [W_OBS_1SIGMA_DEG.0, W_OBS_1SIGMA_DEG.1],
             "w_cluster_influenced_deg": [W_CLUSTER_INFLUENCED_DEG.0, W_CLUSTER_INFLUENCED_DEG.1],

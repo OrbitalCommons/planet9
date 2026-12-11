@@ -1,6 +1,6 @@
 """Malhotra, Volk & Wang (2016) -- corralling a distant planet with resonances.
 
-The four longest-period objects known in 2016 have periods close to simple
+The four objects selected by the paper have periods close to simple
 ratios of one another. If each sits in an N:1 or N:2 mean-motion resonance with
 an unseen outer planet, the planet's period follows from theirs. The scene
 slides a candidate planet outward, carrying its ladder of resonant distances
@@ -18,16 +18,18 @@ from manim import (
     Dot,
     FadeIn,
     FadeOut,
+    Indicate,
     Line,
     NumberLine,
     Scene,
     ValueTracker,
     VGroup,
+    always_redraw,
     rate_functions,
 )
 
 import p9_manim as P
-from p9_manim import dataio, layout, paper, timing, widgets
+from p9_manim import dataio, layout, paper, widgets
 
 CRATE = "p9-2016-resonance-prediction"
 
@@ -40,18 +42,19 @@ class ResonancePrediction2016(Scene):
         d = (dataio.section("papers") or {})[CRATE]
         best = d["best_a9_au"]
         matches = d["matches_best"]
+        n_word = layout.count_word(len(matches))
         ladder = d["ladder"]
 
         self.add(paper.scene_header(CRATE))
 
-        # 1. the four longest-period objects on a distance line
+        # 1. the four selected objects on a distance line
         nl = NumberLine(x_range=[A_LO, A_HI, 100], length=12.4, color=P.MUTED,
                         include_tip=False, stroke_width=2)
         nl.move_to([0, LINE_Y, 0])
         nums = VGroup(*[
-            layout.label(f"{a}", font_size=15, color=P.MUTED).next_to(nl.n2p(a), DOWN, buff=1.05)
+            layout.label(f"{a}", font_size=16, color=P.FG).next_to(nl.n2p(a), DOWN, buff=1.3)
             for a in range(200, 701, 100)])
-        axis_name = layout.label("semi-major axis (AU)", font_size=16, color=P.MUTED)
+        axis_name = layout.label("semi-major axis (AU)", font_size=18, color=P.FG)
         axis_name.next_to(nums, DOWN, buff=0.15)
         self.play(Create(nl), FadeIn(nums), FadeIn(axis_name))
 
@@ -66,13 +69,12 @@ class ResonancePrediction2016(Scene):
             per = layout.label(f"{m['period_yr']:,.0f} yr", font_size=16, color=P.FG)
             tag = VGroup(name, per).arrange(DOWN, buff=0.06).next_to(top, UP, buff=0.06)
             etnos.add(VGroup(dot, lead, tag))
-        cap = layout.caption("The four longest-period objects known in 2016, by orbital period",
-                             font_size=22)
-        self.play(FadeIn(etnos, lag_ratio=0.2), FadeIn(cap), run_time=1.6)
-        timing.hold_to_read(self, cap, settle=0.8)
+        self.play(FadeIn(etnos, lag_ratio=0.2), run_time=1.6)
+        cap = layout.say(self, f"The {n_word} orbits used by this paper.", settle=0.4)
 
         # 2. a candidate planet and the resonant distances it implies
-        a9 = ValueTracker(A_HI - 20.0)
+        a_start = A_HI - 20.0
+        a9 = ValueTracker(a_start)
 
         def x_of(a):
             return nl.n2p(a)[0]
@@ -93,8 +95,8 @@ class ResonancePrediction2016(Scene):
             frac = (r["q"] / r["p"]) ** (2.0 / 3.0)
             tick = Line([0, LINE_Y - 0.28, 0], [0, LINE_Y + 0.28, 0], color=P.ORANGE,
                         stroke_width=2.5)
-            lab = layout.label(f"{r['p']}:{r['q']}", font_size=14, color=P.ORANGE)
-            lab.next_to(tick, DOWN, buff=0.06 + 0.28 * (k % 2))
+            lab = layout.label(f"{r['p']}:{r['q']}", font_size=16, color=P.ORANGE)
+            lab.next_to(tick, DOWN, buff=0.06 + 0.27 * (k % 3))
             rung = VGroup(tick, lab)
 
             def place(mob, frac=frac):
@@ -106,68 +108,78 @@ class ResonancePrediction2016(Scene):
             place(rung)
             rungs.add(rung)
 
-        cap2 = layout.caption(
-            "An outer planet holds objects at fixed period ratios: N:1 and N:2",
-            font_size=22)
-        self.play(FadeIn(planet), FadeIn(planet_lab), FadeIn(rungs), FadeOut(cap), FadeIn(cap2),
-                  FadeOut(nums[:]), run_time=1.0)
-        nums2 = VGroup(*[
-            layout.label(f"{a}", font_size=15, color=P.MUTED).next_to(nl.n2p(a), DOWN, buff=1.05)
-            for a in range(200, 701, 100)])
-        self.add(nums2)
-        self.play(a9.animate.set_value(560.0), run_time=3.0, rate_func=rate_functions.smooth)
-        timing.hold_to_read(self, cap2, settle=0.4)
+        self.play(FadeIn(planet), FadeIn(planet_lab), FadeIn(rungs), run_time=0.8)
+        cap = layout.say(self, "A planet holds objects at fixed period ratios: N:1 and N:2.",
+                         cap, hold=False)
+        self.play(a9.animate.set_value(a_start - 120.0), run_time=4.0,
+                  rate_func=rate_functions.smooth)
 
-        cap3 = layout.caption(
-            f"At {best:.0f} AU the ladder lands on all four at once", font_size=22)
-        self.play(a9.animate.set_value(best), FadeOut(cap2), FadeIn(cap3), run_time=2.4)
+        cap = layout.say(self, f"With the planet at {best:.0f} AU, the ladder lands on "
+                               f"all {n_word}.",
+                         cap, hold=False)
+        self.play(a9.animate.set_value(best), run_time=2.6)
         planet.clear_updaters()
         hit = {(m["p"], m["q"]) for m in matches}
         dim = []
         for rung, r in zip(rungs, ladder):
             rung.clear_updaters()
             if (r["p"], r["q"]) not in hit:
-                dim.append(rung.animate.set_opacity(0.3))
+                dim.append(rung.animate.set_opacity(0.25))
         self.play(*dim, run_time=0.8)
-        timing.hold_to_read(self, cap3, settle=0.6)
+        self.wait(1.0)
         sedna = next(m for m in matches if m["name"] == "Sedna")
-        vp = next(m for m in matches if m["name"] == "2012 VP113")
-        cap3b = layout.caption(
-            f"{sedna['p']}:{sedna['q']}: Sedna laps {sedna['p']} times while the planet laps "
-            f"{sedna['q']};  {vp['p']}:{vp['q']}: VP113 laps {vp['p']} times per planet orbit",
-            font_size=21)
-        self.play(FadeOut(cap3), FadeIn(cap3b))
-        timing.hold_to_read(self, cap3b, settle=1.0)
-        line_group = VGroup(nl, nums2, axis_name, etnos, planet, planet_lab, rungs, cap3b)
-        self.play(FadeOut(line_group))
+        cap = layout.say(
+            self, f"Sedna, for one, circles {sedna['p']} times for every {sedna['q']} "
+            "of the planet's.", cap, hold=False)
+        sedna_rung = next(rung for rung, r in zip(rungs, ladder)
+                          if (r["p"], r["q"]) == (sedna["p"], sedna["q"]))
+        self.play(Indicate(sedna_rung, color=P.ORANGE, scale_factor=1.5), run_time=1.6)
+        self.wait(1.4)
+        line_group = VGroup(nl, nums, axis_name, etnos, planet, planet_lab, rungs)
 
         # 3. the scan: how sharply do the four orbits pick the planet?
         s = d["scan"]
+        xs, ys = np.array(s["a9_au"]), np.array(s["residual"])
         ax, labels = widgets.labeled_axes(
             [500, 900, 100], [0, 0.3, 0.1],
             x_label="candidate planet semi-major axis (AU)",
-            y_label="average miss from an N:1 or N:2 ratio", y_rotate=True, numbers=True,
-            x_length=10.0, y_length=4.3, shift_down=-0.35)
-        curve = widgets.curve(ax, s["a9_au"], s["residual"], color=P.ORANGE, stroke_width=2.5)
-        self.play(Create(ax), FadeIn(labels))
-        self.play(Create(curve), run_time=2.0)
-        here = widgets.marker_line(ax, best, (0, 0.27), f"best fit here  {best:.0f} AU",
-                                   color=P.BLUE, side=LEFT)
+            numbers=True, x_length=10.0, y_length=4.3, shift_down=-0.35, font_size=22)
+        labels.add(layout.label("average miss from an N:1 or N:2 ratio", font_size=17,
+                                color=P.FG).rotate(np.pi / 2).next_to(ax, LEFT, buff=0.15))
+        curve = widgets.curve(ax, xs, ys, color=P.ORANGE, stroke_width=2.5)
+        self.play(FadeOut(line_group), run_time=0.6)
+        self.play(Create(ax), FadeIn(labels), run_time=0.8)
+        cap = layout.say(self, f"Try every distance: how far do the {n_word} periods miss?", cap,
+                         hold=False)
+        self.play(Create(curve), run_time=2.6)
+
+        probe_a = ValueTracker(float(xs[-1]))
+        probe = always_redraw(lambda: Dot(
+            ax.c2p(probe_a.get_value(), float(np.interp(probe_a.get_value(), xs, ys))),
+            radius=0.09, color=P.BLUE).set_z_index(5))
+        self.play(FadeIn(probe), run_time=0.3)
+        self.play(probe_a.animate.set_value(best), run_time=2.2, rate_func=rate_functions.smooth)
+        probe.clear_updaters()
+        here = widgets.marker_line(ax, best, (0, 0.27), f"smallest miss  {best:.0f} AU",
+                                   color=P.BLUE, font_size=16, side=LEFT)
         pub = widgets.marker_line(ax, d["published_a9_au"], (0, 0.22),
                                   f"paper  {d['published_a9_au']:.0f} AU", color=P.FG,
-                                  side=RIGHT)
-        self.play(Create(here), Create(pub))
+                                  font_size=16, side=RIGHT)
         tally = paper.result_readout(
             "implied orbital period", f"{d['best_period_yr']:,.0f} yr", color=P.BLUE).scale(0.8)
-        tally.move_to(ax.c2p(820, 0.055))
-        cap4 = layout.caption(
-            f"Paper: {d['published_period_yr']:,.0f} yr.  Only "
-            f"{100 * d['fraction_as_good_as_published']:.0f}% of candidate distances fit "
-            f"as well as {d['published_a9_au']:.0f} AU",
-            font_size=22)
-        self.play(FadeIn(tally), FadeIn(cap4))
-        timing.hold_to_read(self, cap4, tally, settle=1.2)
-        self.play(FadeOut(cap4))
+        tally[1][0].set_color(P.FG)
+        tally.move_to(ax.c2p(820, 0.05))
+        pub_period = layout.label(f"paper: {d['published_period_yr']:,.0f} yr", font_size=16,
+                                  color=P.FG)
+        pub_period.next_to(tally, UP, buff=0.1)
+        self.play(Create(here), Create(pub), run_time=0.8)
+        cap = layout.say(
+            self, f"Only {100 * d['fraction_as_good_as_published']:.0f}% of trial distances fit "
+            f"as well as the paper's {d['published_a9_au']:.0f} AU.", cap, hold=False)
+        self.play(FadeIn(tally), FadeIn(pub_period), run_time=0.8)
+        self.wait(2.6)
+        self.play(FadeOut(cap), run_time=0.3)
 
         layout.show_takeaway(
-            self, f"Four orbital periods point to one planet near {best:.0f} AU.")
+            self, f"{layout.count_word(len(matches), capital=True)} orbital periods point to "
+                  f"one planet near {best:.0f} AU.", settle=1.0)

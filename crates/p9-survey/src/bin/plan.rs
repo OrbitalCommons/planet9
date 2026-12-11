@@ -1,4 +1,4 @@
-//! Evaluate observing strategies for a fixed JBT/SPENCER time budget.
+//! Evaluate observing strategies for a fixed Aperture1 time budget.
 //!
 //! Usage: cargo run -p p9-survey --bin plan -- [--hours H] [--duty D] [--samples N]
 //!
@@ -47,7 +47,7 @@ fn main() {
     ];
 
     println!(
-        "JBT 0.5m + SPENCER observing plan — {:.0} h wall ({:.1} days), duty {:.0}%, FoV 0.32 deg²\n",
+        "Cosmic Frontier Aperture1 observing plan — {:.0} h wall ({:.1} days), duty {:.0}%, FoV 0.32 deg²\n",
         hours,
         hours / 24.0,
         duty * 100.0,

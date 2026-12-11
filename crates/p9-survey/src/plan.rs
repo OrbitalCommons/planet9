@@ -1,4 +1,4 @@
-//! Observing-plan optimizer: given a fixed time budget on JBT/SPENCER, how much
+//! Observing-plan optimizer: given a fixed time budget on Aperture1, how much
 //! of the Planet Nine probability can you actually cover, and how?
 //!
 //! The key asymmetry for this instrument: **depth is cheap, area is dear.** A
@@ -53,11 +53,11 @@ impl TimeBudget {
 }
 
 /// Background-limited limiting magnitude scaling from a reference depth: a
-/// √(t) sensitivity gain → Δm = 1.25·log10(t/t_ref). Anchored at the JBT
+/// √(t) sensitivity gain → Δm = 1.25·log10(t/t_ref). Anchored at the Aperture1
 /// single-visit depth (V≈23.8 in 300 s; see telescope.rs).
-pub const JBT_REF_DEPTH_300S: f64 = 23.8;
+pub const APERTURE1_REF_DEPTH_300S: f64 = 23.8;
 pub fn stacked_depth(total_integration_s: f64) -> f64 {
-    JBT_REF_DEPTH_300S + 1.25 * (total_integration_s / 300.0).log10()
+    APERTURE1_REF_DEPTH_300S + 1.25 * (total_integration_s / 300.0).log10()
 }
 
 /// Result of greedily covering the most-probable cells up to an area budget.
@@ -207,7 +207,7 @@ mod tests {
 
     #[test]
     fn stacked_depth_increases_with_time() {
-        assert!((stacked_depth(300.0) - JBT_REF_DEPTH_300S).abs() < 1e-9);
+        assert!((stacked_depth(300.0) - APERTURE1_REF_DEPTH_300S).abs() < 1e-9);
         assert!(stacked_depth(3600.0) > stacked_depth(300.0));
         // An hour co-added reaches ~V25.1.
         assert!((stacked_depth(3600.0) - 25.1).abs() < 0.2);

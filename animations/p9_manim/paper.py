@@ -29,7 +29,7 @@ def title_block(crate, headline, cite=None):
     crate's Cargo.toml description (the usual case)."""
     title = Text(headline, color=T.FG, font_size=34, weight="BOLD").to_edge(UP, buff=0.6)
     chip = cite if cite is not None else _short_cite(crate_description(crate))
-    cite_t = Text(chip, color=T.MUTED, font_size=18)
+    cite_t = Text(chip, color=T.SUBTLE, font_size=18)
     cite_t.next_to(title, DOWN, buff=0.18)
     return VGroup(title, cite_t)
 
@@ -55,14 +55,14 @@ def scene_header(crate):
     _, col = ledger.kind_label(e)
     head = layout.label(e["headline"], font_size=22, color=T.FG, weight="BOLD")
     head.to_edge(UP, buff=0.3).to_edge(LEFT, buff=0.5)
-    cite = layout.label(e["cite"], font_size=16, color=col)
+    cite = layout.label(e["cite"], font_size=18, color=col)
     cite.to_edge(UP, buff=0.34).to_edge(RIGHT, buff=0.5)
     return VGroup(head, cite)
 
 
 def result_readout(label, value, color=T.GREEN):
     """A boxed 'reproduced: <value>' readout for the paper's headline number."""
-    lab = Text(label, color=T.MUTED, font_size=20)
+    lab = Text(label, color=T.SUBTLE, font_size=20)
     val = Text(value, color=color, font_size=30, weight="BOLD")
     val.next_to(lab, DOWN, buff=0.12)
     g = VGroup(lab, val)

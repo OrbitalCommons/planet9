@@ -1,13 +1,16 @@
 //! Film export for `p9-2021-des-catalog`: the numbers its scene and ledger entry draw.
 
-use p9_2021_des_catalog::catalog::{Angle, DES_EXTREME_TNOS};
+use p9_2021_des_catalog::catalog::{Angle, DES_EXTREME_TNOS, EXTREME_A_MIN_AU, EXTREME_Q_MIN_AU};
 use p9_2021_des_catalog::clustering::{
-    ClusteringResult, NullModel, clustering_battery, ecliptic_to_equatorial, perihelion_direction,
+    ClusteringResult, ISOTROPY_ALPHA, NullModel, clustering_battery, ecliptic_to_equatorial,
+    perihelion_direction,
 };
 use p9_2021_des_catalog::completeness::{
     apparent_mag, des_depth_r, magnitude_completeness, sky_coverage_fraction,
 };
-use p9_2021_des_catalog::reference::{DEPTH_R, FOOTPRINT_DEG2, N_EXTREME_TNOS, N_NEW_TNOS, N_TNOS};
+use p9_2021_des_catalog::reference::{
+    DEPTH_R, FOOTPRINT_DEG2, N_EXTREME_TNOS, N_NEW_TNOS, N_TNOS, SURVEY_YEARS,
+};
 use p9_core::analysis::stats::p_value_to_sigma;
 use p9_core::analysis::surveys::{
     DES_FOOTPRINT_BANDS, des_footprint_contains, des_footprint_solid_angle_deg2,
@@ -101,6 +104,10 @@ pub fn export() -> Value {
         "n_new_tnos": N_NEW_TNOS,
         "n_extreme": N_EXTREME_TNOS,
         "n_extreme_encoded": DES_EXTREME_TNOS.len(),
+        "survey_years": SURVEY_YEARS,
+        "extreme_a_min_au": EXTREME_A_MIN_AU,
+        "extreme_q_min_au": EXTREME_Q_MIN_AU,
+        "alpha": ISOTROPY_ALPHA,
         "paper_footprint_deg2": FOOTPRINT_DEG2,
         "footprint_deg2": des_footprint_solid_angle_deg2(),
         "paper_depth_r": DEPTH_R,

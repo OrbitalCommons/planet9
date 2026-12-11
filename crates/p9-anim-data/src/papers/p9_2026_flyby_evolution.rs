@@ -1,5 +1,6 @@
 //! Film export for `p9-2026-flyby-evolution`: the numbers its scene and ledger entry draw.
 
+use crate::comparison::Comparison;
 use p9_2026_flyby_evolution::colours::{E_SPLIT, I_SPLIT_DEG, colour_dichotomy};
 use p9_2026_flyby_evolution::evolution::{EvolutionConfig, evolve, near_neptune};
 use p9_2026_flyby_evolution::flyby::{FlybyConfig, run_flyby};
@@ -219,6 +220,13 @@ pub fn export() -> Value {
             "published_loss_4_5gyr": NEAR_NEPTUNE_LOSS_4_5GYR,
         },
         "near_neptune_loss": evolution.region_loss(last, near_neptune),
+        // evolution::near_neptune uses q in [30,40) AU; reference module
+        // documents the early and Table 1 late comparison epochs.
+        "near_neptune_band_au": [30.0, 40.0],
+        "published_early_epoch_myr": 10.0,
+        "published_late_epoch_gyr": 4.5,
+        "comparison": Comparison::ContextOnly.evaluate(evolution.region_loss(last, near_neptune),
+            "different run length, not comparable"),
         "near_neptune_removed": evolution.ejected_fraction(last, near_neptune),
         "colours": {
             "i_split_deg": I_SPLIT_DEG,

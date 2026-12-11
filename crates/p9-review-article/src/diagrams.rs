@@ -33,7 +33,16 @@ pub fn parameter_evolution_diagram() -> String {
 
     // Four subplots in a 2x2 grid
     // (ox, oy, title, unit, data: [(year_label, year_x, val, err)], y_min, y_max)
-    let plots: [(f64, f64, &str, &str, &[(&str, f64, f64, f64)], f64, f64); 4] = [
+    type Subplot<'a> = (
+        f64,
+        f64,
+        &'a str,
+        &'a str,
+        &'a [(&'a str, f64, f64, f64)],
+        f64,
+        f64,
+    );
+    let plots: [Subplot; 4] = [
         (
             60.0,
             50.0,
@@ -362,7 +371,9 @@ pub fn hypothesis_synthesis_diagram() -> String {
     }
 
     // Paper data
-    let papers: Vec<(&str, &str, &str, &str, [&str; 3], &str)> = vec![
+    // (year, label, authors, category colour, three findings, key number)
+    type PaperRow<'a> = (&'a str, &'a str, &'a str, &'a str, [&'a str; 3], &'a str);
+    let papers: Vec<PaperRow> = vec![
         (
             "2016",
             "Evidence for P9",

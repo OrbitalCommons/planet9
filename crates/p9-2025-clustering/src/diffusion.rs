@@ -63,7 +63,7 @@ fn uniform_filter(data: &[f64], window: usize) -> Vec<f64> {
     let mut filtered = Vec::with_capacity(n);
 
     for i in 0..n {
-        let lo = if i >= half_w { i - half_w } else { 0 };
+        let lo = i.saturating_sub(half_w);
         let hi = (i + half_w + 1).min(n);
         let sum: f64 = data[lo..hi].iter().sum();
         filtered.push(sum / (hi - lo) as f64);

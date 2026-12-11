@@ -1,0 +1,332 @@
+# Narration, scenes 0 to 36: the cold open, the roadmap, the preface and
+# HowWeReproduce. Format and voice: narration/README.md.
+
+- scene: P00Hook
+  say: >-
+    Somewhere past Neptune there may be a planet, several times the mass of
+    Earth, that no human being has ever seen. That is either the discovery of
+    the century or a very elaborate mistake. Here is Neptune, the edge of the
+    map. Now pull back, a long way, to a handful of real orbits far beyond it.
+    They all lean the same way, which random orbits have no business doing.
+    One suspect: a hidden world on the far side, herding them. For the next two
+    hours, we check the sums.
+
+- scene: Invitation
+  say: >-
+    Uranus was an accident: a musician with a homemade telescope, cataloguing
+    stars. Neptune was arithmetic: Uranus kept drifting off course, somebody
+    did the sums, and the planet was waiting where the pencil pointed. Planet
+    Nine is that same bet, placed again, because people cannot leave a dark
+    corner alone. So this film has a job. Aperture One, Cosmic Frontier's space
+    telescope, is open to the community, and its hours are precious. When
+    should it look, where, and for how long? We weigh the science, the sky
+    already searched, and what each new hour could add.
+
+- scene: Roadmap
+  say: >-
+    Seventy-six papers, eleven years, one tick on this ribbon for each. We
+    rebuilt every one of them in code. First comes a preface: the physics the
+    papers assume you already know. Then five acts, one question each. Do the
+    orbits really line up? What would the planet do to them? Can we feel its
+    pull on the planets we track? Who has looked, and how much sky is left? And
+    what else could be to blame? After that, the reckoning. Our numbers against
+    theirs, the papers side by side, and at last the plan: where to point.
+
+- scene: Chapters
+  say: >-
+    Two hours is a long film, so here is the exit map. These are the chapters,
+    with their start times. If you already know your orbits, skip to
+    Act One. If you only want the answer, the observing plan and the odds of
+    finding the thing are the last two stops. We will try not to take it
+    personally.
+
+- scene: P01Ellipse
+  say: >-
+    Newton's law of gravity fits on one line: a pull toward the Sun that
+    weakens with the square of the distance. So throw something sideways from
+    Neptune's distance, and change only the speed. Too slow, and it drops
+    inward on a narrow loop. Just right, and it circles, which is what Neptune
+    does. Faster, and it swings far out before coming home. Fast enough, and it
+    leaves without saying goodbye. Everything that does come back traces an
+    ellipse, with the Sun at one focus and nothing whatsoever at the other. Two
+    numbers describe it: size, called a, and stretch, called e. Turn up the
+    stretch far enough and you get Sedna, a real object, which even at its
+    closest stays well outside Neptune.
+
+- scene: Learn_P01Ellipse
+  say: >-
+    Size and stretch. Hold on to those two letters. Most of the argument is
+    written in them.
+
+- scene: P02KeplerLaws
+  say: >-
+    Kepler's second law: the line from the Sun to a body sweeps equal areas in
+    equal times. Every one of these wedges took the same time to draw. Thin and
+    fast near the Sun, fat and slow far away. Here is what that does to Sedna.
+    It dashes past the Sun, then spends nearly all of its orbit far out in the
+    dark, too faint to see. The third law is worse news. Go farther out and the
+    year grows faster than the distance does. Earth to Pluto, everything sits
+    on one line. So would Planet Nine, with a year lasting many thousands of
+    ours. Since Newton published the Principia it would have covered a sliver
+    of one lap. Neptune has managed about one since we found it.
+
+- scene: Learn_P02KeplerLaws
+  say: >-
+    Far means slow. One lap out there outlasts recorded history, so patience
+    is not optional.
+
+- scene: P03Elements
+  say: >-
+    To file an orbit you need six numbers. Two we have met: size and stretch.
+    Three more aim it. Tip the plane away from the planets' plane, like a door
+    on a hinge. Swing the hinge around. Then slide the closest point around
+    inside the tilted plane. Now look straight down and add those last two
+    angles together. That is the longitude of perihelion, which astronomers
+    call varpi: which way the orbit points. The sixth number says where the
+    body is right now. Planet Nine's case rests on that pointing direction, and
+    on the tilts.
+
+- scene: Learn_P03Elements
+  say: >-
+    Six numbers per orbit, and the argument is mostly about one. Astronomy is
+    efficient that way.
+
+- scene: P04Geography
+  say: >-
+    Everything here is to scale, which is why Earth vanishes almost at once.
+    Out to Neptune, the last known planet, hours away even for sunlight. Then
+    the Kuiper belt, Pluto included. Then Voyager One, the farthest thing we
+    have ever thrown, decades out and still in the foreground. Beyond it, the
+    distant objects, on orbits hundreds of A U long. And beyond those, the
+    proposed planet, where sunlight arrives days late and hundreds of times
+    weaker than at Neptune. Now sort the distant objects by orbit size and
+    closest approach. Some still brush past Neptune. Many never come near it,
+    so Neptune alone cannot have put them there. Something farther out could
+    have. On this chart, Planet Nine is off the top.
+
+- scene: Learn_P04Geography
+  say: >-
+    Sunlight takes days to get there, and then it has to come all the way
+    back.
+
+- scene: P05Clustering
+  say: >-
+    Here is the clue itself. The most distant well-measured orbits, seen from
+    above, with each closest approach marked. Nearly all of them sit on one
+    side of the Sun. To put a number on that, keep only the direction each
+    orbit points, and lay the arrows head to tail. Arrows that agree march off
+    across the screen. Arrows that disagree wander about and get nowhere, like
+    a committee. Now deal out random directions, again and again, and ask how
+    often chance does as well as the real sky. About
+    {preface.c_dynamics.clustering.mc_frac_beat|.0%} of the time. That sounds
+    decisive, and it leans on one large assumption: that the surveys looked
+    everywhere equally. Hold that thought.
+
+- scene: Learn_P05Clustering
+  say: >-
+    Chance rarely does this. Whether telescopes do it routinely is the
+    argument of act one.
+
+- scene: P06Precession
+  say: >-
+    Orbits do not stay pointed. Watch the four
+    giant planets for long enough and they blur into rings of extra mass around
+    the Sun. That extra pull makes a distant orbit swivel, its closest point
+    creeping around like the hand of a very slow clock. For Sedna, one full
+    turn takes a great many orbits. Slow, but the solar system is old and has
+    had the time. And every orbit turns at its own rate. So line the real ones up by hand and let go. Within a small
+    fraction of the solar system's age they have fanned out, and they almost
+    never drift back. An alignment seen today is not a leftover. Something has
+    to be holding it.
+
+- scene: Learn_P06Precession
+  say: >-
+    Left alone, the pattern dissolves. Either we are lucky, or something holds
+    it.
+
+- scene: P07Resonance
+  say: >-
+    One more piece of machinery. Every time a planet overtakes a small body,
+    it gives it a tug. Usually the meetings land all around the orbit, and the
+    tugs cancel. But tune the two periods to a simple ratio, here three to two,
+    and every meeting lands in the same place. The tugs pile up. Miss the ratio
+    by a little and the pile collapses. Pluto is the real case. It crosses
+    inside Neptune's orbit, which sounds like a bad plan. But watch from a view
+    that turns with Neptune. The lock means that whenever the two line up,
+    Pluto is far away. Shift it half a cycle and it would graze Neptune
+    instead. Planet Nine's resonances could shelter distant bodies the same
+    way.
+
+- scene: Learn_P07Resonance
+  say: >-
+    One mechanism, two outcomes. A resonance can shove an orbit around, or keep
+    it safe. Pluto got the good kind.
+
+- scene: P08Rings
+  say: >-
+    Now the mechanism. Planet Nine would go around so slowly that the belt
+    feels it less as a planet than as a ring.
+    Mark its position at equal intervals and the marks crowd together far out,
+    where it dawdles. So the ring is lopsided, heavy on the far side. Smear a
+    belt orbit the same way, and what matters is the angle between the
+    directions the two point. Turn the belt orbit through a full circle and add
+    up the pull. That is the top curve. Its slope, below, is a twist that
+    changes how stretched the belt orbit is. Point the two in opposite
+    directions and the twist drops to zero. The spikes are where the orbits
+    touch.
+
+- scene: Learn_P08Rings
+  say: >-
+    Forget the planet. Picture a heavy, lopsided hoop, and ask which way your
+    orbit points.
+
+- scene: P08Island
+  say: >-
+    Here is the map of what that twist does. Across, the angle between a belt
+    orbit and Planet Nine. Up, how stretched the orbit is. Too stretched, and
+    its closest approach dips into the red band, inside Neptune's orbit. Follow
+    one orbit that starts pointing opposite the planet. It does not wander off.
+    It rocks back and forth, over hundreds of millions of years, while its
+    closest approach breathes in and out, well clear of Neptune. Nearby paths
+    close up into an island. Outside it, orbits turn all the way around and
+    sink into the red, where Neptune throws them out. The trapped ones are what
+    is left.
+
+- scene: Learn_P08Island
+  say: >-
+    The island is a shelter. Point opposite the planet and Neptune cannot
+    reach you.
+
+- scene: P08Herding
+  say: >-
+    So run the experiment. A disc of orbits pointing every which way, one
+    Planet Nine, and four billion years on fast forward. Any orbit that dips to
+    Neptune flashes red and is gone. Most of them go. It is herding by
+    attrition. The survivors end up bunched on the side opposite the planet,
+    with their closest approaches lifted clear of Neptune. This is a flat,
+    averaged model, and the screen says so. Now lay the real distant objects
+    over it, measured against the same planet. They are bunched too. That
+    resemblance is why the planet was proposed.
+
+- scene: Learn_P08Herding
+  say: >-
+    The model ends up clustered. So does the sky. Seventy-six papers argue
+    about whether that is a coincidence.
+
+- scene: P09ReflectedLight
+  say: >-
+    The cheap way to see it is borrowed sunlight. A planet's
+    brightness depends on how big and how shiny it is, and then on distance,
+    twice. Sunlight thins out on the way there, and again on the way back.
+    Double the distance and you get a sixteenth of the light. Astronomers count
+    this in magnitudes, a scale where bigger means fainter, for reasons nobody
+    alive is responsible for. Slide a model Planet Nine outward and it sinks,
+    three magnitudes for every doubling. Each dashed line is how deep a survey
+    sees. Past the crossing, it is blind.
+
+- scene: Learn_P09ReflectedLight
+  say: >-
+    Twice as far, sixteen times fainter. The planet need not hide. Distance
+    does it for free.
+
+- scene: P10Thermal
+  say: >-
+    The other way is its own warmth, and warmth is a generous word. Sunlight alone would leave a planet out there a few degrees above
+    nothing at all. But giant planets still leak the heat of their formation.
+    Neptune is warmer than sunlight can account for, and Planet Nine would be
+    too. Cool a glowing body from the Sun's temperature down to that, and its
+    light slides out of the visible and deep into the infrared, where the
+    satellites IRAS and AKARI were looking. Better still, reflected light pays the distance tax twice. Heat pays once.
+
+- scene: Learn_P10Thermal
+  say: >-
+    Its own glow fades more gently than borrowed light. Out here, that counts
+    as a beacon.
+
+- scene: P11Movers
+  say: >-
+    Bright enough is not enough. You also have to notice it. Photograph one
+    patch of sky night after night and flick between the frames. The stars stay
+    put. Anything that moves belongs to the solar system. Most of that motion
+    is ours: Earth swings around the Sun, and nearer things shift farther. So
+    the drift speed is a distance label. Planet Nine's reads very far: most of
+    a year to cross the width of the full Moon.
+
+- scene: Learn_P11Movers
+  say: >-
+    Slow means far. The trouble is that very slow looks a great deal like not
+    moving.
+
+- scene: P11SelectionBias
+  say: >-
+    Now the catch. Build a fake solar system with orbits pointing every way.
+    No planet, no pattern. These objects are only bright enough to see near
+    closest approach. Give a survey one patch of sky. It finds orbits whose
+    closest approach is in that patch, all pointing the same way. A cluster,
+    made entirely of telescope, and not far short of the real one. Point the
+    survey elsewhere and the cluster follows. Real tests must model
+    where each survey looked first.
+
+- scene: Learn_P11SelectionBias
+  say: >-
+    Surveys find what they point at. Hold every cluster in this film up
+    against that sentence.
+
+- scene: P12Ranging
+  say: >-
+    You can also look without looking. A distant planet pulls on the Sun and
+    on Saturn almost equally, and a shared pull shows nothing. Only the
+    difference shows: the tidal tug. It falls with the
+    cube of the distance, so it is absurdly small. But we had a spacecraft at
+    Saturn, Cassini, and tracked its distance to within a city block. So walk
+    Planet Nine around its orbit. Near closest approach, Cassini would have
+    noticed: ruled out. Far out, the tug is too weak to tell. In between,
+    windows stay open, and the best fit sits in one. Our reduced model puts it a little past the range the paper
+    favoured. Ours is not the full fit.
+
+- scene: Learn_P12Ranging
+  say: >-
+    Cassini never saw Planet Nine. It only reports that Saturn has not been
+    pushed around lately.
+
+- scene: P12Obliquity
+  say: >-
+    One last fingerprint. The planets formed from a disc spinning around the
+    young Sun, so their orbits and the Sun's equator ought to agree. They do
+    not. The Sun is tilted by a few degrees, and nobody ordered that. Now add a
+    distant planet on a tilted orbit. Over billions of years it levers the
+    planets' plane over, while the Sun's spin barely moves. With the right
+    planet, the gap matches the tilt we observe. Suggestive. Though this planet
+    was chosen to make it work.
+
+- scene: Learn_P12Obliquity
+  say: >-
+    Planet Nine could explain the Sun's tilt. Could explain is doing a lot of
+    work there.
+
+- scene: P13Map
+  say: >-
+    Each dot is a Planet Nine the clustering allows:
+    how heavy, and how far away today. Now send in the surveys. The Zwicky
+    Transient Facility goes first, and every dot bright enough and inside its
+    sky turns red. About half the cloud, in one go. The Dark Energy Survey sees
+    deeper over a small slice of sky, and adds little. Pan-STARRS is
+    deep and wide and takes another large bite. The infrared searches reach
+    about as far as Zwicky. Nearly everything left is bright enough for the
+    Rubin Observatory, if Rubin points at it. Each paper from here on moves one
+    of these lines, or reshapes the cloud.
+
+- scene: Learn_P13Map
+  say: >-
+    Most candidates are crossed off. If the planet exists, it is in the last
+    place left to look.
+
+- scene: HowWeReproduce
+  say: >-
+    House rules, before the papers start. Each one gets three beats: what it
+    claims, a scene drawn from numbers our own code recomputed, and what it
+    added, with our number beside theirs. Take the Zwicky search. The paper
+    rules out fifty-six percent of the predicted orbits. We get
+    {papers.p9-2021-ztf.cumulative|.0%}. Close, but outside our tolerance, so
+    it is marked as a difference. Some papers give us nothing to compare like
+    for like, and we say that too.

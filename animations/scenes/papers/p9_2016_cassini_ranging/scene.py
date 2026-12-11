@@ -22,63 +22,19 @@ from manim import (
     Dot,
     FadeIn,
     FadeOut,
-    Line,
-    Polygon,
     ReplacementTransform,
     Scene,
+    ValueTracker,
     VGroup,
     VMobject,
+    always_redraw,
 )
 
 import p9_manim as P
-from p9_manim import dataio, layout, orbits, paper, timing, widgets
+from p9_manim import dataio, layout, orbits, paper, timing
+from p9_manim.plot import Plot
 
 CRATE = "p9-2016-cassini-ranging"
-
-
-class Plot(VGroup):
-    """Axes anchored at their lower-left corner, with optional log scales and
-    hand-placed tick labels. ``c2p`` takes data values."""
-
-    def __init__(self, x, y, x_ticks, y_ticks, x_label, y_label, size=(10.0, 4.2),
-                 centre=(0.0, 0.2), xlog=False, ylog=False, tick_size=15):
-        super().__init__()
-        self.xlog, self.ylog = xlog, ylog
-        self.x, self.y = x, y
-        self.w, self.h = size
-        self.corner = np.array([centre[0] - self.w / 2, centre[1] - self.h / 2, 0.0])
-        self.add(Line(self.c2p(x[0], y[0]), self.c2p(x[1], y[0]), color=P.MUTED, stroke_width=2),
-                 Line(self.c2p(x[0], y[0]), self.c2p(x[0], y[1]), color=P.MUTED, stroke_width=2))
-        xt, yt = VGroup(), VGroup()
-        for v, text in x_ticks.items():
-            p = self.c2p(v, y[0])
-            self.add(Line(p, p + DOWN * 0.08, color=P.MUTED, stroke_width=2))
-            xt.add(layout.label(text, font_size=tick_size, color=P.MUTED).next_to(p, DOWN, buff=0.14))
-        for v, text in y_ticks.items():
-            p = self.c2p(x[0], v)
-            self.add(Line(p, p + LEFT * 0.08, color=P.MUTED, stroke_width=2))
-            yt.add(layout.label(text, font_size=tick_size, color=P.MUTED).next_to(p, LEFT, buff=0.14))
-        self.add(xt, yt)
-        self.add(layout.label(x_label, font_size=18).next_to(xt, DOWN, buff=0.14)
-                 .set_x(self.corner[0] + self.w / 2))
-        self.add(layout.label(y_label, font_size=15).rotate(np.pi / 2).next_to(yt, LEFT, buff=0.14)
-                 .set_y(self.corner[1] + self.h / 2))
-
-    @staticmethod
-    def _f(v, log):
-        return np.log10(v) if log else v
-
-    def c2p(self, x, y):
-        fx = (self._f(x, self.xlog) - self._f(self.x[0], self.xlog)) / (
-            self._f(self.x[1], self.xlog) - self._f(self.x[0], self.xlog))
-        fy = (self._f(y, self.ylog) - self._f(self.y[0], self.ylog)) / (
-            self._f(self.y[1], self.ylog) - self._f(self.y[0], self.ylog))
-        return self.corner + np.array([fx * self.w, fy * self.h, 0.0])
-
-    def band(self, a, b, color, opacity):
-        p0, p1 = self.c2p(a, self.y[0]), self.c2p(b, self.y[1])
-        r = Polygon(p0, [p1[0], p0[1], 0], p1, [p0[0], p1[1], 0], stroke_width=0)
-        return r.set_fill(color, opacity=opacity)
 
 
 def signed(nu):
@@ -114,119 +70,125 @@ class CassiniRanging2016(Scene):
         nu = np.array([signed(v) for v in d["curve"]["nu_deg"]])
         post = np.array(d["curve"]["postfit_m"])
         pre = np.array(d["curve"]["prefit_m"])
+        dist = np.array(d["curve"]["r_au"])
         order = np.argsort(nu)
-        nu, post, pre = nu[order], post[order], pre[order]
+        nu, post, pre, dist = nu[order], post[order], pre[order], dist[order]
         nu = np.concatenate([[-180.0], nu])
         post = np.concatenate([[post[-1]], post])
         pre = np.concatenate([[pre[-1]], pre])
+        dist = np.concatenate([[dist[-1]], dist])
 
         forbidden = signed_intervals(pub["excluded_deg"])
-        noticed = signed_intervals(d["excluded_deg"])
         fav_lo, fav_hi = pub["favored_interval_deg"]
 
         self.add(paper.scene_header(CRATE))
 
         # 1. the raw tug on Saturn's range, then what survives the orbit refit
-        ax = Plot(
-            (-180, 180), (3, 3000),
-            {v: f"{v}°" for v in range(-180, 181, 60)},
-            {10: "10", 30: "30", 100: "100", 300: "300", 1000: "1000"},
-            "true anomaly of Planet Nine  (0° = perihelion)",
-            "Earth-Saturn range signal  (m)",
-            size=(10.6, 4.0), centre=(0.3, 0.35), ylog=True)
-        curve = widgets.curve(ax, nu, post, color=P.ORANGE, stroke_width=3.5)
-        raw = widgets.curve(ax, nu, pre, color=P.ORANGE, stroke_width=3.5)
+        y_lo, y_hi = 3.0, 3000.0
+        ax = Plot((-180, 180), (y_lo, y_hi), list(range(-180, 181, 60)), [10, 30, 100, 300, 1000],
+                  "where Planet9 is on its orbit  (0° = perihelion)",
+                  "Earth-Saturn range signal  (m)", width=9.4, height=3.8,
+                  centre=(-0.35, 0.5), y_log=True, x_fmt="{:g}°")
+        raw = ax.curve(nu, pre, P.ORANGE, stroke_width=3.5)
         raw_lab = layout.label("raw tug over the Cassini years", font_size=16, color=P.ORANGE)
-        raw_lab.next_to(ax.c2p(0, pre.max()), UP, buff=0.08)
-        cap = layout.caption(
-            f"Reproduced: a {orbit['mass_earth']:.0f} M⊕ planet at each point of its "
-            f"{orbit['a_au']:.0f} AU orbit tugs Saturn's range", font_size=22)
-        self.play(FadeIn(ax), run_time=0.9)
-        self.play(Create(raw), FadeIn(raw_lab), FadeIn(cap), run_time=1.8)
-        timing.hold_to_read(self, cap, raw_lab, settle=0.6)
+        raw_lab.next_to(ax.p(nu[np.argmax(pre)], pre.max()), UP, buff=0.12)
+        self.play(FadeIn(ax), run_time=0.7)
+        self.play(Create(raw), FadeIn(raw_lab), run_time=1.5)
+        cap = layout.say(self, f"A {orbit['mass_earth']:.0f} M⊕ planet tugs the Earth-Saturn "
+                               "range, most from perihelion.")
 
-        ghost = raw.copy().set_stroke(P.MUTED, width=1.6, opacity=0.6)
-        post_lab = layout.label("left after refitting Saturn's orbit", font_size=16,
-                                color=P.ORANGE)
-        post_lab.next_to(ax.c2p(0, post.max()), UP, buff=0.08)
-        capb = layout.caption(
-            "Refitting Saturn's orbit soaks up most of it; only the leftover can be seen",
-            font_size=22)
+        ghost = raw.copy().set_stroke(P.MUTED, width=1.6, opacity=0.7)
+        curve = ax.curve(nu, post, P.ORANGE, stroke_width=3.5)
         self.add(ghost)
-        self.play(ReplacementTransform(raw, curve), ReplacementTransform(raw_lab, post_lab),
-                  FadeOut(cap), FadeIn(capb), run_time=1.8)
-        timing.hold_to_read(self, capb, settle=0.8)
-        self.play(FadeOut(post_lab), run_time=0.4)
-        cap = capb
+        self.play(ReplacementTransform(raw, curve), FadeOut(raw_lab), run_time=1.5)
+        cap = layout.say(self, "Refitting Saturn's orbit absorbs most of that tug.", cap)
 
         # 2. the residual floor decides what would have been noticed
-        fl = DashedLine(ax.c2p(-180, floor), ax.c2p(180, floor), color=P.PURPLE,
-                        stroke_width=2.5)
-        fl_lab = layout.label(f"residual floor  {floor:.0f} m", font_size=14, color=P.PURPLE)
-        fl_lab.next_to(ax.c2p(-180, floor), UP, buff=0.08, aligned_edge=LEFT).shift(RIGHT * 0.1)
-        span = "  and  ".join(f"{a:.0f}° to {b:.0f}°" for a, b in noticed)
-        cap2 = layout.caption(
-            f"Reproduced: from {span} the signal clears Cassini's residual floor",
-            font_size=22)
-        self.play(Create(fl), FadeIn(fl_lab), FadeOut(cap), FadeIn(cap2), run_time=1.0)
-        timing.hold_to_read(self, cap2, fl_lab, settle=0.8)
+        fl = ax.hline(floor, P.PURPLE, stroke_width=2.5)
+        fl_lab = layout.label(f"Cassini's\nnoise floor\n{floor:.0f} m", font_size=16,
+                              color=P.PURPLE, line_spacing=0.9)
+        fl_lab.next_to(ax.p(180, floor), RIGHT, buff=0.2)
+        seen = ax.curve(nu, np.where(post >= floor, post, np.nan), P.RED, stroke_width=4.5)
+        hidden = ax.curve(nu, np.where(post < floor, post, np.nan), P.TEAL, stroke_width=4.5)
+        self.play(Create(fl), FadeIn(fl_lab), run_time=0.8)
+        self.play(FadeOut(curve), FadeIn(seen), FadeIn(hidden), run_time=0.8)
+        cap = layout.say(self, "Above Cassini's noise floor the planet would show: ruled out.",
+                         cap)
 
         # 3. the paper's verdict from the full ephemeris fit
-        bands = VGroup(*[ax.band(a, b, P.RED, 0.2) for a, b in forbidden])
-        green = ax.band(fav_lo, fav_hi, P.GREEN, 0.3)
+        bands = VGroup(*[ax.band(a, b, y_lo, y_hi, P.RED, opacity=0.2) for a, b in forbidden])
+        green = ax.band(fav_lo, fav_hi, y_lo, y_hi, P.GREEN, opacity=0.3)
         wide = max(forbidden, key=lambda iv: iv[1] - iv[0])
-        forb_lab = layout.label("paper: forbidden", font_size=15, color=P.RED)
-        forb_lab.next_to(ax.c2p(0.5 * (wide[0] + wide[1]), ax.y[1]), UP, buff=0.1)
-        fav_lab = layout.label(f"paper: favoured  {pub['favored_deg']:.1f}°", font_size=15,
+        forb_lab = layout.label("paper: forbidden", font_size=16, color=P.RED)
+        forb_lab.next_to(ax.p(0.5 * (wide[0] + wide[1]), y_hi), UP, buff=0.12)
+        fav_lab = layout.label(f"paper: best fit {pub['favored_deg']:.1f}°", font_size=16,
                                color=P.GREEN)
-        fav_lab.next_to(ax.c2p(0.5 * (fav_lo + fav_hi), ax.y[1]), UP, buff=0.1)
-        mine = Dot(ax.c2p(d["favored_deg"], d["favored_postfit_m"]), radius=0.09,
+        fav_lab.next_to(ax.p(0.5 * (fav_lo + fav_hi), y_hi), UP, buff=0.12)
+        mine = Dot(ax.p(d["favored_deg"], d["favored_postfit_m"]), radius=0.09,
                    color=P.ORANGE).set_z_index(4)
-        mine_lab = layout.label(f"reproduced:\n{d['favored_deg']:.1f}°", font_size=15,
-                                color=P.ORANGE, line_spacing=0.9)
-        mine_lab.next_to(mine, UP, buff=0.12).shift(RIGHT * 0.45)
-        cap3 = layout.caption(
-            "The paper's full refit forbids the near side and improves the fit at one spot",
-            font_size=22)
-        self.play(FadeIn(bands), FadeIn(forb_lab), FadeOut(cap2), FadeIn(cap3), run_time=1.0)
-        self.play(FadeIn(green), FadeIn(fav_lab), run_time=0.8)
-        self.play(FadeIn(mine), FadeIn(mine_lab), run_time=0.6)
-        timing.hold_to_read(self, cap3, forb_lab, fav_lab, mine_lab, settle=1.2)
-        self.play(FadeOut(VGroup(ax, ghost, curve, fl, fl_lab, bands, green, forb_lab, fav_lab,
-                                 mine, mine_lab, cap3)))
+        mine_lab = layout.label(f"reproduced: {d['favored_deg']:.1f}°", font_size=16,
+                                color=P.ORANGE)
+        mine_lab.next_to(mine, DOWN, buff=0.14)
+        self.play(FadeIn(bands), FadeIn(forb_lab), run_time=0.8)
+        self.play(FadeIn(green), FadeIn(fav_lab), run_time=0.6)
+        cap = layout.say(self, "The paper's full refit forbids the near side and prefers one spot.",
+                         cap)
+        self.play(FadeIn(mine, scale=2.0), FadeIn(mine_lab), run_time=0.6)
+        miss = d["favored_deg"] - pub["favored_deg"]
+        cap = layout.say(self, f"The reproduction's quietest spot is {miss:.0f}° further round.",
+                         cap)
 
         # 4. the same verdict on the orbit
         scale = 5.6 / (2.0 * orbit["a_au"])
         a, e = orbit["a_au"] * scale, orbit["e"]
-        shift = np.array([2.3, 0.2, 0.0])
-        ghost = orbits.ellipse_orbit(a, e, color=P.MUTED, stroke_width=1.6, opacity=0.7)
+        shift = np.array([2.6, 0.2, 0.0])
+
+        def at(f_deg):
+            return orbits.orbit_point(a, e, np.radians(f_deg)) + shift
+
+        thin = orbits.ellipse_orbit(a, e, color=P.MUTED, stroke_width=1.6, opacity=0.8)
         arcs = VGroup(*[orbit_arc(a, e, f0, f1, P.RED) for f0, f1 in forbidden])
         fav = orbit_arc(a, e, fav_lo, fav_hi, P.GREEN, stroke_width=7.0)
         sun = orbits.sun(radius=0.11)
-        here = Dot(orbits.orbit_point(a, e, np.radians(d["favored_deg"])), radius=0.08,
-                   color=P.ORANGE).set_z_index(4)
-        VGroup(ghost, arcs, fav, sun, here).shift(shift)
-        sun_l = layout.label("Sun and Saturn", font_size=13, color=P.MUTED)
-        sun_l.next_to(sun, DOWN, buff=0.12)
+        VGroup(thin, arcs, fav, sun).shift(shift)
+        sun_l = layout.label("Sun and Saturn", font_size=16)
+        sun_l.next_to(sun, DOWN, buff=0.14)
         notes = VGroup(
             layout.label("paper: forbidden", font_size=18, color=P.RED),
-            layout.label(
-                f"paper: favoured, {fav_lo:.0f}° to {fav_hi:.0f}°,\n"
-                f"about {pub['favored_distance_au']:.0f} AU from the Sun",
-                font_size=18, color=P.GREEN, line_spacing=0.9),
-            layout.label(
-                f"reproduced: {d['favored_deg']:.1f}°,\n"
-                f"{d['favored_distance_au']:.0f} AU from the Sun",
-                font_size=18, color=P.ORANGE, line_spacing=0.9),
-            layout.label("grey: not excluded", font_size=18, color=P.MUTED),
+            layout.label(f"paper: best fit, about {pub['favored_distance_au']:.0f} AU out",
+                         font_size=18, color=P.GREEN),
+            layout.label(f"reproduced: {d['favored_distance_au']:.0f} AU out", font_size=18,
+                         color=P.ORANGE),
         ).arrange(DOWN, buff=0.22, aligned_edge=LEFT)
-        notes.move_to([0, 1.0, 0]).to_edge(LEFT, buff=0.6)
-        self.play(FadeIn(sun), FadeIn(sun_l), Create(ghost), run_time=1.0)
-        self.play(Create(arcs), FadeIn(notes[0]), run_time=1.0)
-        self.play(Create(fav), FadeIn(notes[1]), run_time=0.8)
-        self.play(FadeIn(here), FadeIn(notes[2]), FadeIn(notes[3]), run_time=0.8)
-        timing.hold_to_read(self, notes, settle=0.8)
+        notes.move_to([0, 1.9, 0]).to_edge(LEFT, buff=0.6)
+        self.play(FadeOut(VGroup(ax, ghost, seen, hidden, fl, fl_lab, bands, green, forb_lab,
+                                 fav_lab, mine, mine_lab)),
+                  FadeIn(sun), FadeIn(sun_l), FadeIn(thin), run_time=0.8)
+        self.play(Create(arcs), FadeIn(notes[0]), run_time=0.9)
+        self.play(Create(fav), FadeIn(notes[1]), run_time=0.7)
 
-        layout.show_takeaway(
-            self, "Cassini forbids the near side of the orbit and favours a spot "
-                  f"~{pub['favored_distance_au']:.0f} AU out.")
+        # walk the planet from the paper's spot to the reproduced one
+        where = ValueTracker(pub["favored_deg"])
+        planet = always_redraw(lambda: Dot(at(where.get_value()), radius=0.11,
+                                           color=P.BLUE).set_z_index(6))
+        tether = always_redraw(lambda: DashedLine(sun.get_center(), at(where.get_value()),
+                                                  color=P.MUTED, stroke_width=1.5))
+
+        def meter():
+            r = float(np.interp(where.get_value(), nu, dist))
+            g = VGroup(layout.label("a planet here is", font_size=17),
+                       layout.label(f"{r:.0f} AU from the Sun", font_size=24, color=P.BLUE,
+                                    weight="BOLD")).arrange(DOWN, buff=0.12, aligned_edge=LEFT)
+            return g.move_to([0, -0.6, 0]).to_edge(LEFT, buff=0.6)
+
+        readout = always_redraw(meter)
+        here = Dot(at(d["favored_deg"]), radius=0.08, color=P.ORANGE).set_z_index(4)
+        self.play(FadeIn(planet), FadeIn(tether), FadeIn(readout), run_time=0.6)
+        self.play(FadeOut(cap), FadeIn(here), FadeIn(notes[2]), run_time=0.4)
+
+        text = (f"Cassini rules out the near side. Best spot: {d['favored_distance_au']:.0f} AU "
+                f"here, {pub['favored_distance_au']:.0f} AU in the paper.")
+        box = layout.takeaway(text)
+        self.play(FadeIn(box, shift=UP * 0.15), run_time=0.8)
+        self.play(where.animate.set_value(d["favored_deg"]), run_time=timing.reading_time(text))
+        self.wait(1.5)

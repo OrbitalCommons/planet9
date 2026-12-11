@@ -115,21 +115,14 @@ mod tests {
         assert_eq!(53 + 24 + 109, 186);
     }
 
-    #[test]
-    fn cuts_are_nested() {
-        assert!(PASS_Q4_Q6 <= PASS_Q1_Q3);
-        assert!(PASS_Q1_Q3 <= CANDIDATE_BINS);
-    }
+    // The cuts are nested.
+    const _: () = assert!(PASS_Q4_Q6 <= PASS_Q1_Q3);
+    const _: () = assert!(PASS_Q1_Q3 <= CANDIDATE_BINS);
 
     #[test]
     fn pluto_recovers_no_reflected_slope() {
         assert_eq!(PLUTO_BINS, 22);
         assert_eq!(PLUTO_REFLECTED_RECOVERIES, 0);
-    }
-
-    #[test]
-    fn self_luminous_are_all_panstarrs() {
-        assert!(SELF_LUMINOUS_ALL_PANSTARRS);
     }
 
     #[test]

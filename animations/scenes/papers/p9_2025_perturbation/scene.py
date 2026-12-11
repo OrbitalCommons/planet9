@@ -15,102 +15,121 @@ from manim import (
     DOWN,
     LEFT,
     RIGHT,
-    UP,
     Create,
     DashedLine,
     Dot,
     FadeIn,
     FadeOut,
     Line,
+    Polygon,
     RoundedRectangle,
     Scene,
+    Transform,
     VGroup,
 )
 
 import p9_manim as P
-from p9_manim import dataio, layout, paper, timing, widgets
+from p9_manim import dataio, layout, paper, plot
 
 CRATE = "p9-2025-perturbation"
+OLD_FAMILY = 2  # the 2:j chain is the one the 2021 theory used
 
 
 class Perturbation2025(Scene):
     def construct(self):
         d = (dataio.section("papers") or {})[CRATE]
         lo, hi = d["comb_window_au"]
-        comb = min(d["combs"], key=lambda c: c["q_au"])
+        combs = sorted(d["combs"], key=lambda c: c["q_au"])
+        comb, comb_far = combs[0], combs[-1]
         self.add(paper.scene_header(CRATE))
 
-        # 1. the resonance chains near a = 200 AU
-        x0, x1 = -5.0, 3.6
+        # 1. the resonance families near the headline orbit
+        x0, x1 = -4.6, 3.4
+        y_axis = -1.75
 
         def xa(a):
             return x0 + (x1 - x0) * (a - lo) / (hi - lo)
 
-        axis = VGroup(Line([x0, -2.0, 0], [x1, -2.0, 0], color=P.MUTED, stroke_width=2))
-        for a in range(int(lo), int(hi) + 1, 5):
-            axis.add(Line([xa(a), -2.07, 0], [xa(a), -1.93, 0], color=P.MUTED, stroke_width=2))
-            axis.add(layout.label(str(a), font_size=15, color=P.MUTED).move_to([xa(a), -2.3, 0]))
-        axis.add(layout.label("semi-major axis a (AU)", font_size=17).move_to([(x0 + x1) / 2, -2.7, 0]))
+        axis = VGroup(Line([x0, y_axis, 0], [x1, y_axis, 0], color=P.MUTED, stroke_width=2))
+        for a in np.arange(lo, hi + 0.1, 5):
+            axis.add(Line([xa(a), y_axis - 0.08, 0], [xa(a), y_axis, 0], color=P.MUTED,
+                          stroke_width=2))
+            axis.add(layout.label(f"{a:.0f}", font_size=17, color=P.SUBTLE)
+                     .move_to([xa(a), y_axis - 0.32, 0]))
+        axis.add(layout.label("orbit size a (AU)", font_size=19)
+                 .move_to([(x0 + x1) / 2, y_axis - 0.72, 0]))
 
         def box(r, y, col, h=0.42):
             a_l = max(r["a_au"] - r["width_au"], lo)
             a_r = min(r["a_au"] + r["width_au"], hi)
             b = RoundedRectangle(width=max(xa(a_r) - xa(a_l), 0.05), height=h, corner_radius=0.1,
-                                 color=col, stroke_width=1.3)
+                                 color=col, stroke_width=1.5)
             return b.set_fill(col, opacity=0.3).move_to([(xa(a_l) + xa(a_r)) / 2, y, 0])
 
-        ys = {1: 2.3, 2: 1.55, 3: 0.8, 4: 0.05}
+        def colour(m):
+            return P.ORANGE if m == OLD_FAMILY else P.FG
+
+        def stacked(cb, y):
+            return VGroup(*[box(r, y, colour(r["m"]), h=0.5) for r in cb["resonances"]])
+
+        def verdict(line1, line2, col, y):
+            return VGroup(
+                layout.label(line1, font_size=19, color=col, weight="BOLD"),
+                layout.label(line2, font_size=18, color=col),
+            ).arrange(DOWN, buff=0.08, aligned_edge=LEFT).move_to([x1 + 0.3, y, 0],
+                                                                  aligned_edge=LEFT)
+
+        ys = {1: 2.35, 2: 1.7, 3: 1.05, 4: 0.4}
         rows, tags = {}, {}
         for m, y in ys.items():
-            col = P.ORANGE if m == 2 else P.FG
-            rows[m] = VGroup(*[box(r, y, col) for r in comb["resonances"] if r["m"] == m])
-            tags[m] = layout.label(f"{m}:j", font_size=18, color=col).next_to([x0, y, 0], LEFT,
-                                                                             buff=0.35)
-        union_y = -1.1
-        union = VGroup(*[box(r, union_y, P.ORANGE if r["m"] == 2 else P.FG, h=0.5)
-                         for r in comb["resonances"]])
-        union_t = layout.label("all\ntogether", font_size=16).next_to([x0, union_y, 0], LEFT,
-                                                                   buff=0.35)
-        q = comb["q_au"]
-        self.play(FadeIn(axis))
-        cap = layout.caption(f"An orbit with perihelion {q:.0f} AU near a = 200 AU. The 2021 "
-                             "theory: Neptune's 2:j resonances only", font_size=22)
-        self.play(FadeIn(cap), FadeIn(tags[2]), Create(rows[2], lag_ratio=0.2), run_time=1.4)
-        k2 = VGroup(
-            layout.label("islands apart", font_size=17, color=P.ORANGE),
-            layout.label(f"overlap K = {comb['overlap_2j_only']:.2f}", font_size=17,
-                         color=P.ORANGE),
-        ).arrange(DOWN, buff=0.06, aligned_edge=LEFT).next_to([x1, ys[2], 0], RIGHT, buff=0.3)
-        self.play(FadeIn(k2))
-        timing.hold_to_read(self, cap, k2, settle=0.4)
-        cap2 = layout.caption("Expand Neptune's pull further: octupole 1:j and 3:j chains, "
-                              "then 4:j, fill the gaps", font_size=22)
-        self.play(FadeOut(cap), FadeIn(cap2), run_time=0.6)
-        for m in (1, 3, 4):
-            self.play(FadeIn(tags[m]), Create(rows[m], lag_ratio=0.15), run_time=0.9)
-        timing.hold_to_read(self, cap2, settle=0.3)
-        k_all = VGroup(
-            layout.label("islands overlap", font_size=17, color=P.RED),
-            layout.label(f"K = {comb['overlap_all']:.2f} > 1: chaos", font_size=17,
-                         color=P.RED),
-        ).arrange(DOWN, buff=0.06, aligned_edge=LEFT).next_to([x1, union_y, 0], RIGHT, buff=0.3)
-        cap3 = layout.caption("Stacked together the islands overlap: this orbit is chaotic "
-                              "after all", font_size=22)
-        self.play(FadeOut(cap2), FadeIn(cap3), run_time=0.6)
-        self.play(FadeIn(union_t), FadeIn(union, lag_ratio=0.05), run_time=1.2)
-        self.play(FadeIn(k_all))
-        timing.hold_to_read(self, cap3, k_all, settle=0.8)
-        self.play(FadeOut(VGroup(axis, *rows.values(), *tags.values(), union, union_t, k2, k_all,
-                                 cap3)))
+            rows[m] = VGroup(*[box(r, y, colour(m)) for r in comb["resonances"] if r["m"] == m])
+            tags[m] = layout.label(f"{m}:j", font_size=19, color=colour(m)).next_to(
+                [x0, y, 0], LEFT, buff=0.35)
+        union_y = -0.75
+        union = stacked(comb, union_y)
+        union_t = VGroup(
+            layout.label("all", font_size=19),
+            layout.label("together", font_size=19),
+        ).arrange(DOWN, buff=0.06).next_to([x0, union_y, 0], LEFT, buff=0.3)
+        who = layout.label(f"an orbit with closest approach {comb['q_au']:.0f} AU",
+                           font_size=20, weight="BOLD").move_to([(x0 + x1) / 2, 2.95, 0])
+        self.play(FadeIn(axis), FadeIn(who), run_time=0.8)
+        cap = layout.say(self, "The 2021 theory used one family of Neptune's resonances.",
+                         hold=False)
+        self.play(FadeIn(tags[OLD_FAMILY]), Create(rows[OLD_FAMILY], lag_ratio=0.3),
+                  run_time=2.0)
+        k2 = verdict("islands apart", f"overlap score {comb['overlap_2j_only']:.2f}",
+                     P.ORANGE, ys[OLD_FAMILY])
+        self.play(FadeIn(k2), run_time=0.6)
+        self.wait(1.0)
+        cap = layout.say(self, "The new theory adds three more families. They sit in "
+                         "the gaps.", cap, hold=False)
+        for m in ys:
+            if m != OLD_FAMILY:
+                self.play(FadeIn(tags[m]), Create(rows[m], lag_ratio=0.15), run_time=1.1)
+        self.wait(0.4)
+        k_all = verdict("islands overlap", f"score {comb['overlap_all']:.2f}, above 1: chaos",
+                        P.RED, union_y)
+        cap = layout.say(self, "Stacked together, the islands overlap. This orbit is chaotic.",
+                         cap, hold=False)
+        falling = VGroup(*[rows[m].copy() for m in ys])
+        self.play(FadeIn(union_t), Transform(falling, union), run_time=2.2)
+        self.play(FadeIn(k_all), run_time=0.6)
+        self.wait(1.2)
+        union_far = stacked(comb_far, union_y)
+        k_far = verdict("gaps reopen", f"score {comb_far['overlap_all']:.2f}, below 1: calm",
+                        P.GREEN, union_y)
+        who_far = layout.label(f"an orbit with closest approach {comb_far['q_au']:.0f} AU",
+                               font_size=20, weight="BOLD").move_to(who)
+        cap = layout.say(self, f"Lift the orbit out to {comb_far['q_au']:.0f} AU and the "
+                         "islands shrink apart.", cap, hold=False)
+        self.play(Transform(falling, union_far), FadeOut(who), FadeIn(who_far),
+                  FadeOut(VGroup(*rows.values(), *tags.values(), k2, k_all)), run_time=2.2)
+        self.play(FadeIn(k_far), run_time=0.6)
+        self.wait(1.3)
 
-        # 2. where chaos begins, chain by chain
+        # 2. where chaos begins, family by family
         on = d["onset"]
-        a_on = np.array([o["a_au"] for o in on])
-        ax, labels = widgets.labeled_axes(
-            [100, 450, 50], [20, 60, 10], x_label="semi-major axis a (AU)",
-            y_label="perihelion where chaos begins (AU)", y_rotate=True, numbers=True,
-            x_length=8.4, y_length=4.2, shift_down=0)
-        VGroup(ax, labels).move_to([-1.3, 0.25, 0])
 
         def series(key):
             pts = [(o["a_au"], o[key]) for o in on if o[key] is not None]
@@ -119,33 +138,51 @@ class Perturbation2025(Scene):
         a2, q2 = series("q_quadrupole_chain_au")
         aa, qa = series("q_all_chains_au")
         ap, qp = series("q_published_fit_au")
-        c2 = widgets.curve(ax, a2, q2, color=P.ORANGE, stroke_width=3)
-        ca = widgets.curve(ax, aa, qa, color=P.FG, stroke_width=3.5)
-        cp = VGroup(*[DashedLine(ax.c2p(ap[k], qp[k]), ax.c2p(ap[k + 1], qp[k + 1]),
-                                 color=P.TEAL, stroke_width=2.5) for k in range(len(ap) - 1)])
+        a_lo, a_hi = float(ap[0]), float(ap[-1])
+        q_lo = 10.0 * np.floor(min(q2.min(), qp.min()) / 10.0)
+        q_hi = 10.0 * np.ceil(max(qa.max(), qp.max()) / 10.0)
+        pl = plot.Plot([a_lo, a_hi], [q_lo, q_hi], np.arange(a_lo, a_hi + 1, 50),
+                       np.arange(q_lo, q_hi + 1, 10), "orbit size a (AU)",
+                       "closest approach where chaos begins (AU)", width=7.2, height=4.2,
+                       centre=(-1.8, 0.55))
+        c2 = pl.curve(a2, q2, P.ORANGE, stroke_width=3.5)
+        ca = pl.curve(aa, qa, P.FG, stroke_width=4)
+        cp = VGroup(*[DashedLine(pl.p(ap[k], qp[k]), pl.p(ap[k + 1], qp[k + 1]),
+                                 color=P.TEAL, stroke_width=3) for k in range(len(ap) - 1)])
+        gained = Polygon(*[pl.p(x, y) for x, y in zip(aa, qa)],
+                         *[pl.p(x, y) for x, y in zip(a2[::-1], q2[::-1])],
+                         pl.p(a2[0], q_lo), pl.p(aa[0], q_lo), stroke_width=0).set_fill(P.FG, opacity=0.1)
         key = VGroup(
-            layout.label("2:j chain alone", font_size=17, color=P.ORANGE),
-            layout.label("all chains (reproduced)", font_size=17, color=P.FG),
-            layout.label("paper's boundary fit", font_size=17, color=P.TEAL),
-        ).arrange(DOWN, buff=0.14, aligned_edge=LEFT).move_to([4.9, 1.6, 0])
-        self.play(Create(ax), FadeIn(labels))
-        cap4 = layout.caption(f"The 2:j chain alone overlaps only beyond ~{a2[0]:.0f} AU",
-                              font_size=22)
-        self.play(FadeIn(cap4), Create(c2), FadeIn(key[0]), run_time=1.2)
-        timing.hold_to_read(self, cap4, settle=0.3)
-        cap5 = layout.caption(f"With every chain, chaos reaches in to a = {aa[0]:.0f} AU "
-                              "and sits close to the paper's fit", font_size=22)
-        self.play(FadeOut(cap4), FadeIn(cap5), run_time=0.6)
-        self.play(Create(ca), FadeIn(key[1]), run_time=1.4)
-        self.play(Create(cp), FadeIn(key[2]), run_time=1.0)
+            layout.label("2021 family alone", font_size=19, color=P.ORANGE),
+            layout.label("all families, computed here", font_size=19, color=P.FG),
+            layout.label("dashed: the paper's fit", font_size=19, color=P.TEAL),
+        ).arrange(DOWN, buff=0.22, aligned_edge=LEFT).move_to([2.5, 1.7, 0], aligned_edge=LEFT)
+        self.play(FadeOut(VGroup(axis, falling, union_t, who_far, k_far)), FadeIn(pl),
+                  run_time=0.9)
+        cap = layout.say(self, "Chaos lies below each line. The 2021 family alone "
+                         "reaches this far.", cap, hold=False)
+        self.play(Create(c2), FadeIn(key[0]), run_time=1.8)
+        self.wait(0.8)
+        cap = layout.say(self, "With every family, chaos reaches orbits much farther "
+                         "from Neptune.", cap, hold=False)
+        self.play(Create(ca), FadeIn(key[1]), run_time=2.0)
+        self.play(FadeIn(gained), run_time=0.8)
+        self.wait(0.6)
         a_h = d["a_headline_au"]
         q_h, q_pub = d["q_onset_headline_au"], d["q_published_headline_au"]
-        dot = Dot(ax.c2p(a_h, q_h), radius=0.09, color=P.FG).set_z_index(5)
-        lab = layout.label(f"a = {a_h:.0f} AU: {q_h:.1f} AU (paper {q_pub:.1f})", font_size=17)
-        lab.next_to(dot, DOWN + RIGHT, buff=0.12)
-        self.play(FadeIn(dot), FadeIn(lab))
-        timing.hold_to_read(self, cap5, lab, settle=0.8)
-        self.play(FadeOut(cap5))
+        dot = Dot(pl.p(a_h, q_h), radius=0.09, color=P.FG).set_z_index(5)
+        lab = VGroup(
+            layout.label(f"at {a_h:.0f} AU: {q_h:.1f} AU", font_size=20, weight="BOLD"),
+            layout.label(f"paper: {q_pub:.1f} AU", font_size=20, color=P.TEAL, weight="BOLD"),
+        ).arrange(DOWN, buff=0.1, aligned_edge=LEFT)
+        lab.next_to(key, DOWN, buff=0.5, aligned_edge=LEFT)
+        cap = layout.say(self, "The paper's own fit lies close to this calculation.", cap,
+                         hold=False)
+        self.play(Create(cp), FadeIn(key[2]), run_time=1.8)
+        self.play(FadeIn(dot), FadeIn(lab), run_time=0.7)
+        self.wait(1.6)
+        self.play(FadeOut(cap), run_time=0.3)
 
         layout.show_takeaway(
-            self, "Near Neptune, chaos comes from many resonance chains crossing, not one.")
+            self, "Near Neptune, chaos comes from many resonance chains crossing, not one.",
+            settle=1.0)

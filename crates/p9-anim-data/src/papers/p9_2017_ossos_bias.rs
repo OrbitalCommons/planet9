@@ -5,6 +5,7 @@ use p9_2017_ossos_bias::detection::{DetectionOutcome, SurveyModel, detection_out
 use p9_2017_ossos_bias::population::{
     PopulationParams, SyntheticEtno, generate_population, longitudes_of_perihelion,
 };
+use p9_2019_clustering::kbo_sample::SAMPLE_A_MIN_AU;
 use p9_2019_clustering::ossos_comparison::ossos_sample;
 use p9_core::analysis::circular::mean_resultant_length;
 use p9_core::analysis::stats::p_value_to_sigma;
@@ -184,6 +185,7 @@ pub fn export() -> Value {
             "varpi_deg": k.elements.longitude_of_perihelion().to_degrees().rem_euclid(360.0),
         })).collect::<Vec<_>>(),
         "n_ossos": ossos.len(),
+        "a_min_au": SAMPLE_A_MIN_AU,
         "r_bar_ossos": r_bar_ossos,
         "p_chance": p_chance,
         "sigma": p_value_to_sigma(p_chance).max(0.0),

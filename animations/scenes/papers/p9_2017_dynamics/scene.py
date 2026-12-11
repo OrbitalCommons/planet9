@@ -35,7 +35,7 @@ from manim import (
 )
 
 import p9_manim as P
-from p9_manim import dataio, layout, orbits, paper, timing, widgets
+from p9_manim import dataio, layout, orbits, paper, widgets
 
 CRATE = "p9-2017-dynamics"
 
@@ -127,12 +127,12 @@ class Dynamics2017(Scene):
         cross = np.asarray(por["crossing"])[:, order]
 
         ax, labels = widgets.labeled_axes(
-            [X0, X0 + 360, 90], [0, 1.0, 0.2], x_label="Δϖ = ϖ − ϖ₉  (deg, perihelion relative to Planet Nine)",
-            y_label="eccentricity e", y_rotate=True, numbers=True,
-            x_length=9.4, y_length=4.5, shift_down=-0.05)
-        ax.shift(RIGHT * 0.9)
-        labels.shift(RIGHT * 0.9)
-        self.play(Create(ax), FadeIn(labels), run_time=1.0)
+            [X0, X0 + 360, 90], [0, 1.0, 0.2],
+            x_label="angle between the orbit's long axis and Planet9's (deg)",
+            numbers=True, x_length=9.4, y_length=4.0, shift_down=-0.35, font_size=20)
+        labels.add(layout.label("eccentricity", font_size=17, color=P.FG)
+                   .rotate(np.pi / 2).next_to(ax, LEFT, buff=0.15))
+        self.play(Create(ax), FadeIn(labels), run_time=0.8)
 
         de = e[1] - e[0]
         zone = VGroup()
@@ -158,10 +158,9 @@ class Dynamics2017(Scene):
         contours = VGroup(*[
             _polylines(ax, _chain(_contour_segments(xs, e, h, lv)), P.FG, width=1.4, opacity=0.55)
             for lv in levels])
-        cap = layout.caption("Orbit-averaged theory: each curve is a path an orbit's (Δϖ, e) follows",
-                             font_size=21)
-        self.play(Create(contours, lag_ratio=0.05), FadeIn(cap), run_time=2.2)
-        timing.hold_to_read(self, cap, settle=0.6)
+        cap = layout.say(self, "Averaged over many laps, an orbit drifts along one of these curves.",
+                         hold=False)
+        self.play(Create(contours, lag_ratio=0.05), run_time=3.2)
 
         # the anti-aligned island: the maximum of H on the Δϖ = 180° column
         j180 = int(np.argmin(np.abs(xs - 180.0)))
@@ -183,49 +182,46 @@ class Dynamics2017(Scene):
 
         t = ValueTracker(0.0)
         body = always_redraw(lambda: Dot(along(t.get_value()), radius=0.08, color=P.GREEN))
-        tag = layout.label("anti-aligned island", font_size=16, color=P.GREEN)
-        tag.next_to(ax.c2p(180, 1.0), UP, buff=0.12)
-        j0 = int(np.argmin(np.abs(xs - 0.0)))
-        i_al = int(np.argmax(np.where(band, h[:, j0], -np.inf)))
-        q_al = por["a"] * (1.0 - e[i_al])
-        tag_al = layout.label(f"aligned island: q ≈ {q_al:.0f} AU", font_size=16, color=P.FG)
-        tag_al.next_to(ax.c2p(0, 1.0), UP, buff=0.12)
-        cap2 = layout.caption("Anti-aligned orbits circle the island around Δϖ = 180°: the clustering",
-                              font_size=21)
-        self.play(FadeOut(cap), FadeIn(cap2), FadeIn(tag), FadeIn(tag_al), FadeIn(body))
-        self.play(t.animate.set_value(1.0), run_time=3.0, rate_func=rate_functions.linear)
+        tag = layout.label("opposite Planet9", font_size=17, color=P.GREEN)
+        tag.next_to(ax.c2p(180, 1.0), UP, buff=0.15)
+        tag_al = layout.label("lined up with Planet9", font_size=17, color=P.FG)
+        tag_al.next_to(ax.c2p(0, 1.0), UP, buff=0.15)
+        self.play(FadeIn(tag), FadeIn(tag_al), FadeIn(body), run_time=0.6)
+        cap = layout.say(self, "Orbits opposite Planet9 circle an island. That is the cluster.",
+                         cap, hold=False)
+        self.play(t.animate.set_value(1.0), run_time=3.6, rate_func=rate_functions.linear)
 
-        key = VGroup(*[layout.label(t, font_size=16, color=P.RED)
-                       for t in ("red:", "the orbit", "crosses", "Planet Nine's", "orbit")]
-                     ).arrange(DOWN, buff=0.08, aligned_edge=LEFT)
-        key.next_to(labels[1], LEFT, buff=0.3)
-        cap3 = layout.caption("But every orbit on that island crosses Planet Nine: secular theory "
-                              "says the cluster should be destroyed", font_size=20)
-        self.play(FadeIn(zone), FadeIn(key), FadeOut(cap2), FadeIn(cap3), run_time=1.2)
-        self.play(t.animate.set_value(2.0), run_time=3.0, rate_func=rate_functions.linear)
-        timing.hold_to_read(self, cap3, settle=0.4)
+        key = layout.label("red: the orbit crosses Planet9's path", font_size=17, color=P.RED)
+        key.next_to(ax.c2p(X0, 1.0), UP, buff=0.15).align_to(ax, LEFT)
+        cap = layout.say(self, "But every orbit on that island crosses Planet9's path.", cap,
+                         hold=False)
+        self.play(FadeIn(zone), FadeOut(tag_al), FadeIn(key), run_time=1.2)
+        self.play(t.animate.set_value(2.0), run_time=3.2, rate_func=rate_functions.linear)
         self.remove(body)
-        self.play(FadeOut(VGroup(ax, labels, zone, contours, tag, tag_al, key, cap3)), run_time=0.8)
+        self.play(FadeOut(VGroup(ax, labels, zone, contours, tag, key)), run_time=0.5)
 
         # ---- 2. resonance: crossing orbits that never meet ------------------
         chain = d["chain"]
         res = next(c for c in chain if c["j"] == 3)
         s = 3.2 / a9
-        sun_at = np.array([2.35, 0.1, 0.0])
+        sun_at = np.array([2.9, 0.1, 0.0])
         sun = orbits.sun(0.1).move_to(sun_at)
         p9_orbit = orbits.ellipse_orbit(a9 * s, e9, color=P.BLUE, varpi=0.0).shift(sun_at)
         kbo_orbit = orbits.ellipse_orbit(res["a"] * s, res["e"], color=P.GREEN, varpi=np.pi,
                                          stroke_width=2.4).shift(sun_at)
-        nep = orbits.ellipse_orbit(30.1 * s, 0.0, color=P.MUTED, stroke_width=1.2).shift(sun_at)
-        l9 = VGroup(layout.label("Planet Nine", font_size=18, color=P.BLUE, weight="BOLD"),
-                    layout.label(f"a = {a9:.0f} AU,  e = {e9:.1f}", font_size=16, color=P.BLUE)
+        nep = orbits.ellipse_orbit(dataio.body("Neptune")["a_au"] * s, 0.0, color=P.MUTED,
+                                   stroke_width=1.2).shift(sun_at)
+        l9 = VGroup(layout.label("Planet9", font_size=19, color=P.BLUE, weight="BOLD"),
+                    layout.label(f"a = {a9:.0f} AU,  e = {e9:.1f}", font_size=17, color=P.BLUE)
                     ).arrange(DOWN, buff=0.08, aligned_edge=LEFT)
-        lk = VGroup(layout.label("3:1 resonant object", font_size=18, color=P.GREEN, weight="BOLD"),
-                    layout.label(f"a = {res['a']:.0f} AU,  q = {d['q_peri']:.0f} AU", font_size=16,
-                                 color=P.GREEN)).arrange(DOWN, buff=0.08, aligned_edge=LEFT)
+        lk = VGroup(layout.label(f"an orbit in {res['j']}:1 resonance", font_size=19,
+                                 color=P.GREEN, weight="BOLD"),
+                    layout.label(f"a = {res['a']:.0f} AU,  nearest point {d['q_peri']:.0f} AU",
+                                 font_size=17, color=P.GREEN)
+                    ).arrange(DOWN, buff=0.08, aligned_edge=LEFT)
         VGroup(l9, lk).arrange(DOWN, buff=0.4, aligned_edge=LEFT).to_edge(LEFT, buff=0.6).shift(UP * 1.2)
-        self.play(Create(p9_orbit), FadeIn(sun), FadeIn(nep), FadeIn(l9), run_time=1.0)
-        self.play(Create(kbo_orbit), FadeIn(lk), run_time=0.9)
+        self.play(Create(p9_orbit), FadeIn(sun), FadeIn(nep), FadeIn(l9), Create(kbo_orbit),
+                  FadeIn(lk), run_time=1.2)
 
         tau = ValueTracker(0.0)
 
@@ -236,30 +232,32 @@ class Dynamics2017(Scene):
         p9_dot = always_redraw(lambda: Dot(pos(a9, e9, 0.0, np.pi + 2 * np.pi * tau.get_value()),
                                            radius=0.11, color=P.BLUE))
         kbo_dot = always_redraw(lambda: Dot(
-            pos(res["a"], res["e"], np.pi, 6 * np.pi * tau.get_value()), radius=0.07, color=P.GREEN))
-        cap4 = layout.caption("Three laps per Planet Nine lap: it crosses the planet's path "
-                              "only while the planet is far away", font_size=20)
+            pos(res["a"], res["e"], np.pi, 2 * res["j"] * np.pi * tau.get_value()),
+            radius=0.07, color=P.GREEN))
         self.add(p9_dot, kbo_dot)
-        self.play(FadeIn(cap4))
-        self.play(tau.animate.set_value(1.0), run_time=6.0, rate_func=rate_functions.linear)
-        timing.hold_to_read(self, cap4, settle=0.2)
+        cap = layout.say(
+            self, f"A resonant orbit keeps step: {res['j']} laps to the planet's one. "
+            "They never meet.", cap, hold=False)
+        self.play(tau.animate.set_value(1.0), run_time=6.5, rate_func=rate_functions.linear)
         self.remove(p9_dot, kbo_dot)
-        self.play(FadeOut(VGroup(p9_orbit, kbo_orbit, nep, sun, l9, lk, cap4)), run_time=0.7)
+        self.play(FadeOut(VGroup(p9_orbit, kbo_orbit, nep, sun, l9, lk)), run_time=0.5)
 
         # ---- 3. where resonances take over ---------------------------------
         crit = d["critical_ratio"]
         ax2, labels2 = widgets.labeled_axes(
-            [0, 0.55, 0.1], [0, 900, 200], x_label="orbital period ratio P / P₉",
-            y_label="aphelion distance (AU)", y_rotate=True, numbers=True,
-            x_length=8.0, y_length=4.1, shift_down=-0.4)
+            [0, 0.55, 0.1], [0, 900, 200],
+            x_label="orbital period, as a fraction of Planet9's",
+            numbers=True, x_length=8.0, y_length=4.1, shift_down=-0.4, font_size=20)
+        labels2.add(layout.label("farthest point of the orbit (AU)", font_size=17, color=P.FG)
+                    .rotate(np.pi / 2).next_to(ax2, LEFT, buff=0.15))
         ax2.shift(LEFT * 1.9)
         labels2.shift(LEFT * 1.9)
-        self.play(Create(ax2), FadeIn(labels2), run_time=0.9)
+        self.play(Create(ax2), FadeIn(labels2), run_time=0.8)
         q9_line = DashedLine(ax2.c2p(0, q9), ax2.c2p(0.55, q9), color=P.BLUE, stroke_width=2)
-        q9_lab = VGroup(layout.label("Planet Nine's", font_size=15, color=P.BLUE),
-                        layout.label(f"perihelion, {q9:.0f} AU", font_size=15, color=P.BLUE)
+        q9_lab = VGroup(layout.label("Planet9's", font_size=16, color=P.BLUE),
+                        layout.label(f"nearest point, {q9:.0f} AU", font_size=16, color=P.BLUE)
                         ).arrange(DOWN, buff=0.06)
-        q9_lab.next_to(ax2.c2p(0.415, q9), UP, buff=0.1)
+        q9_lab.next_to(q9_line.get_end(), RIGHT, buff=0.15)
 
         stems = VGroup()
         for c in chain:
@@ -271,35 +269,43 @@ class Dynamics2017(Scene):
                                   stroke_width=3, stroke_opacity=0.8),
                              Dot(ax2.c2p(x, c["aphelion"]), radius=0.055, color=col)))
         names = VGroup(*[
-            layout.label(f"{c['j']}:1", font_size=13, color=P.ORANGE)
-            .next_to(ax2.c2p(c["period_ratio"], c["aphelion"]), UP, buff=0.08)
+            layout.label(f"{c['j']}:1", font_size=16, color=P.ORANGE)
+            .next_to(ax2.c2p(c["period_ratio"], c["aphelion"]), UP, buff=0.1)
             for c in chain if c["j"] in (2, 3, 4, 5)])
-        cap5 = layout.caption(f"The N:1 resonances for objects with q = {d['q_peri']:.0f} AU: "
-                              "how far out each one's orbit reaches", font_size=20)
-        self.play(Create(stems, lag_ratio=0.08), FadeIn(names), FadeIn(cap5), run_time=1.6)
-        self.play(Create(q9_line), FadeIn(q9_lab))
-        timing.hold_to_read(self, cap5, settle=0.4)
+        cap = layout.say(self, "Each stem is one resonance. Longer periods swing farther out.",
+                         cap, hold=False)
+        self.play(Create(stems, lag_ratio=0.15), run_time=2.6)
+        self.play(FadeIn(names), Create(q9_line), FadeIn(q9_lab), run_time=1.0)
+        self.wait(0.6)
 
         mark = DashedLine(ax2.c2p(crit, 0), ax2.c2p(crit, 900), color=P.ORANGE, stroke_width=2)
         legend = VGroup(
-            layout.label("reaches Planet Nine: resonance-protected", font_size=15, color=P.ORANGE),
-            layout.label("stays inside: secular, isolated", font_size=15, color=P.FG),
+            layout.label("orange: reaches Planet9's path", font_size=16, color=P.ORANGE),
+            layout.label("white: stays inside it", font_size=16, color=P.FG),
         ).arrange(DOWN, buff=0.12, aligned_edge=LEFT)
-        legend.next_to(ax2.c2p(0.2, 880), RIGHT, buff=0.0)
-        readout = paper.result_readout("secular → resonant at", f"P/P₉ = {crit:.2f}",
+        legend.next_to(ax2.c2p(crit + 0.02, 850), RIGHT, buff=0.0)
+        readout = paper.result_readout("crossing starts at", f"{crit:.2f} of its period",
                                        color=P.ORANGE).scale(0.8)
-        pub = layout.label("paper: P/P₉ ≳ 0.1", font_size=17, color=P.FG)
-        alt = VGroup(layout.label("for a₉ = 600 AU, e₉ = 0.5:", font_size=15, color=P.FG),
-                     layout.label(f"{d['critical_ratio_600']:.2f}   (paper ≳ 0.15)", font_size=15,
-                                  color=P.FG)).arrange(DOWN, buff=0.08)
-        side = VGroup(readout, pub, alt).arrange(DOWN, buff=0.18)
-        side.next_to(ax2, RIGHT, buff=0.5)
-        cap6 = layout.caption("Beyond P/P₉ ≈ 0.1 every object reaches Planet Nine's orbit "
-                              "and survives only inside a resonance", font_size=20)
-        self.play(Create(mark), FadeIn(legend), FadeOut(cap5), FadeIn(cap6), run_time=1.0)
-        self.play(FadeIn(side, shift=LEFT * 0.1))
-        timing.hold_to_read(self, cap6, side, settle=1.0)
-        self.play(FadeOut(cap6))
+        readout[1][0].set_color(P.FG)
+        side = VGroup(readout)
+        lower, upper = d["published_transition_period_ratio"]
+        alt = d["alternative_planet"]
+        side.add(layout.label(f"paper: {lower:.2f}–{upper:.2f} of its period",
+                              font_size=16, color=P.FG))
+        side.add(layout.label(
+            f"alternate: a = {alt['a_au']:.0f} AU, e = {alt['e']:.1f}\n"
+            f"computed transition: {d['critical_ratio_600']:.2f}",
+            font_size=16, color=P.SUBTLE))
+        side.arrange(DOWN, buff=0.2)
+        side.next_to(ax2, RIGHT, buff=0.5).shift(UP * 0.9)
+        cap = layout.say(
+            self, f"Past {crit:.2f} of Planet9's period, every orbit reaches its path.",
+            cap, hold=False)
+        self.play(Create(mark), FadeIn(legend), run_time=1.0)
+        self.play(FadeIn(side, shift=LEFT * 0.1), run_time=0.8)
+        self.wait(2.2)
+        self.play(FadeOut(cap), run_time=0.3)
 
         layout.show_takeaway(
-            self, "Secular theory draws the island; resonances keep it alive past P/P₉ ≈ 0.1.")
+            self, "Orbits that cross Planet9's path survive only inside its resonances.",
+            settle=1.0)

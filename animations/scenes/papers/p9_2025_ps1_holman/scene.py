@@ -18,25 +18,26 @@ from manim import (
     Dot,
     FadeIn,
     FadeOut,
+    GrowFromEdge,
     Scene,
     VGroup,
 )
 
 import p9_manim as P
-from p9_manim import dataio, layout, paper, sky, timing, widgets
+from p9_manim import dataio, layout, paper, sky, widgets
 
 CRATE = "p9-2025-ps1-holman"
 
 
-def dot_key(items, font_size=16):
+def dot_key(items, font_size=17):
     row = VGroup()
     for text, col in items:
-        row.add(VGroup(Dot(radius=0.06, color=col),
+        row.add(VGroup(Dot(radius=0.07, color=col),
                        layout.label(text, font_size=font_size, color=col)).arrange(RIGHT, buff=0.1))
     return row.arrange(RIGHT, buff=0.5)
 
 
-def rows(items, font_size=15, buff=0.16):
+def rows(items, font_size=17, buff=0.12):
     g = VGroup(*[layout.label(t, font_size=font_size, color=c) for t, c in items])
     return g.arrange(DOWN, buff=buff, aligned_edge=LEFT)
 
@@ -51,58 +52,57 @@ class Ps1Holman2025(Scene):
         self.add(paper.scene_header(CRATE))
 
         # 1. what three searches had left
-        m = sky.SkyMap(width=11.0, dec_range=(-75, 75), centre=(0.0, 0.42, 0.0))
+        m = sky.SkyMap(width=10.2, dec_range=(-75, 75), centre=(0.0, 0.8, 0.0))
         ecl, gal = m.reference_curves()
         old = [s for s in pop if s["p_before"] >= 0.5]
         new = [s for s in pop if s["p_before"] < 0.5 and s["p_after"] >= 0.5]
         left = [s for s in pop if s["p_after"] < 0.5]
-        dots_old = m.dots(old, color=P.MUTED, opacity=0.45)
-        dots_new = m.dots(new, color=P.TEAL)
-        dots_left = m.dots(left, color=P.TEAL)
-        key1 = dot_key([(f"ruled out by ZTF, DES, Pan-STARRS1 2024  {100 * d['before']:.0f}%",
-                         P.MUTED),
-                        (f"still viable  {100 * (1 - d['before']):.0f}%", P.TEAL)])
-        key1.next_to(m.frame, DOWN, buff=0.62)
-        cap = layout.caption(
-            f"The predicted Planet Nines that three searches had not reached "
-            f"({len(pop)} drawn)", font_size=21)
+        dots_old = m.dots(old, color=P.RED, radius=0.03, opacity=0.45)
+        dots_new = m.dots(new, color=P.TEAL, radius=0.03)
+        dots_left = m.dots(left, color=P.TEAL, radius=0.03)
+        key1 = dot_key([(f"ruled out by three searches  {100 * d['before']:.0f}%", P.RED),
+                        (f"not yet searched  {100 * (1 - d['before']):.0f}%", P.TEAL)])
+        key1.next_to(m.frame, DOWN, buff=0.6)
         self.play(FadeIn(m), run_time=0.7)
-        self.play(Create(ecl), Create(gal), run_time=1.0)
-        self.play(FadeIn(dots_old), FadeIn(dots_new), FadeIn(dots_left), FadeIn(key1),
-                  FadeIn(cap), run_time=1.4)
-        timing.hold_to_read(self, cap, key1, settle=0.6)
+        self.play(Create(ecl), Create(gal), run_time=0.9)
+        self.play(FadeIn(dots_old, lag_ratio=0.01), FadeIn(dots_new, lag_ratio=0.01),
+                  FadeIn(dots_left, lag_ratio=0.01), FadeIn(key1), run_time=1.4)
+        cap = layout.say(self, "Three searches in, the teal predictions are still possible")
 
         # 2. the same telescope, every exposure, a magnitude deeper
         foot = m.dec_band(sv["dec_limit_deg"], 90)
-        cap2 = layout.caption(
-            f"Pan-STARRS1 again: all {pub['exposures']:,} exposures, linked to "
-            f"{pub['distance_au'][1]:.0f} AU, to w ≈ {pub['depth_w']:.1f}",
-            font_size=21)
-        self.play(FadeIn(foot), FadeOut(cap), FadeIn(cap2), run_time=1.0)
-        timing.hold_to_read(self, cap2, settle=0.6)
+        cap = layout.say(
+            self, f"Pan-STARRS1 again: all {pub['exposures']:,} exposures, "
+            f"down to magnitude {pub['depth_w']:.1f}", cap, hold=False)
+        self.play(GrowFromEdge(foot, UP), run_time=1.6)
+        self.wait(1.8)
 
-        key2 = dot_key([(f"earlier searches  {100 * d['before']:.0f}%", P.MUTED),
+        key2 = dot_key([(f"earlier searches  {100 * d['before']:.0f}%", P.SUBTLE),
                         (f"new with this search  +{100 * d['new']:.1f}%", P.RED),
                         (f"still viable  {100 * d['remaining']:.1f}%", P.TEAL)])
-        key2.next_to(m.frame, DOWN, buff=0.62)
-        cap3 = layout.caption(
-            f"No planet. Alone it would have found {100 * d['alone']:.0f}% of them "
-            f"(paper: {100 * pub['alone']:.0f}%)", font_size=21)
-        self.play(dots_new.animate.set_color(P.RED).set_opacity(1.0), FadeOut(key1),
-                  FadeIn(key2), FadeOut(cap2), FadeIn(cap3), run_time=1.5)
-        timing.hold_to_read(self, cap3, key2, settle=0.9)
+        key2.next_to(m.frame, DOWN, buff=0.6)
+        cap = layout.say(self, "No planet, so the bright red ones are ruled out too", cap,
+                         hold=False)
+        self.play(dots_new.animate.set_color(P.RED).set_opacity(1.0),
+                  dots_old.animate.set_color(P.MUTED).set_opacity(0.45),
+                  FadeOut(key1), run_time=1.4)
+        self.play(FadeIn(key2), run_time=0.5)
+        self.wait(2.0)
 
         # 3. where the survivors are
-        cap4 = layout.caption(
-            f"Survivors crowd the far south and the galactic plane "
-            f"(±{d['plane_b_deg']:.0f}°: {100 * d['plane_share_of_survivors']:.0f}%, "
-            f"up from {100 * d['plane_share_of_population']:.0f}%)",
-            font_size=21)
-        self.play(dots_old.animate.set_opacity(0.12), dots_new.animate.set_opacity(0.15),
-                  FadeOut(foot), gal.animate.set_stroke(opacity=1.0), FadeOut(cap3),
-                  FadeIn(cap4), run_time=1.4)
-        timing.hold_to_read(self, cap4, settle=1.0)
-        self.play(FadeOut(VGroup(m, ecl, gal, dots_old, dots_new, dots_left, key2, cap4)))
+        key3 = layout.label(
+            f"within {d['plane_b_deg']:.0f}° of the galactic plane: "
+            f"{100 * d['plane_share_of_survivors']:.0f}% of survivors, "
+            f"{100 * d['plane_share_of_population']:.0f}% of all predictions",
+            font_size=17, color=P.TEAL)
+        key3.next_to(m.frame, DOWN, buff=0.6)
+        cap = layout.say(self, "What survives sits far south or in the galactic plane", cap,
+                         hold=False)
+        self.play(dots_old.animate.set_opacity(0.1), dots_new.animate.set_opacity(0.12),
+                  FadeOut(foot), gal.animate.set_stroke(opacity=1.0), FadeOut(key2),
+                  run_time=1.4)
+        self.play(FadeIn(key3), run_time=0.5)
+        self.wait(2.4)
 
         # 4. why: depth
         r = np.array([s["r_mag"] for s in pop])
@@ -115,9 +115,10 @@ class Ps1Holman2025(Scene):
         top = max(20, int(np.ceil(tot.max() / 20.0) * 20))
         ax, labels = widgets.labeled_axes(
             [17, 26, 1], [0, top, top // 4], x_label="apparent magnitude r  (fainter →)",
-            y_label="synthetic planets", y_rotate=True, numbers=True,
-            x_length=7.0, y_length=4.0, shift_down=-0.3)
-        VGroup(ax, labels).shift(LEFT * 2.3)
+            y_label="predicted planets", y_rotate=True, numbers=True, font_size=26,
+            x_length=7.0, y_length=3.7, shift_down=-0.45)
+        labels[1].scale(1.15)
+        VGroup(ax, labels).shift(LEFT * 2.2)
         bars_old = widgets.histogram(ax, edges, h_old, color=P.MUTED, opacity=0.6)
         bars_new = widgets.histogram(ax, edges, h_all - h_old, color=P.RED, opacity=0.8,
                                      base=h_old)
@@ -125,31 +126,36 @@ class Ps1Holman2025(Scene):
                                       base=h_all)
         depth = widgets.marker_line(ax, sv["effective_depth"], (0, top),
                                     f"half complete at r = {sv['effective_depth']:.1f}",
-                                    side=UP)
-        found = rows([
-            ("found along the way (paper)", P.FG),
-            (f"{pub['objects']} solar-system objects", P.GREEN),
-            (f"{pub['tnos']} beyond Neptune", P.GREEN),
-            (f"{pub['dwarf_planets']} dwarf planets", P.GREEN),
-            (f"{pub['new']} previously unknown", P.GREEN),
-        ])
+                                    font_size=17, side=UP)
         legend = rows([
-            ("ruled out by earlier searches", P.MUTED),
+            ("ruled out by earlier searches", P.SUBTLE),
             ("newly ruled out", P.RED),
             ("still viable", P.TEAL),
         ])
-        side = VGroup(legend, found).arrange(DOWN, buff=0.5, aligned_edge=LEFT)
-        side.move_to([4.5, 0.9, 0])
-        cap5 = layout.caption(
-            "A magnitude deeper than the 2024 search of the same survey", font_size=21)
-        self.play(Create(ax), FadeIn(labels), run_time=0.9)
+        alone = rows([
+            (f"alone it would find {100 * d['alone']:.0f}%", P.FG),
+            (f"(paper: {100 * pub['alone']:.0f}%)", P.FG),
+        ])
+        found = rows([
+            ("found along the way (paper):", P.FG),
+            (f"{pub['objects']} solar-system objects,", P.GREEN),
+            (f"{pub['new']} of them new", P.GREEN),
+        ])
+        side = VGroup(legend, alone, found).arrange(DOWN, buff=0.45, aligned_edge=LEFT)
+        side.move_to([4.5, 0.6, 0])
+        self.play(FadeOut(VGroup(m, ecl, gal, dots_old, dots_new, dots_left, key3)),
+                  FadeOut(cap), FadeIn(ax), FadeIn(labels), run_time=0.9)
         self.play(FadeIn(bars_old, lag_ratio=0.1), FadeIn(bars_left, lag_ratio=0.1),
-                  FadeIn(bars_new, lag_ratio=0.1), Create(depth), FadeIn(legend),
-                  FadeIn(cap5), run_time=1.5)
-        self.play(FadeIn(found, lag_ratio=0.2))
-        timing.hold_to_read(self, cap5, legend, found, settle=0.9)
-        self.play(FadeOut(cap5))
+                  FadeIn(legend), run_time=1.2)
+        cap = layout.say(self, "This pass sees a magnitude fainter than the 2024 search",
+                         hold=False)
+        self.play(Create(depth), run_time=0.6)
+        self.play(FadeIn(bars_new, lag_ratio=0.15), run_time=1.5)
+        self.play(FadeIn(alone), run_time=0.5)
+        self.play(FadeIn(found), run_time=0.5)
+        self.wait(2.4)
+        self.play(FadeOut(cap), run_time=0.3)
 
         layout.show_takeaway(
-            self, f"Four searches rule out {100 * d['cumulative']:.0f}%; the rest is "
-                  "in the galactic plane or far south.")
+            self, f"Four searches rule out {100 * d['cumulative']:.0f}%. The rest is "
+                  "in the galactic plane or far south.", settle=1.0)

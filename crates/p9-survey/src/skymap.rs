@@ -363,7 +363,7 @@ mod tests {
         let space = det
             .iter()
             .zip(&tel)
-            .find(|(_, t)| t.name.contains("JBT"))
+            .find(|(_, t)| t.name.contains("Aperture1"))
             .unwrap()
             .0;
         // All detection probabilities are valid.

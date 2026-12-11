@@ -18,19 +18,22 @@ from manim import (
     RIGHT,
     UP,
     Create,
-    DashedLine,
     Dot,
     FadeIn,
     FadeOut,
-    Polygon,
+    MathTex,
     Scene,
+    SurroundingRectangle,
+    Transform,
     ValueTracker,
     VGroup,
+    Write,
     always_redraw,
 )
 
 import p9_manim as P
-from p9_manim import dataio, layout, paper, timing, widgets
+from p9_manim import dataio, layout, paper
+from p9_manim.plot import Plot
 
 CRATE = "p9-2016-obliquity-lai"
 
@@ -44,118 +47,126 @@ class ObliquityLai2016(Scene):
 
         self.add(paper.scene_header(CRATE))
 
-        # 1. the closed form, term by term
-        eq = layout.explain_equation(
-            self,
-            [r"\theta", "=", r"\dfrac{2\,\Omega_y}{\Omega_z}",
-             r"\sin\!\left(\dfrac{\Omega_z\,t}{2}\right)"],
-            [
-                (2, "Planet Nine's drive, divided by how far two precessions are out of step"),
-                (3, "the tilt swings as that mismatch winds up over the time t"),
-            ],
-            scale=1.1, where=UP * 0.6)
-        self.play(FadeOut(eq))
+        # The plot fills the left of the stage and the formula stays pinned above
+        # the notes on the right for the whole scene.
+        geometry = dict(width=8.0, height=4.1, centre=(-1.7, 0.6))
+        col_x = 3.0
 
-        # 2. the formula against the numerical integration
+        # 1. the closed form, read term by term while the plot it describes is drawn
         top = 8.0
-        ax, labels = widgets.labeled_axes(
-            [0, age, 0.5], [0, top, 2], x_label="time since the Solar System formed  (Gyr)",
-            y_label="tilt of the Sun's equator  (deg)", y_rotate=True, numbers=True,
-            x_length=8.4, y_length=4.2, shift_down=-0.2, font_size=22)
-        VGroup(ax, labels).shift(LEFT * 2.0)
-        goal = DashedLine(ax.c2p(0, observed), ax.c2p(age, observed), color=P.GREEN,
-                          stroke_width=2.5)
+        ax = Plot((0, age), (0, top), range(0, int(age) + 1), range(0, int(top) + 1, 2),
+                  "time since the Solar System formed  (Gyr)", "tilt of the Sun's equator",
+                  y_fmt="{:g}°", **geometry)
+        goal = ax.hline(observed, P.GREEN, stroke_width=2.5)
         goal_lab = layout.label(f"observed today: {observed:.0f}°", font_size=16, color=P.GREEN)
-        goal_lab.next_to(ax.c2p(0, observed), UP, buff=0.08).shift(RIGHT * 1.15)
-        formula = widgets.curve(ax, cmp["t_gyr"], cmp["analytic_deg"], color=P.ORANGE,
-                                stroke_width=3.5)
-        dots = VGroup(*[Dot(ax.c2p(t, y), radius=0.05, color=P.FG)
+        goal_lab.next_to(ax.p(0, observed), UP, buff=0.1, aligned_edge=LEFT).shift(RIGHT * 0.2)
+        formula = ax.curve(cmp["t_gyr"], cmp["analytic_deg"], P.ORANGE, stroke_width=3.5)
+        dots = VGroup(*[Dot(ax.p(t, y), radius=0.06, color=P.FG)
                         for t, y in zip(cmp["numerical_t_gyr"], cmp["numerical_deg"])])
 
-        notes = VGroup(
+        eq = MathTex(r"\theta", "=", r"\dfrac{2\,\Omega_y}{\Omega_z}",
+                     r"\sin\!\left(\dfrac{\Omega_z\,t}{2}\right)").set_color(P.FG).scale(0.85)
+        eq.move_to([col_x, 2.3, 0], aligned_edge=LEFT)
+
+        def frame(part):
+            return SurroundingRectangle(part, color=P.ORANGE, buff=0.07, corner_radius=0.05)
+
+        planet = VGroup(
             layout.label(
                 f"{cmp['mass_earth']:.0f} M⊕ at {cmp['a_au']:.0f} AU, e = {cmp['e']:.1f},\n"
                 f"inclined {cmp['inclination_deg']:.0f}°",
-                font_size=15, color=P.BLUE, weight="BOLD", line_spacing=0.9),
-            layout.label(f"closed form:  {cmp['analytic_final_deg']:.1f}°", font_size=15,
-                         color=P.ORANGE),
-            layout.label(f"numerical integration:  {cmp['numerical_final_deg']:.1f}°",
-                         font_size=15),
+                font_size=16, color=P.BLUE, weight="BOLD", line_spacing=0.9),
+            layout.label(f"formula:  {cmp['analytic_final_deg']:.1f}°", font_size=18,
+                         color=P.ORANGE, weight="BOLD"),
+            layout.label(f"integration:  {cmp['numerical_final_deg']:.1f}°", font_size=18,
+                         weight="BOLD"),
+        ).arrange(DOWN, buff=0.16, aligned_edge=LEFT)
+        planet.next_to(eq, DOWN, buff=0.4, aligned_edge=LEFT)
+        periods = VGroup(
             layout.label(
-                f"planets' plane turns once in\n{d['plane_precession_period_gyr']:.1f} Gyr"
-                f"   (paper: {pub['plane_precession_period_gyr']:.1f})",
+                f"For {ref['mass_earth']:.0f} M⊕ at a√(1−e²) = {ref['a_tilde_au']:.0f} AU\n"
+                f"and a {ref['spin_period_days']:.0f} day solar rotation:",
                 font_size=16, line_spacing=0.9),
             layout.label(
-                f"Sun's spin axis turns once in\n{d['spin_precession_period_gyr']:.1f} Gyr"
-                f"   (paper: {pub['spin_precession_period_gyr']:.1f})",
-                font_size=16, line_spacing=0.9),
+                f"planets' plane turns in {ref['plane_precession_period_gyr']:.1f} Gyr\n"
+                f"(paper: {pub['plane_precession_period_gyr']:.1f})",
+                font_size=16, weight="BOLD", line_spacing=0.9),
             layout.label(
-                f"periods for {ref['mass_earth']:.0f} M⊕ at {ref['a_tilde_au']:.0f} AU\n"
-                f"and a {ref['spin_period_days']:.0f} day solar rotation",
-                font_size=15, color=P.MUTED, line_spacing=0.9),
-        ).arrange(DOWN, buff=0.2, aligned_edge=LEFT)
-        notes.move_to([4.75, 0.5, 0])
+                f"Sun's spin axis turns in {ref['spin_precession_period_gyr']:.1f} Gyr\n"
+                f"(paper: {pub['spin_precession_period_gyr']:.1f})",
+                font_size=16, weight="BOLD", line_spacing=0.9),
+        ).arrange(DOWN, buff=0.16, aligned_edge=LEFT)
+        periods.next_to(planet, DOWN, buff=0.4, aligned_edge=LEFT)
 
-        cap = layout.caption(
-            "The formula, against a 4.5 Gyr numerical integration of the same planet",
-            font_size=22)
-        self.play(Create(ax), FadeIn(labels), Create(goal), FadeIn(goal_lab), run_time=1.0)
-        self.play(Create(formula), FadeIn(notes[0]), FadeIn(notes[1]), FadeIn(cap), run_time=1.6)
-        self.play(FadeIn(dots, lag_ratio=0.1), FadeIn(notes[2]), run_time=1.0)
-        timing.hold_to_read(self, cap, notes[:3], settle=0.4)
-        cap2 = layout.caption(
-            "Its two frequencies come straight from the planets' masses and the Sun's shape",
-            font_size=22)
-        self.play(FadeIn(notes[3:]), FadeOut(cap), FadeIn(cap2), run_time=0.8)
-        timing.hold_to_read(self, cap2, notes[3:], settle=0.6)
-        self.play(FadeOut(VGroup(ax, labels, goal, goal_lab, formula, dots, notes, cap2)))
+        self.play(FadeIn(ax), Create(goal), FadeIn(goal_lab), Write(eq), run_time=1.2)
+        cap = layout.say(self, "Lai writes the Sun's tilt as one formula.", hold=False)
+        self.play(Create(formula), FadeIn(planet[:2]), rate_func=lambda s: s, run_time=2.5)
+        box = frame(eq[2])
+        self.play(Create(box), run_time=0.5)
+        cap = layout.say(
+            self, "Its size: Planet9's push over the mismatch of two precessions.", cap,
+            settle=0.3)
+        self.play(Transform(box, frame(eq[3])), run_time=0.5)
+        cap = layout.say(self, "Its shape: that mismatch winding up over time.", cap, hold=False)
+        clock = ValueTracker(0.0)
+        tracer = always_redraw(lambda: Dot(
+            ax.p(clock.get_value(),
+                 float(np.interp(clock.get_value(), cmp["t_gyr"], cmp["analytic_deg"]))),
+            radius=0.09, color=P.ORANGE).set_z_index(5))
+        self.add(tracer)
+        self.play(clock.animate.set_value(age), rate_func=lambda s: s, run_time=2.5)
+        self.play(FadeOut(box), FadeOut(tracer), run_time=0.3)
+        self.play(FadeIn(dots, lag_ratio=0.15), FadeIn(planet[2]), run_time=1.4)
+        cap = layout.say(
+            self, f"A full integration of the same planet ends at "
+                  f"{cmp['numerical_final_deg']:.1f}°, not {cmp['analytic_final_deg']:.1f}°.",
+            cap)
+        self.play(FadeIn(periods, lag_ratio=0.4), run_time=1.5)
+        cap = layout.say(self, "Both precession periods match the paper's.", cap)
 
-        # 3. one formula maps every planet onto a tilt
+        # 2. one formula maps every planet onto a tilt
         a_tilde = np.array(d["a_tilde_au"])
         top3 = 12.0
-        ax3, labels3 = widgets.labeled_axes(
-            [250, 750, 50], [0, top3, 2],
-            x_label="effective semi-major axis of Planet Nine,  a√(1−e²)  (AU)",
-            y_label=f"tilt after {age:.1f} Gyr  (deg)", y_rotate=True, numbers=True,
-            x_length=10.0, y_length=4.2, shift_down=-0.35, font_size=22)
+        ax3 = Plot((a_tilde[0], a_tilde[-1]), (0, top3), range(300, int(a_tilde[-1]) + 1, 100),
+                   range(0, int(top3) + 1, 2), "effective semi-major axis  a√(1−e²)  (AU)",
+                   f"tilt after {age:.1f} Gyr", y_fmt="{:g}°", **geometry)
         lo_a, hi_a = pub["a_tilde_range_au"]
-        p0, p1 = ax3.c2p(lo_a, 0), ax3.c2p(hi_a, top3)
-        band = Polygon(p0, [p1[0], p0[1], 0], p1, [p0[0], p1[1], 0], stroke_width=0)
-        band.set_fill(P.GREEN, opacity=0.16)
+        band = ax3.band(lo_a, hi_a, 0, top3, P.GREEN)
         band_lab = layout.label(f"paper: {lo_a:.0f} to {hi_a:.0f} AU", font_size=16,
                                 color=P.GREEN)
-        band_lab.next_to(ax3.c2p(0.5 * (lo_a + hi_a), top3), UP, buff=0.08)
-        goal3 = DashedLine(ax3.c2p(250, observed), ax3.c2p(750, observed), color=P.GREEN,
-                           stroke_width=2.5)
+        band_lab.next_to(ax3.p(0.5 * (lo_a + hi_a), top3), UP, buff=0.08)
+        goal3 = ax3.hline(observed, P.GREEN, stroke_width=2.5)
         goal3_lab = layout.label(f"observed: {observed:.0f}°", font_size=16, color=P.GREEN)
-        goal3_lab.next_to(ax3.c2p(610, observed), DOWN, buff=0.08)
+        goal3_lab.next_to(ax3.p(a_tilde[-1], observed), UP, buff=0.1, aligned_edge=RIGHT)
+        goal3_lab.shift(LEFT * 0.15)
 
         mass = ref["mass_earth"]
         family = [c for c in d["tilt_curves"] if c["mass_earth"] == mass]
         shades = (P.TEAL, P.ORANGE, P.RED)
-        curves, marks, legend = VGroup(), VGroup(), VGroup()
+        curves, marks = VGroup(), VGroup()
+        legend = VGroup(layout.label(
+            f"{mass:.0f} M⊕ planet, {family[0]['spin_period_days']:.0f} day solar rotation",
+            font_size=16))
         for c, color in zip(family, shades):
-            curves.add(widgets.curve(ax3, a_tilde, np.minimum(c["tilt_deg"], top3), color=color,
-                                     stroke_width=3.2))
+            curves.add(ax3.curve(a_tilde, np.minimum(c["tilt_deg"], top3), color,
+                                 stroke_width=3.2))
             need = c["a_tilde_for_observed_au"]
             text = f"inclined {c['inclination_deg']:.0f}°:  "
             if need is None:
                 text += f"never reaches {observed:.0f}°"
             else:
                 text += f"{observed:.0f}° at {need:.0f} AU"
-                marks.add(Dot(ax3.c2p(need, observed), radius=0.08, color=color).set_z_index(4))
+                marks.add(Dot(ax3.p(need, observed), radius=0.09, color=color).set_z_index(4))
             legend.add(layout.label(text, font_size=16, color=color))
-        legend.add(layout.label(
-            f"{mass:.0f} M⊕, solar rotation {d['spin_period_days']:.0f} days", font_size=15,
-            color=P.MUTED))
-        legend.arrange(DOWN, buff=0.13, aligned_edge=LEFT)
-        legend.next_to(ax3.c2p(750, top3), DOWN, buff=0.1, aligned_edge=RIGHT)
+        legend.arrange(DOWN, buff=0.16, aligned_edge=LEFT)
+        legend.next_to(eq, DOWN, buff=0.4, aligned_edge=LEFT)
 
-        cap3 = layout.caption(
-            "One formula maps every planet onto a tilt, with a peak where the precessions match",
-            font_size=22)
-        self.play(Create(ax3), FadeIn(labels3), Create(goal3), FadeIn(goal3_lab), run_time=1.0)
-        self.play(Create(curves), FadeIn(legend), FadeIn(cap3), run_time=2.0)
+        self.play(FadeOut(VGroup(ax, goal, goal_lab, formula, dots, planet, periods)),
+                  FadeOut(cap), FadeIn(ax3), FadeIn(goal3), FadeIn(goal3_lab), FadeIn(legend[0]),
+                  run_time=0.9)
+        cap = layout.say(self, f"These curves use a {family[0]['spin_period_days']:.0f}-day solar rotation parameter.", hold=False)
+        self.play(Create(curves, lag_ratio=0.3), FadeIn(legend[1:], lag_ratio=0.3), run_time=2.4)
+        self.wait(1.0)
 
         # slide a planet outward along the 30° curve and read the tilt it leaves
         lead = family[1]
@@ -165,28 +176,30 @@ class ObliquityLai2016(Scene):
         def tilt_at():
             return float(np.interp(slide.get_value(), a_tilde, lead_tilt))
 
-        bead = always_redraw(lambda: Dot(ax3.c2p(slide.get_value(), min(tilt_at(), top3)),
+        bead = always_redraw(lambda: Dot(ax3.p(slide.get_value(), min(tilt_at(), top3)),
                                          radius=0.1, color=P.FG).set_z_index(6))
 
         def reading():
             g = VGroup(
-                layout.label(f"a√(1−e²) = {slide.get_value():.0f} AU", font_size=17),
+                layout.label(f"a√(1−e²) = {slide.get_value():.0f} AU", font_size=18),
                 layout.label(f"tilt {tilt_at():.1f}°", font_size=22, color=P.ORANGE,
                              weight="BOLD"),
-            ).arrange(DOWN, buff=0.1, aligned_edge=LEFT)
-            return g.move_to(ax3.c2p(680, 7.1))
+            ).arrange(DOWN, buff=0.12, aligned_edge=LEFT)
+            return g.next_to(legend, DOWN, buff=0.5, aligned_edge=LEFT)
 
         live = always_redraw(reading)
-        cap4 = layout.caption(
-            "Too close, the tilt swings back and forth; too far, the pull is too weak",
-            font_size=22)
-        self.play(FadeIn(bead), FadeIn(live), run_time=0.5)
-        self.play(slide.animate.set_value(a_tilde[-1]), rate_func=lambda s: s, run_time=5.5)
-        self.play(FadeOut(bead), FadeOut(live), FadeOut(cap3), FadeIn(cap4), run_time=0.5)
-        self.play(FadeIn(band), FadeIn(band_lab), FadeIn(marks), run_time=0.8)
-        timing.hold_to_read(self, cap4, band_lab, settle=1.0)
-        self.play(FadeOut(cap4), run_time=0.4)
+        cap = layout.say(self, "Too close and the tilt swings back. Too far and the pull is weak.",
+                         cap, hold=False)
+        self.add(bead, live)
+        self.play(slide.animate.set_value(a_tilde[-1]), rate_func=lambda s: s, run_time=4.0)
+        self.play(FadeOut(bead), FadeOut(live), FadeIn(band), FadeIn(band_lab), FadeIn(marks),
+                  run_time=0.8)
+        self.wait(1.2)
+        self.play(FadeOut(cap), run_time=0.3)
 
+        reached = [c["a_tilde_for_observed_au"] for c in family
+                   if c["a_tilde_for_observed_au"] is not None]
         layout.show_takeaway(
-            self, f"A formula replaces the integrations: {observed:.0f}° needs a√(1−e²) of "
-                  f"{lo_a:.0f} to {hi_a:.0f} AU.")
+            self, f"For a {mass:.0f} M⊕ planet the formula puts {observed:.0f}° at "
+                  f"{min(reached):.0f} to {max(reached):.0f} AU (paper: {lo_a:.0f} to "
+                  f"{hi_a:.0f}).", settle=1.0)

@@ -374,7 +374,7 @@ mod tests {
         assert!(d200 > 24.3, "d200 = {d200}");
         // Self-consistency: at the returned depth the tail is ~completeness.
         let eps = logistic_efficiency(d10, 24.3, 4.0);
-        let t = poisson_binomial_tail(&vec![eps; 10], 3);
+        let t = poisson_binomial_tail(&[eps; 10], 3);
         assert!((t - 0.95).abs() < 0.01, "tail at depth = {t}");
     }
 }

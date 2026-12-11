@@ -108,6 +108,10 @@ pub fn sensitivity_analysis(
     }
 }
 
+/// Significance at which detectability is judged (a 95% confidence
+/// detection); the conventional level, used for the OSSOS comparison.
+pub const DETECTION_ALPHA: f64 = 0.05;
+
 /// Minimum mean resultant length R̄ detectable at significance `alpha` with
 /// a sample of `n_objects` under the Rayleigh test.
 ///
@@ -127,10 +131,15 @@ pub fn detectable_resultant_threshold(n_objects: usize, alpha: f64) -> f64 {
 mod tests {
     use super::*;
     use crate::kbo_sample;
+    use crate::kbo_sample::SAMPLE_A_MIN_AU;
 
     #[test]
     fn test_ossos_sample_size() {
-        assert_eq!(ossos_sample().len(), 4);
+        let ossos = ossos_sample();
+        assert_eq!(ossos.len(), 4);
+        for kbo in &ossos {
+            assert!(kbo.elements.a > SAMPLE_A_MIN_AU, "{}", kbo.name);
+        }
     }
 
     #[test]
@@ -148,9 +157,9 @@ mod tests {
     #[test]
     fn test_detectable_resultant_threshold() {
         // Rayleigh inversion: R̄_min = sqrt(ln(1/α)/n).
-        let t4 = detectable_resultant_threshold(4, 0.05);
-        let t14 = detectable_resultant_threshold(14, 0.05);
-        assert!((t4 - ((1.0_f64 / 0.05).ln() / 4.0).sqrt()).abs() < 1e-12);
+        let t4 = detectable_resultant_threshold(4, DETECTION_ALPHA);
+        let t14 = detectable_resultant_threshold(14, DETECTION_ALPHA);
+        assert!((t4 - ((1.0_f64 / DETECTION_ALPHA).ln() / 4.0).sqrt()).abs() < 1e-12);
 
         // With fewer objects, the threshold is higher (harder to detect).
         assert!(

@@ -67,11 +67,7 @@ impl Mmr {
 
     /// Order of the resonance, |p − q|.
     pub fn order(&self) -> u32 {
-        if self.p > self.q {
-            self.p - self.q
-        } else {
-            self.q - self.p
-        }
+        self.p.abs_diff(self.q)
     }
 
     /// Whether this is a "simple" low-order commensurability: n:1 or n:2.
@@ -174,11 +170,7 @@ impl ResonanceLandscape {
 /// high-order resonances narrow — the standard ordering. `width_coeff` is a
 /// labelled O(1) model constant, not tuned to any published fraction.
 pub fn resonance_half_width(a: f64, mmr: Mmr, e: f64, m_p9_solar: f64, width_coeff: f64) -> f64 {
-    let order = if mmr.p > mmr.q {
-        mmr.p - mmr.q
-    } else {
-        mmr.q - mmr.p
-    };
+    let order = mmr.p.abs_diff(mmr.q);
     let e_factor = e.max(1e-3).powf(0.5 * order as f64);
     a * width_coeff * m_p9_solar.sqrt() * e_factor
 }

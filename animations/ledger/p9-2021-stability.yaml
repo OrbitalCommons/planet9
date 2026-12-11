@@ -1,5 +1,5 @@
 crate: p9-2021-stability
-cite: Batygin, Mardling & Nesvorny (2021)
+cite: Batygin, Mardling & Nesvorný (2021)   # arXiv's ASCII listing drops the accent; the 2024 entry has it
 title: The Stability Boundary of the Distant Scattered Disk
 arxiv: '2111.00305'
 date: 2021-10

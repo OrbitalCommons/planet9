@@ -12,6 +12,6 @@ adds: About 10 Earth masses spread from 40 to 750 AU shepherd distant orbits int
   there.
 track: none
 result:
-  label: 'apsidal period, 10 M⊕ disc at 250 AU (paper: 100-1000 Myr)'
+  label: 'apsidal period, 10 M⊕ disk at 250 AU (paper: 100-1000 Myr)'
   key: period_myr
   fmt: '{:.0f} Myr'

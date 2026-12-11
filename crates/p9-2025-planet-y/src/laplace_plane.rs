@@ -461,7 +461,7 @@ mod tests {
         for a in [40.0, 55.0, 70.0, 85.0, 100.0] {
             let i_f = forced_inclination_deg(a, &py);
             assert!(
-                i_f >= 0.0 && i_f <= published::I_Y_DEG + 1e-6,
+                (0.0..=published::I_Y_DEG + 1e-6).contains(&i_f),
                 "forced tilt {i_f:.3}° at {a} AU out of [0, i_Y]"
             );
         }

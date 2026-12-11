@@ -92,10 +92,13 @@ pub struct ClusteringResult {
     pub null: NullModel,
 }
 
+/// Significance level of the isotropy tests (5%).
+pub const ISOTROPY_ALPHA: f64 = 0.05;
+
 impl ClusteringResult {
-    /// Consistent with isotropy at the 5% level under this null.
+    /// Consistent with isotropy at the [`ISOTROPY_ALPHA`] level under this null.
     pub fn consistent_with_isotropy(&self) -> bool {
-        self.mc_p > 0.05
+        self.mc_p > ISOTROPY_ALPHA
     }
 }
 

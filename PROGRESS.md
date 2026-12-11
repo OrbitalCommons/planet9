@@ -25,6 +25,11 @@ Re-implementation of all numerical models from Batygin, Brown et al. Planet Nine
 | `p9-2024-panstarrs` | Pan-STARRS1 Search (Brown+ 2024) | MERGED |
 | `p9-2024-neptune-crossing` | Neptune-Crossing TNOs (Batygin+ 2024) | MERGED |
 
+This table and the log below cover the first sixteen crates (March 2026).
+The workspace has since grown to 84 crates under `crates/`, including the
+film exporter `p9-anim-data` and `p9-rubin-watch`; see `REPRODUCTION_NOTES.md`
+for the later papers.
+
 ## Progress Log
 
 ### Iteration 0 — Project Setup

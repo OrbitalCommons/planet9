@@ -78,17 +78,12 @@ pub const SO_SENSITIVITY_SHALLOW: MmSensitivity = MmSensitivity {
 mod tests {
     use super::*;
 
-    #[test]
-    fn so_is_deeper_than_act() {
-        // SO's deep sensitivity reaches fainter sources than ACT.
-        assert!(SO_SENSITIVITY.flux_limit_mjy < ACT_SENSITIVITY.flux_limit_mjy);
-    }
+    // SO's deep sensitivity reaches fainter sources than ACT.
+    const _: () = assert!(SO_SENSITIVITY.flux_limit_mjy < ACT_SENSITIVITY.flux_limit_mjy);
 
-    #[test]
-    fn bands_ordered() {
-        assert!(SO_93 < SO_145 && SO_145 < SO_225 && SO_225 < SO_280);
-        assert!(ACT_229 < SO_280);
-    }
+    // Bands are ordered in frequency.
+    const _: () = assert!(SO_93 < SO_145 && SO_145 < SO_225 && SO_225 < SO_280);
+    const _: () = assert!(ACT_229 < SO_280);
 
     #[test]
     fn sensitivities_are_positive() {

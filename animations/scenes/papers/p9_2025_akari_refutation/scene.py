@@ -14,66 +14,31 @@ from manim import (
     DOWN,
     LEFT,
     RIGHT,
+    UP,
     Circle,
     Create,
     Dot,
     FadeIn,
     FadeOut,
+    GrowFromCenter,
     Line,
     Polygon,
     Rectangle,
     Scene,
+    Square,
     VGroup,
-    VMobject,
 )
 
 import p9_manim as P
-from p9_manim import dataio, layout, paper, sky, timing, widgets
+from p9_manim import dataio, layout, paper, sky
+from p9_manim.plot import Plot
 
 CRATE = "p9-2025-akari-refutation"
 
 
-def rows(items, font_size=15, buff=0.16):
+def rows(items, font_size=17, buff=0.1):
     g = VGroup(*[layout.label(t, font_size=font_size, color=c) for t, c in items])
     return g.arrange(DOWN, buff=buff, aligned_edge=LEFT)
-
-
-class Zoom(VGroup):
-    """A plate-carree close-up of an RA/Dec box, east to the left."""
-
-    def __init__(self, region, height, centre):
-        super().__init__()
-        self.region = region
-        self.h = height
-        self.w = height * (region["ra_hi"] - region["ra_lo"]) / (region["dec_hi"] - region["dec_lo"])
-        self.c = np.array(centre, dtype=float)
-        frame = Rectangle(width=self.w, height=self.h, color=P.PURPLE, stroke_width=1.6)
-        frame.set_fill("#16171f", opacity=1.0).move_to(self.c)
-        self.add(frame)
-        for ra in (region["ra_lo"], region["ra_hi"]):
-            lab = layout.label(f"{ra / 15:.1f}h", font_size=12, color=P.MUTED)
-            self.add(lab.move_to(self.p(ra, region["dec_lo"]) + DOWN * 0.2))
-        for dec in (region["dec_lo"], 0.0, region["dec_hi"]):
-            lab = layout.label(f"{dec:+.0f}°", font_size=12, color=P.MUTED)
-            self.add(lab.move_to(self.p(region["ra_hi"], dec) + LEFT * 0.35))
-
-    def p(self, ra, dec):
-        r = self.region
-        u = (ra - 0.5 * (r["ra_lo"] + r["ra_hi"])) / (r["ra_hi"] - r["ra_lo"])
-        v = (dec - 0.5 * (r["dec_lo"] + r["dec_hi"])) / (r["dec_hi"] - r["dec_lo"])
-        return self.c + np.array([-u * self.w, v * self.h, 0.0])
-
-    def inside(self, ra, dec):
-        r = self.region
-        return r["ra_lo"] <= ra <= r["ra_hi"] and r["dec_lo"] <= dec <= r["dec_hi"]
-
-    def curve(self, radec, color):
-        pts = [self.p(ra, dec) for ra, dec in radec if self.inside(ra, dec)]
-        pts.sort(key=lambda q: q[0])
-        m = VMobject(color=color, stroke_width=1.6).set_stroke(opacity=0.8)
-        if len(pts) > 1:
-            m.set_points_as_corners(pts)
-        return m
 
 
 class AkariRefutation2025(Scene):
@@ -82,105 +47,136 @@ class AkariRefutation2025(Scene):
         pub = d["published"]
         mo = d["motion"]
         near, far = d["search_distance_au"]
+        lo, hi = d["parallax_range_arcmin"]
+        pm_lo, pm_hi = d["proper_motion_range_arcmin"]
+        months = layout.count_word(d["rescan_interval_months"])
+        n_cands = layout.count_word(len(d["candidates"]), capital=True)
 
         self.add(paper.scene_header(CRATE))
 
         # 1. six months of motion: parallax dwarfs the orbital drift
         dist = np.array(mo["distance_au"])
-        ax, labels = widgets.labeled_axes(
-            [200, 800, 100], [0, 30, 5], x_label="heliocentric distance (AU)",
-            y_label="motion in six months (arcmin)", y_rotate=True, numbers=True,
-            x_length=7.4, y_length=4.2, shift_down=-0.3)
-        VGroup(ax, labels).shift(LEFT * 2.3)
-        par = widgets.curve(ax, dist, mo["parallax_arcmin"], color=P.ORANGE)
+        pl = Plot([200, 800], [0, 30], [200, 400, 600, 800], [0, 10, 20, 30],
+                  "distance from the Sun (AU)", f"motion in {months} months (arcmin)", width=6.8,
+                  height=4.2, centre=(-1.9, 0.5))
+        par = pl.curve(dist, mo["parallax_arcmin"], P.ORANGE)
         drift = Polygon(
-            *[ax.c2p(x, y) for x, y in zip(dist, mo["pm_perihelion_arcmin"])],
-            *[ax.c2p(x, y) for x, y in zip(dist[::-1], mo["pm_circular_arcmin"][::-1])],
-            stroke_width=1.0, color=P.BLUE).set_fill(P.BLUE, opacity=0.45)
-        lo, hi = d["parallax_range_arcmin"]
-        pm_lo, pm_hi = d["proper_motion_range_arcmin"]
-        key = rows([
-            ("parallax: Earth crosses its orbit", P.ORANGE),
+            *[pl.p(x, y) for x, y in zip(dist, mo["pm_perihelion_arcmin"])],
+            *[pl.p(x, y) for x, y in zip(dist[::-1], mo["pm_circular_arcmin"][::-1])],
+            stroke_width=1.0, color=P.BLUE).set_fill(P.BLUE, opacity=0.6)
+        key_par = rows([
+            ("shift seen from Earth:", P.ORANGE),
             (f"{lo:.0f}′ to {hi:.0f}′ at {far:.0f} to {near:.0f} AU", P.ORANGE),
             (f"paper: {pub['parallax_arcmin'][0]:.0f}′ to {pub['parallax_arcmin'][1]:.0f}′",
-             P.MUTED),
-            ("the planet's own orbital drift", P.BLUE),
+             P.FG),
+        ])
+        key_drift = rows([
+            ("the planet's own motion:", P.BLUE),
             (f"{pm_lo:.1f}′ to {pm_hi:.1f}′", P.BLUE),
             (f"paper: {pub['proper_motion_arcmin'][0]:.1f}′ to "
-             f"{pub['proper_motion_arcmin'][1]:.1f}′", P.MUTED),
+             f"{pub['proper_motion_arcmin'][1]:.1f}′", P.FG),
         ])
-        key[3:].shift(DOWN * 0.25)
-        key.move_to([4.6, 1.2, 0])
-        cap = layout.caption(
-            "AKARI returned to each field after six months; by then a distant planet "
-            "has jumped aside", font_size=21)
-        self.play(Create(ax), FadeIn(labels), run_time=1.0)
-        self.play(Create(par), FadeIn(key[:3]), FadeIn(cap), run_time=1.2)
-        self.play(FadeIn(drift), FadeIn(key[3:]), run_time=1.0)
-        timing.hold_to_read(self, cap, key, settle=0.8)
-        cap_b = layout.caption(
-            "So look for a source that is steady for a day and gone half a year later",
-            font_size=21)
-        self.play(FadeOut(cap), FadeIn(cap_b))
-        timing.hold_to_read(self, cap_b, settle=0.6)
-        self.play(FadeOut(VGroup(ax, labels, par, drift, key, cap_b)))
+        key = VGroup(key_par, key_drift).arrange(DOWN, buff=0.45, aligned_edge=LEFT)
+        key.move_to([4.5, 1.2, 0])
+        self.play(FadeIn(pl), run_time=0.8)
+        cap = layout.say(self, f"AKARI scanned every field twice, {months} months apart",
+                         hold=False)
+        self.play(Create(par), FadeIn(key_par), run_time=1.5)
+        self.wait(1.4)
+        cap = layout.say(self, "In that time a distant planet jumps aside; its own motion "
+                         "is tiny", cap, hold=False)
+        self.play(FadeIn(drift), FadeIn(key_drift), run_time=1.2)
+        self.wait(2.0)
+        cap = layout.say(self, "So look for a source that is gone half a year later", cap)
 
-        # 2. where they looked, what was left
+        # 2. where they looked, and what the cuts leave
         region = d["region"]
-        m = sky.SkyMap(width=5.4, dec_range=(-90, 90), centre=(-3.75, 0.55, 0.0))
+        m = sky.SkyMap(width=5.6, dec_range=(-90, 90), centre=(-3.6, 0.9, 0.0))
         ecl, gal = m.reference_curves()
         box = m.box(region["ra_lo"], region["ra_hi"], region["dec_lo"], region["dec_hi"],
-                    opacity=0.3)
+                    opacity=0.45)
         old = d["earlier_pair"]
-        old_mark = Circle(radius=0.09, color=P.MUTED, stroke_width=2).move_to(
+        old_mark = Circle(radius=0.1, color=P.FG, stroke_width=2.5).move_to(
             m.p(old["iras_ra_deg"], old["iras_dec_deg"]))
-        old_lab = layout.label("earlier IRAS-AKARI pair", font_size=12, color=P.MUTED)
-        old_lab.next_to(old_mark, DOWN, buff=0.06)
-        z = Zoom(region, height=4.6, centre=(0.75, 0.2, 0.0))
-        s = dataio.section("sky")
-        z_ecl = VGroup(z.curve(s["ecliptic"], P.ORANGE),
-                       layout.label("ecliptic", font_size=12, color=P.ORANGE)
-                       .move_to(z.c + np.array([0.0, 1.35, 0.0])))
-        ties = VGroup(*[
-            Line(m.p(region["ra_lo"], dec), z.p(region["ra_hi"], dec), color=P.PURPLE,
-                 stroke_width=1.0).set_stroke(opacity=0.5)
-            for dec in (region["dec_lo"], region["dec_hi"])])
+        map_key = VGroup(
+            VGroup(Square(side_length=0.2, color=P.PURPLE, stroke_width=1.5)
+                   .set_fill(P.PURPLE, opacity=0.45),
+                   layout.label("search region", font_size=17, color=P.PURPLE))
+            .arrange(RIGHT, buff=0.12),
+            VGroup(Circle(radius=0.1, color=P.FG, stroke_width=2.5),
+                   layout.label("the earlier IRAS-AKARI pair", font_size=17, color=P.FG))
+            .arrange(RIGHT, buff=0.12),
+        ).arrange(DOWN, buff=0.14, aligned_edge=LEFT)
+        map_key.next_to(m, DOWN, buff=0.3)
         steps = d["funnel"]
         table = VGroup()
         for k, st in enumerate(steps):
             last = k == len(steps) - 1
             col = P.GREEN if last else P.FG
-            n = layout.label(f"{st['n']:,}", font_size=18 if last else 16, color=col,
-                             weight="BOLD")
-            t = layout.label(st["label"], font_size=14, color=col)
-            t.set_opacity(1.0 if last else 0.7)
-            table.add(VGroup(n, t).arrange(DOWN, buff=0.04, aligned_edge=LEFT))
-        table.arrange(DOWN, buff=0.17, aligned_edge=LEFT).move_to([4.75, 0.15, 0])
-        area = ((region["ra_hi"] - region["ra_lo"]), (region["dec_hi"] - region["dec_lo"]))
-        cap2 = layout.caption(
-            f"The search region, {area[0]:.0f}° by {area[1]:.0f}°, where simulations "
-            "placed the planet (counts: paper)", font_size=21)
-        self.play(FadeIn(m), Create(ecl), Create(gal), run_time=0.9)
-        self.play(FadeIn(box), FadeIn(z), Create(z_ecl), Create(ties), FadeIn(cap2),
-                  run_time=1.0)
-        self.play(FadeIn(table[:-1], lag_ratio=0.25), run_time=2.0)
-        timing.hold_to_read(self, cap2, table[:-1], settle=0.5)
+            n = layout.label(f"{st['n']:,}", font_size=20, color=col, weight="BOLD")
+            t = layout.label(st["label"], font_size=16, color=col)
+            table.add(VGroup(n, t).arrange(DOWN, buff=0.05, aligned_edge=LEFT))
+        table.arrange(DOWN, buff=0.2, aligned_edge=LEFT).move_to([3.4, 0.45, 0])
+        self.play(FadeOut(VGroup(pl, par, drift, key)), FadeOut(cap), FadeIn(m), run_time=0.9)
+        self.play(Create(ecl), Create(gal), FadeIn(box), FadeIn(map_key[0]), run_time=0.9)
+        cap = layout.say(self, "They searched the patch where simulations place the planet",
+                         hold=False)
+        self.play(FadeIn(old_mark, scale=1.5), FadeIn(map_key[1]), run_time=0.6)
+        self.wait(1.6)
+        cap = layout.say(self, "Each cut removes known or unreliable sources (counts: paper)",
+                         cap, hold=False)
+        for row in table[:-1]:
+            self.play(FadeIn(row, shift=DOWN * 0.12), run_time=0.6)
+        self.wait(1.2)
 
+        # 3. the two that remain, to scale
         cands = d["candidates"]
-        dots = VGroup(*[Dot(z.p(c["ra_deg"], c["dec_deg"]), radius=0.07, color=P.GREEN)
-                        for c in cands])
+        ra0 = float(np.mean([c["ra_deg"] for c in cands]))
+        dec0 = float(np.mean([c["dec_deg"] for c in cands]))
+        k_deg = 1.25                       # scene units per degree
+        centre = np.array([-3.6, 0.55, 0.0])
+        frame = Rectangle(width=6.2, height=4.5, color=P.PURPLE, stroke_width=1.6)
+        frame.set_fill("#16171f", opacity=1.0).move_to(centre)
+        title = layout.label("close-up inside the search region", font_size=16, color=P.SUBTLE)
+        title.next_to(frame, DOWN, buff=0.15)
+        spots = [centre + k_deg * np.array(
+            [-(c["ra_deg"] - ra0) * np.cos(np.radians(dec0)), c["dec_deg"] - dec0, 0.0])
+            for c in cands]
+        order = np.argsort([-s[1] for s in spots])     # upper one first
+        dots = VGroup(*[Dot(s, radius=0.08, color=P.GREEN) for s in spots])
+        reach = VGroup(*[Circle(radius=k_deg * hi / 60, color=P.ORANGE, stroke_width=2)
+                         .set_fill(P.ORANGE, opacity=0.12).move_to(s) for s in spots])
         tags = VGroup()
-        for k in range(len(cands)):
-            tag = layout.label(f"seen {cands[k]['epoch']}", font_size=13, color=P.GREEN)
-            tags.add(tag.next_to(dots[k], RIGHT, buff=0.12))
+        for rank, k in enumerate(order):
+            tag = layout.label(f"seen once, {cands[k]['epoch']}", font_size=17, color=P.GREEN)
+            tags.add(tag.next_to(reach[k], UP if rank == 0 else DOWN, buff=0.12))
         sep = d["pair_separation_arcmin"]
-        cap3 = layout.caption(
-            f"Two candidates, each seen once. They lie {sep / 60:.1f}° apart; parallax "
-            f"moves a planet {hi / 60:.1f}° at most", font_size=21)
-        self.play(FadeIn(dots), FadeIn(tags), FadeIn(table[-1]), FadeIn(old_mark),
-                  FadeIn(old_lab), FadeOut(cap2), FadeIn(cap3), run_time=1.2)
-        timing.hold_to_read(self, cap3, settle=1.2)
-        self.play(FadeOut(cap3))
+        along = (spots[1] - spots[0]) / np.linalg.norm(spots[1] - spots[0])
+        tie = Line(spots[0] + along * 0.14, spots[1] - along * 0.14, color=P.FG,
+                   stroke_width=2)
+        tie_lab = layout.label(f"{sep / 60:.1f}° apart", font_size=18, color=P.FG,
+                               weight="BOLD")
+        normal = np.array([-along[1], along[0], 0.0])
+        if normal[1] < 0:
+            normal = -normal
+        tie_lab.move_to(0.5 * (spots[0] + spots[1]) + normal * 0.45)
+        reach_lab = rows([("how far parallax can", P.ORANGE),
+                          (f"move a planet: {hi / 60:.1f}°", P.ORANGE)])
+        reach_lab.move_to(frame.get_corner(UP + LEFT) + np.array([1.5, -0.55, 0]))
+        self.play(FadeOut(VGroup(m, ecl, gal, box, old_mark, map_key)), FadeOut(cap),
+                  FadeIn(frame), FadeIn(title), run_time=0.9)
+        self.play(FadeIn(dots, scale=1.6), FadeIn(tags), FadeIn(table[-1]), run_time=0.8)
+        cap = layout.say(self, f"{n_cands} candidates are left, each seen on a single date",
+                         hold=False)
+        self.wait(2.2)
+        cap = layout.say(
+            self, f"They lie {sep / 60:.1f}° apart; parallax moves a planet "
+            f"{hi / 60:.1f}° at most", cap, hold=False)
+        self.play(*[GrowFromCenter(c) for c in reach], FadeIn(reach_lab), run_time=1.0)
+        self.play(Create(tie), FadeIn(tie_lab), run_time=0.9)
+        self.wait(2.2)
+        self.play(FadeOut(cap), run_time=0.3)
 
         layout.show_takeaway(
-            self, "Two new far-infrared candidates, neither confirmed by a second sighting.")
+            self, f"{n_cands} new far-infrared candidates, neither confirmed by a second sighting.",
+            settle=1.0)
