@@ -1,4 +1,4 @@
-"""Finale -- where a small space telescope should image.
+"""Finale -- where a space telescope should image.
 
 WhereToImage walks the sky: the probability nobody else will collect, the three
 regions the reference campaign images and why each is there. WhatItBuys shows
@@ -153,7 +153,7 @@ class WhatItBuys(Scene):
         ymax = int(np.ceil(top / 5.0) * 5)
         pl = Plot([0, budgets[-1]], [0, ymax], range(0, int(budgets[-1]) + 1, 2000),
                   range(0, ymax + 1, 5), "space-telescope hours",
-                  "chance of finding Planet Nine (%)", width=6.8, height=4.2,
+                  "chance of finding Planet9 (%)", width=6.8, height=4.2,
                   centre=(-1.9, 0.5), x_fmt="{:,.0f}")
         colours = [P.PURPLE, P.ORANGE, P.TEAL]
         curves, legend = VGroup(), VGroup()
@@ -224,7 +224,7 @@ class WhatItBuys(Scene):
         self.wait(1.0)
         cap = layout.say(
             self, f"{d['telescope']['n_epochs']} visits per field, hours apart: "
-            "a star stays put, Planet Nine creeps", cap, hold=False)
+            "a star stays put, Planet9 creeps", cap, hold=False)
         self.wait(2.4)
 
         # 3. the whole prediction: ruled out, Rubin's, and what is left for space

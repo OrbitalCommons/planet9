@@ -114,7 +114,7 @@ class SimonsForecast2025(Scene):
         self.play(FadeOut(VGroup(pl, limit, limit_lab, curves, drops, legend)), FadeOut(cap),
                   FadeIn(pl2), run_time=0.9)
         self.play(FadeIn(dots, lag_ratio=0.01), run_time=1.2)
-        cap = layout.say(self, f"{len(d['population'])} predicted Planet Nines, "
+        cap = layout.say(self, f"{len(d['population'])} predicted Planet9s, "
                          "by mass and distance")
 
         shade = Polygon(*[pl2.p(m, r) for m, r in zip(mass, deep)],
@@ -157,5 +157,5 @@ class SimonsForecast2025(Scene):
         self.play(FadeOut(cap), run_time=0.3)
 
         layout.show_takeaway(
-            self, f"Simons Observatory could see a {d['reference_mass_earth']:g} M⊕ Planet Nine out to "
+            self, f"Simons Observatory could see a {d['reference_mass_earth']:g} M⊕ Planet9 out to "
                   f"{d['so_deep_reach_5']:.0f} AU.", settle=1.0)

@@ -128,7 +128,7 @@ class Dynamics2017(Scene):
 
         ax, labels = widgets.labeled_axes(
             [X0, X0 + 360, 90], [0, 1.0, 0.2],
-            x_label="angle between the orbit's long axis and Planet Nine's (deg)",
+            x_label="angle between the orbit's long axis and Planet9's (deg)",
             numbers=True, x_length=9.4, y_length=4.0, shift_down=-0.35, font_size=20)
         labels.add(layout.label("eccentricity", font_size=17, color=P.FG)
                    .rotate(np.pi / 2).next_to(ax, LEFT, buff=0.15))
@@ -182,18 +182,18 @@ class Dynamics2017(Scene):
 
         t = ValueTracker(0.0)
         body = always_redraw(lambda: Dot(along(t.get_value()), radius=0.08, color=P.GREEN))
-        tag = layout.label("opposite Planet Nine", font_size=17, color=P.GREEN)
+        tag = layout.label("opposite Planet9", font_size=17, color=P.GREEN)
         tag.next_to(ax.c2p(180, 1.0), UP, buff=0.15)
-        tag_al = layout.label("lined up with Planet Nine", font_size=17, color=P.FG)
+        tag_al = layout.label("lined up with Planet9", font_size=17, color=P.FG)
         tag_al.next_to(ax.c2p(0, 1.0), UP, buff=0.15)
         self.play(FadeIn(tag), FadeIn(tag_al), FadeIn(body), run_time=0.6)
-        cap = layout.say(self, "Orbits opposite Planet Nine circle an island. That is the cluster.",
+        cap = layout.say(self, "Orbits opposite Planet9 circle an island. That is the cluster.",
                          cap, hold=False)
         self.play(t.animate.set_value(1.0), run_time=3.6, rate_func=rate_functions.linear)
 
-        key = layout.label("red: the orbit crosses Planet Nine's path", font_size=17, color=P.RED)
+        key = layout.label("red: the orbit crosses Planet9's path", font_size=17, color=P.RED)
         key.next_to(ax.c2p(X0, 1.0), UP, buff=0.15).align_to(ax, LEFT)
-        cap = layout.say(self, "But every orbit on that island crosses Planet Nine's path.", cap,
+        cap = layout.say(self, "But every orbit on that island crosses Planet9's path.", cap,
                          hold=False)
         self.play(FadeIn(zone), FadeOut(tag_al), FadeIn(key), run_time=1.2)
         self.play(t.animate.set_value(2.0), run_time=3.2, rate_func=rate_functions.linear)
@@ -211,7 +211,7 @@ class Dynamics2017(Scene):
                                          stroke_width=2.4).shift(sun_at)
         nep = orbits.ellipse_orbit(dataio.body("Neptune")["a_au"] * s, 0.0, color=P.MUTED,
                                    stroke_width=1.2).shift(sun_at)
-        l9 = VGroup(layout.label("Planet Nine", font_size=19, color=P.BLUE, weight="BOLD"),
+        l9 = VGroup(layout.label("Planet9", font_size=19, color=P.BLUE, weight="BOLD"),
                     layout.label(f"a = {a9:.0f} AU,  e = {e9:.1f}", font_size=17, color=P.BLUE)
                     ).arrange(DOWN, buff=0.08, aligned_edge=LEFT)
         lk = VGroup(layout.label(f"an orbit in {res['j']}:1 resonance", font_size=19,
@@ -246,7 +246,7 @@ class Dynamics2017(Scene):
         crit = d["critical_ratio"]
         ax2, labels2 = widgets.labeled_axes(
             [0, 0.55, 0.1], [0, 900, 200],
-            x_label="orbital period, as a fraction of Planet Nine's",
+            x_label="orbital period, as a fraction of Planet9's",
             numbers=True, x_length=8.0, y_length=4.1, shift_down=-0.4, font_size=20)
         labels2.add(layout.label("farthest point of the orbit (AU)", font_size=17, color=P.FG)
                     .rotate(np.pi / 2).next_to(ax2, LEFT, buff=0.15))
@@ -254,7 +254,7 @@ class Dynamics2017(Scene):
         labels2.shift(LEFT * 1.9)
         self.play(Create(ax2), FadeIn(labels2), run_time=0.8)
         q9_line = DashedLine(ax2.c2p(0, q9), ax2.c2p(0.55, q9), color=P.BLUE, stroke_width=2)
-        q9_lab = VGroup(layout.label("Planet Nine's", font_size=16, color=P.BLUE),
+        q9_lab = VGroup(layout.label("Planet9's", font_size=16, color=P.BLUE),
                         layout.label(f"nearest point, {q9:.0f} AU", font_size=16, color=P.BLUE)
                         ).arrange(DOWN, buff=0.06)
         q9_lab.next_to(q9_line.get_end(), RIGHT, buff=0.15)
@@ -280,7 +280,7 @@ class Dynamics2017(Scene):
 
         mark = DashedLine(ax2.c2p(crit, 0), ax2.c2p(crit, 900), color=P.ORANGE, stroke_width=2)
         legend = VGroup(
-            layout.label("orange: reaches Planet Nine's path", font_size=16, color=P.ORANGE),
+            layout.label("orange: reaches Planet9's path", font_size=16, color=P.ORANGE),
             layout.label("white: stays inside it", font_size=16, color=P.FG),
         ).arrange(DOWN, buff=0.12, aligned_edge=LEFT)
         legend.next_to(ax2.c2p(crit + 0.02, 850), RIGHT, buff=0.0)
@@ -299,7 +299,7 @@ class Dynamics2017(Scene):
         side.arrange(DOWN, buff=0.2)
         side.next_to(ax2, RIGHT, buff=0.5).shift(UP * 0.9)
         cap = layout.say(
-            self, f"Past {crit:.2f} of Planet Nine's period, every orbit reaches its path.",
+            self, f"Past {crit:.2f} of Planet9's period, every orbit reaches its path.",
             cap, hold=False)
         self.play(Create(mark), FadeIn(legend), run_time=1.0)
         self.play(FadeIn(side, shift=LEFT * 0.1), run_time=0.8)
@@ -307,5 +307,5 @@ class Dynamics2017(Scene):
         self.play(FadeOut(cap), run_time=0.3)
 
         layout.show_takeaway(
-            self, "Orbits that cross Planet Nine's path survive only inside its resonances.",
+            self, "Orbits that cross Planet9's path survive only inside its resonances.",
             settle=1.0)

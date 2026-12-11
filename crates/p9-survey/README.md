@@ -13,7 +13,7 @@ across this workspace and asks two questions numerically —
    (declination band + galactic-plane cut + coverage fraction) and a limiting
    magnitude; detection probability = P(in footprint **and** brighter than the
    depth), integrated over the same Monte Carlo. Presets: Rubin/LSST (ground),
-   Roman (space NIR, deep but tiny field), and **JBT 0.5 m + SPENCER** — the
+   Roman (space NIR, deep but tiny field), and **Cosmic Frontier Aperture1** — the
    0.485 m f/12.3 telescope with the 4×IMX455 imager, with optics, plate scale
    (0.130″/px), field (~0.32 deg²) and photon-budget depth (V≈24–26 stacked)
    derived from the `focalplane` simulator (see `telescope.rs` module docs).
@@ -57,7 +57,7 @@ a *cold* Planet Nine is treated (and shown negligible at WISE W1) in
 - `cargo run -p p9-survey --bin plan` — convert a time budget into coverable
   area + stacked depth and report the captured probability (≈ detection chance)
   per orbit solution; shows wide-shallow beats deep-narrow for this instrument.
-- `cargo run -p p9-survey --bin refine` — narrow JBT's target by (1) ceding
+- `cargo run -p p9-survey --bin refine` — narrow Aperture1's target by (1) ceding
   Rubin's southern sky (Dec ≤ +12°), (2) surviving the prior optical surveys
   (`refine.rs`: real ZTF/PS1/DES footprints incl. the galactic plane, with a
   crowding/extinction depth degradation rather than a hard hole), and (3) the
@@ -65,4 +65,4 @@ a *cold* Planet Nine is treated (and shown negligible at WISE W1) in
   `p9-2016-cassini-ranging`). The favored-ν arc and the Rubin line are emitted
   in the dataset `constraints` block and drawn on the figure. Note the model
   surfaces a real tension: the Cassini favored-ν zone lands *south* of +12°, in
-  Rubin's sky — so it argues against, not for, JBT's northern niche.
+  Rubin's sky — so it argues against, not for, Aperture1's northern niche.

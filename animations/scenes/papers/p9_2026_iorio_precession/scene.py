@@ -133,7 +133,7 @@ class Iorio2026(Scene):
         nines = [c for c in cases if c["published_allowed_deg"] is not None]
         shades = (P.BLUE, P.ORANGE)
         ax2 = Plot((0, 360), (0.05, 10), list(range(0, 361, 60)), [0.1, 0.3, 1, 3, 10],
-                   "where Planet Nine is on its orbit  (0° = nearest the Sun)",
+                   "where Planet9 is on its orbit  (0° = nearest the Sun)",
                    "Saturn's turning  (mas per century)",
                    width=8.2, height=3.0, centre=(-1.4, -0.15), y_log=True, x_fmt="{:g}°")
         curves = VGroup(*[ax2.curve(c["f_deg"], c["rate_mas_cy"], color, stroke_width=3.2)
@@ -172,7 +172,7 @@ class Iorio2026(Scene):
 
         self.play(FadeOut(VGroup(ax, wall, shade, paper_wall, key, rows)), FadeOut(cap),
                   FadeIn(ax2), run_time=0.9)
-        cap = layout.say(self, "Planet Nine pulls hardest on Saturn when it is nearest the Sun.",
+        cap = layout.say(self, "Planet9 pulls hardest on Saturn when it is nearest the Sun.",
                          hold=False)
         self.play(Create(curves), run_time=2.0)
         self.play(Create(limit), FadeIn(limit_lab), Create(limit_p), FadeIn(limit_p_lab),
@@ -205,6 +205,6 @@ class Iorio2026(Scene):
 
         light = nines[0]
         layout.show_takeaway(
-            self, f"Saturn keeps a {light['mass_earth']:g} M⊕ Planet Nine beyond "
+            self, f"Saturn keeps a {light['mass_earth']:g} M⊕ Planet9 beyond "
                   f"{d['p9_light_min_distance_au']:.0f} AU here, "
                   f"{pub['p9_light_min_distance_au']:.0f} AU in the paper.", settle=1.5)

@@ -86,7 +86,7 @@ class CassiniRanging2016(Scene):
         # 1. the raw tug on Saturn's range, then what survives the orbit refit
         y_lo, y_hi = 3.0, 3000.0
         ax = Plot((-180, 180), (y_lo, y_hi), list(range(-180, 181, 60)), [10, 30, 100, 300, 1000],
-                  "where Planet Nine is on its orbit  (0° = perihelion)",
+                  "where Planet9 is on its orbit  (0° = perihelion)",
                   "Earth-Saturn range signal  (m)", width=9.4, height=3.8,
                   centre=(-0.35, 0.5), y_log=True, x_fmt="{:g}°")
         raw = ax.curve(nu, pre, P.ORANGE, stroke_width=3.5)

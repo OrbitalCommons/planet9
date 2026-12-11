@@ -85,7 +85,7 @@ class Commensurabilities2016(Scene):
                          color=P.GREEN, weight="BOLD"),
             *[layout.label(f"{o['name']}   a = {o['a_au'][0]:.0f} AU", font_size=17, color=P.FG)
               for o in objs],
-            layout.label("nominal Planet Nine", font_size=20, color=P.BLUE, weight="BOLD"),
+            layout.label("nominal Planet9", font_size=20, color=P.BLUE, weight="BOLD"),
             layout.label(
                 f"{planet['mass_earth']:.0f} M⊕   a = {planet['a_au']:.0f} AU   "
                 f"e = {planet['e']:.1f}   i = {planet['i_deg']:.0f}°",

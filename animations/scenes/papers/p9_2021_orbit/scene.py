@@ -151,7 +151,7 @@ class Orbit2021(Scene):
             layout.label(f"the {n} distant objects", font_size=20, color=P.GREEN),
             layout.label(f"perihelia toward ϖ = {d['mean_varpi_deg']:.0f}°", font_size=18,
                          color=P.FG),
-            layout.label("Planet Nine, median orbit", font_size=20, color=P.BLUE, weight="BOLD"),
+            layout.label("Planet9, median orbit", font_size=20, color=P.BLUE, weight="BOLD"),
             layout.label(f"a = {d['a']:.0f} AU,  e = {d['e']:.2f},  i = {d['i']:.0f}°\n"
                          f"perihelion toward ϖ = {d['varpi_deg']:.0f}°", font_size=18,
                          color=P.FG, line_spacing=0.9),

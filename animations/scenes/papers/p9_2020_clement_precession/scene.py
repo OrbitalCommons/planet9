@@ -131,12 +131,12 @@ class ClementPrecession2020(Scene):
             self, f"Left alone, the bunching falls to the random level in about "
                   f"{1000 * scrambled:.0f} million years.", cap, hold=False)
         self.play(t.animate.set_value(0.75 * t_max), run_time=5.0, rate_func=linear)
-        cap = layout.say(self, "In the paper's simulations, Planet Nine keeps restoring it.",
+        cap = layout.say(self, "In the paper's simulations, Planet9 keeps restoring it.",
                          cap, hold=False)
         share = d["published_detectable_antialigned_fraction_lower_bound"]
         epoch = d["published_survivor_epoch_gyr"]
         kept = VGroup(
-            layout.label(f"paper: with Planet Nine, at least {share:.0%} of detectable",
+            layout.label(f"paper: with Planet9, at least {share:.0%} of detectable",
                          font_size=18, color=P.SUBTLE),
             layout.label(f"survivors are anti-aligned with it after {epoch:.0f} billion years",
                          font_size=18, color=P.SUBTLE),

@@ -74,7 +74,7 @@ class ResonanceHopping2017(Scene):
         base = Line([x_of(ax, A_LO), STRIP_Y, 0], [x_of(ax, A_HI), STRIP_Y, 0],
                     color=P.MUTED, stroke_width=2)
         p9 = Dot([x_of(ax, a9), STRIP_Y, 0], radius=0.09, color=P.BLUE)
-        p9_lab = layout.label(f"Planet Nine, {a9:.0f} AU", font_size=16, color=P.BLUE)
+        p9_lab = layout.label(f"Planet9, {a9:.0f} AU", font_size=16, color=P.BLUE)
         p9_lab.next_to(p9, DOWN, buff=0.14).shift(LEFT * 0.55)
         self.play(Create(base), FadeIn(p9), FadeIn(p9_lab), run_time=0.8)
         p9.set_z_index(3)
@@ -127,7 +127,7 @@ class ResonanceHopping2017(Scene):
         k1_lab.next_to(ax.c2p(A_LO, 0), UP + RIGHT, buff=0.1).shift(RIGHT * 0.1)
         self.play(Create(ax), FadeIn(y_labels), FadeIn(y_title), FadeIn(x_lab), Create(k1),
                   FadeIn(k1_lab), run_time=0.9)
-        cap = layout.say(self, "Closer to Planet Nine the bands crowd together and widen.", cap,
+        cap = layout.say(self, "Closer to Planet9 the bands crowd together and widen.", cap,
                          hold=False)
         self.play(LaggedStart(*[FadeIn(i) for i in c_isles], lag_ratio=0.08),
                   FadeIn(c_names), FadeIn(dots_lab), Create(kcurve), run_time=3.4)
@@ -177,7 +177,7 @@ class ResonanceHopping2017(Scene):
         zone2_lab.next_to(zone2, UP, buff=0.1).align_to(zone2, RIGHT)
         p9_line = DashedLine(ax2.c2p(a9, 0), ax2.c2p(a9, len(rows)), color=P.BLUE,
                              stroke_width=2)
-        p9_lab2 = layout.label("Planet Nine", font_size=16, color=P.BLUE)
+        p9_lab2 = layout.label("Planet9", font_size=16, color=P.BLUE)
         p9_lab2.next_to(p9_line.get_end(), UP + RIGHT, buff=0.1).shift(RIGHT * 0.1)
 
         bars = VGroup()

@@ -6,7 +6,7 @@ arxiv: '1804.11281'
 date: 2018-04
 kind: dynamics
 headline: Only a broad disk makes two clusters
-claim: What Planet Nine sculpts depends on where the belt started. A primordial disk with
+claim: What Planet9 sculpts depends on where the belt started. A primordial disk with
   perihelia only near Neptune (30-36 AU) should not yield the aligned cluster.
 adds: 'The paper finds perihelion peaks near 44 AU for anti-aligned objects and 100 AU for aligned ones, starting from q > 36 AU. Our result row is a geometric safe-perihelion bound, not either simulated peak.'
 track: none

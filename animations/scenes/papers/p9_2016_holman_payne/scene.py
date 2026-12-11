@@ -147,7 +147,7 @@ class HolmanPayne2016(Scene):
         curve_lab.move_to(ax.p(900, 3.0))
         nominal = Line(ax.p(x0, orbit["mass_earth"]), ax.p(x1, orbit["mass_earth"]),
                        color=P.BLUE, stroke_width=1.5).set_stroke(opacity=0.7)
-        nominal_lab = layout.label(f"{orbit['mass_earth']:.0f} M⊕ Planet Nine", font_size=16,
+        nominal_lab = layout.label(f"{orbit['mass_earth']:.0f} M⊕ Planet9", font_size=16,
                                    color=P.BLUE)
         nominal_lab.next_to(ax.p(x1, orbit["mass_earth"]), DOWN, buff=0.1, aligned_edge=RIGHT)
 

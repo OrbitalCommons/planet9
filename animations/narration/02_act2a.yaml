@@ -1,0 +1,231 @@
+# Narration for the first half of Act II (running-order scenes 91 to 124):
+# the dynamics papers from 2016-03 to 2018-09.
+
+- scene: ActCard_II
+  say: >-
+    Act Two. Suppose the planet is real. What, exactly, would it do to
+    everything around it? Theorists, start your integrators.
+
+- scene: Claim_p9_2016_resonance_prediction
+  say: >-
+    The four longest orbits known keep time in simple ratios with one another.
+    If an unseen planet is the metronome, its period drops out.
+
+- scene: ResonancePrediction2016
+  say: >-
+    Here are the four, strung out by distance, each taking thousands of years
+    a lap. Now slide a candidate planet along the line. It drags a ladder with
+    it: the distances where an object would keep a simple beat against the
+    planet. At one position, every orbit finds a rung. Sedna goes round three
+    times for the planet's two. Try every distance and the misfit dips in one
+    narrow place, a whisker from the paper's answer. Economical.
+
+- scene: Adds_p9_2016_resonance_prediction
+  say: >-
+    Our scan lands just inside the published distance, so this one reproduces.
+    Note the shape, though: a gentle, low eccentricity orbit, where the
+    original proposal was strongly stretched. One planet, already two shapes.
+
+- scene: Claim_p9_2016_commensurabilities
+  say: >-
+    The first stress test. Take the six objects that started all this, add the
+    nominal planet, and see who stays put.
+
+- scene: Commensurabilities2016
+  say: >-
+    Six real orbits in green, and in blue the planet proposed to shepherd
+    them. Now run the clock forward tens of millions of years and watch each
+    closest approach. The dashed line is Neptune, and whatever sinks to it
+    gets kicked. Three hold. Three drift, or are thrown out altogether. A
+    shepherd that loses half the flock invites questions.
+
+- scene: Adds_p9_2016_commensurabilities
+  say: >-
+    Our reduced run unsettles the same three objects the paper did. The moral
+    is not that the planet is wrong. It is that the planet cannot sit exactly
+    where the first paper put it.
+
+- scene: Claim_p9_2016_secular_resonance
+  say: >-
+    Beust asks the referee's favourite question: does your series actually
+    converge? At these distances, it does not.
+
+- scene: SecularResonance2016
+  say: >-
+    Red is the usual shortcut: the planet's pull written as a series and cut
+    off early. Orange is the same pull computed in full. For an orbit this far
+    out they part company, by up to
+    {papers.p9-2016-secular-resonance.truncation_error|.0%}. Do the sum
+    properly and every orbit slides along one of these curves. On the orange
+    ones it never lines up with the planet. It just rocks, generously, on the
+    far side. No resonance required.
+
+- scene: Adds_p9_2016_secular_resonance
+  say: >-
+    No published number to match here, only our own. The point is the idea:
+    the planet's steady, averaged pull can hold orbits opposite it. Resonance
+    becomes one route to clustering, not the only one.
+
+- scene: Claim_p9_2016_inclined_tnos
+  say: >-
+    Batygin and Brown again, with a second prediction. The planet that lines
+    orbits up should also tip some over, even backwards.
+
+- scene: InclinedTnos2016
+  say: >-
+    One test orbit, seen edge on, with Planet Nine patiently levering it out
+    of the plane of the planets. Past ninety degrees it circles the Sun the
+    wrong way. Now the whole batch. They all start nearly flat. Fifty million
+    years later a handful are steep and one runs backwards. The catch comes
+    last. The real steep objects, Drac and Niku among them, orbit far closer
+    in. In a run this short, none of ours got there.
+
+- scene: Adds_p9_2016_inclined_tnos
+  say: >-
+    One planet, two jobs: a second, independent signature. Our short run tips
+    six of forty eight orbits steep. The hand off to Neptune needs longer than
+    we gave it. The tipping we see. The delivery, not yet.
+
+- scene: Claim_p9_2017_resonance_hopping
+  say: >-
+    Eight distant objects, a great many trial Planet Nines, and a finding:
+    some objects will not stay in one resonance.
+
+- scene: ResonanceHopping2017
+  say: >-
+    A resonance holds an orbit inside a narrow band of distance. Closer to the
+    planet the bands crowd and fatten until they overlap, and an orbit there
+    can step from one band to the next.
+    Each bar is a known object, nearest point to farthest. Our overlap test
+    agrees with the paper's simulations, except on Sedna. We call it a hopper.
+    The paper says it stays.
+
+- scene: Adds_p9_2017_resonance_hopping
+  say: >-
+    An orbit need not sit in one resonance to stay stable and stay aligned.
+    The overlap distance is our own sum, with no published figure beside it.
+    And overlap permits hopping. It does not insist.
+
+- scene: Claim_p9_2017_dynamics
+  say: >-
+    Batygin and Morbidelli spot a gap. The averaged theory cannot explain why
+    the cluster is still alive.
+
+- scene: Dynamics2017
+  say: >-
+    Average an orbit over many laps and it drifts along one of these curves.
+    Orbits pointing away from Planet Nine circle an island, and that island is
+    the cluster. Now the red. Every orbit on the island crosses the planet's
+    path, and things that cross a planet's path tend to have short careers.
+    The rescue is timing. A resonant orbit keeps step, so whenever it crosses
+    the road, the planet is somewhere else. Beyond about a tenth of the
+    planet's period, every orbit reaches that road.
+
+- scene: Adds_p9_2017_dynamics
+  say: >-
+    Our transition lands on the paper's value, so this one matches. Averaging
+    builds the island. Resonance keeps the residents from meeting the
+    landlord.
+
+- scene: Claim_p9_2018_chaotic_dynamics
+  say: >-
+    What happens when resonances crowd together? The tidy, averaged picture
+    stops being tidy.
+
+- scene: ChaoticDynamics2018
+  say: >-
+    Each tick is a resonance with Planet Nine, and they pile up as you
+    approach it. Stretch the orbit and each one widens, until neighbours
+    merge. Inside the overlap there is no steady path, only wandering. On the
+    map the chaos hugs the planet, with a second strip up top where Neptune's
+    resonances overlap. A heavier planet pushes it farther in. The known
+    objects? All but one sit in the calm part.
+
+- scene: Adds_p9_2018_chaotic_dynamics
+  say: >-
+    Chaos is built in, not a numerical accident. The width on this card is our
+    own overlap estimate, with no published number beside it. Smooth averaged
+    orbits are fair far from the planet, and a polite fiction near it.
+
+- scene: Claim_p9_2018_kuiper_belt
+  say: >-
+    Khain, Batygin and Brown ask where the belt started. The answer decides
+    whether an aligned cluster can exist at all.
+
+- scene: KuiperBelt2018
+  say: >-
+    The same kind of map, now with closest approach to the Sun up the side. In
+    the red an orbit crosses Planet Nine's path, and most of those get thrown
+    out. Orbits lined up with the planet are safe only on the green loops, far
+    from the Sun. So start two disks: orange hugging Neptune, teal spread far
+    outward. Neptune scatters the orange. Only the teal leaves lined up orbits
+    on the safe loops. Our run is a sliver of the paper's: a sketch.
+
+- scene: Adds_p9_2018_kuiper_belt
+  say: >-
+    Careful with this card. Its number is a geometric bound of ours: the
+    lowest perihelion a safe aligned orbit can have. It is not either of the
+    paper's simulated peaks, which we did not reproduce.
+
+- scene: Claim_p9_2018_secular_dynamics
+  say: >-
+    Li and colleagues ban resonances altogether, and ask how wide an orbit
+    must be before Planet Nine takes the wheel.
+
+- scene: SecularDynamics2018
+  say: >-
+    A new kind of map. Each point on the left is a whole orbit, drawn on the
+    right. The arrow's length is how stretched it is, its direction which way
+    it points. Close in, the giant planets win, and the orbit swings all the
+    way round like a clock hand. Twice as far out, Planet Nine wins, and the
+    orbit only rocks, pinned opposite the planet. Why the switch? Farther out,
+    the giants turn an orbit ever more slowly. Where one turn would outlast
+    the Solar System, Planet Nine takes over.
+
+- scene: Adds_p9_2018_secular_dynamics
+  say: >-
+    Here we differ. Our boundary sits at
+    {papers.p9-2018-secular-dynamics.a_crit_au|.0f} A U, the paper's near two
+    hundred and fifty. Same mechanism, different number. It goes down as a
+    miss, because it is one.
+
+- scene: Claim_p9_2018_low_perihelion
+  say: >-
+    Cáceres and Gomes wonder why the planet must keep its distance. Let it
+    swing in close, and see what happens to the cluster.
+
+- scene: LowPerihelion2018
+  say: >-
+    Real distant orbits from above, leaning the same way. The favoured Planet
+    Nine never comes anywhere near them. Its pull traps the direction of each
+    orbit inside a wedge, and the wedge is how sloppy the cluster may be. Now
+    stretch the planet's orbit so it dips far closer to the Sun. The wedge
+    narrows by {papers.p9-2018-low-perihelion.narrowing|.0%}. The paper's
+    wider orbit shows the same trend. One caveat: a wedge is a spread, not a
+    direction.
+
+- scene: Adds_p9_2018_low_perihelion
+  say: >-
+    We ran a reduced version, so there is no published number to match, only
+    a trend, and the trend agrees. The paper adds a limit: dip to ninety A U
+    and the cold belt survives. Dip to sixty and it does not.
+
+- scene: Claim_p9_2018_resonance
+  say: >-
+    Bailey, Brown and Batygin revisit the trick that opened this act. Can
+    resonances really tell you where the planet is?
+
+- scene: Resonance2018
+  say: >-
+    Earlier work assumed simple resonances: two to one, three to one, a tidy
+    handful. Here is the fuller catalogue. It is a forest. In our short run,
+    only {papers.p9-2018-resonance.p_simple|.0%} of the resonant objects sit
+    in a simple ratio, so six real ones in a row is a long shot. Allow only
+    simple ratios and the six orbits choose one distance. Allow them all and
+    the peak melts. A ruler with that many marks measures nothing.
+
+- scene: Adds_p9_2018_resonance
+  say: >-
+    So the result that opened this act is quietly retired. The neat peak near
+    six hundred and sixty A U came from allowing only neat ratios. Our share
+    is from a short run. The paper's is far longer.

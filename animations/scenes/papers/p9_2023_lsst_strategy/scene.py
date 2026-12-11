@@ -59,7 +59,7 @@ class LsstStrategy2023(Scene):
         dm = m.dots(missed, color=P.TEAL, radius=0.03)
         self.play(FadeIn(m), Create(ecl), Create(gal), run_time=1.0)
         self.play(FadeIn(VGroup(df, dm), lag_ratio=0.02), run_time=1.2)
-        cap = layout.say(self, f"{len(pop)} places Planet Nine could be")
+        cap = layout.say(self, f"{len(pop)} places Planet9 could be")
         band = m.dec_band(fp["dec_lo"], fp["dec_hi"], opacity=0.2)
         foot = _readout(f"Rubin's {layout.count_word(d['survey_years'])}-year survey",
                         f"dec {fp['dec_lo']:.0f}° to +{fp['dec_hi']:.0f}°",

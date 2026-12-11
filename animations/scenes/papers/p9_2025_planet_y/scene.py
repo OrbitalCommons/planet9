@@ -270,7 +270,7 @@ class PlanetY2025(Scene):
         self.play(FadeIn(left.cells, lag_ratio=0.02), FadeIn(right.cells, lag_ratio=0.02),
                   run_time=2.4)
         self.wait(0.8)
-        cap = layout.say(self, "The paper's planets are small and close: not Planet Nine", cap,
+        cap = layout.say(self, "The paper's planets are small and close: not Planet9", cap,
                          hold=False)
         self.play(Create(box_l), Create(box_r), FadeIn(key[2]), run_time=1.0)
         self.wait(2.4)

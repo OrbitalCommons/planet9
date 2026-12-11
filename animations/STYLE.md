@@ -29,7 +29,9 @@ three files:
   as labelled comparisons (`published:` in the ledger, or a "paper: X" label).
   No synthetic stand-in data, no `rng.normal` decoration posing as results, and
   no fallback constants for a missing export: if the export is missing the
-  scene should fail loudly.
+  scene should fail loudly. The one exception is the film's own timestamps in
+  the Chapters scene, which the assembler measures from the rendered clips
+  (`out/chapters.json`).
 - **Show the result, not a cartoon of it.** Prefer the real sky map, the real
   sample, the computed curve or histogram over a schematic bar or arrow. A
   schematic is fine for explaining a *mechanism*; it must then be followed by
@@ -143,6 +145,9 @@ class Ztf2021(Scene):
   names a coloured thing. `P.MUTED` is too dim for text.
 - A number from the paper is labelled as such ("paper: 78%"); an unlabelled
   number is ours.
+- On screen the planet is typeset "Planet9", or "P9" where space is short. A
+  published paper's title keeps its own spelling, and the narration says
+  "Planet Nine".
 
 ### Frame and safe zones
 

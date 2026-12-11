@@ -1,0 +1,182 @@
+# Act III: indirect signatures. Scenes 160 to 185 of the running order.
+
+- scene: ActCard_III
+  say: >-
+    Act three. Nobody has seen the planet, so we ask the ones we can see
+    whether they have felt anything.
+
+- scene: Claim_p9_2016_iorio_precession
+  say: >-
+    Saturn has had a spacecraft measuring its distance for years. If something
+    heavy is out there, Saturn's orbit should have noticed.
+
+- scene: Iorio2016
+  say: >-
+    A distant planet makes every planet's perihelion drift, a little. Orange
+    is how much. Red is the most the measurements would tolerate. Only Saturn,
+    with Cassini ranging it, is measured well enough to complain. The pull
+    falls with the cube of distance, so what matters is where the planet is on
+    its orbit. Near perihelion, Saturn would drift too fast. On
+    the far side, it passes. And an eccentric planet dawdles out there, so it
+    spends most of every orbit exactly where Saturn cannot feel it.
+    Convenient, for a planet.
+
+- scene: Adds_p9_2016_iorio_precession
+  say: >-
+    Not a detection, an alibi check. Our reduced calculation is more lenient
+    than the paper, opening the allowed arc earlier. It rules places out. It
+    does not point.
+
+- scene: Claim_p9_2016_cassini_ranging
+  say: >-
+    Next, the heavy machinery: add the planet to a full solar system
+    ephemeris, refit everything, and see if Cassini's ranging improves.
+
+- scene: CassiniRanging2016
+  say: >-
+    Put the planet anywhere on its orbit and it tugs the distance between
+    Earth and Saturn, hardest from perihelion. Then refit Saturn's orbit, and
+    most of the tug vanishes. An orbit fit will happily absorb a planet. What
+    matters is what is left above Cassini's noise. The paper's full refit
+    forbids the near side and prefers one spot. Our stand-in for that fit
+    prefers a spot further round the orbit, and further from the Sun.
+
+- scene: Adds_p9_2016_cassini_ranging
+  say: >-
+    The paper's hint is a seven percent improvement in the fit. Our reduced
+    model is not the full Cassini fit, and lands elsewhere. A nudge, not an
+    address.
+
+- scene: Claim_p9_2016_holman_payne
+  say: >-
+    Now stop assuming the orbit. Let the tug come from any direction, at any
+    strength, and ask Cassini where it fits.
+
+- scene: HolmanPayne2016
+  say: >-
+    The reference orbit, laid across the sky. Red is where a planet
+    would push the Earth to Saturn range past what Cassini can measure. Teal
+    is where it hides in the noise. A
+    tide is mass over distance cubed, so a closer planet has to be lighter to
+    stay hidden. The awkward part: the paper's fit favours a tide above our
+    ceiling. That makes it a hint, not a limit. Our quietest
+    spot lands inside the paper's preferred patch. As finder charts go, it is
+    roomy.
+
+- scene: Adds_p9_2016_holman_payne
+  say: >-
+    Our reduced ranging model lands a few degrees from the paper's centre,
+    comfortably inside its box. Neither is a detection. Ranging can say where
+    to look. Someone still has to look.
+
+- scene: Claim_p9_2016_obliquity
+  say: >-
+    A different sort of clue. The Sun's equator is tilted against the planets,
+    and nobody had a good reason why.
+
+- scene: Obliquity2016
+  say: >-
+    Start the Sun and the planets aligned, add an inclined Planet Nine, and
+    wait four and a half billion years. The planets' plane slowly tips out
+    from under the Sun. The steeper the planet's orbit, the further it gets.
+    The standard planet falls short. So survey a grid of
+    orbits, each solved for the inclination that gives
+    the observed tilt. Red cells never get there. The rest need a little
+    less inclination here than in the paper.
+
+- scene: Adds_p9_2016_obliquity
+  say: >-
+    The nominal planet gets about halfway, as the paper also found. Mind the
+    direction of the argument: the Sun's tilt does not prove the planet. It
+    constrains it.
+
+- scene: Claim_p9_2016_obliquity_gomes
+  say: >-
+    The same month, a second group has the same idea, with the camera bolted
+    to the Sun instead.
+
+- scene: ObliquityGomes2016
+  say: >-
+    Look down the Sun's spin axis, which stays put. The pole of the
+    planets' plane starts there and circles a pivot, because Planet Nine's
+    angular momentum counts too. Batygin and Brown's planet circles slowly
+    and gets about halfway to the observed
+    tilt. A more eccentric orbit circles faster and arrives on time. So raise
+    the eccentricity until the tilt fits. At seven hundred A U that takes an
+    orbit more stretched than the standard one.
+
+- scene: Adds_p9_2016_obliquity_gomes
+  say: >-
+    This one reproduces cleanly. It also comes with a catch: to tilt the Sun
+    this way, Planet Nine has to be more eccentric than Batygin and Brown
+    proposed, and the orientation of its orbit is no longer free.
+
+- scene: Claim_p9_2016_obliquity_lai
+  say: >-
+    Paper three boils the Sun's tilt down to one line, and lets the Sun's own
+    spin axis precess too.
+
+- scene: ObliquityLai2016
+  say: >-
+    One formula. The first part sets the size: how hard Planet Nine pushes,
+    over the mismatch between two precessions, the planets' plane and the
+    Sun's spin. The second part is that mismatch winding up over time. Check
+    it against a full integration of the same planet and the formula comes in
+    about a degree low. Now slide
+    the planet outward. Too close and the tilt swings back. Too far and the
+    pull is weak. In between is a sweet spot, and ours sits inside the paper's
+    range.
+
+- scene: Adds_p9_2016_obliquity_lai
+  say: >-
+    The precession periods match the paper. The fine print: our tilt curves
+    use a twenty day solar rotation, the reference periods ten. An
+    illustration, not a fresh derivation.
+
+- scene: Claim_p9_2022_uranus_tilt
+  say: >-
+    While we are blaming Planet Nine for tilted things: Uranus is lying on its
+    side. Same suspect?
+
+- scene: UranusTilt2022
+  say: >-
+    As Planet Nine migrates outward, the orbit of Uranus precesses more and
+    more slowly, until that rate matches the wobble of its spin axis. Caught
+    in that resonance, the spin axis rides this curve and tips over.
+    Our one resonance model stops short
+    of the paper's N body run, and short of the real Uranus. Then the catch.
+    At the rate Uranus precesses today, the tilt stalls. To work, Uranus must
+    once have precessed about a hundred times faster.
+
+- scene: Adds_p9_2022_uranus_tilt
+  say: >-
+    The mechanism works, with a condition. Our reduced spin model peaks below
+    the paper's N body runs, and both need an early Uranus precessing far
+    faster than today.
+
+- scene: Claim_p9_2026_iorio_precession
+  say: >-
+    Ten years on, back to Saturn, which now has three hypothetical planets to
+    rule on instead of one.
+
+- scene: Iorio2026
+  say: >-
+    In the red zone a planet would turn Saturn's orbit faster than Cassini
+    saw. Solid line, our bound. Dashed, the paper's tighter one. Each bar is
+    one candidate orbit, nearest point to farthest. An Earth mass Planet Y is gone entirely. A
+    Mercury mass one sails through. Planet X keeps a sliver with our bound and
+    loses it with the paper's. Now Planet Nine. It pulls hardest
+    when nearest the Sun, so only the far side of its orbit slips under. The
+    paper uses all of Saturn's orbit and allows a narrower stretch.
+
+- scene: Adds_p9_2026_iorio_precession
+  say: >-
+    This one we do not reproduce. The paper keeps a lighter Planet Nine beyond
+    five hundred and sixty A U. Our reduced bound, perihelion only, lets it
+    much closer. How much of Saturn you use matters.
+
+- scene: ActRecap_III
+  say: >-
+    Act three, then. Saturn can say where the planet is not, which is useful
+    and slightly unsatisfying. The Sun's tilt is something Planet Nine could
+    explain, which is not the same as evidence for it. Time to actually look.

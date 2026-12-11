@@ -64,7 +64,7 @@ class ChaoticDynamics2018(Scene):
         xl = layout.label("average distance from the Sun (AU)", font_size=18, color=P.FG)
         xl.next_to(line, DOWN, buff=0.5)
         p9 = Dot(line.n2p(a9), radius=0.13, color=P.BLUE).set_z_index(4)
-        p9_lab = layout.label("Planet Nine", font_size=17, color=P.BLUE, weight="BOLD")
+        p9_lab = layout.label("Planet9", font_size=17, color=P.BLUE, weight="BOLD")
         p9_lab.next_to(p9, DOWN, buff=0.55)
         self.play(Create(line), FadeIn(xl), FadeIn(p9), FadeIn(p9_lab), run_time=1.0)
 
@@ -85,7 +85,7 @@ class ChaoticDynamics2018(Scene):
             ticks.add(Line(x, x + UP * 1.0, color=P.ORANGE, stroke_width=2.0, stroke_opacity=0.7))
             names.add(layout.label(f"{r['j']}:1", font_size=17, color=P.ORANGE)
                       .next_to(x + UP * 1.0, UP, buff=0.08))
-        cap = layout.say(self, "Each tick is a resonance with Planet Nine. "
+        cap = layout.say(self, "Each tick is a resonance with Planet9. "
                          "They crowd together near it.", hold=False)
         self.play(Create(ticks, lag_ratio=0.03), FadeIn(names), run_time=2.6)
         self.wait(0.8)
@@ -183,7 +183,7 @@ class ChaoticDynamics2018(Scene):
         panel = VGroup(head, *side).arrange(DOWN, buff=0.16, aligned_edge=LEFT)
         panel.next_to(ax, RIGHT, buff=0.45).shift(UP * 1.2)
         self.play(FadeIn(head), run_time=0.4)
-        cap = layout.say(self, "A heavier Planet Nine pushes the chaos farther in.", cap,
+        cap = layout.say(self, "A heavier Planet9 pushes the chaos farther in.", cap,
                          hold=False)
         for cv, lab in zip(curves, side):
             self.play(Create(cv), FadeIn(lab), run_time=0.8)
@@ -215,5 +215,5 @@ class ChaoticDynamics2018(Scene):
         self.play(FadeOut(cap), run_time=0.3)
 
         layout.show_takeaway(
-            self, "Close to Planet Nine, overlapping resonances make distant orbits chaotic.",
+            self, "Close to Planet9, overlapping resonances make distant orbits chaotic.",
             settle=1.0)

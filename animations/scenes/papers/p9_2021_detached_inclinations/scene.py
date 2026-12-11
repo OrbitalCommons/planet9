@@ -63,7 +63,7 @@ class DetachedInclinations2021(Scene):
         p_curve = pl.curve(a, p9p, P.BLUE, stroke_width=3.5)
         g_l = layout.label("giant planets", font_size=19).next_to(
             pl.p(a1, gp[-1]), RIGHT, buff=0.2)
-        p_l = layout.label("Planet Nine", font_size=19, color=P.BLUE).next_to(
+        p_l = layout.label("Planet9", font_size=19, color=P.BLUE).next_to(
             pl.p(a1, p9p[-1]), RIGHT, buff=0.2)
         where = ValueTracker(a0)
         g_dot = always_redraw(lambda: Dot(
@@ -78,7 +78,7 @@ class DetachedInclinations2021(Scene):
         self.play(Create(g_curve), FadeIn(g_l), run_time=1.6)
         self.play(Create(p_curve), FadeIn(p_l), run_time=1.6)
         self.add(g_dot, p_dot)
-        cap = layout.say(self, "Far out, the giant planets' pull slows and Planet Nine's "
+        cap = layout.say(self, "Far out, the giant planets' pull slows and Planet9's "
                          "speeds up.", cap, hold=False)
         self.play(where.animate.set_value(a1), run_time=5.0, rate_func=linear)
         for m in (g_dot, p_dot):
@@ -91,7 +91,7 @@ class DetachedInclinations2021(Scene):
         top = pl.p(a0, t_hi)[1] + 0.28
         near_l = layout.label("giant planets win", font_size=19)
         near_l.move_to([pl.p((a0 + ae) / 2, t_lo)[0], top, 0])
-        far_l = layout.label("Planet Nine wins", font_size=19, color=P.BLUE)
+        far_l = layout.label("Planet9 wins", font_size=19, color=P.BLUE)
         far_l.move_to([pl.p((ae + a1) / 2, t_lo)[0], top, 0])
         cap = layout.say(self, f"The faster pull wins. They trade places near {ae:.0f} AU.",
                          cap, hold=False)
@@ -110,7 +110,7 @@ class DetachedInclinations2021(Scene):
         th9 = np.deg2rad(i9)
         u9 = np.array([np.cos(th9), np.sin(th9), 0])
         p9_line = DashedLine(origin, origin + 10.6 * u9, color=P.BLUE, stroke_width=2.5)
-        p9_l = layout.label(f"Planet Nine's plane, tilted {i9:.0f}°", font_size=18,
+        p9_l = layout.label(f"Planet9's plane, tilted {i9:.0f}°", font_size=18,
                             color=P.BLUE)
         p9_l.rotate(th9).move_to(origin + 7.0 * u9 + 0.3 * np.array([-u9[1], u9[0], 0]))
         dist = VGroup()
@@ -140,7 +140,7 @@ class DetachedInclinations2021(Scene):
                                  near, far, near_l, far_l)),
                   FadeIn(sun), Create(ecl), FadeIn(ecl_l), FadeIn(dist), Create(p9_line),
                   run_time=1.2)
-        cap = layout.say(self, "Now look at the belt edge-on. Planet Nine's orbit is tilted.",
+        cap = layout.say(self, "Now look at the belt edge-on. Planet9's orbit is tilted.",
                          cap, hold=False)
         self.play(FadeIn(p9_l), run_time=0.8)
         self.play(Indicate(p9_l, color=P.BLUE, scale_factor=1.08), run_time=1.4)
@@ -154,7 +154,7 @@ class DetachedInclinations2021(Scene):
         cross = Line(origin + sx * ae * RIGHT,
                      origin + sx * ae * RIGHT + UP * (sx * ae * np.tan(th9) - 0.1),
                      color=P.ORANGE, stroke_width=2).set_opacity(0.7)
-        cap = layout.say(self, f"Past {ae:.0f} AU the belt leans toward Planet Nine's plane.",
+        cap = layout.say(self, f"Past {ae:.0f} AU the belt leans toward Planet9's plane.",
                          cap, hold=False)
         self.play(Create(cross), run_time=0.9)
         self.play(belt.animate.set_stroke(width=9), run_time=0.7)
@@ -189,8 +189,8 @@ class DetachedInclinations2021(Scene):
                              font_size=18, color=color),
             ).arrange(DOWN, buff=0.1, aligned_edge=LEFT)
 
-        t_no9 = tally("without Planet Nine", no9, P.FG)
-        t_with9 = tally("with Planet Nine", with9, P.BLUE)
+        t_no9 = tally("without Planet9", no9, P.FG)
+        t_with9 = tally("with Planet9", with9, P.BLUE)
         a_from, a_to = dist_i["a_range_au"]
         model_l = VGroup(
             layout.label("our model, not the paper's:", font_size=17, color=P.SUBTLE),
@@ -203,10 +203,10 @@ class DetachedInclinations2021(Scene):
         self.play(FadeOut(VGroup(sun, ecl, ecl_l, dist, p9_line, p9_l, belt, readout,
                                  cross)), FadeIn(pl3), FadeIn(model_l), run_time=1.0)
         cap = layout.say(self, f"Count the tilts of {dist_i['n']} model orbits, first "
-                         "with no Planet Nine.", cap, hold=False)
+                         "with no Planet9.", cap, hold=False)
         self.play(Create(h_no9), FadeIn(t_no9), run_time=2.0)
         self.wait(0.8)
-        cap = layout.say(self, "Add Planet Nine and the same orbits tilt further.", cap,
+        cap = layout.say(self, "Add Planet9 and the same orbits tilt further.", cap,
                          hold=False)
         self.play(Create(h_with9), FadeIn(t_with9), run_time=2.0)
         self.wait(0.8)
@@ -218,4 +218,4 @@ class DetachedInclinations2021(Scene):
         self.play(FadeOut(cap), run_time=0.3)
 
         layout.show_takeaway(
-            self, f"Beyond about {ae:.0f} AU, Planet Nine sets the orbit planes.", settle=1.0)
+            self, f"Beyond about {ae:.0f} AU, Planet9 sets the orbit planes.", settle=1.0)

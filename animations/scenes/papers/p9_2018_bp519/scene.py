@@ -141,7 +141,7 @@ class Bp519Discovery2018(Scene):
         t_end = ctrl["t_myr"][-1]
         ax, labels = widgets.labeled_axes(
             [0, t_end, 10], [0, 80, 20], x_label="time (million years)",
-            y_label="tilt from Planet Nine's orbit plane (°)", y_rotate=True, numbers=True,
+            y_label="tilt from Planet9's orbit plane (°)", y_rotate=True, numbers=True,
             x_length=10.0, y_length=4.2, shift_down=-0.3)
         target = DashedLine(ax.c2p(0, d["i_deg"]), ax.c2p(t_end, d["i_deg"]), color=P.GREEN,
                             stroke_width=2)
@@ -150,12 +150,12 @@ class Bp519Discovery2018(Scene):
         target_lab.next_to(ax.c2p(0, d["i_deg"]), UP, buff=0.08, aligned_edge=LEFT).shift(
             RIGHT * 0.15)
         flat = widgets.curve(ax, ctrl["t_myr"], ctrl["i_deg"], color=P.FG, stroke_width=3)
-        flat_lab = layout.label("no Planet Nine: the tilt never changes", font_size=17,
+        flat_lab = layout.label("no Planet9: the tilt never changes", font_size=17,
                                 color=P.FG)
         flat_lab.next_to(ax.c2p(t_end, ctrl["i_deg"][-1]), DOWN, buff=0.12, aligned_edge=RIGHT)
         pumped = VGroup(*[widgets.curve(ax, r["t_myr"], r["i_deg"], color=P.ORANGE,
                                         stroke_width=3.5) for r in runs])
-        pumped_lab = layout.label("with Planet Nine", font_size=18, color=P.ORANGE)
+        pumped_lab = layout.label("with Planet9", font_size=18, color=P.ORANGE)
         pumped_lab.next_to(ax.c2p(t_end, max(r["i_deg"][-1] for r in runs)), UP, buff=0.1,
                            aligned_edge=RIGHT)
         p9 = d["p9"]

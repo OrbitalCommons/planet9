@@ -18,15 +18,21 @@ animations/
   scenes/
     preface/       orbital-mechanics + observational-astronomy primer (P00–P13)
     papers/<crate>/scene.py   one module per reproduced paper
-    frame/         Roadmap, HowWeReproduce, the act-closing trend scenes,
-                   Scorecard, Credits
+    frame/         Invitation, Roadmap, Chapters, HowWeReproduce, the
+                   act-closing trend scenes, Scorecard, Credits
     synthesis/     what the reproductions say taken together
     finale/        where the planet can still hide, and what Rubin and a space
                    telescope would each take
     companions.py  auto-generated Claim_/Adds_/Learn_ beats and act cards/recaps
+  p9_audio/        the soundtrack: synth (instruments), score (arrangement),
+                   narration (reads narration/, speaks it)
+  narration/       the voice-over, one line per scene, plus lexicon.yaml
+                   (pronunciations); README.md there is the spec
   tools/contact_sheet.py      render a scene and tile frames for review
-  tests/           unit tests for the ledger comparison rules and the tally
+  tests/           unit tests for the ledger comparison rules, the tally, the
+                   chapter list, the narration files and the score
   assembler.py     render every scene (cached per scene) and join the film
+  soundtrack.py    add the score and narration: out/planet9_film_sound.mp4
   serve.py         stream out/ over HTTP with range requests
   manifest.yaml    ordered scene list: preface, papers by act and date (with
                    act markers), scorecard, synthesis, finale, credits
@@ -37,18 +43,31 @@ animations/
 
 ## Running order
 
-P00Hook → Roadmap → the rest of the preface → HowWeReproduce → five acts of
-papers, each opened by an act card and closed by a recap (Acts I, II and IV
-also by a trend scene that follows one quantity through every paper that moved
-it) → Scorecard → synthesis → finale → Credits. `make list` prints the order.
+P00Hook → Invitation (why look, and the decision the film works towards: how to
+spend observing time on Cosmic Frontier Aperture1) → Roadmap →
+Chapters → the rest of the preface → HowWeReproduce → five acts of papers, each
+opened by an act card and closed by a recap (Acts I, II and IV also by a trend
+scene that follows one quantity through every paper that moved it) → Scorecard
+→ synthesis → finale → Credits. `make list` prints the order.
+
+**Chapters.** A manifest entry with `chapter: <title>` opens a chapter, as does
+every act. The assembler measures the rendered clips, writes each chapter's
+start to `out/chapters.json`, and embeds the list in the MP4 as chapter
+markers. The Chapters scene prints the same times, with the jumps marked
+`shortcut:` in the manifest picked out (past the introduction, to the observing
+plan, to the odds). Because that scene is part of the film it times, it is
+marked `timeline: true` and rendered last; the assembler renders it again if
+the measured times differ from the ones it drew, and fails if they do not
+settle. A `timeline` scene must therefore run the same length whatever times
+it shows. With `--only`, it is drawn with the times of the last full build.
 
 `p9_manim/manifest.py` expands `manifest.yaml` into that order. Each paper
 plays as `Claim_<crate>`, its scene, `Adds_<crate>`; each preface scene named
 in `content.PREFACE_LEARNING` is followed by its `Learn_<scene>` card; each act
 opens with `ActCard_<act>` and closes with `ActRecap_<act>`. All of these
-companions are generated in `scenes/companions.py`. The manifest holds 18
+companions are generated in `scenes/companions.py`. The manifest holds 20
 preface scenes (17 with a Learn card), 76 papers (Act I 17, II 22, III 8, IV 22, V 7), 3 trend
-scenes, 5 synthesis and 5 finale scenes; with the companions the film is 290
+scenes, 5 synthesis and 5 finale scenes; with the companions the film is 292
 scenes.
 
 ## What each paper contributes
@@ -77,9 +96,11 @@ this for you.
 ## Setup
 
 ```bash
-pip install --user -r animations/requirements.txt pyyaml   # manim 0.20.1
+pip install --user -r animations/requirements.txt   # manim 0.20.1, PyYAML, kokoro-onnx
 # needs system ffmpeg + LaTeX (latex/dvisvgm) + cairo, all standard.
 ```
+
+`kokoro-onnx` and `soundfile` are only needed by `make sound`.
 
 The Makefile uses a virtualenv at `~/.cache/p9-manim-env` if one exists.
 
@@ -116,6 +137,44 @@ written. Before joining, the assembler checks that every clip exists (ffmpeg
 would stop at the first missing one and still exit 0); if any is missing,
 usually because its inputs changed mid-render, it exits and asks for another
 run. The film lands in `out/` (gitignored).
+
+## Sound
+
+```bash
+cd animations
+make voice-model          # once: download the speech model (350 MB) to ~/.cache/p9-kokoro
+make narration-check      # every scene has a line, placeholders resolve, word budgets
+make sound                # out/planet9_film_sound.mp4, from the film `make film` wrote
+make sound VOICE=bf_emma  # another Kokoro voice
+```
+
+`soundtrack.py` reads the clips the assembler joined, so the sound is cut to
+the same frames as the picture; the picture is copied, not re-encoded. It has
+two parts, both built locally with no network access.
+
+**Narration.** `narration/*.yaml` holds one line per scene
+([narration/README.md](narration/README.md) is the spec: length, voice, and how
+a computed number is written as a `{path|format}` placeholder into `anim.json`
+so the narrator never quotes a stale figure). The lines are spoken by
+[Kokoro](https://github.com/thewh1teagle/kokoro-onnx), an 82M-parameter speech
+model run on the CPU, and cached under `/tmp/p9film/<worktree>/voice/` by text,
+voice and speed. A line starts half a second into its scene. One that runs
+past the end of its scene is spoken again up to 25% faster; if it still does
+not fit, the build fails and names it. `narration/lexicon.yaml` respells the
+words Kokoro gets wrong.
+
+**Score.** `p9_audio/score.py` synthesises the music from `p9_audio/synth.py`
+(numpy oscillators, drums, filters, delay and reverb; no samples). The preface,
+each act and the finale get their own tempo, key and drum feel, on a bar grid
+that starts on the section's first frame. Inside a section the arrangement
+follows the running order a bar at a time: claim cards thin to pad and
+arpeggio, the paper's scene brings in drums, bass and a lead, the contribution
+card settles. Each paper's progression, key offset, arpeggio and melody are
+drawn from a generator seeded by its crate name, so the score is identical on
+every build. A four-note bell figure (tonic, fifth, seventh, ninth) marks every
+act card and Learn card. The score drops by about 9 dB under the narrator.
+
+The mix levels are the three constants at the top of `soundtrack.py`.
 
 ## Preface curriculum
 

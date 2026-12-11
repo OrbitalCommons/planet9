@@ -94,7 +94,7 @@ class P09ReflectedLight(Scene):
         law.move_to([4.75, 2.5, 0])
         curve = fr.curve(lx, -vmag, P.BLUE, stroke_width=3.5)
         model = VGroup(
-            layout.label(f"Planet Nine model: {d['mass_earth']:.1f} M⊕,", font_size=18,
+            layout.label(f"Planet9 model: {d['mass_earth']:.1f} M⊕,", font_size=18,
                          color=P.BLUE),
             layout.label(f"{d['radius_earth']:.1f} R⊕, albedo {d['albedo']:.2f}", font_size=18,
                          color=P.BLUE),
@@ -107,7 +107,7 @@ class P09ReflectedLight(Scene):
         self.play(LaggedStart(*[FadeIn(a) for a in anchors], lag_ratio=0.4), run_time=1.0)
         self.play(Create(curve), FadeIn(model), run_time=1.6)
         timing.hold_to_read(self, cap, settle=0.0)
-        cap = layout.say(self, "Put a Planet Nine at Neptune's distance and slide it outward.",
+        cap = layout.say(self, "Put a Planet9 at Neptune's distance and slide it outward.",
                          cap, hold=False)
 
         r = ValueTracker(30.0)
@@ -370,7 +370,7 @@ class P11Movers(Scene):
     def construct(self):
         d = _data()["movers"]
         anchors = {a["name"]: a for a in d["anchors"]}
-        sed, p9 = anchors["Sedna"], anchors["Planet Nine"]
+        sed, p9 = anchors["Sedna"], anchors["Planet9"]
         self.add(layout.scene_title("PREFACE 11", "Finding a slow mover"))
 
         # ---- beat 1: blink three nights -----------------------------------
@@ -412,7 +412,7 @@ class P11Movers(Scene):
         )
         l_sed = layout.label(f"a body at {sed['r_au']:.0f} AU: {sed['arcsec_per_day']:.0f}″ per day",
                              font_size=19, color=P.GREEN).next_to(sed_pos[1], DOWN, buff=0.3)
-        l_p9 = layout.label(f"Planet Nine at {p9['r_au']:.0f} AU: {p9['arcsec_per_day']:.1f}″ per day",
+        l_p9 = layout.label(f"Planet9 at {p9['r_au']:.0f} AU: {p9['arcsec_per_day']:.1f}″ per day",
                             font_size=19, color=P.BLUE).next_to(p9_pos[1], UP, buff=0.3)
         cap = layout.say(self, "Stars stay put; anything that moves belongs to the solar system.",
                          cap, hold=False)
@@ -488,12 +488,12 @@ class P11Movers(Scene):
                          hold=False)
         pts = VGroup()
         for a in d["anchors"]:
-            col = P.BLUE if a["name"] == "Planet Nine" else P.GREEN
+            col = P.BLUE if a["name"] == "Planet9" else P.GREEN
             dot = Dot(fr.p(np.log10(a["r_au"]), np.log10(a["arcsec_per_day"])), radius=0.07,
                       color=col)
-            if a["name"] == "Planet Nine":
+            if a["name"] == "Planet9":
                 lab = VGroup(
-                    layout.label(f"Planet Nine, {a['r_au']:.0f} AU:", font_size=18, color=col),
+                    layout.label(f"Planet9, {a['r_au']:.0f} AU:", font_size=18, color=col),
                     layout.label(f"{a['arcsec_per_day']:.1f}″ per day", font_size=18, color=col),
                 ).arrange(DOWN, aligned_edge=RIGHT, buff=0.06)
                 lab.next_to(dot, DOWN + LEFT, buff=0.08)
@@ -503,7 +503,7 @@ class P11Movers(Scene):
             pts.add(VGroup(dot, lab))
         self.play(LaggedStart(*[FadeIn(p) for p in pts], lag_ratio=0.4), run_time=1.4)
         timing.hold_to_read(self, cap, settle=0.2)
-        cap = layout.say(self, f"Planet Nine needs {p9['days_per_moon_width']:.0f} days to crawl "
+        cap = layout.say(self, f"Planet9 needs {p9['days_per_moon_width']:.0f} days to crawl "
                                "one full-Moon width.", cap, settle=0.4)
         self.play(FadeOut(cap), run_time=0.3)
         layout.show_takeaway(self, "Its slow crawl against the stars gives away its distance.")

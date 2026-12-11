@@ -84,11 +84,11 @@ class P12Ranging(Scene):
         sun = Dot(sun_pt, radius=0.16, color=P.SUN).set_z_index(3)
         s_orbit = Circle(radius=r_sat, color=P.MUTED, stroke_width=1.5).move_to(sun_pt)
         p9 = Dot(p9_pt, radius=0.14, color=P.BLUE)
-        p9_lab = layout.label("Planet Nine", font_size=19, color=P.BLUE).next_to(p9, UP, buff=0.15)
+        p9_lab = layout.label("Planet9", font_size=19, color=P.BLUE).next_to(p9, UP, buff=0.15)
         sat_dot = always_redraw(lambda: Dot(sat(), radius=0.09, color=P.FG).set_z_index(3))
         sun_arrow = Arrow(sun_pt, sun_pt + pull(sun_pt), buff=0, color=P.MUTED, stroke_width=5,
                           max_tip_length_to_length_ratio=0.2)
-        sun_lab = layout.label("grey: pull toward Planet Nine", font_size=18, color=P.FG)
+        sun_lab = layout.label("grey: pull toward Planet9", font_size=18, color=P.FG)
         sun_lab.move_to(sun_pt + np.array([0, -r_sat - 0.8, 0]))
 
         def sat_arrows():
@@ -123,7 +123,7 @@ class P12Ranging(Scene):
 
         s_lab = always_redraw(saturn_label)
 
-        cap = layout.say(self, "Planet Nine pulls on the Sun and on Saturn almost equally.",
+        cap = layout.say(self, "Planet9 pulls on the Sun and on Saturn almost equally.",
                          hold=False)
         self.play(FadeIn(sun), Create(s_orbit), FadeIn(p9), FadeIn(p9_lab), FadeIn(not_scale),
                   FadeIn(sat_dot), FadeIn(s_lab), run_time=1.0)
@@ -137,7 +137,7 @@ class P12Ranging(Scene):
 
         eq = MathTex(r"a_{\rm tide}", r"\;\approx\;", r"\frac{G M_9\, r_{\rm Sat}}{d^3}",
                      color=P.FG).scale(1.1).move_to([2.7, 1.85, 0])
-        cap = layout.say(self, "It grows with Planet Nine's mass and falls as distance cubed.", cap,
+        cap = layout.say(self, "It grows with Planet9's mass and falls as distance cubed.", cap,
                          hold=False)
         self.play(Write(eq), run_time=1.2)
         timing.hold_to_read(self, cap, settle=0.2)
@@ -145,7 +145,7 @@ class P12Ranging(Scene):
         fav_nu = d["favored_nu_deg"]
         tide_fav = float(np.interp(fav_nu, d["nu_deg"], d["tidal_m_s2"]))
         real = VGroup(
-            layout.label(f"real sizes, Planet Nine {d['favored_distance_au']:.0f} AU away:",
+            layout.label(f"real sizes, Planet9 {d['favored_distance_au']:.0f} AU away:",
                          font_size=18, color=P.FG),
             layout.label(f"pull on the Sun {_sci(d['sun_pull_m_s2'])} m/s²", font_size=18,
                          color=P.FG),
@@ -200,7 +200,7 @@ class P12Ranging(Scene):
         axes = fr.axes(
             xticks=[(v, f"{v}°") for v in (0, 90, 180, 270, 360)],
             yticks=[(np.log10(v), f"{v}") for v in (10, 30, 100, 300, 1000, 3000)],
-            xlabel="where Planet Nine is on its orbit",
+            xlabel="where Planet9 is on its orbit",
             ylabel="range signal (m)",
         )
         bands = VGroup()
@@ -225,7 +225,7 @@ class P12Ranging(Scene):
                                                                                     buff=0.12))
         keys.arrange(RIGHT, buff=0.35).move_to([0.0, -2.45, 0])
 
-        cap = layout.say(self, "Now move Planet Nine around its orbit: would Cassini have noticed?",
+        cap = layout.say(self, "Now move Planet9 around its orbit: would Cassini have noticed?",
                          hold=False)
         self.play(FadeIn(orbit_lab), FadeIn(sun_d), FadeIn(sun_l), FadeIn(axes), run_time=0.8)
         orbit_grey = VGroup(*[m.copy().set_color(P.MUTED).set_stroke(opacity=0.5) for m in segs])
@@ -291,7 +291,7 @@ class P12Ranging(Scene):
         self.play(Create(fav_line), FadeIn(fav_l), Create(paper), FadeIn(paper_l))
         timing.hold_to_read(self, cap, settle=0.3)
         self.play(FadeOut(cap), FadeOut(keys), run_time=0.4)
-        layout.show_takeaway(self, "Cassini's ranging rules out Planet Nine near perihelion.")
+        layout.show_takeaway(self, "Cassini's ranging rules out Planet9 near perihelion.")
 
 
 # ---------------------------------------------------------------------------
@@ -419,7 +419,7 @@ class P12Obliquity(Scene):
                    layout.label("Sun's spin axis", font_size=17, color=P.SUN)).arrange(RIGHT,
                                                                                       buff=0.12),
             VGroup(Arrow(LEFT * 0.2, RIGHT * 0.2, buff=0, color=P.BLUE, stroke_width=4),
-                   layout.label(f"toward Planet Nine's axis ({d['i9_required_deg']:.0f}° off)",
+                   layout.label(f"toward Planet9's axis ({d['i9_required_deg']:.0f}° off)",
                                 font_size=17, color=P.BLUE)).arrange(RIGHT, buff=0.12),
         ).arrange(DOWN, aligned_edge=LEFT, buff=0.12)
         keys.move_to([1.5, 3.0, 0], aligned_edge=UP + LEFT)
@@ -451,7 +451,7 @@ class P12Obliquity(Scene):
         self.play(FadeIn(tip_m), FadeIn(axes), Create(obs), FadeIn(obs_l))
         self.add(trail_m, obl_curve, obl_dot, read)
         timing.hold_to_read(self, cap, settle=0.2)
-        cap = layout.say(self, "An inclined Planet Nine drags the planets' axis; the Sun's spin "
+        cap = layout.say(self, "An inclined Planet9 drags the planets' axis; the Sun's spin "
                                "barely moves.", cap, hold=False)
         self.play(tt.animate.set_value(tg[-1]), run_time=9.0, rate_func=rate_functions.linear)
         for m in (tip_m, trail_m, obl_curve, obl_dot, read):
@@ -466,7 +466,7 @@ class P12Obliquity(Scene):
         timing.hold_to_read(self, cap, settle=0.1)
         self.play(FadeOut(cap), run_time=0.3)
         layout.show_takeaway(self, f"The Sun's {d['observed_deg']:.0f}° tilt may itself be "
-                                   "Planet Nine's fingerprint.")
+                                   "Planet9's fingerprint.")
 
 
 # ---------------------------------------------------------------------------
@@ -493,7 +493,7 @@ class P13Map(Scene):
         draws = [o for o in d["draws"] if 2.0 <= o["mass"] <= 14.0 and o["r_au"] <= y_hi]
         dots = VGroup(*[Dot(fr.p(o["mass"], max(o["r_au"], 150.0)), radius=0.03, color=P.TEAL)
                         .set_opacity(0.85) for o in draws])
-        cap = layout.say(self, "Each dot is one Planet Nine the clustering allows: mass and "
+        cap = layout.say(self, "Each dot is one Planet9 the clustering allows: mass and "
                                "distance today.", hold=False)
         self.play(FadeIn(axes), FadeIn(dots, lag_ratio=0.002), run_time=1.8)
         timing.hold_to_read(self, cap, settle=0.2)

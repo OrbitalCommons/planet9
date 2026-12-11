@@ -69,11 +69,11 @@ class P00Hook(Scene):
     def construct(self):
         d = _data()["hook"]
         nep_a = d["neptune_a"]
-        title = layout.title_card("Planet Nine", "the case for a world we have never seen")
+        title = layout.title_card("Planet9", "the case for a world we have never seen")
         self.play(Write(title[0]), run_time=1.2)
         self.play(FadeIn(title[1], shift=UP * 0.2))
         self.wait(0.8)
-        header = layout.scene_title("PREFACE 00", "Planet Nine: the case for a world never seen")
+        header = layout.scene_title("PREFACE 00", "Planet9: the case for a world never seen")
         self.play(FadeOut(title), FadeIn(header), run_time=0.8)
 
         # true-scale map, seen from above the planets' plane
@@ -100,7 +100,7 @@ class P00Hook(Scene):
         legend = panel([
             (f"Neptune's orbit ({nep_a:.0f} AU)", P.FG),
             (f"{len(etnos)} distant objects", P.GREEN),
-            (f"Planet Nine? ~{d['p9']['mass_earth']:.0f} Earth masses", P.BLUE),
+            (f"Planet9? ~{d['p9']['mass_earth']:.0f} Earth masses", P.BLUE),
             (f"a = {d['p9']['a']:.0f} AU, never seen", P.BLUE),
         ], anchor=np.array([2.6, 1.6, 0.0]), font_size=20)
 
@@ -459,9 +459,9 @@ class P02KeplerLaws(Scene):
                                color=P.BLUE) for o in p9])
         lo = min(o["period_yr"] for o in p9)
         hi = max(o["period_yr"] for o in p9)
-        p9_lbl = layout.label("Planet Nine estimates", font_size=17, color=P.BLUE)
+        p9_lbl = layout.label("Planet9 estimates", font_size=17, color=P.BLUE)
         p9_lbl.next_to(p9_dots, LEFT, buff=0.25).shift(UP * 0.15)
-        cap = layout.say(self, f"Planet Nine's published orbits: one lap takes {lo:,.0f} to {hi:,.0f} years.",
+        cap = layout.say(self, f"Planet9's published orbits: one lap takes {lo:,.0f} to {hi:,.0f} years.",
                          cap, hold=False)
         self.play(FadeIn(p9_dots, lag_ratio=0.3), FadeIn(p9_lbl), run_time=1.2)
         timing.hold_to_read(self, cap, settle=0.0)
@@ -476,11 +476,11 @@ class P02KeplerLaws(Scene):
         head = layout.label(f"since Newton, {k3['years_since_principia']:.0f} yr ago:", font_size=18)
         head.next_to(ring, UP, buff=0.3)
         foot = panel([
-            (f"Planet Nine: {deg:.0f} degrees of one lap", P.BLUE),
+            (f"Planet9: {deg:.0f} degrees of one lap", P.BLUE),
             (f"Neptune: {k3['neptune_orbits_since_found']:.1f} laps since found", P.FG),
         ], anchor=ring.get_bottom(), font_size=18)
         foot.next_to(ring, DOWN, buff=0.3)
-        cap = layout.say(self, "Since Newton's Principia, a Planet Nine would barely have moved.",
+        cap = layout.say(self, "Since Newton's Principia, a Planet9 would barely have moved.",
                          cap, hold=False)
         self.play(Create(ring), FadeIn(head))
         self.play(Create(wedge), FadeIn(foot), run_time=1.5)
@@ -488,5 +488,5 @@ class P02KeplerLaws(Scene):
         self.play(FadeOut(cap), run_time=0.3)
         lo_k, hi_k = round(lo, -3), round(hi, -3)
         layout.show_takeaway(
-            self, f"Far orbits are slow: one lap of Planet Nine takes {lo_k:,.0f} to {hi_k:,.0f} years.",
+            self, f"Far orbits are slow: one lap of Planet9 takes {lo_k:,.0f} to {hi_k:,.0f} years.",
             settle=1.5)

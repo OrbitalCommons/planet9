@@ -94,7 +94,7 @@ class Credits(Scene):
         lines = VGroup(
             layout.label(f"{len(papers)} papers, {acts.date_span(papers)}, "
                          "each recomputed in its own Rust crate", font_size=24),
-            layout.label("Planet Nine was proposed by Konstantin Batygin and "
+            layout.label("Planet9 was proposed by Konstantin Batygin and "
                          "Michael E. Brown, Caltech.", font_size=24),
             layout.label("The papers belong to their authors. "
                          "Any error in a reproduction is ours.", font_size=24),

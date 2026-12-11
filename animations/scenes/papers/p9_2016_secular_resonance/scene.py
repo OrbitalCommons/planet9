@@ -132,7 +132,7 @@ class SecularResonance2016(Scene):
         sun_at = np.array([4.8 - 0.5 * (hi + lo) * scale, 0.75, 0.0])
         sun = orbits.sun(radius=0.06).move_to(sun_at)
         p9 = orbits.ellipse_orbit(a_p * scale, e_p, color=P.BLUE, stroke_width=2.2).shift(sun_at)
-        p9_lab = layout.label("Planet Nine", font_size=16, color=P.BLUE)
+        p9_lab = layout.label("Planet9", font_size=16, color=P.BLUE)
         p9_lab.next_to(p9, UP, buff=0.08)
         s = ValueTracker(0.02)
 

@@ -70,7 +70,7 @@ class ResonanceHopping2020(Scene):
             if r["label"] in TAGGED:
                 tags.add(layout.label(r["label"], font_size=17, color=P.BLUE)
                          .move_to([x, y1 + 0.22, 0]))
-        p9 = layout.label(f"Planet Nine\nat {d['p9']['a_au']:.0f} AU", font_size=17,
+        p9 = layout.label(f"Planet9\nat {d['p9']['a_au']:.0f} AU", font_size=17,
                           color=P.BLUE).next_to([x1, (y0 + y1) / 2, 0], RIGHT, buff=0.35)
         ladder = VGroup(strip, rungs, tags, p9)
         drop = DOWN * 1.7  # centred while it is alone on stage
@@ -79,7 +79,7 @@ class ResonanceHopping2020(Scene):
         self.play(Create(rungs, lag_ratio=0.12), FadeIn(tags), FadeIn(p9), run_time=1.6)
         spacing = d["median_simple_spacing_au"]
         cap = layout.say(
-            self, f"Planet Nine's resonances are rungs on a ladder, about {spacing:.0f} AU "
+            self, f"Planet9's resonances are rungs on a ladder, about {spacing:.0f} AU "
                   "apart.", settle=0.3)
 
         # 2. Neptune's kicks make a random walk
@@ -147,7 +147,7 @@ class ResonanceHopping2020(Scene):
                   run_time=1.6)
         self.wait(1.6)
         cap = layout.say(self, "Many more hop between resonances, most of all near "
-                         "Planet Nine.", cap, hold=False)
+                         "Planet9.", cap, hold=False)
         self.play(FadeIn(stacks["hopping"], lag_ratio=0.2), FadeIn(rows["hopping"]),
                   run_time=1.8)
         self.wait(1.6)
@@ -157,11 +157,11 @@ class ResonanceHopping2020(Scene):
                   run_time=1.6)
         self.wait(1.0)
         cap = layout.say(self, "Paper: all three groups stay lined up against "
-                         "Planet Nine's orbit.", cap, hold=False)
+                         "Planet9's orbit.", cap, hold=False)
         self.play(Indicate(key, color=P.TEAL, scale_factor=1.06), run_time=1.6)
         self.wait(1.6)
         self.play(FadeOut(cap), run_time=0.3)
 
         layout.show_takeaway(
-            self, "Neptune drives the hops; Planet Nine's alignment needs no resonance.",
+            self, "Neptune drives the hops; Planet9's alignment needs no resonance.",
             settle=1.0)

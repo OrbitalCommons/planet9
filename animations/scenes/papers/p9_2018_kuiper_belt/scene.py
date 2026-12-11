@@ -110,7 +110,7 @@ class KuiperBelt2018(Scene):
 
         ax, labels = widgets.labeled_axes(
             [X0, X0 + 360, 90], [0, Q_AXIS, 50],
-            x_label="angle between the orbit's long axis and Planet Nine's (deg)",
+            x_label="angle between the orbit's long axis and Planet9's (deg)",
             numbers=True, x_length=8.0, y_length=4.0, shift_down=-0.3, font_size=22)
         labels.add(layout.label("closest approach to the Sun (AU)", font_size=17, color=P.FG)
                    .rotate(np.pi / 2).next_to(ax, LEFT, buff=0.15))
@@ -118,9 +118,9 @@ class KuiperBelt2018(Scene):
         nep = DashedLine(ax.c2p(X0, q_nep), ax.c2p(X0 + 360, q_nep), color=P.FG, stroke_width=2)
         nep_lab = layout.label("Neptune", font_size=16, color=P.FG)
         nep_lab.next_to(ax.c2p(X0 + 360, q_nep), RIGHT, buff=0.12)
-        tag_al = layout.label("lined up with Planet Nine", font_size=16, color=P.FG)
+        tag_al = layout.label("lined up with Planet9", font_size=16, color=P.FG)
         tag_al.next_to(ax.c2p(0, Q_AXIS), UP, buff=0.12)
-        tag_anti = layout.label("opposite Planet Nine", font_size=16, color=P.FG)
+        tag_anti = layout.label("opposite Planet9", font_size=16, color=P.FG)
         tag_anti.next_to(ax.c2p(180, Q_AXIS), UP, buff=0.12)
         self.play(Create(ax), FadeIn(labels), Create(nep), FadeIn(nep_lab), FadeIn(tag_al),
                   FadeIn(tag_anti), run_time=1.0)
@@ -152,10 +152,10 @@ class KuiperBelt2018(Scene):
         self.wait(0.6)
 
         key = VGroup(layout.label("red: the orbit crosses", font_size=17, color=P.RED),
-                     layout.label("Planet Nine's path", font_size=17, color=P.RED)
+                     layout.label("Planet9's path", font_size=17, color=P.RED)
                      ).arrange(DOWN, buff=0.08, aligned_edge=LEFT)
         key.next_to(ax, RIGHT, buff=0.45).align_to(ax, UP)
-        cap = layout.say(self, "In the red, the orbit crosses Planet Nine's path. Most get thrown out.",
+        cap = layout.say(self, "In the red, the orbit crosses Planet9's path. Most get thrown out.",
                          cap, hold=False)
         self.play(FadeIn(zone, lag_ratio=0.02), FadeIn(key), run_time=2.0)
         self.wait(1.4)

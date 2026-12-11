@@ -1,8 +1,8 @@
 //! Where to point next: cross the Planet Nine current-position posterior against
 //! the combined coverage hull of every wide optical search, and report the
 //! residual — the high-probability sky that has NOT yet been searched deeply
-//! enough — restricted to what a small all-sky space telescope (the JBT 0.5 m /
-//! SPENCER concept, V ≈ 24.5) could actually detect.
+//! enough — restricted to what an all-sky space telescope (Cosmic
+//! Frontier Aperture1, V ≈ 24.5) could actually detect.
 //!
 //! Two products, both written into one JSON for `scripts/plot_search_hull.py`:
 //!

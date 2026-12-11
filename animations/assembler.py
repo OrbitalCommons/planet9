@@ -17,6 +17,7 @@ exit status is non-zero. Needs manim and ffmpeg on PATH.
 import argparse
 import glob
 import hashlib
+import json
 import os
 import re
 import subprocess
@@ -57,7 +58,10 @@ def shared_fingerprint():
 
 
 def media_dir(entry, shared):
-    own = _digest([os.path.join(HERE, entry["file"])])
+    inputs = [os.path.join(HERE, entry["file"])]
+    if entry.get("timeline") and os.path.exists(manifest.CHAPTER_TIMES):
+        inputs.append(manifest.CHAPTER_TIMES)
+    own = _digest(inputs)
     tag = hashlib.sha256((shared + own).encode()).hexdigest()[:12]
     return os.path.join(WORK, f"{entry['scene']}-{tag}")
 
@@ -80,6 +84,90 @@ def render(idx, entry, shared, quality, qdir):
     return idx, ok, (r.stderr[-1500:] if not ok else "")
 
 
+def render_all(todo, entries, shared, quality, qdir, jobs):
+    """Render ``entries[k]`` for each k in ``todo``; exits if any scene fails."""
+    failed = []
+    with ThreadPoolExecutor(max_workers=jobs) as ex:
+        futs = [ex.submit(render, k, entries[k], shared, quality, qdir) for k in todo]
+        for done, fut in enumerate(as_completed(futs), start=1):
+            idx, ok, err = fut.result()
+            print(f"[{done}/{len(todo)}] {'ok' if ok else 'FAIL'}: {entries[idx]['scene']}",
+                  flush=True)
+            if not ok:
+                failed.append(idx)
+                print(f"    {err}", file=sys.stderr, flush=True)
+    if failed:
+        names = [entries[k]["scene"] for k in sorted(failed)]
+        sys.exit(f"\n{len(failed)} of {len(todo)} scenes failed to render: {names}")
+
+
+def clip_seconds(path):
+    out = subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration",
+                          "-of", "csv=p=0", path], check=True, capture_output=True, text=True)
+    return float(out.stdout)
+
+
+def timeline(entries, shared, qdir):
+    """``[(scene, start, duration)]`` in seconds for the rendered clips."""
+    clips = [scene_mp4(e, shared, qdir) for e in entries]
+    missing = [p for p in clips if not os.path.exists(p)]
+    if missing:
+        sys.exit(f"{len(missing)} clips are not rendered at this quality; run the assembler "
+                 f"first. First: {missing[0]}")
+    with ThreadPoolExecutor(max_workers=16) as ex:
+        durations = list(ex.map(clip_seconds, clips))
+    out, start = [], 0.0
+    for entry, duration in zip(entries, durations):
+        out.append((entry["scene"], start, duration))
+        start += duration
+    return out
+
+
+def measured_chapters(entries, shared, qdir):
+    """What ``manifest.CHAPTER_TIMES`` should hold for the clips on disk:
+    where each chapter starts and how long the film runs, to the hundredth of
+    a second."""
+    scenes = timeline(entries, shared, qdir)
+    start_of = {scene: start for scene, start, _ in scenes}
+    return {"starts": {c["scene"]: round(start_of[c["scene"]], 2) for c in manifest.chapters()},
+            "total": round(scenes[-1][1] + scenes[-1][2], 2)}
+
+
+def settle_chapters(timed, entries, shared, quality, qdir, jobs):
+    """Render the scenes that print the film's own timestamps. They are part
+    of the film they time, so render them, measure every clip, and if the
+    measurement differs from what they were drawn with, write it down and
+    render them again. Their length must not depend on the times they show,
+    so the second measurement agrees with the first."""
+    for _ in range(3):
+        render_all(timed, entries, shared, quality, qdir, jobs)
+        measured = measured_chapters(entries, shared, qdir)
+        drawn = None
+        if os.path.exists(manifest.CHAPTER_TIMES):
+            with open(manifest.CHAPTER_TIMES) as fh:
+                drawn = json.load(fh)
+        if drawn == measured:
+            return
+        with open(manifest.CHAPTER_TIMES, "w") as fh:
+            json.dump(measured, fh, indent=1)
+    sys.exit("chapter times do not settle: a scene marked `timeline` changes length with "
+             "the times it shows")
+
+
+def chapter_metadata(path):
+    """Write the chapter list as an ffmpeg metadata file, so players can jump."""
+    with open(manifest.CHAPTER_TIMES) as fh:
+        times = json.load(fh)
+    marks = [(times["starts"][c["scene"]], c["title"]) for c in manifest.chapters()]
+    ends = [start for start, _ in marks[1:]] + [times["total"]]
+    with open(path, "w") as fh:
+        fh.write(";FFMETADATA1\n")
+        for (start, title), end in zip(marks, ends):
+            escaped = re.sub(r"([=;#\\\n])", r"\\\1", title)
+            fh.write(f"[CHAPTER]\nTIMEBASE=1/100\nSTART={round(start * 100)}\n"
+                     f"END={round(end * 100)}\ntitle={escaped}\n")
+
+
 def concat(mp4s, out_path):
     # ffmpeg stops at the first missing clip and still exits 0, so check here.
     # A clip goes missing when its inputs were edited while the render ran.
@@ -91,8 +179,11 @@ def concat(mp4s, out_path):
     with open(listfile, "w") as fh:
         for p in mp4s:
             fh.write(f"file '{p}'\n")
-    subprocess.run(["ffmpeg", "-y", "-f", "concat", "-safe", "0", "-i", listfile,
-                    "-c", "copy", out_path], check=True, capture_output=True)
+    marks = os.path.join(OUT, "_chapters.txt")
+    chapter_metadata(marks)
+    subprocess.run(["ffmpeg", "-y", "-f", "concat", "-safe", "0", "-i", listfile, "-i", marks,
+                    "-map", "0", "-map_chapters", "1", "-c", "copy", out_path],
+                   check=True, capture_output=True)
 
 
 def main():
@@ -122,23 +213,17 @@ def main():
     print(f"{len(todo)} of {len(entries)} scenes, {args.jobs} parallel jobs, work dir {WORK}",
           flush=True)
 
-    failed = []
-    with ThreadPoolExecutor(max_workers=args.jobs) as ex:
-        futs = [ex.submit(render, k, entries[k], shared, args.quality, qdir) for k in todo]
-        for done, fut in enumerate(as_completed(futs), start=1):
-            idx, ok, err = fut.result()
-            print(f"[{done}/{len(todo)}] {'ok' if ok else 'FAIL'}: {entries[idx]['scene']}",
-                  flush=True)
-            if not ok:
-                failed.append(idx)
-                print(f"    {err}", file=sys.stderr, flush=True)
-
-    if failed:
-        names = [entries[k]["scene"] for k in sorted(failed)]
-        sys.exit(f"\n{len(failed)} of {len(todo)} scenes failed to render: {names}")
-    print(f"\nrendered {len(todo)}/{len(todo)}", flush=True)
+    timed = [k for k in todo if entries[k].get("timeline")]
     if args.render_only or args.only:
+        # No join, so no promise that every clip exists to be measured: the
+        # timestamp scenes are drawn with the times of the last full build.
+        render_all(todo, entries, shared, args.quality, qdir, args.jobs)
+        print(f"\nrendered {len(todo)}/{len(todo)}", flush=True)
         return
+    render_all([k for k in todo if k not in timed], entries, shared, args.quality, qdir,
+               args.jobs)
+    settle_chapters(timed, entries, shared, args.quality, qdir, args.jobs)
+    print(f"\nrendered {len(todo)}/{len(todo)}", flush=True)
 
     name = "planet9_film.mp4" if args.quality == "l" else f"planet9_film_{qdir}.mp4"
     out_path = os.path.join(OUT, name)

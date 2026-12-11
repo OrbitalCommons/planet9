@@ -137,7 +137,7 @@ class ObliquityGomes2016(Scene):
         pivot_lab.next_to(axis, DOWN, buff=0.15)
         self.play(Create(cone), FadeIn(axis), FadeIn(pivot_lab), run_time=1.4)
         self.play(FadeIn(n1[:3], lag_ratio=0.3), run_time=1.0)
-        cap = layout.say(self, "Planet Nine makes that pole circle a pivot, away from the Sun.",
+        cap = layout.say(self, "Planet9 makes that pole circle a pivot, away from the Sun.",
                          cap, hold=False)
         self.add(chord, tip, live)
         self.play(Create(walked), clock.animate.set_value(len(pts) - 1), rate_func=lambda s: s,
@@ -163,7 +163,7 @@ class ObliquityGomes2016(Scene):
         # 2. which eccentricity gives the tilt
         top = 9.0
         ax = Plot((0, 0.9), (0, top), [0, 0.2, 0.4, 0.6, 0.8], range(0, int(top) + 1, 2),
-                  "eccentricity of Planet Nine", f"tilt after {d['age_gyr']:.1f} Gyr",
+                  "eccentricity of Planet9", f"tilt after {d['age_gyr']:.1f} Gyr",
                   width=9.6, height=4.1, centre=(0.2, 0.6), y_fmt="{:g}°")
         goal = ax.hline(target, P.GREEN, stroke_width=2.5)
         goal_lab = layout.label(f"observed  {target:.1f}°", font_size=16, color=P.GREEN)

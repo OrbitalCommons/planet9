@@ -206,7 +206,7 @@ fn solar_system() -> Value {
         ("Neptune", 30.07, 0.009, 1.8),
         ("Pluto", 39.48, 0.249, 17.2),
         ("Sedna", 506.0, 0.85, 11.9),
-        ("Planet Nine (nominal)", 500.0, 0.25, 20.0),
+        ("Planet9 (nominal)", 500.0, 0.25, 20.0),
     ];
     let body_json: Vec<Value> = bodies
         .iter()
@@ -229,14 +229,14 @@ fn solar_system() -> Value {
     let magnitudes = json!([
         {"name": "Neptune", "dist_au": 30.0, "app_mag": 7.8},     // observed
         {"name": "Pluto", "dist_au": 39.5, "app_mag": 14.4},      // observed
-        {"name": "Planet Nine", "dist_au": 600.0,
+        {"name": "Planet9", "dist_au": 600.0,
          "app_mag": planet_apparent_magnitude(6.0, ALBEDO_NEPTUNE, 600.0)},
     ]);
 
     // Effective temperatures: Neptune observed; Planet Nine computed; CMB fact.
     let temperatures = json!([
         {"name": "Neptune", "t_k": 59.0},
-        {"name": "Planet Nine", "t_k": effective_temp(600.0, 0.41, 40.0)},
+        {"name": "Planet9", "t_k": effective_temp(600.0, 0.41, 40.0)},
         {"name": "CMB", "t_k": 2.725},
     ]);
 

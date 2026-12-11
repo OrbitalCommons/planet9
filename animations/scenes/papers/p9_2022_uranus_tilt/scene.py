@@ -84,7 +84,7 @@ class UranusTilt2022(Scene):
             .next_to(rider, DOWN, buff=0.2).shift(RIGHT * 0.5))
 
         self.play(FadeIn(ax), FadeIn(today), Create(match), FadeIn(match_lab), run_time=1.0)
-        cap = layout.say(self, "As Planet Nine moves out, Uranus' orbit precesses more slowly.",
+        cap = layout.say(self, "As Planet9 moves out, Uranus' orbit precesses more slowly.",
                          hold=False)
         self.play(Create(branch), run_time=2.2)
         self.play(FadeIn(rider, scale=2.0), FadeIn(rider_lab), run_time=0.5)

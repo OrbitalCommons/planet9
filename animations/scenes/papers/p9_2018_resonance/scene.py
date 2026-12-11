@@ -67,7 +67,7 @@ class Resonance2018(Scene):
                              color=P.FG)
         a_lab.next_to(nums, DOWN, buff=0.15)
         p9 = Dot([sx(a_p9), STRIP_Y, 0], radius=0.1, color=P.BLUE).set_z_index(3)
-        p9_lab = layout.label(f"Planet Nine\n{a_p9:.0f} AU", font_size=17, color=P.BLUE,
+        p9_lab = layout.label(f"Planet9\n{a_p9:.0f} AU", font_size=17, color=P.BLUE,
                               weight="BOLD")
         p9_lab.next_to(p9, DOWN, buff=0.15)
         self.play(Create(base), FadeIn(nums), FadeIn(a_lab), FadeIn(p9), FadeIn(p9_lab),
@@ -148,7 +148,7 @@ class Resonance2018(Scene):
         top = float(np.ceil(f5.max() * 1.25))
         ax, labels = widgets.labeled_axes(
             [300, 1000, 100], [0, top, top / 4],
-            x_label="Planet Nine's average distance from the Sun (AU)",
+            x_label="Planet9's average distance from the Sun (AU)",
             numbers=False, x_length=10.0, y_length=4.0, shift_down=-0.35)
         ax.get_x_axis().add_numbers(range(300, 1001, 100), font_size=22)
         labels[0].shift(DOWN * 0.3)
@@ -184,5 +184,5 @@ class Resonance2018(Scene):
         self.play(FadeOut(cap), run_time=0.3)
 
         layout.show_takeaway(
-            self, "Resonances are too densely packed to tell us where Planet Nine is.",
+            self, "Resonances are too densely packed to tell us where Planet9 is.",
             settle=1.0)

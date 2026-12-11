@@ -221,7 +221,7 @@ fn movers() -> Value {
         "anchors": [
             anchor("Pluto", PLUTO_NOW_AU),
             anchor("Sedna", 83.0),
-            anchor("Planet Nine", 600.0),
+            anchor("Planet9", 600.0),
         ],
         "moon_arcsec": MOON_DIAMETER_ARCSEC,
     })

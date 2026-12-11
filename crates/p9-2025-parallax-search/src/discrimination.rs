@@ -156,8 +156,8 @@ mod tests {
     }
 
     #[test]
-    fn required_precision_pixels_at_jbt_scale() {
-        // At the 0.130"/px JBT/SPENCER scale, a 700 AU P9 over 6 months at SNR 5
+    fn required_precision_pixels_at_aperture1_scale() {
+        // At the 0.130"/px Aperture1 scale, a 700 AU P9 over 6 months at SNR 5
         // tolerates hundreds of pixels of per-epoch error -- trivially met.
         let px = required_precision_pixels(700.0, 5.0, YEAR_DAYS / 2.0, 0.130);
         assert!(px > 100.0, "tolerable error = {px:.0} px");

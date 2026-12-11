@@ -1,4 +1,4 @@
-//! Where should a small space telescope image to find Planet Nine, or the
+//! Where should a space telescope image to find Planet Nine, or the
 //! distant objects that would stand in for it?
 //!
 //! The answer is built from four ingredients the workspace already has and
@@ -11,7 +11,7 @@
 //! 3. **What will be done anyway** ([`prior`], [`field`]): Rubin's reach,
 //!    conceded rather than duplicated.
 //! 4. **What this telescope can do** ([`instrument`]): depth against
-//!    integration for a read-noise-limited small aperture, linking of a slow
+//!    integration for a read-noise-limited aperture, linking of a slow
 //!    mover, and the cost of a tile.
 //! 5. **The Galaxy** ([`crowding`]): every telescope's completeness falls
 //!    toward the plane at a rate set by its image quality. That single

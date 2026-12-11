@@ -78,7 +78,7 @@ class Des2022(Scene):
         dr = m.dots(rest, color=P.TEAL, radius=0.028)
         self.play(FadeIn(m), Create(ecl), Create(gal), run_time=1.0)
         self.play(FadeIn(VGroup(dz, dn, dr), lag_ratio=0.02), run_time=1.3)
-        cap = layout.say(self, f"We draw {len(pop)} Planet Nines from the predicted orbits.")
+        cap = layout.say(self, f"We draw {len(pop)} Planet9s from the predicted orbits.")
 
         cap = layout.say(
             self, f"ZTF already ruled out {100 * d['ztf']:.0f}%: the bright northern ones.",

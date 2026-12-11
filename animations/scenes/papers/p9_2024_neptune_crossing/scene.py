@@ -84,13 +84,13 @@ class NeptuneCrossing2024(Scene):
                         .set_opacity(0.65) for f in wp["footprints"]
                         if pl.inside(f["a_au"], f["q_au"])])
         with_t = VGroup(
-            layout.label("with Planet Nine", font_size=20, color=P.BLUE, weight="BOLD"),
+            layout.label("with Planet9", font_size=20, color=P.BLUE, weight="BOLD"),
             layout.label(f"{wp['n_crossing']} of {wp['n_footprints']:,}", font_size=26,
                          color=P.TEAL, weight="BOLD"),
             layout.label("simulated moments cross", font_size=18, color=P.TEAL),
         ).arrange(DOWN, buff=0.1, aligned_edge=LEFT)
         without_t = VGroup(
-            layout.label("without Planet Nine", font_size=20, color=P.FG, weight="BOLD"),
+            layout.label("without Planet9", font_size=20, color=P.FG, weight="BOLD"),
             layout.label(f"{wo['n_crossing']} of {wo['n_footprints']:,}", font_size=26,
                          color=P.RED, weight="BOLD"),
             layout.label("cross", font_size=18, color=P.RED),
@@ -98,17 +98,17 @@ class NeptuneCrossing2024(Scene):
         note = VGroup(
             layout.label(f"{run['n_particles']} test orbits, {run['t_myr']:.0f} million "
                          "years;", font_size=17, color=P.SUBTLE),
-            layout.label(f"Planet Nine set to {run['p9_mass_earth']:.0f} M⊕", font_size=17,
+            layout.label(f"Planet9 set to {run['p9_mass_earth']:.0f} M⊕", font_size=17,
                          color=P.SUBTLE),
             layout.label("to speed up its pull", font_size=17, color=P.SUBTLE),
         ).arrange(DOWN, buff=0.08, aligned_edge=LEFT)
         side = VGroup(with_t, without_t, note).arrange(DOWN, buff=0.4, aligned_edge=LEFT)
         side.move_to([2.3, 0.6, 0], aligned_edge=LEFT)
-        cap = layout.say(self, "Simulate the far disk with Planet Nine. Orbits walk in "
+        cap = layout.say(self, "Simulate the far disk with Planet9. Orbits walk in "
                          "past Neptune.", cap, hold=False)
         self.play(FadeIn(foot, lag_ratio=0.02), FadeIn(with_t), FadeIn(note), run_time=3.4)
         self.wait(0.8)
-        cap = layout.say(self, "Run the same disk without Planet Nine. Nothing crosses.",
+        cap = layout.say(self, "Run the same disk without Planet9. Nothing crosses.",
                          cap, hold=False)
         self.play(foot.animate.set_opacity(0.0), FadeIn(without_t), run_time=1.6)
         self.wait(1.8)
@@ -128,7 +128,7 @@ class NeptuneCrossing2024(Scene):
         zero_l = layout.label("0 = closer in than the model ever gets", font_size=17,
                               color=P.SUBTLE)
         zero_l.next_to([SCORE_X0 + 0.5, y_with, 0], DOWN, buff=0.15, aligned_edge=LEFT)
-        row_w = layout.label("with Planet Nine", font_size=19, color=P.BLUE, weight="BOLD")
+        row_w = layout.label("with Planet9", font_size=19, color=P.BLUE, weight="BOLD")
         row_w.move_to([-6.6, y_with + 0.15, 0], aligned_edge=LEFT)
         row_o = layout.label("without", font_size=19, color=P.FG, weight="BOLD")
         row_o.move_to([-6.6, y_without + 0.15, 0], aligned_edge=LEFT)
@@ -146,7 +146,7 @@ class NeptuneCrossing2024(Scene):
         self.play(FadeIn(dots_w, lag_ratio=0.3), run_time=2.6)
         self.play(FadeIn(p_w), run_time=0.5)
         self.wait(0.8)
-        cap = layout.say(self, f"Without Planet Nine, all {wo['n_xi_zero']} pile up at zero.",
+        cap = layout.say(self, f"Without Planet9, all {wo['n_xi_zero']} pile up at zero.",
                          cap, hold=False)
         self.play(Create(line_o), FadeIn(ends[2:]), FadeIn(row_o), run_time=0.6)
         self.play(FadeIn(dots_o, lag_ratio=0.3), run_time=2.0)
@@ -166,7 +166,7 @@ class NeptuneCrossing2024(Scene):
         bars = VGroup(*[pl2.band(edges[k], edges[k + 1], 0, f, P.SUBTLE, opacity=0.5)
                         for k, f in enumerate(frac) if f > 0 and edges[k] >= z_lo])
         m_p9 = VGroup(pl2.vline(pp["zeta_p9"], P.BLUE, stroke_width=3),
-                      layout.label("paper, with Planet Nine", font_size=18, color=P.BLUE,
+                      layout.label("paper, with Planet9", font_size=18, color=P.BLUE,
                                    weight="BOLD")
                       .next_to(pl2.p(pp["zeta_p9"], top), RIGHT, buff=0.9).shift(DOWN * 0.2))
         m_free = VGroup(pl2.vline(pp["zeta_free"], P.RED, y_to=0.7 * top, stroke_width=3),
@@ -180,7 +180,7 @@ class NeptuneCrossing2024(Scene):
         self.play(FadeIn(bars, lag_ratio=0.05), run_time=2.4)
         self.wait(0.8)
         sig = d["paper_zeta_free_sigma"]
-        cap = layout.say(self, f"Paper: with Planet Nine it is typical. Without, "
+        cap = layout.say(self, f"Paper: with Planet9 it is typical. Without, "
                          f"{sig:.0f} sigma off.", cap, hold=False)
         self.play(Create(m_p9), run_time=1.2)
         self.play(Create(m_free), run_time=1.2)
@@ -188,5 +188,5 @@ class NeptuneCrossing2024(Scene):
         self.play(FadeOut(cap), run_time=0.3)
 
         layout.show_takeaway(
-            self, f"Neptune crossers reject a solar system without Planet Nine at "
+            self, f"Neptune crossers reject a solar system without Planet9 at "
                   f"about {sig:.0f} sigma.", settle=1.0)

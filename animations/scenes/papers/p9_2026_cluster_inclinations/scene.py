@@ -155,7 +155,7 @@ class ClusterInclinations2026(Scene):
         tcd, wc = np.array(cold_pop["t_myr"]), np.array(cold_pop["w_deg"])
         w_top = 10.0 * np.ceil(wh.max() / 10.0)
         pl4 = plot.Plot([0, t_end], [0, w_top], np.arange(0, t_end + 1, 20),
-                        np.arange(0, w_top + 1, 10), "time beside Planet Nine (million years)",
+                        np.arange(0, w_top + 1, 10), "time beside Planet9 (million years)",
                         "spread of tilts (degrees)", width=6.6, height=4.1,
                         centre=(-2.7, 0.55))
         obs = pl4.band(0, t_end, w_lo, w_hi, P.GREEN, opacity=0.18)
@@ -190,7 +190,7 @@ class ClusterInclinations2026(Scene):
         self.play(FadeOut(VGroup(pl3, one_sig, curve, best_l, hot, hot_l, verdict)),
                   FadeIn(pl4), FadeIn(obs), FadeIn(obs_l), run_time=0.9)
         self.add(c_hot, c_cold)
-        cap = layout.say(self, "Could Planet Nine have flattened a stirred disk since? "
+        cap = layout.say(self, "Could Planet9 have flattened a stirred disk since? "
                          "Run both starts.", cap, hold=False)
         self.play(FadeIn(l_hot), FadeIn(l_cold), FadeIn(run_note), run_time=0.6)
         self.play(prog.animate.set_value(0.5), run_time=3.0, rate_func=linear)

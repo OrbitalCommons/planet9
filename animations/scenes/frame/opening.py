@@ -1,12 +1,17 @@
-"""The two scenes that tell the viewer how the film is built.
+"""The scenes that tell the viewer what the film is for and how it is built.
 
-Scenes: Roadmap (after the hook: the whole literature on one ribbon, then the
-film's running order: preface, five acts, scorecard, synthesis, finale) and
-HowWeReproduce (before Act I: the three beats every paper gets, and what the
-mark beside a reproduced number means, on one worked example).
+Scenes: Invitation (after the hook: two planets found, one predicted, and the
+decision the film works towards: how to spend a space telescope's time),
+Roadmap (the whole literature on one ribbon, then the film's running order:
+preface, five acts, scorecard, synthesis, finale), Chapters (where each part
+starts, and the three jumps worth knowing) and HowWeReproduce (before Act I:
+the three beats every paper gets, and what the mark beside a reproduced number
+means, on one worked example).
 
-Counts, dates and the worked example come from the ledger; the act titles and
-the running order come from ``manifest.yaml``.
+Counts, dates and the worked example come from the ledger; the act titles,
+the running order and the chapter list come from ``manifest.yaml``; the
+telescope's name comes from ``figures/space_strategy.json``; the chapter times
+are the assembler's measurement of the rendered clips.
 """
 from collections import Counter
 
@@ -17,6 +22,7 @@ from manim import (
     UP,
     Arrow,
     Create,
+    Dot,
     FadeIn,
     FadeOut,
     GrowArrow,
@@ -31,7 +37,7 @@ from manim import (
 )
 
 import p9_manim as P
-from p9_manim import acts, contribution, layout, ledger, manifest, timing
+from p9_manim import acts, contribution, dataio, layout, ledger, manifest, timing
 
 # The paper used as the worked example of a reproduction.
 EXAMPLE = "p9-2021-ztf"
@@ -83,6 +89,83 @@ def _count(n, noun):
     return f"{n} {noun}{'' if n == 1 else 's'}"
 
 
+def _world(name, how, col, seen=True):
+    """A planet as a dot over its name and how it came to be known. One that
+    nobody has seen is an empty ring."""
+    dot = Dot(radius=0.24, color=col)
+    if not seen:
+        dot.set_fill(col, opacity=0.0).set_stroke(col, width=3)
+    return VGroup(dot, layout.label(name, font_size=32, weight="BOLD"),
+                  layout.label(how, font_size=22, color=P.SUBTLE)).arrange(DOWN, buff=0.24)
+
+
+class Invitation(Scene):
+    """Why anyone looks, and what this film is for: two planets found, one
+    predicted, and the decision the film works towards."""
+
+    def construct(self):
+        papers = ledger.entries()
+        scope = dataio.space_strategy()["telescope"]["name"]
+        self.add(layout.scene_title("INVITATION", "Why look, and what this film is for"))
+
+        uranus = _world("Uranus", "found by accident", P.TEAL)
+        neptune = _world("Neptune", "found by calculation", P.PURPLE)
+        p9 = _world("Planet9", "predicted, not yet seen", P.BLUE, seen=False)
+        worlds = VGroup(uranus, neptune, p9).arrange(RIGHT, buff=1.4, aligned_edge=UP)
+        worlds.scale(1.25).move_to([0, 0.5, 0])
+        self.play(FadeIn(uranus, shift=UP * 0.15), run_time=0.7)
+        cap = layout.say(self, "Uranus turned up by accident, in a survey of the stars.",
+                         settle=1.6)
+        self.play(FadeIn(neptune, shift=UP * 0.15), run_time=0.7)
+        cap = layout.say(self, "Neptune was computed from Uranus's drift, then found "
+                               "where the sums pointed.", cap, settle=1.6)
+        self.play(FadeIn(p9, shift=UP * 0.15), run_time=0.7)
+        cap = layout.say(self, "Planet9 is the same wager: a prediction waiting for a telescope.",
+                         cap, settle=1.6)
+
+        # The decision the film works towards: three inputs, one plan.
+        question = layout.label("When, where and for how long should a space telescope look?",
+                                font_size=30, weight="BOLD").move_to([0, 2.45, 0])
+        inputs = VGroup(
+            _beat_box(1, "THE SCIENCE", [f"{len(papers)} papers on Planet9,", "recomputed in code"],
+                      P.GREEN, width=3.9),
+            _beat_box(2, "THE SEARCHES", ["the sky that surveys", "have already ruled out"],
+                      P.RED, width=3.9),
+            _beat_box(3, "THE IMPACT", ["what each new hour", "of observing would add"],
+                      P.TEAL, width=3.9),
+        ).arrange(RIGHT, buff=0.45).move_to([0, 0.85, 0])
+        plan_text = VGroup(
+            layout.label(scope, font_size=24, color=P.PURPLE, weight="BOLD"),
+            layout.label("observing time on a space telescope open to the community",
+                         font_size=20),
+        ).arrange(DOWN, buff=0.16)
+        plan_box = RoundedRectangle(width=plan_text.width + 0.7, height=plan_text.height + 0.5,
+                                    corner_radius=0.12, color=P.PURPLE, stroke_width=1.8)
+        plan_box.set_fill(P.PURPLE, opacity=0.08)
+        plan = VGroup(plan_box, plan_text).move_to([0, -1.55, 0])
+        arrows = VGroup(*[
+            Arrow(box.get_bottom(), [0.6 * box.get_x(), plan.get_top()[1], 0], buff=0.08,
+                  color=P.SUBTLE, stroke_width=3, max_tip_length_to_length_ratio=0.2)
+            for box in inputs
+        ])
+
+        self.play(FadeOut(worlds, shift=UP * 0.15), FadeOut(cap), run_time=0.5)
+        self.play(FadeIn(question, shift=UP * 0.1), run_time=0.7)
+        cap = layout.say(self, "This film exists to settle one practical question.", settle=1.6)
+        self.play(LaggedStart(*[FadeIn(b, shift=UP * 0.1) for b in inputs], lag_ratio=0.35),
+                  run_time=1.8)
+        cap = layout.say(self, "It weighs the science, the searches already made, and what "
+                               "new observing adds.", cap, settle=2.4)
+        self.play(LaggedStart(*[GrowArrow(a) for a in arrows], lag_ratio=0.2),
+                  FadeIn(plan, shift=UP * 0.1), run_time=1.2)
+        cap = layout.say(self, "The answer is an observing plan for one space telescope.",
+                         cap, settle=2.4)
+        self.play(FadeOut(cap), FadeOut(VGroup(question, inputs, arrows)),
+                  plan.animate.move_to([0, 0.6, 0]), run_time=0.7)
+        layout.show_takeaway(self, "Curiosity asks where the planet is. "
+                                  "This film works out where to point.", settle=3.0)
+
+
 class Roadmap(Scene):
     """The whole literature on one ribbon, then the film's running order."""
 
@@ -94,7 +177,7 @@ class Roadmap(Scene):
         base, years, ticks = dark
         self.play(FadeIn(base), FadeIn(years), run_time=0.6)
         count = layout.label(str(len(papers)), font_size=110, weight="BOLD")
-        what = layout.label("papers on Planet Nine", font_size=32)
+        what = layout.label("papers on Planet9", font_size=32)
         when = layout.label(acts.date_span(papers), font_size=24, color=P.SUBTLE)
         census = VGroup(count, what, when).arrange(DOWN, buff=0.25).move_to([0, 0.5, 0])
         self.play(LaggedStart(*[Transform(t, lit) for t, lit in zip(ticks, full[2])],
@@ -104,7 +187,8 @@ class Roadmap(Scene):
 
         # The running order as a row of stops.
         preface = groups["preface"]
-        after_roadmap = [e for e in preface[[e["scene"] for e in preface].index("Roadmap") + 1:]]
+        after_roadmap = [e for e in preface[[e["scene"] for e in preface].index("Roadmap") + 1:]
+                         if not e.get("timeline")]
         film_acts = manifest.acts()
         stops = VGroup(_stop("PREFACE"), *[_stop(f"ACT {a['act']}") for a in film_acts],
                        _stop("SCORECARD"), _stop("SYNTHESIS"), _stop("FINALE"))
@@ -163,6 +247,50 @@ class Roadmap(Scene):
         layout.show_takeaway(
             self, "Each paper gets three beats: its claim, our recomputation, what it added.",
             settle=1.0)
+
+
+class Chapters(Scene):
+    """Where each part of the film starts, and the jumps worth knowing. The
+    times are the assembler's measurement of the film this scene is part of,
+    so nothing here may change length with them."""
+
+    def construct(self):
+        starts = manifest.chapter_starts()
+        self.add(layout.scene_title("CHAPTERS", "Where to jump in"))
+
+        rows, jumps = VGroup(), VGroup()
+        for k, c in enumerate(manifest.chapters()):
+            col = P.TEAL if c["shortcut"] else P.FG
+            when = manifest.clock(starts[c["scene"]]) if c["scene"] in starts else "-:--:--"
+            y = 2.95 - 0.43 * k
+            time = layout.label(when, font_size=22, color=col, weight="BOLD")
+            time.move_to([-4.6, y, 0], aligned_edge=RIGHT)
+            title = layout.label(c["title"], font_size=22, color=col)
+            title.move_to([-4.2, y, 0], aligned_edge=LEFT)
+            row = VGroup(time, title)
+            if c["shortcut"]:
+                note = layout.label("←  " + c["shortcut"], font_size=20, color=col, weight="BOLD")
+                row.add(note.move_to([2.4, y, 0], aligned_edge=LEFT))
+                jumps.add(row)
+            rows.add(row)
+        rows.set_x(0)
+
+        self.play(LaggedStart(*[FadeIn(r, shift=RIGHT * 0.1) for r in rows], lag_ratio=0.08),
+                  run_time=2.0)
+        cap = layout.say(self, "These are the film's chapters, with the time each one starts.",
+                         settle=1.6)
+        # The first jump skips the introduction; the rest lead to the answer.
+        frames = [SurroundingRectangle(g, color=P.TEAL, buff=0.09, corner_radius=0.06,
+                                       stroke_width=1.6) for g in (jumps[0], jumps[1:])]
+        self.play(Create(frames[0]), run_time=0.6)
+        cap = layout.say(self, "Know the physics already? Jump straight to Act I.", cap,
+                         settle=1.6)
+        self.play(Create(frames[1]), run_time=0.6)
+        cap = layout.say(self, "Only here for the answer? The plan and the odds close the film.",
+                         cap, settle=1.6)
+        self.play(FadeOut(cap), run_time=0.3)
+        layout.show_takeaway(self, "The same chapters are marked in the video file, "
+                                  "for players that can jump.", settle=2.0)
 
 
 def _beat_box(step, name, body, col, width=4.1):

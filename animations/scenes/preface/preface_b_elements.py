@@ -324,7 +324,7 @@ class P03Elements(Scene):
         self.add(M, dot)
         self.play(FadeIn(m_row))
         timing.hold_to_read(self, cap, settle=0.5)
-        cap = layout.say(self, "Planet Nine's evidence lives in ϖ, and in how the planes tilt.", cap,
+        cap = layout.say(self, "Planet9's evidence lives in ϖ, and in how the planes tilt.", cap,
                          settle=0.3)
         self.play(FadeOut(cap), run_time=0.3)
         layout.show_takeaway(self, "Shape: a, e.  Plane: i, Ω.  Pointing: ϖ = Ω + ω.  Position: M.",
@@ -529,18 +529,18 @@ class P04Geography(Scene):
         o = origin()
         p9 = DashedVMobject(poly([o + np.array([p[0] / s, p[1] / s, 0.0]) for p in ref["xyz"]],
                                  P.BLUE, 3.2), num_dashes=80).set_z_index(4)
-        p9_lbl = layout.label("Planet Nine?", font_size=20, color=P.BLUE, weight="BOLD")
+        p9_lbl = layout.label("Planet9?", font_size=20, color=P.BLUE, weight="BOLD")
         rightmost = max(p9.get_all_points(), key=lambda q: q[0])
         p9_lbl.next_to(rightmost, RIGHT, buff=0.2)
         facts = panel([
             ("sunlight takes", P.FG),
             (f"to Neptune:  {g['light_hr_neptune']:.1f} hours", P.FG),
-            (f"to Planet Nine:  {g['light_day_p9']:.1f} days", P.BLUE),
+            (f"to Planet9:  {g['light_day_p9']:.1f} days", P.BLUE),
             ("sunlight there is", P.FG),
             (f"1/{1 / g['sunlight_p9_vs_neptune']:.0f} as bright as at Neptune", P.BLUE),
             (f"Voyager 1 would need {g['voyager1_yr_to_p9']:.0f} yr", P.PURPLE),
         ], anchor=np.array([2.7, 2.3, 0.0]), font_size=20, buff=0.2)
-        cap = layout.say(self, f"Planet Nine's proposed orbit: a = {ref['a']:.0f} AU.", cap, hold=False)
+        cap = layout.say(self, f"Planet9's proposed orbit: a = {ref['a']:.0f} AU.", cap, hold=False)
         self.play(Create(p9), FadeIn(p9_lbl), run_time=2.0)
         self.play(FadeIn(facts, shift=LEFT * 0.1))
         timing.hold_to_read(self, facts, settle=0.2)
@@ -605,7 +605,7 @@ class P04Geography(Scene):
         ref_a = next(p["a"] for p in g["p9"] if p["label"].startswith("Batygin et al. 2019"))
         base = c2p(ref_a, 85) + UP * 0.1
         up = Arrow(base, base + UP * 0.6, buff=0, color=P.BLUE, stroke_width=5, tip_length=0.2)
-        up_lbl = layout.label(f"Planet Nine (a = {ref_a:.0f} AU): q = {q9:.0f}-{q9_hi:.0f} AU, off the top",
+        up_lbl = layout.label(f"Planet9 (a = {ref_a:.0f} AU): q = {q9:.0f}-{q9_hi:.0f} AU, off the top",
                               font_size=18, color=P.BLUE)
         up_lbl.next_to(up, RIGHT, buff=0.15)
         cap = layout.say(self, "Something beyond them could have lifted and shaped these orbits.", cap,
@@ -613,5 +613,5 @@ class P04Geography(Scene):
         self.play(GrowArrow(up), FadeIn(up_lbl))
         timing.hold_to_read(self, cap, settle=0.3)
         self.play(FadeOut(cap), run_time=0.3)
-        layout.show_takeaway(self, "Past Neptune lie orbits hundreds of AU long: Planet Nine's realm.",
+        layout.show_takeaway(self, "Past Neptune lie orbits hundreds of AU long: Planet9's realm.",
                              settle=1.5)

@@ -30,7 +30,7 @@ def load_json(rel_path, regenerate):
 
 
 def space_strategy():
-    """Where a small space telescope should image (zones, tiles, frontier,
+    """Where a space telescope should image (zones, tiles, frontier,
     calendar)."""
     return load_json("figures/space_strategy.json", "cargo run --release -p p9-space-strategy")
 

@@ -216,7 +216,7 @@ def orbit(entry):
     prior = ledger.shown_before(entry["crate"], "orbit")
     pay = entry["orbit"]
     prev = prior[-1]["orbit"] if prior else None
-    frame = _frame("best-fit Planet Nine orbit (top view)")
+    frame = _frame("best-fit Planet9 orbit (top view)")
     # Perihelion points left (varpi = pi): each orbit spans x in [-q, Q] and
     # y in [-b, b] around the Sun. Fit the union between the title and the
     # before/after text lines, and centre it there.

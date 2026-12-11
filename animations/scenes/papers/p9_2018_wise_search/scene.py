@@ -53,7 +53,7 @@ class WiseSearch2018(Scene):
         dots = m.dots(pop, color=P.TEAL, radius=0.028)
         self.play(FadeIn(m), Create(ecl), Create(gal), run_time=1.0)
         self.play(FadeIn(dots, lag_ratio=0.02), run_time=1.4)
-        cap = layout.say(self, f"{len(pop)} Planet Nines drawn from the predicted orbits")
+        cap = layout.say(self, f"{len(pop)} Planet9s drawn from the predicted orbits")
 
         tally = _readout("sky searched", f"{100 * d['sky_fraction']:.0f}%",
                          f"paper: {100 * d['published_sky_fraction']:.0f}%", P.PURPLE)
@@ -161,7 +161,7 @@ class WiseSearch2018(Scene):
 
         layout.show_takeaway(
             self, f"WISE rules out {100 * f_lum:.0f}% of the predicted orbits, "
-            "but only if Planet Nine glows.", settle=1.0)
+            "but only if Planet9 glows.", settle=1.0)
 
 
 def _readout(title, value, note, colour):

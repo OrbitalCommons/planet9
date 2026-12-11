@@ -13,6 +13,6 @@ adds: With eight planets, distant detached orbits are made by Kozai cycles insid
   group, so further detections there can test it.
 track: none
 result:
-  label: Planet Nine sets the orbit planes beyond (secular model)
+  label: Planet9 sets the orbit planes beyond (secular model)
   key: a_equal_au
   fmt: au

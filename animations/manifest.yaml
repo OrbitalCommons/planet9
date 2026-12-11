@@ -1,12 +1,19 @@
-# Ordered scene list for the Planet Nine film. The assembler plays the groups
+# Ordered scene list for the Planet9 film. The assembler plays the groups
 # top to bottom and the entries of each group in order. An entry is either a
 # scene, {file, scene}, or an act marker, {act, title, question, leaves[, trend]},
 # which opens an act: every paper up to the next marker belongs to it.
+# A scene marked `timeline: true` shows the film's own timestamps, so the
+# assembler renders it last, once every other clip's length is known.
+# `chapter: <title>` on a scene opens a chapter there (every act opens one too);
+# `shortcut: <what the jump is for>` on a chapter or an act is a jump the
+# Chapters scene recommends, with those words beside it.
 # p9_manim/manifest.py is the only reader of this file.
 preface:
-  - {file: scenes/preface/preface_a_foundations.py, scene: P00Hook}
+  - {file: scenes/preface/preface_a_foundations.py, scene: P00Hook, chapter: Opening}
+  - {file: scenes/frame/opening.py,                 scene: Invitation}
   - {file: scenes/frame/opening.py,                 scene: Roadmap}
-  - {file: scenes/preface/preface_a_foundations.py, scene: P01Ellipse}
+  - {file: scenes/frame/opening.py,                 scene: Chapters, timeline: true}
+  - {file: scenes/preface/preface_a_foundations.py, scene: P01Ellipse, chapter: 'Preface · the physics the papers assume'}
   - {file: scenes/preface/preface_a_foundations.py, scene: P02KeplerLaws}
   - {file: scenes/preface/preface_b_elements.py,    scene: P03Elements}
   - {file: scenes/preface/preface_b_elements.py,    scene: P04Geography}
@@ -30,8 +37,9 @@ preface:
 # and closes it with ActRecap_<act> (then the act's `trend` scene, if it has one).
 # `question` is what the act asks; `leaves` is where it leaves the argument.
 papers:
-  - {file: scenes/frame/opening.py, scene: HowWeReproduce}
+  - {file: scenes/frame/opening.py, scene: HowWeReproduce, chapter: How every paper is checked}
   - act: I
+    shortcut: skip the introduction
     title: The evidence and its critics
     question: Do the distant orbits really line up, or did we only look where they are?
     leaves: The alignment survives in the samples its discoverers trust and fades in the
@@ -55,7 +63,7 @@ papers:
   - {file: scenes/papers/p9_2025_new_discoveries/scene.py, scene: NewDiscoveries2025}  # 2025-05  Cheng, Li & Yang (2025)
   - {file: scenes/papers/p9_2026_apsidal_clustering/scene.py, scene: ApsidalClustering2026}  # 2026-04  Siraj, Chyba & Tremaine (2026)
   - act: II
-    title: 'The dynamics: how Planet Nine sculpts the belt'
+    title: 'The dynamics: how Planet9 sculpts the belt'
     question: If the planet is there, what exactly would it do to the orbits around it?
     leaves: One planet can confine perihelia, lift them clear of Neptune and tip orbits on
       their sides. Where it should sit keeps moving as the models and the sample change.
@@ -86,7 +94,7 @@ papers:
     title: 'Indirect signatures: feeling the planet'
     question: Can we weigh a planet nobody has seen, from its pull on the ones we track?
     leaves: Ranging and precession rule out parts of the orbit rather than find the planet,
-      and the Sun's tilt is something Planet Nine could explain but does not prove.
+      and the Sun's tilt is something Planet9 could explain but does not prove.
   - {file: scenes/papers/p9_2016_iorio_precession/scene.py, scene: Iorio2016}  # 2015-12  Iorio (2015)
   - {file: scenes/papers/p9_2016_cassini_ranging/scene.py, scene: CassiniRanging2016}  # 2016-02  Fienga et al. (2016)
   - {file: scenes/papers/p9_2016_holman_payne/scene.py, scene: HolmanPayne2016}  # 2016-04  Holman & Payne (2016)
@@ -124,7 +132,7 @@ papers:
   - {file: scenes/papers/p9_2026_alpha_slope/scene.py, scene: AlphaSlope2026}  # 2026-05  Eldadi & Loeb (2026)
   - {file: scenes/papers/p9_2026_stellar_companions/scene.py, scene: StellarCompanions2026}  # 2026-06  Benakli (2026)
   - act: V
-    title: 'Alternatives: explanations without Planet Nine'
+    title: 'Alternatives: explanations without Planet9'
     question: What else could line the orbits up?
     leaves: A massive disc, a passing star, modified gravity or a smaller, closer planet
       each explain part of the pattern. None of them has been ruled out either.
@@ -138,22 +146,22 @@ papers:
 
 # How well the reproductions landed, over all five acts.
 scorecard:
-  - {file: scenes/frame/scorecard.py, scene: Scorecard}
+  - {file: scenes/frame/scorecard.py, scene: Scorecard, chapter: 'Scorecard · our numbers against theirs'}
 
 # What this workspace found when it put the papers side by side.
 synthesis:
-  - {file: scenes/synthesis/reach.py, scene: SynthesisReach}
+  - {file: scenes/synthesis/reach.py, scene: SynthesisReach, chapter: 'Synthesis · the papers side by side'}
   - {file: scenes/synthesis/four_numbers.py, scene: SynthesisFourNumbers}
   - {file: scenes/synthesis/census.py, scene: SynthesisCensus}
   - {file: scenes/synthesis/null_search.py, scene: SynthesisNullSearch}
   - {file: scenes/synthesis/cassini_sky.py, scene: SynthesisCassiniSky}
 
 finale:
-  - {file: scenes/finale/search_hull.py, scene: CarvingTheSky}
+  - {file: scenes/finale/search_hull.py, scene: CarvingTheSky, chapter: Where the planet can still hide}
   - {file: scenes/finale/search_hull.py, scene: WhereItHides}
   - {file: scenes/finale/search_hull.py, scene: WhatRubinTakes}
-  - {file: scenes/finale/space_strategy.py, scene: WhereToImage}
-  - {file: scenes/finale/space_strategy.py, scene: WhatItBuys}
+  - {file: scenes/finale/space_strategy.py, scene: WhereToImage, chapter: The observing plan, shortcut: the final observing plan}
+  - {file: scenes/finale/space_strategy.py, scene: WhatItBuys, chapter: The odds of finding it, shortcut: the estimated odds of a find}
 
 credits:
   - {file: scenes/frame/closing.py, scene: Credits}

@@ -4,6 +4,10 @@
 #   make list                      print the film's running order
 #   make film                      render every scene and join them: out/planet9_film.mp4
 #   make film ONLY='Scorecard|Roadmap'   render the scenes matching a regex
+#   make sound                     add score and narration: out/planet9_film_sound.mp4
+#   make sound VOICE=bf_emma       narrate in another Kokoro voice
+#   make narration-check           validate narration/*.yaml against the running order
+#   make voice-model               download the speech model to ~/.cache/p9-kokoro (once)
 #   make sheet FILE=scenes/frame/scorecard.py SCENE=Scorecard   contact sheet of one scene
 #   make scene FILE=scenes/preface/preface_a_foundations.py SCENE=P01Ellipse
 #   make file  FILE=scenes/preface/preface_a_foundations.py     all scenes in a file
@@ -23,7 +27,11 @@ CARGO_TARGET_DIR ?= $(HOME)/.cache/p9-target-$(notdir $(REPO))
 RUN  := PATH=$(HOME)/.cache/p9-manim-env/bin:$(HOME)/.local/bin:$$PATH PYTHONPATH=$(ROOT)
 MANIM := $(RUN) manim render -q$(Q)
 
-.PHONY: help data list film sheet scene file clean
+VOICE ?= bm_george
+KOKORO_DIR ?= $(HOME)/.cache/p9-kokoro
+KOKORO_URL := https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0
+
+.PHONY: help data list film sound narration-check voice-model sheet scene file clean
 
 help:
 	@sed -n '1,/^$$/p' Makefile | sed 's/^# \{0,1\}//'
@@ -36,6 +44,17 @@ list:
 
 film:
 	$(RUN) python3 assembler.py --quality $(Q) --jobs $(JOBS) $(if $(ONLY),--only '$(ONLY)' --render-only)
+
+sound:
+	$(RUN) P9_KOKORO_DIR=$(KOKORO_DIR) python3 soundtrack.py --quality $(Q) --voice $(VOICE)
+
+narration-check:
+	$(RUN) python3 soundtrack.py --quality $(Q) --check
+
+voice-model:
+	mkdir -p $(KOKORO_DIR)
+	curl -fL -o $(KOKORO_DIR)/kokoro-v1.0.onnx $(KOKORO_URL)/kokoro-v1.0.onnx
+	curl -fL -o $(KOKORO_DIR)/voices-v1.0.bin $(KOKORO_URL)/voices-v1.0.bin
 
 sheet:
 	$(RUN) timeout 1500 python3 tools/contact_sheet.py $(FILE) $(SCENE) --frames $(FRAMES) --out /tmp/$(SCENE).png

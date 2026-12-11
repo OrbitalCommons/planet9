@@ -36,6 +36,6 @@ data). Run `make` at the top level for the build directions:
   intake and a slow-mover search, with run reports in
   `reports/rubin-watch/`. Start at
   [rubin_watch/README.md](rubin_watch/README.md).
-- `reports/space-telescope/` — where a small space telescope should image
+- `reports/space-telescope/` — where a space telescope should image
   for Planet Nine: three regions, visit lengths, cadence and calendar. Start
   at [reports/space-telescope/STRATEGY.md](reports/space-telescope/STRATEGY.md).

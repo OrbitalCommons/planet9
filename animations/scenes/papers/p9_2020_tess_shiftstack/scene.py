@@ -122,12 +122,12 @@ class TessShiftstack2020(Scene):
         zone = Rectangle(width=(hi - lo) * w, height=patch.height, stroke_width=0)
         zone.set_fill(P.BLUE, 0.25).move_to([x0 + 0.5 * (lo + hi) * w, y0, 0])
         zone_lab = layout.label(
-            f"Planet Nine at {p9['perihelion_au']:.0f}-{p9['aphelion_au']:.0f} AU: "
+            f"Planet9 at {p9['perihelion_au']:.0f}-{p9['aphelion_au']:.0f} AU: "
             f"{lo:.0f}-{hi:.0f} pixels", font_size=18, color=P.BLUE)
         zone_lab.next_to(patch, DOWN, buff=0.85)
         self.play(FadeIn(zone), FadeIn(zone_lab), run_time=0.6)
         cap = layout.say(
-            self, f"Planet Nine would cross only {lo:.0f}-{hi:.0f} pixels in a whole sector.",
+            self, f"Planet9 would cross only {lo:.0f}-{hi:.0f} pixels in a whole sector.",
             cap)
         self.play(FadeOut(VGroup(patch, patch_lab, zone, zone_lab, near_mark, near_lab, mover,
                                  tag, cap)), run_time=0.4)
@@ -168,7 +168,7 @@ class TessShiftstack2020(Scene):
                          color=P.GREEN),
             layout.label(f"{blind_au:.0f} AU: {np.interp(blind_au, dist, rate):.0f} arcsec/day",
                          font_size=18, color=P.GREEN),
-            layout.label(f"Planet Nine: {np.interp(p9['aphelion_au'], dist, rate):.0f}-"
+            layout.label(f"Planet9: {np.interp(p9['aphelion_au'], dist, rate):.0f}-"
                          f"{np.interp(p9['perihelion_au'], dist, rate):.0f} arcsec/day",
                          font_size=18, color=P.BLUE),
             layout.label("stars: no motion", font_size=18, color=P.FG),
@@ -197,7 +197,7 @@ class TessShiftstack2020(Scene):
                               color=P.GREEN, line_spacing=0.9)
         ok_lab.next_to(plot.p(blind_au, 12.9), RIGHT, buff=0.15)
         curve = plot.curve(dist, v, P.BLUE)
-        curve_lab = layout.label(f"Planet Nine ({p9['mass_earth']:.1f} Earth masses)",
+        curve_lab = layout.label(f"Planet9 ({p9['mass_earth']:.1f} Earth masses)",
                                  font_size=17, color=P.BLUE)
         curve_lab.next_to(plot.p(475, 18.2), RIGHT, buff=0.1)
         depth = plot.hline(d["depth_one_sector"], P.PURPLE)
@@ -235,7 +235,7 @@ class TessShiftstack2020(Scene):
         self.play(x.animate.set_value(p9["a_au"]), FadeIn(zone), FadeIn(zone_lab2),
                   run_time=2.4)
         cap = layout.say(
-            self, f"Planet Nine at V = {p9['v_perihelion']:.1f}-{p9['v_aphelion']:.1f} "
+            self, f"Planet9 at V ={p9['v_perihelion']:.1f}-{p9['v_aphelion']:.1f} "
             "is bright enough, but too far and too slow.", cap)
         self.play(FadeOut(cap), run_time=0.3)
 

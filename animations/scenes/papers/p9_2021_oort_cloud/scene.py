@@ -48,7 +48,7 @@ def rose_frame(centre, radius):
                max_tip_length_to_length_ratio=0.5)
     p9l = VGroup(
         layout.label("toward", font_size=17, color=P.BLUE),
-        layout.label("Planet Nine", font_size=17, color=P.BLUE),
+        layout.label("Planet9", font_size=17, color=P.BLUE),
     ).arrange(DOWN, buff=0.08, aligned_edge=LEFT).next_to(tip, RIGHT, buff=0.12)
     away = layout.label("away", font_size=17, color=P.SUBTLE)
     away.next_to(centre + LEFT * radius, LEFT, buff=0.15)
@@ -130,7 +130,7 @@ class OortCloud2021(Scene):
         self.play(FadeIn(dots, lag_ratio=0.02), FadeIn(cloud_l), run_time=2.4)
         self.wait(1.4)
         self.add(count)
-        cap = layout.say(self, f"Add Planet Nine for {d['equivalent_gyr']:.0f} billion years. "
+        cap = layout.say(self, f"Add Planet9 for {d['equivalent_gyr']:.0f} billion years. "
                          "Its slow pull walks them inward.", cap, hold=False)
         self.play(s.animate.set_value(1.0), run_time=6.0, rate_func=smooth)
         for m in (dots, count):
@@ -138,10 +138,10 @@ class OortCloud2021(Scene):
         ctrl = VGroup(
             layout.label(f"{d['n_control_crossed']} of {n_ok}", font_size=30, color=P.RED,
                          weight="BOLD"),
-            layout.label("without Planet Nine", font_size=18, color=P.RED),
+            layout.label("without Planet9", font_size=18, color=P.RED),
         ).arrange(DOWN, buff=0.1, aligned_edge=LEFT)
         ctrl.next_to(count, DOWN, buff=0.25, aligned_edge=LEFT)
-        cap = layout.say(self, "Without Planet Nine, none of them move in.", cap, hold=False)
+        cap = layout.say(self, "Without Planet9, none of them move in.", cap, hold=False)
         self.play(FadeIn(ctrl), run_time=0.6)
         self.play(Indicate(ctrl, color=P.RED, scale_factor=1.08), run_time=1.2)
         self.wait(1.6)
@@ -197,5 +197,5 @@ class OortCloud2021(Scene):
         self.play(FadeOut(cap), run_time=0.3)
 
         layout.show_takeaway(
-            self, "Planet Nine pulls Oort cloud orbits in, and herds them less tightly.",
+            self, "Planet9 pulls Oort cloud orbits in, and herds them less tightly.",
             settle=1.0)

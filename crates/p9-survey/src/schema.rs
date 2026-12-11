@@ -216,7 +216,7 @@ pub struct Overlays {
 /// line and the Cassini/Iorio ephemeris favored-ν sky arc.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Constraints {
-    /// Rubin/LSST northern limit (deg); JBT cedes everything at/below it.
+    /// Rubin/LSST northern limit (deg); Aperture1 cedes everything at/below it.
     pub rubin_dec_max_deg: f64,
     /// Favored true-anomaly interval (deg) from the Cassini ephemeris fit.
     pub favored_nu_lo_deg: f64,

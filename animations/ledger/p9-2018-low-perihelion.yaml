@@ -5,10 +5,10 @@ title: 'The Influence of Planet 9 on the Orbits of Distant TNOs: The Case for a 
 arxiv: '1808.01248'
 date: 2018-08
 kind: dynamics
-headline: A Planet Nine that swings in to 90 AU
-claim: Planet Nine need not keep its perihelion at 200–400 AU; one that dips below 100 AU might
+headline: A Planet9 that swings in to 90 AU
+claim: Planet9 need not keep its perihelion at 200–400 AU; one that dips below 100 AU might
   cluster the distant TNOs just as well, or better.
-adds: 'The paper finds tighter confinement for Planet Nine perihelia of 60–100 AU than at 300 AU; 90 AU can spare the cold belt, while 60 AU does not. Our reduced calculation compares 280 AU with 70 AU.'
+adds: 'The paper finds tighter confinement for Planet9 perihelia of 60–100 AU than at 300 AU; 90 AU can spare the cold belt, while 60 AU does not. Our reduced calculation compares 280 AU with 70 AU.'
 track: orbit
 # The paper's preferred planet (its a9 = 1500 AU, q9 = 90 AU, i9 = 30°, 16.5 M⊕ model);
 # e = 1 - 90/1500. The crate reproduces the q9 trend, not this fit.

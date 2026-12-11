@@ -109,7 +109,7 @@ class ActMm2021(Scene):
         m = np.array(rv["mass_earth"])
         deep, shallow = np.array(rv["deep_au"]), np.array(rv["shallow_au"])
         plot2 = Plot([3, 15], [100, 900], [3, 5, 7, 9, 11, 13, 15],
-                     [100, 300, 500, 700, 900], "Planet Nine mass (Earth masses)",
+                     [100, 300, 500, 700, 900], "Planet9 mass (Earth masses)",
                      "distance from the Sun (AU)", centre=(-0.9, 0.5), width=8.6, height=4.3)
         sure = Polygon(*([plot2.p(x, 100) for x in (m[0], m[-1])]
                          + [plot2.p(x, y) for x, y in zip(m[::-1], shallow[::-1])]),
@@ -166,5 +166,5 @@ class ActMm2021(Scene):
         self.play(FadeOut(cap), run_time=0.3)
 
         layout.show_takeaway(
-            self, f"No glow above {lo:.0f}-{hi:.0f} mJy: a nearby, massive Planet Nine "
+            self, f"No glow above {lo:.0f}-{hi:.0f} mJy: a nearby, massive Planet9 "
             "is ruled out.", settle=1.0)

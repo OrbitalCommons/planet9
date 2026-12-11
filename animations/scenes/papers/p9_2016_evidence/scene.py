@@ -203,7 +203,7 @@ class Evidence2016(Scene):
         peri_pt = view.p(*p9["peri_xyz"][:2])
         p9_peri = Arrow(view.sun_at, peri_pt, buff=0, color=P.BLUE, stroke_width=5,
                         max_tip_length_to_length_ratio=0.15)
-        p9_lab = layout.label("Planet Nine", font_size=20, color=P.BLUE, weight="BOLD")
+        p9_lab = layout.label("Planet9", font_size=20, color=P.BLUE, weight="BOLD")
         elems = VGroup(
             layout.label(f"{d['mass']:.0f} Earth masses", font_size=17, color=P.BLUE),
             layout.label(f"a = {d['a']:.0f} AU,  e = {d['e']:.1f}", font_size=17, color=P.BLUE),

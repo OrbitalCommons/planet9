@@ -53,7 +53,7 @@ class Ztf2021(Scene):
         dots_m = m.dots(missed, color=P.TEAL)
         self.play(FadeIn(m), Create(ecl), Create(gal), run_time=1.0)
         self.play(FadeIn(dots_c, lag_ratio=0.02), FadeIn(dots_m, lag_ratio=0.02), run_time=1.4)
-        cap = layout.say(self, f"We draw {len(pop)} Planet Nines from the predicted orbits.")
+        cap = layout.say(self, f"We draw {len(pop)} Planet9s from the predicted orbits.")
 
         # 2. what ZTF can see
         foot = m.dec_band(dec_limit, 90)

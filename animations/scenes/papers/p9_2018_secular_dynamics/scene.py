@@ -100,9 +100,9 @@ def plane():
         layout.label("arrow direction: which way the orbit points", font_size=16, color=P.FG),
     ).arrange(DOWN, buff=0.1, aligned_edge=LEFT)
     key.next_to(ax, DOWN, buff=0.12)
-    aligned = layout.label("lined up with\nPlanet Nine", font_size=16, color=P.BLUE)
+    aligned = layout.label("lined up with\nPlanet9", font_size=16, color=P.BLUE)
     aligned.next_to(ax, RIGHT, buff=0.1)
-    anti = layout.label("opposite\nPlanet Nine", font_size=16, color=P.BLUE)
+    anti = layout.label("opposite\nPlanet9", font_size=16, color=P.BLUE)
     anti.next_to(ax, LEFT, buff=0.1)
     return ax, VGroup(ax, rim, key, aligned, anti)
 
@@ -113,7 +113,7 @@ def top_view(p9):
     p9_orbit = orbits.ellipse_orbit(p9["a_au"] * s, p9["e"], color=P.BLUE, varpi=0.0,
                                     stroke_width=2.5).shift(SUN_POS)
     peri = SUN_POS + np.array([p9["a_au"] * (1 - p9["e"]) * s, 0, 0])
-    p9_lab = layout.label("Planet Nine's orbit", font_size=17, color=P.BLUE, weight="BOLD")
+    p9_lab = layout.label("Planet9's orbit", font_size=17, color=P.BLUE, weight="BOLD")
     p9_lab.next_to(p9_orbit, UP, buff=0.12)
     nep = Circle(radius=dataio.body("Neptune")["a_au"] * s, color=P.MUTED,
                  stroke_width=1).move_to(SUN_POS)
@@ -215,7 +215,7 @@ class SecularDynamics2018(Scene):
         self.play(FadeOut(VGroup(live, trail, cmap, lab_a)), run_time=0.5)
         self.play(Create(cmap2), FadeIn(lab_b), FadeIn(live2), run_time=1.2)
         cap = layout.say(
-            self, f"At {outer['a_au']:.0f} AU Planet Nine wins. "
+            self, f"At {outer['a_au']:.0f} AU Planet9 wins. "
             "The orbit only rocks, opposite the planet.", cap, hold=False)
         run(self, clock2, T_out, trail2, run_time=6.0)
         lo, hi = outer["dvarpi_min_deg"], outer["dvarpi_max_deg"]
@@ -275,11 +275,11 @@ class SecularDynamics2018(Scene):
                                      color=P.GREEN, font_size=16, side=LEFT)
         m_pub = widgets.marker_line(ax2, a_pub, (0, 3.5), f"paper: about {a_pub:.0f} AU",
                                     color=P.FG, font_size=16, side=RIGHT)
-        zone = layout.label("Planet Nine\nin control", font_size=18, color=P.BLUE)
+        zone = layout.label("Planet9\nin control", font_size=18, color=P.BLUE)
         zone.move_to(ax2.c2p(410, 1.0))
         spin = layout.label("giant planets\nin control", font_size=18, color=P.FG)
         spin.move_to(ax2.c2p(125, 3.1))
-        cap = layout.say(self, "Planet Nine takes over near where one turn outlasts the "
+        cap = layout.say(self, "Planet9 takes over near where one turn outlasts the "
                          "Solar System.", cap, hold=False)
         self.play(Create(m_crit), Create(m_pub), run_time=1.0)
         self.play(FadeIn(zone), FadeIn(spin), run_time=0.8)
@@ -287,5 +287,5 @@ class SecularDynamics2018(Scene):
         self.play(FadeOut(cap), run_time=0.3)
 
         layout.show_takeaway(
-            self, f"Past about {a_crit:.0f} AU, Planet Nine's steady pull alone "
+            self, f"Past about {a_crit:.0f} AU, Planet9's steady pull alone "
             "holds orbits opposite it.", settle=1.0)

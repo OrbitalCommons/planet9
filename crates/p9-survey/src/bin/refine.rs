@@ -1,4 +1,4 @@
-//! Refine JBT/SPENCER's target: cede Rubin's southern sky, remove what ZTF,
+//! Refine Aperture1's target: cede Rubin's southern sky, remove what ZTF,
 //! Pan-STARRS and DES have already covered (real footprints + plane depth
 //! degradation), and fold in the Cassini/Iorio ephemeris favored-ν phase
 //! prior. Then re-run the 4-day observing plan on the residual.
@@ -54,7 +54,7 @@ fn main() {
         .fold(f64::MIN, f64::max);
 
     println!(
-        "Refined JBT target — cede Rubin (Dec ≤ {:+.0}°) + ZTF/PS1/DES survival + Cassini ν∈[{:.0},{:.0}]°.\n\
+        "Refined Aperture1 target — cede Rubin (Dec ≤ {:+.0}°) + ZTF/PS1/DES survival + Cassini ν∈[{:.0},{:.0}]°.\n\
          {hours:.0} h / duty {:.0}% → coverable area ≈ {area:.0} deg² (wide-shallow, depth ~V24).\n\
          NOTE: the Cassini favored-ν arc lands at Dec {:+.0}…{:+.0}° — {} Rubin's +12° line, so the\n\
          ephemeris phase prior and the Rubin-cede pull against each other (see resid+eph below).\n",
@@ -113,8 +113,8 @@ fn main() {
          resid+eph  = …and after the Cassini favored-ν phase prior\n  \
          4d R+S / 4d+eph = fraction caught in 4 days, without / with the ν cut\n  \
          Result: the Cassini favored-ν zone sits SOUTH of +12° — in Rubin's sky — so the\n  \
-         ν prior and the Rubin-cede oppose each other: folding it in *shrinks* JBT's residual\n  \
+         ν prior and the Rubin-cede oppose each other: folding it in *shrinks* Aperture1's residual\n  \
          (4d+eph < 4d R+S). Read another way, the ν prior says 'if Cassini is right, let Rubin\n  \
-         have it'; JBT's northern niche is the case where the (weak) Cassini fit does NOT hold."
+         have it'; Aperture1's northern niche is the case where the (weak) Cassini fit does NOT hold."
     );
 }

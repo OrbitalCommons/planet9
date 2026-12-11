@@ -28,7 +28,7 @@ PREFACE_LEARNING = {
     "P02KeplerLaws": {
         "key": "{a_foundations.kepler3.p9.2.period_yr:,.0f} to "
                "{a_foundations.kepler3.p9.0.period_yr:,.0f} years",
-        "note": "one lap of Planet Nine",
+        "note": "one lap of Planet9",
         "text": "Bodies race near the Sun and crawl far from it. P² = a³, "
                 "so wide orbits are very slow.",
     },
@@ -40,7 +40,7 @@ PREFACE_LEARNING = {
     },
     "P04Geography": {
         "key": "{b_elements.geography.light_day_p9:.1f} light-days",
-        "note": "sunlight's trip to Planet Nine",
+        "note": "sunlight's trip to Planet9",
         "text": "Past Neptune lie orbits hundreds of AU long. "
                 "Many never come near Neptune, so something else shaped them.",
     },
@@ -66,31 +66,31 @@ PREFACE_LEARNING = {
     "P08Rings": {
         "key": "Δϖ",
         "note": "the angle between perihelia",
-        "text": "Averaged, Planet Nine acts like a lopsided ring. "
+        "text": "Averaged, Planet9 acts like a lopsided ring. "
                 "How it turns and reshapes a belt orbit depends on Δϖ.",
     },
     "P08Island": {
         "key": "Δϖ ≈ 180°",
         "note": "the anti-aligned island",
-        "text": "Orbits pointing opposite Planet Nine are trapped: they rock about "
+        "text": "Orbits pointing opposite Planet9 are trapped: they rock about "
                 "anti-alignment, perihelia lifted clear of Neptune.",
     },
     "P08Herding": {
         "key": "R̄ = {d_mechanism.etno_r_bar:.2f}",
         "note": "clustering of the real objects",
         "text": "Over billions of years, the orbits that survive end up clustered "
-                "opposite Planet Nine. The real objects are clustered too.",
+                "opposite Planet9. The real objects are clustered too.",
     },
     "P09ReflectedLight": {
         "key": "V ≈ {e_detection.reflected.v_600:.1f}",
-        "note": "Planet Nine at {e_detection.reflected.r_ref_au:.0f} AU",
+        "note": "Planet9 at {e_detection.reflected.r_ref_au:.0f} AU",
         "text": "Reflected sunlight fades as 1/r⁴. "
-                "A survey sees Planet Nine only until it fades below the survey's depth.",
+                "A survey sees Planet9 only until it fades below the survey's depth.",
     },
     "P10Thermal": {
         "key": "{e_detection.thermal.t_internal:.0f} K",
         "note": "its own glow, near {e_detection.thermal.peak_um.-1:.0f} µm",
-        "text": "Planet Nine also glows with heat left from its formation. "
+        "text": "Planet9 also glows with heat left from its formation. "
                 "That glow fades only as 1/r².",
     },
     "P11Movers": {
@@ -108,19 +108,19 @@ PREFACE_LEARNING = {
     "P12Ranging": {
         "key": "1/d³",
         "note": "how the tug on Saturn falls",
-        "text": "Planet Nine pulls Saturn a little differently from the Sun. "
+        "text": "Planet9 pulls Saturn a little differently from the Sun. "
                 "Cassini's ranging rules it out near perihelion.",
     },
     "P12Obliquity": {
         "key": "{f_indirect_map.obliquity.observed_deg:.0f}°",
         "note": "the tilt of the Sun's spin",
-        "text": "An inclined Planet Nine would drag the planets' plane off the Sun's equator. "
+        "text": "An inclined Planet9 would drag the planets' plane off the Sun's equator. "
                 "The tilt may be its fingerprint.",
     },
     "P13Map": {
         "key": "{f_indirect_map.map.excluded_frac.-1:.0%}",
-        "note": "of allowed Planet Nines ruled out",
-        "text": "Surveys rule out the Planet Nines bright enough and in their sky. "
+        "note": "of allowed Planet9s ruled out",
+        "text": "Surveys rule out the Planet9s bright enough and in their sky. "
                 "Nearly all the rest are bright enough for Rubin, but sky coverage still matters.",
     },
 }

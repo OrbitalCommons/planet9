@@ -139,13 +139,13 @@ class StellarCompanions2026(Scene):
         self.wait(1.4)
 
         nine = Dot(pl.p(p9["a_au"], p9["mass_earth"]), radius=0.09, color=P.BLUE)
-        nine_lab = layout.label("Planet Nine", font_size=17, color=P.BLUE, weight="BOLD")
+        nine_lab = layout.label("Planet9", font_size=17, color=P.BLUE, weight="BOLD")
         nine_lab.next_to(nine, UP + LEFT, buff=0.06)
         paper_pts = VGroup(*[
             Dot(pl.p(r["distance_au"], r["published_mass_earth"]), radius=0.05, color=P.FG)
             for r in table])
         cap = layout.say(
-            self, f"The limit is pinned near Planet Nine: {anchor['mass_earth']:.0f} Earth "
+            self, f"The limit is pinned near Planet9: {anchor['mass_earth']:.0f} Earth "
             f"masses at {anchor['distance_au']:.0f} AU", cap, hold=False)
         self.play(GrowFromCenter(nine), FadeIn(nine_lab), run_time=0.7)
         self.play(FadeIn(paper_pts, lag_ratio=0.2), FadeIn(key_paper), run_time=1.2)

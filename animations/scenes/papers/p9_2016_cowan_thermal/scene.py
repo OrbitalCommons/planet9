@@ -139,5 +139,5 @@ class CowanThermal2016(Scene):
         self.play(FadeOut(cap), run_time=0.3)
 
         layout.show_takeaway(
-            self, "Planet Nine glows at a millimetre, where CMB surveys already scan.",
+            self, "Planet9 glows at a millimetre, where CMB surveys already scan.",
             settle=1.0)

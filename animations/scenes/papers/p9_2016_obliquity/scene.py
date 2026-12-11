@@ -136,7 +136,7 @@ class Obliquity2016(Scene):
 
         self.play(FadeIn(ax), Create(target), FadeIn(target_lab), FadeIn(inset), FadeIn(plane),
                   FadeIn(plane_lab), run_time=1.0)
-        cap = layout.say(self, "An inclined Planet Nine slowly tips the planets' plane.",
+        cap = layout.say(self, "An inclined Planet9 slowly tips the planets' plane.",
                          hold=False)
         self.add(tracer)
         self.play(Create(curves[1]), t_now.animate.set_value(age), FadeIn(head),
@@ -222,5 +222,5 @@ class Obliquity2016(Scene):
 
         need_lo, need_hi = pub["required_i_deg"]
         layout.show_takeaway(
-            self, f"A {observed:.0f}° solar tilt needs Planet Nine inclined {lo:.0f}° to "
+            self, f"A {observed:.0f}° solar tilt needs Planet9 inclined {lo:.0f}° to "
                   f"{hi:.0f}° (paper: {need_lo:.0f}° to {need_hi:.0f}°).", settle=1.0)

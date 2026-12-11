@@ -189,7 +189,7 @@ class IrasCandidate2022(Scene):
         reach.next_to(m.frame, RIGHT, buff=0.35).align_to(m.frame, UP)
         self.play(FadeIn(m), Create(ecl), Create(gal), FadeIn(pop, lag_ratio=0.02), run_time=1.6)
         self.play(FadeIn(reach), run_time=0.5)
-        cap = layout.say(self, "Predicted Planet Nines hug the ecliptic")
+        cap = layout.say(self, "Predicted Planet9s hug the ecliptic")
 
         star = Star(n=5, outer_radius=0.17, color=P.GREEN).set_fill(P.GREEN, 1.0)
         star.move_to(m.p(c["ra_deg"], c["dec_deg"]))
@@ -206,4 +206,4 @@ class IrasCandidate2022(Scene):
 
         layout.show_takeaway(
             self, f"One IRAS mover survives, {c['ecliptic_lat_deg']:.0f}° off the ecliptic: "
-            "not Planet Nine's sky.", settle=1.0)
+            "not Planet9's sky.", settle=1.0)

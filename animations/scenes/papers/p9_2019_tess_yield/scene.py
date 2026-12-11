@@ -145,7 +145,7 @@ class TessYield2019(Scene):
               [plot2.p(x, y) for x, y in zip(dist[::-1], vlo[::-1])]
         band = Polygon(*pts, stroke_width=0).set_fill(P.TEAL, opacity=0.45)
         band_lab = layout.label(
-            f"Planet Nine, {bx['mass_lo']:.0f}-{bx['mass_hi']:.0f} Earth masses", font_size=17,
+            f"Planet9, {bx['mass_lo']:.0f}-{bx['mass_hi']:.0f} Earth masses", font_size=17,
             color=P.TEAL)
         band_lab.next_to(plot2.p(400, 18.6), RIGHT, buff=0.0)
         depth_line = plot2.hline(deep, P.PURPLE)
@@ -198,4 +198,4 @@ class TessYield2019(Scene):
 
         layout.show_takeaway(
             self, f"One TESS sector reaches I = {deep:.1f}: "
-            f"{100 * d['detectable_fraction']:.0f}% of the Planet Nine box.", settle=1.0)
+            f"{100 * d['detectable_fraction']:.0f}% of the Planet9 box.", settle=1.0)

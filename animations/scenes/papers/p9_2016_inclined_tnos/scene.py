@@ -99,7 +99,7 @@ class InclinedTnos2016(Scene):
             layout.label("white: the planets' plane and its axis", font_size=16, color=P.FG),
             layout.label("orange: the test orbit and its axis", font_size=16,
                          color=P.ORANGE),
-            layout.label(f"starts at {track['a0_au']:.0f} AU; Planet Nine at "
+            layout.label(f"starts at {track['a0_au']:.0f} AU; Planet9 at "
                          f"{d['planet']['a_au']:.0f} AU", font_size=16, color=P.FG),
         ).arrange(DOWN, buff=0.09, aligned_edge=LEFT)
         plane_lab.next_to(DIAL_AT + DOWN * 1.75, DOWN, buff=0)
@@ -130,7 +130,7 @@ class InclinedTnos2016(Scene):
         self.play(Create(ax), FadeIn(labels), Create(perp), FadeIn(perp_lab),
                   FadeIn(plane), FadeIn(plane_arrow), FadeIn(plane_lab), FadeIn(sun))
         self.add(curve, head, dial, readout)
-        cap = layout.say(self, "One test orbit, slowly tipped over by Planet Nine's pull.",
+        cap = layout.say(self, "One test orbit, slowly tipped over by Planet9's pull.",
                          hold=False)
         # run to the moment the orbit stands perpendicular, then on past it
         t_flip = float(ts[np.nonzero(incl >= 90.0)[0][0]])
@@ -234,4 +234,4 @@ class InclinedTnos2016(Scene):
         self.play(FadeOut(cap), run_time=0.3)
 
         layout.show_takeaway(
-            self, "Planet Nine tips distant orbits steep and even retrograde.", settle=1.0)
+            self, "Planet9 tips distant orbits steep and even retrograde.", settle=1.0)

@@ -1,5 +1,5 @@
 //! Refine the Planet Nine position prior by removing sky that *other* assets
-//! have already effectively covered — so JBT/SPENCER is pointed only where it
+//! have already effectively covered — so Aperture1 is pointed only where it
 //! adds something new.
 //!
 //! Three cuts (the third optional):
@@ -26,7 +26,7 @@
 //! The plane depth/coverage degradation is a documented parametric stand-in for
 //! each survey's true crowding/extinction map; the footprint *boundaries* are
 //! the real survey limits. The refined map is left un-normalized — its sum is
-//! the residual probability mass genuinely left for JBT.
+//! the residual probability mass genuinely left for Aperture1.
 
 use crate::schema::SkyGrid;
 use p9_core::analysis::surveys::limiting_magnitude;
@@ -152,7 +152,7 @@ pub fn survival_probability(v: f64, ra_deg: f64, dec_deg: f64, surveys: &[PriorS
 /// Refine a position-probability grid for a source of representative magnitude
 /// `source_mag`: cede Rubin's sky (Dec ≤ `RUBIN_DEC_MAX_DEG`) and weight each
 /// surviving cell by `survival_probability`. Returns an *un-normalized* map
-/// whose sum is the residual probability mass left for JBT.
+/// whose sum is the residual probability mass left for Aperture1.
 pub fn refine(prob: &[f64], grid: &SkyGrid, source_mag: f64, surveys: &[PriorSurvey]) -> Vec<f64> {
     prob.iter()
         .enumerate()
@@ -167,7 +167,7 @@ pub fn refine(prob: &[f64], grid: &SkyGrid, source_mag: f64, surveys: &[PriorSur
         .collect()
 }
 
-/// Total residual probability mass after refinement (the size of JBT's niche).
+/// Total residual probability mass after refinement (the size of Aperture1's niche).
 pub fn residual_mass(
     prob: &[f64],
     grid: &SkyGrid,

@@ -107,11 +107,11 @@ class LowPerihelion2018(Scene):
             return VGroup(lead, lab)
 
         q_lab = always_redraw(q_tag)
-        p9_lab = layout.label("Planet Nine's orbit", font_size=17, color=P.BLUE, weight="BOLD")
+        p9_lab = layout.label("Planet9's orbit", font_size=17, color=P.BLUE, weight="BOLD")
         p9_lab.move_to(SUN_POS + np.array([2.1, 2.35, 0]))
         self.play(Create(p9_orbit), FadeIn(p9_lab), run_time=1.2)
         cap = layout.say(
-            self, f"The favoured Planet Nine keeps its distance: never closer than "
+            self, f"The favoured Planet9 keeps its distance: never closer than "
             f"{q9():.0f} AU.", cap, hold=False)
         self.play(FadeIn(peri), FadeIn(q_lab), run_time=0.8)
         self.wait(2.0)
@@ -119,13 +119,13 @@ class LowPerihelion2018(Scene):
         # 2. the measure: how far a TNO's perihelion direction can swing
         ax, labels = widgets.labeled_axes(
             list(Q_AXIS), list(W_AXIS),
-            x_label="Planet Nine's closest approach to the Sun (AU)",
+            x_label="Planet9's closest approach to the Sun (AU)",
             numbers=True, x_length=6.2, y_length=4.3, shift_down=0, font_size=22)
         labels.add(layout.label("swing of a trapped orbit (± degrees)", font_size=17, color=P.FG)
                    .rotate(np.pi / 2).next_to(ax, LEFT, buff=0.15))
         VGroup(ax, labels).move_to(PLOT_CENTRE)
         curve700 = widgets.curve(ax, q700, w700, color=P.BLUE)
-        lab700 = layout.label(f"Planet Nine at {a9:.0f} AU", font_size=16, color=P.BLUE)
+        lab700 = layout.label(f"Planet9 at {a9:.0f} AU", font_size=16, color=P.BLUE)
         lab700.next_to(ax.c2p(q700[-1], w700[-1]), DOWN, buff=0.5).align_to(ax, RIGHT)
 
         def fan():
@@ -159,7 +159,7 @@ class LowPerihelion2018(Scene):
         # 4. the paper's wider planet and the boundary of the model grid
         floor = d["q9_floor_au"]
         curve1500 = widgets.curve(ax, q1500, w1500, color=P.TEAL)
-        lab1500 = layout.label(f"Planet Nine at {d['wide_a9_au']:.0f} AU", font_size=16,
+        lab1500 = layout.label(f"Planet9 at {d['wide_a9_au']:.0f} AU", font_size=16,
                                color=P.TEAL)
         lab1500.next_to(ax.c2p(q1500[-1], w1500[-1]), UP, buff=0.12).align_to(ax, RIGHT)
         wreck = Rectangle(width=ax.c2p(floor, 0)[0] - ax.c2p(Q_AXIS[0], 0)[0],
@@ -203,5 +203,5 @@ class LowPerihelion2018(Scene):
         self.play(FadeOut(cap), run_time=0.3)
 
         layout.show_takeaway(
-            self, "A Planet Nine that dips closer in bunches distant orbits more tightly.",
+            self, "A Planet9 that dips closer in bunches distant orbits more tightly.",
             settle=1.0)

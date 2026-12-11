@@ -39,7 +39,7 @@ class SynthesisReach(Scene):
             width=x(high) - x(low), height=4.3, stroke_width=0,
             fill_color=P.BLUE, fill_opacity=0.16,
         ).move_to([(x(low) + x(high)) / 2, 0.35, 0])
-        band_name = layout.label(f"Predicted Planet Nine distance ({q_lo}-{q_hi}%)",
+        band_name = layout.label(f"Predicted Planet9 distance ({q_lo}-{q_hi}%)",
                                  font_size=20, color=P.BLUE)
         band_name.move_to([1.2, 2.85, 0])
         band_leader = Line(band_name.get_left() + [-0.05, 0, 0], [x(median), 2.55, 0],
@@ -54,7 +54,7 @@ class SynthesisReach(Scene):
         unit = layout.label("AU", font_size=16, color=P.SUBTLE).move_to([5.75, -2.32, 0])
         distance_axis = VGroup(axis, ticks, unit)
         self.play(Create(axis), FadeIn(ticks), FadeIn(unit), run_time=0.8)
-        cap = layout.say(self, "The blue band is where BB21 expects Planet Nine to be",
+        cap = layout.say(self, "The blue band is where BB21 expects Planet9 to be",
                          hold=False)
         self.play(GrowFromEdge(band, LEFT), Create(band_leader), FadeIn(band_name), run_time=1.5)
         self.wait(1.0)

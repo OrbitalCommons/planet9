@@ -74,7 +74,7 @@ class P08Rings(Scene):
         d = _data()
         p9 = d["p9"]
         E = d["energy"]
-        self.add(layout.scene_title("PREFACE 08", "Planet Nine's pull, averaged: a lopsided ring"))
+        self.add(layout.scene_title("PREFACE 08", "Planet9's pull, averaged: a lopsided ring"))
 
         # ---- beat 1: the planet sweeps its orbit; average it into a ring -------
         sc = 0.0037
@@ -83,7 +83,7 @@ class P08Rings(Scene):
         nep = _neptune(sun_p, sc, d)
         p9_orb = _orbit(p9["a"], p9["e"], 0.0, sc, sun_p, P.BLUE, 2.4)
         p9_lbl = VGroup(
-            layout.label("Planet Nine", font_size=20, color=P.BLUE, weight="BOLD"),
+            layout.label("Planet9", font_size=20, color=P.BLUE, weight="BOLD"),
             layout.label(f"{p9['mass_earth']:.0f} Earth masses, a = {p9['a']:.0f} AU, e = {p9['e']:.1f}",
                          font_size=18, color=P.BLUE),
         ).arrange(DOWN, aligned_edge=LEFT, buff=0.08)
@@ -200,7 +200,7 @@ class P08Rings(Scene):
                          for w in (w_x, 360.0 - w_x)])
         touch_lbl = layout.label("orbits touch", font_size=18, color=P.FG)
         touch_lbl.next_to(ax2.c2p(360.0 - w_x, -0.6), LEFT, buff=0.12)
-        cap = layout.say(self, "The spikes: at these angles the belt orbit touches Planet Nine's orbit",
+        cap = layout.say(self, "The spikes: at these angles the belt orbit touches Planet9's orbit",
                          cap, hold=False)
         self.play(dw.animate.set_value(w_x), Create(touch), FadeIn(touch_lbl), run_time=1.8)
         timing.hold_to_read(self, cap, settle=0.2)
@@ -214,7 +214,7 @@ class P08Rings(Scene):
         timing.hold_to_read(self, cap, eq, settle=0.2)
         stage.unsay(self, cap)
         layout.show_takeaway(
-            self, "Planet Nine's averaged pull turns and reshapes belt orbits, set by Δϖ.",
+            self, "Planet9's averaged pull turns and reshapes belt orbits, set by Δϖ.",
             settle=1.5)
 
 
@@ -254,7 +254,7 @@ class P08Island(Scene):
         nep = _neptune(sun_p, sc, d)
         p9_orb = _orbit(p9["a"], p9["e"], 0.0, sc, sun_p, P.BLUE, 2.2)
         b9 = p9["a"] * np.sqrt(1 - p9["e"] ** 2)
-        p9_lbl = layout.label("Planet Nine", font_size=18, color=P.BLUE)
+        p9_lbl = layout.label("Planet9", font_size=18, color=P.BLUE)
         p9_lbl.next_to(sun_p + sc * np.array([-p9["a"] * p9["e"], b9, 0]), UP, buff=0.1)
 
         cap = layout.say(self, "Map each belt orbit by its orientation Δϖ and eccentricity e",
@@ -303,7 +303,7 @@ class P08Island(Scene):
         self.play(k.animate.set_value(last), run_time=8.0, rate_func=rate_functions.linear)
         orbits_per = feat["period_myr"] * 1e6 / p9["period_yr"]
         cap = layout.say(self, f"One swing: {feat['period_myr']:.0f} Myr, about "
-                               f"{round(orbits_per, -3):,.0f} laps of Planet Nine", cap, hold=False)
+                               f"{round(orbits_per, -3):,.0f} laps of Planet9", cap, hold=False)
         self.play(k.animate.set_value(1.5 * last), run_time=timing.reading_time(cap) + 0.4,
                   rate_func=rate_functions.linear)
         cap = layout.say(self, f"Its perihelion breathes from {feat['q_min']:.0f} to {feat['q_max']:.0f} AU, "
@@ -387,7 +387,7 @@ class P08Herding(Scene):
         sun = orbits.sun(radius=0.07).move_to(sun_p)
         nep = _neptune(sun_p, sc, d)
         p9_orb = _orbit(p9["a"], p9["e"], 0.0, sc, sun_p, P.BLUE, 2.6)
-        legend = VGroup(_key("Planet Nine", P.BLUE), _key("belt orbits", P.GREEN)
+        legend = VGroup(_key("Planet9", P.BLUE), _key("belt orbits", P.GREEN)
                         ).arrange(DOWN, aligned_edge=LEFT, buff=0.12)
         legend.move_to(np.array([-6.75, 3.05, 0]), aligned_edge=UP + LEFT)
 
@@ -470,7 +470,7 @@ class P08Herding(Scene):
         cap = layout.say(self, "Run the computed evolution: orbits that reach Neptune are scattered (red)",
                          cap, hold=False)
         self.play(clock.animate.set_value(800.0), run_time=9.0, rate_func=rate_functions.linear)
-        cap = layout.say(self, "The survivors rock about Δϖ = 180°, opposite Planet Nine's perihelion",
+        cap = layout.say(self, "The survivors rock about Δϖ = 180°, opposite Planet9's perihelion",
                          cap, hold=False)
         self.play(clock.animate.set_value(tgrid[-1]), run_time=7.0, rate_func=rate_functions.linear)
 
@@ -482,7 +482,7 @@ class P08Herding(Scene):
             layout.label(f"median perihelion: {sw['median_q_start']:.0f} AU → {sw['median_q_end']:.0f} AU",
                          font_size=18, color=P.ORANGE),
         ).arrange(DOWN, aligned_edge=LEFT, buff=0.12).move_to(np.array([3.9, -2.1, 0]))
-        cap = layout.say(self, "Clustered opposite Planet Nine, with perihelia lifted off Neptune",
+        cap = layout.say(self, "Clustered opposite Planet9, with perihelia lifted off Neptune",
                          cap, hold=False)
         read.clear_updaters()
         centre = DashedLine(ax.c2p(mdw % 360, 0), ax.c2p(mdw % 360, 250), color=P.ORANGE, stroke_width=2)
@@ -497,7 +497,7 @@ class P08Herding(Scene):
             for w in d["etno_dvarpi_deg"]])
         real_key = _key("real distant objects (arrows)", P.GREEN).next_to(legend, DOWN, buff=0.12,
                                                                           aligned_edge=LEFT)
-        cap = layout.say(self, "Now the ten real distant objects, measured from this Planet Nine",
+        cap = layout.say(self, "Now the ten real distant objects, measured from this Planet9",
                          cap, hold=False)
         swarm_m.clear_updaters()
         dots_m.clear_updaters()
@@ -505,8 +505,8 @@ class P08Herding(Scene):
                   LaggedStart(*[GrowArrow(r) for r in real], lag_ratio=0.1), run_time=1.8)
         timing.hold_to_read(self, cap, settle=0.2)
         cap = layout.say(self, f"They cluster too (R̄ = {d['etno_r_bar']:.2f}): the pattern "
-                               "Planet Nine was proposed for", cap, settle=0.3)
+                               "Planet9 was proposed for", cap, settle=0.3)
         stage.unsay(self, cap)
         layout.show_takeaway(
-            self, "An eccentric Planet Nine traps belt orbits anti-aligned: the clustering clue.",
+            self, "An eccentric Planet9 traps belt orbits anti-aligned: the clustering clue.",
             settle=1.5)

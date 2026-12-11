@@ -200,5 +200,5 @@ class Stacking2025(Scene):
         self.play(FadeOut(cap), run_time=0.3)
 
         layout.show_takeaway(
-            self, f"Stacking {d['baseline_years']:.0f} years of ZTF would reach most Planet "
-                  "Nines still in hiding.", settle=1.0)
+            self, f"Stacking {d['baseline_years']:.0f} years of ZTF would reach most "
+                  "Planet9s still in hiding.", settle=1.0)

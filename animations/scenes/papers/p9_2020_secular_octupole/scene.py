@@ -158,19 +158,19 @@ class SecularOctupole2020(Scene):
         for m in (past, swept):
             m.clear_updaters()
         self.wait(1.2)
-        cap = layout.say(self, "Planet Nine is predicted to fill that region with "
+        cap = layout.say(self, "Planet9 is predicted to fill that region with "
                          "steep orbits.", cap, settle=0.4)
 
         # 3. the lever Planet Nine pulls: the octupole
         start = d["start"]
         a0 = d["a_prototype_au"]
         pl = plot.Plot([-180, 180], [0, 1], [-180, -90, 0, 90, 180], [0, 0.25, 0.5, 0.75, 1],
-                       "angle between the orbit's long axis and Planet Nine's (deg)",
+                       "angle between the orbit's long axis and Planet9's (deg)",
                        "eccentricity e", width=7.6, height=4.3, centre=(-1.7, 0.5))
         quad = pl.hline(start["e"], P.SUBTLE, stroke_width=3)
         side = VGroup(
             layout.label(f"an orbit at {a0:.0f} AU", font_size=18),
-            layout.label(f"Planet Nine: {d['p9']['mass_earth']:.0f} M⊕,", font_size=18,
+            layout.label(f"Planet9: {d['p9']['mass_earth']:.0f} M⊕,", font_size=18,
                          color=P.BLUE),
             layout.label(f"a = {d['p9']['a_au']:.0f} AU, e = {d['p9']['e']:.1f}", font_size=18,
                          color=P.BLUE),
@@ -197,7 +197,7 @@ class SecularOctupole2020(Scene):
             curves.add(m)
             if is_start:
                 lib = m
-        cap = layout.say(self, "Planet Nine's orbit is lopsided, and that bends the paths "
+        cap = layout.say(self, "Planet9's orbit is lopsided, and that bends the paths "
                          "into loops.", cap, hold=False)
         self.play(FadeOut(dot), quad.animate.set_opacity(0.3), Create(curves, lag_ratio=0.1),
                   run_time=2.4)
@@ -215,11 +215,11 @@ class SecularOctupole2020(Scene):
                          font_size=18, color=P.ORANGE),
         ).arrange(DOWN, buff=0.14, aligned_edge=LEFT).move_to([4.7, -0.2, 0])
         self.play(FadeIn(res), run_time=0.5)
-        cap = layout.say(self, "A looping orbit stays lined up with Planet Nine and "
+        cap = layout.say(self, "A looping orbit stays lined up with Planet9 and "
                          "dives toward the Sun.", cap, hold=False)
         self.play(MoveAlongPath(dot, lib), run_time=4.6, rate_func=linear)
         self.play(FadeOut(cap), run_time=0.3)
 
         layout.show_takeaway(
-            self, "Planet Nine reshapes distant orbits; the Trojan traces back to them.",
+            self, "Planet9 reshapes distant orbits; the Trojan traces back to them.",
             settle=1.0)

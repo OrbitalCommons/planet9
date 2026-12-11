@@ -585,7 +585,7 @@ class P07Resonance(Scene):
         self.play(FadeOut(pl_dot), pl_path.animate.set_stroke(opacity=0.35), Create(bad), FadeIn(bad_lbl),
                   LaggedStart(Create(graze), lag_ratio=0.0), run_time=2.0)
         timing.hold_to_read(self, cap, bad_lbl, settle=0.0)
-        cap = layout.say(self, "Planet Nine's resonances can shelter distant bodies the same way", cap,
+        cap = layout.say(self, "Planet9's resonances can shelter distant bodies the same way", cap,
                          hold=False)
         self.play(FadeOut(graze), FadeOut(bad), FadeOut(bad_lbl), pl_path.animate.set_stroke(opacity=1),
                   run_time=0.6)

@@ -161,5 +161,5 @@ class RussellAlbedo2025(Scene):
         self.play(FadeOut(cap), run_time=0.3)
 
         layout.show_takeaway(
-            self, "A mini-Neptune Planet Nine is smaller than assumed and shines near "
+            self, "A mini-Neptune Planet9 is smaller than assumed and shines near "
                   f"V = {0.5 * (d['v_bright'] + d['v_faint']):.0f}.", settle=1.0)

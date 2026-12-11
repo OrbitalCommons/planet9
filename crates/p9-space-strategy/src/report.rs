@@ -714,7 +714,7 @@ pub fn sky_figure(r: &Report) -> String {
     g.bold(
         90.0,
         42.0,
-        "Where a small space telescope should image for Planet Nine",
+        "Where a space telescope should image for Planet Nine",
         24.0,
         svg::FG,
         "start",

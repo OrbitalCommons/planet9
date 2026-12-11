@@ -60,7 +60,7 @@ class FortneyThermal2016(Scene):
         self.play(FadeIn(plot), run_time=0.6)
         self.play(Create(sun), FadeIn(sun_lab), run_time=1.3)
         cap = layout.say(
-            self, f"Sunlight alone would leave Planet Nine at {d['t_solar_10me']:.0f} K "
+            self, f"Sunlight alone would leave Planet9 at {d['t_solar_10me']:.0f} K "
             f"at {d['distance_au']:.0f} AU")
 
         own = plot.curve(tv["distance_au"], tv["with_internal_heat_k"], P.BLUE)
@@ -134,5 +134,5 @@ class FortneyThermal2016(Scene):
         self.play(FadeOut(cap), run_time=0.3)
 
         layout.show_takeaway(
-            self, "Cold but not dark: a methane-poor Planet Nine could just show up in WISE.",
+            self, "Cold but not dark: a methane-poor Planet9 could just show up in WISE.",
             settle=1.0)

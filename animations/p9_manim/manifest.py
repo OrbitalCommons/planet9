@@ -4,6 +4,7 @@ Pure data (no manim import): the assembler uses it to build the render list and
 the framing scenes use it to draw the film's own structure (which papers belong
 to which act, and in what order).
 """
+import json
 import os
 
 import yaml
@@ -12,6 +13,8 @@ from . import content, ledger
 
 _HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 COMPANIONS = "scenes/companions.py"
+# Written by the assembler once every clip is rendered and measured.
+CHAPTER_TIMES = os.path.join(_HERE, "out", "chapters.json")
 _CACHE = {}
 
 
@@ -93,7 +96,7 @@ def running_order():
             if open_act is not None and group is not groups()["papers"]:
                 close_act()
                 open_act = None
-            out.append(_scene(e["file"], e["scene"]))
+            out.append({k: e[k] for k in ("file", "scene", "timeline") if k in e})
             if e["scene"] in content.PREFACE_LEARNING:
                 learnt.add(e["scene"])
                 out.append(_scene(COMPANIONS, "Learn_" + e["scene"]))
@@ -107,3 +110,36 @@ def running_order():
     if dupes:
         raise ValueError(f"manifest plays these scenes more than once: {dupes}")
     return out
+
+
+def chapters():
+    """Where a viewer can jump in, in film order: ``[{title, scene, shortcut}]``.
+    A chapter opens at every scene the manifest gives a ``chapter`` title and
+    at every act card; ``shortcut`` is what the jump is for on the ones the
+    Chapters scene recommends, and empty on the rest."""
+    out = []
+    for group in groups().values():
+        for e in group or []:
+            if "act" in e:
+                out.append({"title": f"Act {e['act']} · {e['title']}",
+                            "scene": "ActCard_" + e["act"],
+                            "shortcut": e.get("shortcut", "")})
+            elif "chapter" in e:
+                out.append({"title": e["chapter"], "scene": e["scene"],
+                            "shortcut": e.get("shortcut", "")})
+    return out
+
+
+def clock(seconds):
+    """A film timestamp as a viewer types it into a player: ``h:mm:ss``."""
+    s = int(seconds)
+    return f"{s // 3600}:{s // 60 % 60:02d}:{s % 60:02d}"
+
+
+def chapter_starts():
+    """``{scene: seconds into the film}`` for every chapter, as the assembler
+    last measured them, or ``{}`` before the first full build."""
+    if not os.path.exists(CHAPTER_TIMES):
+        return {}
+    with open(CHAPTER_TIMES) as fh:
+        return json.load(fh)["starts"]

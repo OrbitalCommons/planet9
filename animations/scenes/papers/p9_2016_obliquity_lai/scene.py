@@ -104,7 +104,7 @@ class ObliquityLai2016(Scene):
         box = frame(eq[2])
         self.play(Create(box), run_time=0.5)
         cap = layout.say(
-            self, "Its size: Planet Nine's push over the mismatch of two precessions.", cap,
+            self, "Its size: Planet9's push over the mismatch of two precessions.", cap,
             settle=0.3)
         self.play(Transform(box, frame(eq[3])), run_time=0.5)
         cap = layout.say(self, "Its shape: that mismatch winding up over time.", cap, hold=False)
