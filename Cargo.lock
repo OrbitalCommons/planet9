@@ -1187,7 +1187,6 @@ dependencies = [
  "approx",
  "nalgebra",
  "p9-core",
- "rayon",
 ]
 
 [[package]]
