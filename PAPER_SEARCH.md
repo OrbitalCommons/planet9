@@ -359,9 +359,14 @@ pass in `$W`:
 
 ```
 cargo fmt --all -- --check
-cargo clippy -p <crate> --all-targets -- -D warnings
+cargo clippy -p <crate> --all-targets --no-deps -- -D warnings
 cargo test -p <crate> --release
 ```
+
+`--no-deps` matters: without it clippy also lints `p9-core` and the other
+crates this one depends on, which you may not edit, so a lint there would
+block every paper. Lints outside your crate are not your gate; if you see
+some, list them under "Follow-ups".
 
 Then push, rewrite the PR body as a description of what was reproduced (each
 number: published, ours, within tolerance or not; what runs behind `#[ignore]`;
