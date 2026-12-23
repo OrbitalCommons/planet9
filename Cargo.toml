@@ -78,6 +78,7 @@ members = [
     "crates/p9-search-hull", "crates/p9-rubin-watch", "crates/p9-space-strategy",
     "crates/p9-2026-cluster-inclinations",
     "crates/p9-2026-flyby-evolution",
+    "crates/p9-2009-iorio-tidal",
 ]
 
 [workspace.dependencies]
