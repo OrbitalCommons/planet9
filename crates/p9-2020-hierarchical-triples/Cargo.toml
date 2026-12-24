@@ -1,0 +1,8 @@
+[package]
+name = "p9-2020-hierarchical-triples"
+version = "0.1.0"
+edition = "2021"
+description = "Reproduction of Bhaskar, Li, Hadden, Payne & Holman (2020) 'Mildly-Hierarchical Triple Dynamics and Applications to the Outer Solar System' (arXiv:2008.04335)"
+
+[dependencies]
+p9-core = { path = "../p9-core" }

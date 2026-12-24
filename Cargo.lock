@@ -1523,6 +1523,15 @@ dependencies = [
 ]
 
 [[package]]
+name = "p9-2018-similar-orbits"
+version = "0.1.0"
+dependencies = [
+ "p9-core",
+ "rand 0.8.5",
+ "rand_distr",
+]
+
+[[package]]
 name = "p9-2018-wise-search"
 version = "0.1.0"
 dependencies = [
@@ -1622,6 +1631,13 @@ dependencies = [
  "serde",
  "serde_json",
  "uom 0.38.0",
+]
+
+[[package]]
+name = "p9-2020-hierarchical-triples"
+version = "0.1.0"
+dependencies = [
+ "p9-core",
 ]
 
 [[package]]
@@ -1804,6 +1820,16 @@ dependencies = [
  "serde",
  "serde_json",
  "uom 0.38.0",
+]
+
+[[package]]
+name = "p9-2022-low-inclination"
+version = "0.1.0"
+dependencies = [
+ "nalgebra",
+ "p9-core",
+ "rand 0.8.5",
+ "rand_distr",
 ]
 
 [[package]]
