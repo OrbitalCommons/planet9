@@ -1,0 +1,14 @@
+[package]
+name = "p9-2022-gomes-tracking"
+version = "0.1.0"
+edition = "2021"
+description = "Reproduction of Gomes, Murray, Gomes, Holman & Bernstein (2023) 'Can the gravitational effect of Planet X be detected in current-era tracking of the known major and minor planets?' (arXiv:2212.09594)"
+
+[dependencies]
+p9-core = { path = "../p9-core" }
+p9-2009-iorio-saturn = { path = "../p9-2009-iorio-saturn" }
+p9-2014-iorio-vp113 = { path = "../p9-2014-iorio-vp113" }
+nalgebra = { workspace = true }
+
+[dev-dependencies]
+approx = { workspace = true }
