@@ -1,0 +1,8 @@
+[package]
+name = "p9-2017-vn112-pair"
+version = "0.1.0"
+edition = "2021"
+description = "Reproduction of de León, de la Fuente Marcos & de la Fuente Marcos (2017) 'Visible spectra of (474640) 2004 VN112-2013 RF98 with OSIRIS at the 10.4 m GTC: evidence for binary dissociation near aphelion among the extreme trans-Neptunian objects' (arXiv:1701.02534)"
+
+[dependencies]
+p9-core = { path = "../p9-core" }
