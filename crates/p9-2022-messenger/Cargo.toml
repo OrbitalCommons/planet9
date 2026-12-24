@@ -1,0 +1,8 @@
+[package]
+name = "p9-2022-messenger"
+version = "0.1.0"
+edition = "2021"
+description = "Reduced hyperbolic flight-time check of Socas-Navarro (2022)"
+
+[dependencies]
+p9-core = { path = "../p9-core" }
