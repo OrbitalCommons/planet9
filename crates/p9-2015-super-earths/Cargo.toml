@@ -1,0 +1,8 @@
+[package]
+name = "p9-2015-super-earths"
+version = "0.1.0"
+edition = "2021"
+description = "Reproduction of Kenyon & Bromley (2015) 'Formation of Super-Earth Mass Planets at 125-250 AU from a Solar-type Star' (arXiv:1501.05659)"
+
+[dependencies]
+p9-core = { path = "../p9-core" }

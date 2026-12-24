@@ -2,6 +2,7 @@
 resolver = "2"
 members = [
     "crates/p9-core",
+    "crates/p9-2015-super-earths",
     "crates/p9-2016-cowan-thermal",
     "crates/p9-2016-fortney-thermal",
     "crates/p9-2025-simons-forecast",
@@ -56,6 +57,7 @@ members = [
     "crates/p9-2022-uranus-tilt",
     "crates/p9-2023-mond-efe",
     "crates/p9-2023-lsst-strategy",
+    "crates/p9-2023-radial-distribution",
     "crates/p9-2024-neptune-crossing",
     "crates/p9-2024-siraj-orbit",
     "crates/p9-2024-oort-selfgrav",
@@ -73,6 +75,7 @@ members = [
     "crates/p9-2016-linder-evolution", "crates/p9-viability", "crates/p9-anim-data",
     "crates/p9-2025-russell-albedo",
     "crates/p9-2025-stellar-flybys",
+    "crates/p9-2025-oort-structures",
     "crates/p9-2026-stellar-companions",
     "crates/p9-2026-alpha-slope",
     "crates/p9-search-hull", "crates/p9-rubin-watch", "crates/p9-space-strategy",
