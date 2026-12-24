@@ -1625,6 +1625,13 @@ dependencies = [
 ]
 
 [[package]]
+name = "p9-2020-ism-forces"
+version = "0.1.0"
+dependencies = [
+ "p9-core",
+]
+
+[[package]]
 name = "p9-2020-resonance-hopping"
 version = "0.1.0"
 dependencies = [
