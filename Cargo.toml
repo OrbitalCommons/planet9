@@ -2,6 +2,7 @@
 resolver = "2"
 members = [
     "crates/p9-core",
+    "crates/p9-2015-periodic-extinctions",
     "crates/p9-2016-cowan-thermal",
     "crates/p9-2016-fortney-thermal",
     "crates/p9-2025-simons-forecast",
@@ -11,6 +12,7 @@ members = [
     "crates/p9-2025-stacking",
     "crates/p9-2018-bp519",
     "crates/p9-2020-secular-octupole",
+    "crates/p9-2020-hd106906-motion",
     "crates/p9-2016-obliquity-lai",
     "crates/p9-2021-perihelion-gap",
     "crates/p9-2017-resonance-hopping",
@@ -53,10 +55,12 @@ members = [
     "crates/p9-2021-ztf",
     "crates/p9-2019-tess-yield",
     "crates/p9-2022-des",
+    "crates/p9-2022-solar-barycentre",
     "crates/p9-2022-uranus-tilt",
     "crates/p9-2023-mond-efe",
     "crates/p9-2023-lsst-strategy",
     "crates/p9-2024-neptune-crossing",
+    "crates/p9-2024-neptune-discovery",
     "crates/p9-2024-siraj-orbit",
     "crates/p9-2024-oort-selfgrav",
     "crates/p9-2024-panstarrs",

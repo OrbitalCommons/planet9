@@ -1,0 +1,11 @@
+[package]
+name = "p9-2024-neptune-discovery"
+version = "0.1.0"
+edition = "2021"
+description = "Paired Pluto perturbation integrations following Rodriguez-Moris and Docobo (2024)"
+
+[dependencies]
+p9-core = { path = "../p9-core" }
+nalgebra = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
