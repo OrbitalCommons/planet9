@@ -1,0 +1,11 @@
+[package]
+name = "p9-2020-brute-force"
+version = "0.1.0"
+edition = "2021"
+description = "Impulse-approximation checks of Lawrence and Rogoszinski (2020)"
+
+[dependencies]
+p9-core = { path = "../p9-core" }
+
+[dev-dependencies]
+approx = { workspace = true }

@@ -1,0 +1,14 @@
+[package]
+name = "p9-2018-lsst-detectability"
+version = "0.1.0"
+edition = "2021"
+description = "Analytic checks of Trilling et al. (2018) LSST detectability"
+
+[dependencies]
+p9-core = { path = "../p9-core" }
+
+p9-2023-lsst-strategy = { path = "../p9-2023-lsst-strategy" }
+rand = { workspace = true }
+
+[dev-dependencies]
+approx = { workspace = true }
