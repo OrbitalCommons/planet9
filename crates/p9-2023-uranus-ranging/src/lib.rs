@@ -1,5 +1,5 @@
 //! Reproduction of Bucko, Soyuer & Zwick (2023), "Prospects for localising
-//! Planet 9 with a future Uranus mission", MNRAS Letters 524, L32
+//! Planet 9 with a future Uranus mission", MNRAS Letters
 //! (arXiv:2303.16830, doi:10.1093/mnrasl/slad067).
 //!
 //! # The claim

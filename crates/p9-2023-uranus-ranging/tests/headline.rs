@@ -7,6 +7,7 @@
 //! what our model gives (to 10%, so a regression is caught) and record the
 //! ratio to the published value.
 
+use nalgebra::DMatrix;
 use p9_2023_uranus_ranging::cruise::{
     fiducial_params, Cruise, Model, I_GM9, I_JUPITER, I_NEPTUNE, I_SATURN, I_SUN, I_URANUS,
 };
@@ -18,8 +19,8 @@ use p9_2023_uranus_ranging::reference::*;
 use p9_core::constants::AU_M;
 use std::sync::OnceLock;
 
-fn direct() -> &'static Vec<nalgebra::DMatrix<f64>> {
-    static S: OnceLock<Vec<nalgebra::DMatrix<f64>>> = OnceLock::new();
+fn direct() -> &'static Vec<DMatrix<f64>> {
+    static S: OnceLock<Vec<DMatrix<f64>>> = OnceLock::new();
     S.get_or_init(|| sky_sensitivities(Model::Direct))
 }
 

@@ -9,7 +9,8 @@
 use p9_2023_small_spacecraft::flyby::{Case, Flyby};
 use p9_2023_small_spacecraft::orders::*;
 use p9_2023_small_spacecraft::perturbations::{
-    drag, giant_planets, magnetic, planet_nine, planet_nine_fixed, radiation_pressure,
+    drag, drag_coefficient, giant_planets, magnetic, planet_nine, planet_nine_fixed,
+    radiation_pressure,
 };
 use p9_2023_small_spacecraft::reference::*;
 use p9_core::constants::YEAR_DAYS;
@@ -296,7 +297,7 @@ fn fig8_drag_does_not_grow_with_speed() {
     // 300 AU window as 1/v, so Δv/v = (1.4 n_H m_H A/M) × 300 AU = 2.3e-6
     // at every speed; at 15 AU/yr that is 9 times the Planet Nine signal,
     // not slightly below it. The change of direction falls with speed.
-    let closed_form = p9_2023_small_spacecraft::perturbations::drag_coefficient() * 2.0 * WINDOW_AU;
+    let closed_form = drag_coefficient() * 2.0 * WINDOW_AU;
     let slow = Flyby::new(Case::B, IMPACT_AU, speeds()[0]);
     let fast = Flyby::new(Case::B, IMPACT_AU, speeds()[3]);
     let (d_slow, d_fast) = (slow.deflection(&drag()), fast.deflection(&drag()));

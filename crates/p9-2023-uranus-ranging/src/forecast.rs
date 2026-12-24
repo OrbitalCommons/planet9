@@ -1,7 +1,10 @@
 //! Fisher-matrix forecast over the nine parameters of Section 2.3.
 
-use crate::cruise::{Cruise, Params, I_D9, I_DEC, I_GM9, I_RA, N_PARAMS};
-use crate::reference::{PRIOR_D9_AU, PRIOR_M9_EARTH, PRIOR_WIDTH_SIGMA_0, SIGMA_0_M3_S2};
+use crate::cruise::{fiducial_params, Cruise, Model, Params, I_D9, I_DEC, I_GM9, I_RA, N_PARAMS};
+use crate::reference::{
+    D9_AU, M9_EARTH, PRIOR_D9_AU, PRIOR_M9_EARTH, PRIOR_WIDTH_SIGMA_0, SIGMA_0_M3_S2,
+    SKY_POSITIONS_DEG,
+};
 use nalgebra::{DMatrix, SMatrix};
 use p9_core::analysis::thermal::C_LIGHT;
 use p9_core::constants::{AU_M, DAY_S, EARTH_MASS_SOLAR, GM_SUN};
@@ -144,12 +147,11 @@ pub fn log_slope(x: &[f64], y: &[f64]) -> f64 {
 
 /// Sensitivities at each of the paper's five sky positions, each with its
 /// own cruise arc solved under that fiducial.
-pub fn sky_sensitivities(model: crate::cruise::Model) -> Vec<DMatrix<f64>> {
-    use crate::reference::{D9_AU, M9_EARTH, SKY_POSITIONS_DEG};
+pub fn sky_sensitivities(model: Model) -> Vec<DMatrix<f64>> {
     SKY_POSITIONS_DEG
         .iter()
         .map(|&(ra, dec)| {
-            let p = crate::cruise::fiducial_params(M9_EARTH, D9_AU, ra, dec);
+            let p = fiducial_params(M9_EARTH, D9_AU, ra, dec);
             let cruise = Cruise::uranus_orbiter_and_probe(&p, model);
             sensitivities(&cruise, &p)
         })

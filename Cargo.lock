@@ -1888,6 +1888,14 @@ dependencies = [
 ]
 
 [[package]]
+name = "p9-2024-occultation-network"
+version = "0.1.0"
+dependencies = [
+ "nalgebra",
+ "p9-core",
+]
+
+[[package]]
 name = "p9-2024-oort-selfgrav"
 version = "0.1.0"
 dependencies = [

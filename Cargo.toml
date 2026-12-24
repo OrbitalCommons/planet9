@@ -63,6 +63,7 @@ members = [
     "crates/p9-2024-neptune-crossing",
     "crates/p9-2024-siraj-orbit",
     "crates/p9-2024-oort-selfgrav",
+    "crates/p9-2024-occultation-network",
     "crates/p9-2024-panstarrs",
     "crates/p9-2024-primordial-alignment",
     "crates/p9-2025-clustering",

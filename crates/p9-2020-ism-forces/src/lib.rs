@@ -1,5 +1,5 @@
 //! Reproduction of Hoang & Loeb (2020), "Can Planet Nine Be Detected
-//! Gravitationally by a Sub-Relativistic Spacecraft?", ApJL 895, L35
+//! Gravitationally by a Sub-Relativistic Spacecraft?", accepted to ApJL
 //! (arXiv:2005.01120, doi:10.3847/2041-8213/ab92a7).
 //!
 //! # The claim

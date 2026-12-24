@@ -6,7 +6,7 @@
 //! integrated with a kick-drift-kick leapfrog. The observable is the
 //! Earth-spacecraft range rate once a day.
 
-use nalgebra::Vector3;
+use nalgebra::{Matrix3, Vector3};
 use p9_core::constants::{AU_M, DAY_S, EARTH_MASS_SOLAR, GM_SUN, J2000};
 use p9_core::coords::observer::{CircularEarth, EarthProvider, EarthState, Timescale};
 use p9_core::coords::sky::equatorial_to_ecliptic;
@@ -237,7 +237,7 @@ impl Cruise {
                 break;
             }
             let base = end(self);
-            let mut jac = nalgebra::Matrix3::zeros();
+            let mut jac = Matrix3::zeros();
             for k in 0..3 {
                 let saved = self.v0;
                 self.v0[k] += dv;
