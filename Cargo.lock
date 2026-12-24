@@ -1181,6 +1181,33 @@ dependencies = [
 ]
 
 [[package]]
+name = "p9-2009-iorio-saturn"
+version = "0.1.0"
+dependencies = [
+ "approx",
+ "nalgebra",
+ "p9-core",
+]
+
+[[package]]
+name = "p9-2013-iorio-new-horizons"
+version = "0.1.0"
+dependencies = [
+ "approx",
+ "nalgebra",
+ "p9-core",
+]
+
+[[package]]
+name = "p9-2014-iorio-vp113"
+version = "0.1.0"
+dependencies = [
+ "p9-2009-iorio-saturn",
+ "p9-2013-iorio-new-horizons",
+ "p9-core",
+]
+
+[[package]]
 name = "p9-2016-cassini-ranging"
 version = "0.1.0"
 dependencies = [
@@ -1792,6 +1819,17 @@ dependencies = [
  "rand_distr",
  "serde",
  "serde_json",
+]
+
+[[package]]
+name = "p9-2022-gomes-tracking"
+version = "0.1.0"
+dependencies = [
+ "approx",
+ "nalgebra",
+ "p9-2009-iorio-saturn",
+ "p9-2014-iorio-vp113",
+ "p9-core",
 ]
 
 [[package]]
