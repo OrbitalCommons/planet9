@@ -1510,7 +1510,9 @@ name = "p9-2018-lsst-detectability"
 version = "0.1.0"
 dependencies = [
  "approx",
+ "p9-2023-lsst-strategy",
  "p9-core",
+ "rand 0.8.5",
 ]
 
 [[package]]
