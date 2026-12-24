@@ -1,0 +1,8 @@
+[package]
+name = "p9-2022-mirror-planet"
+version = "0.1.0"
+edition = "2021"
+description = "Hydrostatic envelope and brightness of Wang et al. (2022)"
+
+[dependencies]
+p9-core = { path = "../p9-core" }

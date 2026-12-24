@@ -1625,6 +1625,13 @@ dependencies = [
 ]
 
 [[package]]
+name = "p9-2020-engineering-orbit"
+version = "0.1.0"
+dependencies = [
+ "p9-core",
+]
+
+[[package]]
 name = "p9-2020-resonance-hopping"
 version = "0.1.0"
 dependencies = [
@@ -1807,6 +1814,20 @@ dependencies = [
 ]
 
 [[package]]
+name = "p9-2022-messenger"
+version = "0.1.0"
+dependencies = [
+ "p9-core",
+]
+
+[[package]]
+name = "p9-2022-mirror-planet"
+version = "0.1.0"
+dependencies = [
+ "p9-core",
+]
+
+[[package]]
 name = "p9-2022-uranus-tilt"
 version = "0.1.0"
 dependencies = [
@@ -1816,6 +1837,13 @@ dependencies = [
  "serde",
  "serde_json",
  "uom 0.38.0",
+]
+
+[[package]]
+name = "p9-2023-axion-star"
+version = "0.1.0"
+dependencies = [
+ "p9-core",
 ]
 
 [[package]]

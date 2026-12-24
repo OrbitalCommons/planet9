@@ -1,0 +1,8 @@
+[package]
+name = "p9-2020-engineering-orbit"
+version = "0.1.0"
+edition = "2021"
+description = "Keplerian and photometric audit of Finch and Galiazzo (2020)"
+
+[dependencies]
+p9-core = { path = "../p9-core" }
