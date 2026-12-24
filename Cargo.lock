@@ -1657,6 +1657,13 @@ dependencies = [
 ]
 
 [[package]]
+name = "p9-2020-solar-sail-precursor"
+version = "0.1.0"
+dependencies = [
+ "p9-core",
+]
+
+[[package]]
 name = "p9-2020-tess-shiftstack"
 version = "0.1.0"
 dependencies = [

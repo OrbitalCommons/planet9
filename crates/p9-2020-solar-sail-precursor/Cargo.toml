@@ -1,0 +1,8 @@
+[package]
+name = "p9-2020-solar-sail-precursor"
+version = "0.1.0"
+edition = "2021"
+description = "Reproduction of Heller, Anglada-Escude, Hippke & Kervella (2020) 'Low-cost precursor of an interstellar mission' (arXiv:2007.12814)"
+
+[dependencies]
+p9-core = { path = "../p9-core" }
