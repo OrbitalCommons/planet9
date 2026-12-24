@@ -1,0 +1,12 @@
+[package]
+name = "p9-2014-iorio-vp113"
+version = "0.1.0"
+edition = "2021"
+description = "Reproduction of Iorio (2014) 'Planet X revamped after the discovery of the Sedna-like object 2012 VP113?' (arXiv:1404.0258)"
+
+[dependencies]
+p9-core = { path = "../p9-core" }
+p9-2009-iorio-saturn = { path = "../p9-2009-iorio-saturn" }
+
+[dev-dependencies]
+p9-2013-iorio-new-horizons = { path = "../p9-2013-iorio-new-horizons" }
