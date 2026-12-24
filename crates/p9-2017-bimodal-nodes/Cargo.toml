@@ -1,0 +1,10 @@
+[package]
+name = "p9-2017-bimodal-nodes"
+version = "0.1.0"
+edition = "2021"
+description = "Reproduction of de la Fuente Marcos & de la Fuente Marcos (2017) 'Evidence for a possible bimodal distribution of the nodal distances of the extreme trans-Neptunian objects' (arXiv:1706.06981)"
+
+[dependencies]
+p9-core = { path = "../p9-core" }
+rand = { workspace = true }
+rand_distr = { workspace = true }
