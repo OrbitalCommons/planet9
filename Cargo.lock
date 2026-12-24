@@ -1190,6 +1190,15 @@ dependencies = [
 ]
 
 [[package]]
+name = "p9-2013-iorio-new-horizons"
+version = "0.1.0"
+dependencies = [
+ "approx",
+ "nalgebra",
+ "p9-core",
+]
+
+[[package]]
 name = "p9-2016-cassini-ranging"
 version = "0.1.0"
 dependencies = [
