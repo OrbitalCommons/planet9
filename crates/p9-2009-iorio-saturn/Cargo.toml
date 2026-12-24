@@ -1,0 +1,12 @@
+[package]
+name = "p9-2009-iorio-saturn"
+version = "0.1.0"
+edition = "2021"
+description = "Reproduction of Iorio (2009) 'The perihelion precession of Saturn, planet X/Nemesis and MOND' (arXiv:0907.4514)"
+
+[dependencies]
+p9-core = { path = "../p9-core" }
+nalgebra = { workspace = true }
+
+[dev-dependencies]
+approx = { workspace = true }
