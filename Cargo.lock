@@ -1625,6 +1625,13 @@ dependencies = [
 ]
 
 [[package]]
+name = "p9-2020-ism-forces"
+version = "0.1.0"
+dependencies = [
+ "p9-core",
+]
+
+[[package]]
 name = "p9-2020-resonance-hopping"
 version = "0.1.0"
 dependencies = [
@@ -1647,6 +1654,13 @@ dependencies = [
  "serde",
  "serde_json",
  "uom 0.38.0",
+]
+
+[[package]]
+name = "p9-2020-solar-sail-precursor"
+version = "0.1.0"
+dependencies = [
+ "p9-core",
 ]
 
 [[package]]
@@ -1845,6 +1859,22 @@ dependencies = [
 ]
 
 [[package]]
+name = "p9-2023-small-spacecraft"
+version = "0.1.0"
+dependencies = [
+ "nalgebra",
+ "p9-core",
+]
+
+[[package]]
+name = "p9-2023-uranus-ranging"
+version = "0.1.0"
+dependencies = [
+ "nalgebra",
+ "p9-core",
+]
+
+[[package]]
 name = "p9-2024-neptune-crossing"
 version = "0.1.0"
 dependencies = [
@@ -1855,6 +1885,14 @@ dependencies = [
  "serde",
  "serde_json",
  "uom 0.38.0",
+]
+
+[[package]]
+name = "p9-2024-occultation-network"
+version = "0.1.0"
+dependencies = [
+ "nalgebra",
+ "p9-core",
 ]
 
 [[package]]
