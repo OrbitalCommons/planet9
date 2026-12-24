@@ -1181,6 +1181,13 @@ dependencies = [
 ]
 
 [[package]]
+name = "p9-2015-periodic-extinctions"
+version = "0.1.0"
+dependencies = [
+ "p9-core",
+]
+
+[[package]]
 name = "p9-2016-cassini-ranging"
 version = "0.1.0"
 dependencies = [
@@ -1625,6 +1632,13 @@ dependencies = [
 ]
 
 [[package]]
+name = "p9-2020-hd106906-motion"
+version = "0.1.0"
+dependencies = [
+ "p9-core",
+]
+
+[[package]]
 name = "p9-2020-resonance-hopping"
 version = "0.1.0"
 dependencies = [
@@ -1807,6 +1821,13 @@ dependencies = [
 ]
 
 [[package]]
+name = "p9-2022-solar-barycentre"
+version = "0.1.0"
+dependencies = [
+ "p9-core",
+]
+
+[[package]]
 name = "p9-2022-uranus-tilt"
 version = "0.1.0"
 dependencies = [
@@ -1855,6 +1876,16 @@ dependencies = [
  "serde",
  "serde_json",
  "uom 0.38.0",
+]
+
+[[package]]
+name = "p9-2024-neptune-discovery"
+version = "0.1.0"
+dependencies = [
+ "nalgebra",
+ "p9-core",
+ "serde",
+ "serde_json",
 ]
 
 [[package]]
