@@ -1859,6 +1859,14 @@ dependencies = [
 ]
 
 [[package]]
+name = "p9-2023-small-spacecraft"
+version = "0.1.0"
+dependencies = [
+ "nalgebra",
+ "p9-core",
+]
+
+[[package]]
 name = "p9-2023-uranus-ranging"
 version = "0.1.0"
 dependencies = [

@@ -58,7 +58,7 @@ fn displacement_over_ten_years() {
 #[test]
 fn integrated_cruise_is_displaced_by_about_twenty_km() {
     // The same number from the integrator: the nine-year arc with and
-    // without Planet 9 ends 21 km apart.
+    // without Planet 9 ends 19 km apart.
     let with = fiducial_params(M9_EARTH, D9_AU, 40.0, -15.0);
     let mut without = with;
     without[I_GM9] = 0.0;
