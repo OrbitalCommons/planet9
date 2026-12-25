@@ -103,6 +103,12 @@ pick different dates — resubmitting the same range only wastes their
 cluster. Archive lag vs livestream is a known divergence; if it persists
 more than a week, mail contact@fink-broker.org.
 
+**Submit one job per alert format.** On 2026-12-24 a job over nights in both
+`lsst.v11_1` and `lsst.v11_2` was accepted but never created a topic, while
+jobs over one format each worked. The statistics API lists each night's format
+as `f:lsst_schema_version`. If no topic appears within ten minutes, the job
+has probably failed.
+
 1. (Manual fallback: https://lsst.fink-portal.org/download with the same
    choices.)
 2. The job yields a private topic `ftransfer_lsst_<date>_<id>` (lives ~7
