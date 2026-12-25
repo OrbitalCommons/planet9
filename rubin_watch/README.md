@@ -48,6 +48,13 @@ and turns each discovery into a recomputed verdict.
 
 ## Status
 
+- 2026-12-24 — **Autumn search run: 0 candidates, a weak null.** Fink's
+  archive resumed on 10-30; 30 nights and 527k rows pulled. Coverage is now
+  4,491 deg², 1,418 deg² with ≥ 3 r visits. Only 38 of 107 tiles have the
+  three nights the linker needs, and injections show that crowded tiles hide
+  well-observed bodies (0403: 17/40, against 38/40 without the background).
+  Next: drift-aware clustering, then rerun both windows. See
+  `reports/rubin-watch/2026-12-24-autumn-search.md`.
 - 2026-07-23 — **First real 90-day slow-mover search run.** Diagnosed the
   silent Data Transfer failures (jobs gate each night on the statistics
   API; the LSST archive stalled at 07-14 — submitter now pre-checks),
