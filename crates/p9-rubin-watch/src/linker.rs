@@ -6,7 +6,7 @@
 //! invert each topocentric detection to a heliocentric ecliptic direction
 //! (λ, β); a real body at that r collapses to a slowly drifting point
 //! (own motion ≤ 0.7″/day at 300 AU), while stars and wrong-r movers smear.
-//! Clusters with ≥ 3 distinct nights are refit with the full 5-parameter
+//! Tracks with ≥ 3 distinct nights are refit with the full 5-parameter
 //! model (λ₀, β₀, 1/d, dλ/dt, dβ/dt) against the raw astrometry, must beat
 //! a static-source model by Δχ² ≥ 25, and pass a loose photometric
 //! plausibility gate before becoming candidate records (design/07).
@@ -17,22 +17,38 @@
 //! neglected; the injection harness uses the exact inverse of the same
 //! transform, so measured completeness is internally consistent.
 
-use p9_core::coords::observer::{EarthProvider, Time, Timescale};
+use p9_core::analysis::surveys::logistic_efficiency;
+use p9_core::coords::observer::{EarthProvider, EarthState, Time, Timescale};
 use p9_core::coords::sky::{ecliptic_vec_to_equatorial_deg, equatorial_to_ecliptic};
 use serde::{Deserialize, Serialize};
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
+use std::f64::consts::{PI, TAU};
 
 pub const R_MIN_AU: f64 = 300.0;
 pub const R_MAX_AU: f64 = 1000.0;
+/// Distances a fit may take. They reach past the range searched, so that
+/// something nearer or farther fits where it is instead of at the range's
+/// edge.
+const FIT_MIN_AU: f64 = 150.0;
+const FIT_MAX_AU: f64 = 2000.0;
+const COARSE_STEPS: usize = 150;
+/// How far outside [R_MIN_AU, R_MAX_AU] a candidate's fitted distance may
+/// be, as a fraction, for the fit's own error.
+pub const D_MARGIN: f64 = 0.1;
 /// 1/d hypothesis step (AU⁻¹): keeps the wrong-hypothesis smear below ~2″
 /// over a 90-day window (baseline ≤ 2 AU; design/05 grid math).
 pub const INV_D_STEP: f64 = 4.0e-6;
-/// Pair-linking tolerance (arcsec): transform residual + astrometric noise.
-pub const LINK_TOL_ARCSEC: f64 = 3.0;
-/// Maximum heliocentric drift rate allowed when pairing (arcsec/day): own
-/// mean motion is ≤ 0.7″/day at 300 AU; 1.5 leaves margin without letting
-/// asteroids in.
-pub const DRIFT_MAX_ARCSEC_DAY: f64 = 1.5;
+/// How far a detection may lie from the track through two others (arcsec):
+/// ≤ 0.4″ of transform residual at the nearest hypothesis, plus astrometric
+/// noise on all three.
+pub const TRACK_TOL_ARCSEC: f64 = 1.0;
+/// A source seen within this radius (arcsec) on at least
+/// `STATIC_MIN_NIGHTS` nights spanning `STATIC_MIN_DAYS` stays where it is,
+/// so its detections are dropped before linking. A body in the distance
+/// range moves this far in days, except around a stationary point.
+pub const STATIC_RADIUS_ARCSEC: f64 = 1.0;
+pub const STATIC_MIN_NIGHTS: usize = 3;
+pub const STATIC_MIN_DAYS: f64 = 10.0;
 /// Astrometric σ per axis (arcsec) when the packet carries none.
 pub const DEFAULT_SIGMA_ARCSEC: f64 = 0.15;
 /// Candidate gates.
@@ -49,6 +65,31 @@ pub const H_MAX: f64 = 5.0;
 /// live 90-day run: 4 "candidates", all with drift 4–45× the physical
 /// ceiling); real bodies cannot, and the injection truth stays within 1×.
 pub const DRIFT_MARGIN: f64 = 2.0;
+/// Fewest detections in a candidate.
+pub const MIN_DETECTIONS: usize = 3;
+/// A candidate must be detected in at least this fraction of the visits
+/// expected to show it, given its mean magnitude and where the track puts it.
+/// Chance alignments in fields visited hundreds of times are not. Real losses
+/// (chip gaps, blends, the reliability cut) leave a body well above it.
+pub const MIN_FOUND_FRACTION: f64 = 0.3;
+/// How far beyond an injected body's path background detections are kept (deg).
+const BACKGROUND_MARGIN_DEG: f64 = 0.2;
+/// Steepness of the detection efficiency around a band's depth (mag⁻¹).
+const EFFICIENCY_STEEPNESS: f64 = 4.0;
+
+/// Single-visit 5σ depth of `band` (mag).
+fn fiducial_depth(band: &str) -> f64 {
+    match band {
+        "u" => 23.9,
+        "g" => 24.8,
+        "r" => 24.3,
+        "i" => 23.9,
+        "z" => 23.3,
+        _ => 22.1,
+    }
+}
+
+const ARCSEC_PER_RAD: f64 = 206_264.806;
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Detection {
@@ -93,12 +134,26 @@ pub struct CandidateFit {
     pub n_nights: usize,
     pub static_delta_chi2: f64,
     pub implied_h_mag: Option<f64>,
+    /// Fraction of the visits expected to show the body that do.
+    pub found_fraction: Option<f64>,
 }
 
 #[derive(Debug, Clone, Serialize)]
 pub struct Candidate {
     pub members: Vec<u64>,
     pub fit: CandidateFit,
+}
+
+/// Earth on the other side of the Sun, which reverses every parallax. No real
+/// body moves as seen from there, so what the linker finds with it are chance
+/// alignments, at the rate it finds them with the real Earth.
+pub struct ReversedEarth<E>(pub E);
+
+impl<E: EarthProvider> EarthProvider for ReversedEarth<E> {
+    fn earth_state(&mut self, t: &Time) -> EarthState {
+        let (position, velocity) = self.0.earth_state(t);
+        (-position, -velocity)
+    }
 }
 
 /// Precomputed per-detection state shared by every hypothesis.
@@ -110,7 +165,6 @@ struct Prepared {
     mjd: f64,
     sigma: f64,
     night: i64,
-    idx: usize,
 }
 
 fn unit_from_ecliptic(lon: f64, lat: f64) -> [f64; 3] {
@@ -135,7 +189,7 @@ fn prepare(input: &LinkerInput, earth: &mut impl EarthProvider, ts: &Timescale) 
     // detections).
     let mut states: HashMap<i64, [f64; 3]> = HashMap::new();
     let mut out = Vec::with_capacity(input.detections.len());
-    for (idx, det) in input.detections.iter().enumerate() {
+    for det in &input.detections {
         let key = (det.mjd * 86_400.0).round() as i64;
         let e = *states.entry(key).or_insert_with(|| {
             let p = earth.earth_position(&mjd_to_time(ts, det.mjd));
@@ -148,7 +202,6 @@ fn prepare(input: &LinkerInput, earth: &mut impl EarthProvider, ts: &Timescale) 
             mjd: det.mjd,
             sigma: det.sigma_arcsec.unwrap_or(DEFAULT_SIGMA_ARCSEC).max(0.02),
             night: night_of(det.mjd),
-            idx,
         });
     }
     out
@@ -182,78 +235,135 @@ fn forward_radec(lon: f64, lat: f64, r_au: f64, e: &[f64; 3]) -> (f64, f64) {
     ecliptic_vec_to_equatorial_deg(&v.normalize())
 }
 
-/// Union-find for clustering.
-struct Dsu(Vec<usize>);
-impl Dsu {
-    fn new(n: usize) -> Self {
-        Dsu((0..n).collect())
+/// Whether each detection belongs to a source that stays where it is (see
+/// [`STATIC_RADIUS_ARCSEC`]).
+fn static_sources(prep: &[Prepared]) -> Vec<bool> {
+    let radius = STATIC_RADIUS_ARCSEC / ARCSEC_PER_RAD;
+    let cell = |p: &Prepared| p.u.map(|x| (x / radius).floor() as i64);
+    let mut cells: HashMap<[i64; 3], Vec<usize>> = HashMap::new();
+    for (i, p) in prep.iter().enumerate() {
+        cells.entry(cell(p)).or_default().push(i);
     }
-    fn find(&mut self, i: usize) -> usize {
-        if self.0[i] != i {
-            let r = self.find(self.0[i]);
-            self.0[i] = r;
-        }
-        self.0[i]
-    }
-    fn union(&mut self, a: usize, b: usize) {
-        let (ra, rb) = (self.find(a), self.find(b));
-        if ra != rb {
-            self.0[ra] = rb;
-        }
-    }
-}
-
-/// One hypothesis pass: transform, drift-aware pair linking (λ-sorted sweep),
-/// connected components with ≥ MIN_NIGHTS distinct nights.
-fn cluster_at_hypothesis(prep: &[Prepared], r_au: f64) -> Vec<Vec<usize>> {
-    const ARCSEC: f64 = 1.0 / 206_265.0;
-    let tol = LINK_TOL_ARCSEC * ARCSEC;
-    let drift = DRIFT_MAX_ARCSEC_DAY * ARCSEC;
-
-    let mut pts: Vec<(f64, f64, f64, usize)> = Vec::with_capacity(prep.len());
-    for p in prep {
-        if let Some((lon, lat)) = helio_lonlat(p, r_au) {
-            pts.push((lon, lat, p.mjd, p.idx));
-        }
-    }
-    pts.sort_by(|a, b| a.0.partial_cmp(&b.0).unwrap());
-
-    let span = pts.last().map(|l| l.2).unwrap_or(0.0) - pts.first().map(|f| f.2).unwrap_or(0.0);
-    let max_sep = tol + drift * span.max(1.0);
-
-    let mut dsu = Dsu::new(prep.len());
-    for i in 0..pts.len() {
-        let (li, bi, ti, idx_i) = pts[i];
-        let cos_b = bi.cos().max(1e-6);
-        for &(lj, bj, tj, idx_j) in pts.iter().skip(i + 1) {
-            if (lj - li) * cos_b > max_sep {
-                break; // λ-sorted sweep bound
+    prep.iter()
+        .map(|p| {
+            let at = cell(p);
+            let mut nights = HashSet::new();
+            let (mut first, mut last) = (p.mjd, p.mjd);
+            for k in 0..27 {
+                let near = [at[0] + k / 9 - 1, at[1] + k / 3 % 3 - 1, at[2] + k % 3 - 1];
+                for &j in cells.get(&near).into_iter().flatten() {
+                    let q = &prep[j];
+                    let sep2: f64 = (0..3).map(|a| (p.u[a] - q.u[a]).powi(2)).sum();
+                    if sep2 <= radius * radius {
+                        nights.insert(q.night);
+                        first = first.min(q.mjd);
+                        last = last.max(q.mjd);
+                    }
+                }
             }
-            let dt = (tj - ti).abs();
-            let allowed = tol + drift * dt.max(0.2);
-            let dlam = (lj - li) * cos_b;
-            let dbet = bj - bi;
-            if dlam * dlam + dbet * dbet <= allowed * allowed {
-                dsu.union(idx_i, idx_j);
-            }
-        }
-    }
-
-    let mut groups: HashMap<usize, Vec<usize>> = HashMap::new();
-    for p in prep {
-        groups.entry(dsu.find(p.idx)).or_default().push(p.idx);
-    }
-    groups
-        .into_values()
-        .filter(|g| {
-            let nights: std::collections::HashSet<i64> = g.iter().map(|&i| prep[i].night).collect();
-            nights.len() >= MIN_NIGHTS
+            nights.len() >= STATIC_MIN_NIGHTS && last - first >= STATIC_MIN_DAYS
         })
         .collect()
 }
 
+/// One hypothesis pass: every track of detections that move at one rate a
+/// bound body at `r_au` can have, on ≥ MIN_NIGHTS distinct nights. A track
+/// runs from its first detection to its last, and is only as long as it can
+/// be: one that a later detection extends is left to the pair that includes
+/// it. Tracks of unrelated detections are found too, but unlike in connected
+/// components, they don't absorb the detections of a real body.
+fn tracks_at_hypothesis(prep: &[Prepared], linkable: &[usize], r_au: f64) -> Vec<Vec<usize>> {
+    let tol = TRACK_TOL_ARCSEC / ARCSEC_PER_RAD;
+    let max_rate = (DRIFT_MARGIN * mean_motion_deg_day(r_au)).to_radians();
+
+    struct Point {
+        lon: f64,
+        lat: f64,
+        mjd: f64,
+        night: i64,
+        i: usize,
+    }
+    let mut pts: Vec<Point> = linkable
+        .iter()
+        .filter_map(|&i| {
+            let (lon, lat) = helio_lonlat(&prep[i], r_au)?;
+            Some(Point {
+                lon,
+                lat,
+                mjd: prep[i].mjd,
+                night: prep[i].night,
+                i,
+            })
+        })
+        .collect();
+    // Longitudes are compared as offsets, so keep them on one side of ±π.
+    if let Some(at) = pts.first().map(|p| p.lon) {
+        for p in &mut pts {
+            p.lon = at + (p.lon - at + PI).rem_euclid(TAU) - PI;
+        }
+    }
+    pts.sort_by(|a, b| a.lon.total_cmp(&b.lon));
+    let (first, last) = pts.iter().fold((f64::MAX, f64::MIN), |(lo, hi), p| {
+        (lo.min(p.mjd), hi.max(p.mjd))
+    });
+    let max_sep = tol + max_rate * (last - first).max(0.0);
+
+    let mut tracks = Vec::new();
+    // Detections in reach of one of them: offset in λ cos β and in β, days
+    // after it, and which.
+    let mut near: Vec<(f64, f64, f64, usize)> = Vec::new();
+    for (a, p) in pts.iter().enumerate() {
+        let cos_b = p.lat.cos().max(1e-6);
+        near.clear();
+        let mut reach = |b: usize| -> bool {
+            let q = &pts[b];
+            let (dx, dy, dt) = ((q.lon - p.lon) * cos_b, q.lat - p.lat, q.mjd - p.mjd);
+            if dx.abs() > max_sep {
+                return false;
+            }
+            if dx * dx + dy * dy <= (tol + max_rate * dt.abs()).powi(2) {
+                near.push((dx, dy, dt, b));
+            }
+            true
+        };
+        let _ = (a + 1..pts.len()).all(&mut reach);
+        let _ = (0..a).rev().all(&mut reach);
+        near.sort_by(|a, b| a.2.total_cmp(&b.2));
+
+        for &(dx, dy, dt, end) in &near {
+            if dt <= 0.0 || pts[end].night - p.night < MIN_NIGHTS as i64 - 1 {
+                continue;
+            }
+            let (vx, vy) = (dx / dt, dy / dt);
+            let on_track = |&&(x, y, t, _): &&(f64, f64, f64, usize)| {
+                (x - vx * t).powi(2) + (y - vy * t).powi(2) <= tol * tol
+            };
+            let before = near.iter().take_while(|n| n.2 < 0.0);
+            let after = near.iter().rev().take_while(|n| n.2 > dt);
+            if before.chain(after).any(|n| on_track(&n)) {
+                continue;
+            }
+            let on = near.iter().filter(on_track).map(|n| &pts[n.3]);
+            let (mut members, mut nights): (Vec<usize>, Vec<i64>) =
+                on.chain([p]).map(|q| (q.i, q.night)).unzip();
+            nights.sort_unstable();
+            nights.dedup();
+            if nights.len() >= MIN_NIGHTS && members.len() >= MIN_DETECTIONS {
+                members.sort_unstable();
+                tracks.push(members);
+            }
+        }
+    }
+    tracks
+}
+
+/// Mean motion of a circular orbit at `r_au` (deg/day).
+fn mean_motion_deg_day(r_au: f64) -> f64 {
+    0.9856 / r_au.powf(1.5)
+}
+
 /// 5-parameter fit for one member set: full-range 1/d search (coarse scan
-/// then fine refinement — the clustering stage only proposes member sets;
+/// then fine refinement — the track search only proposes member sets;
 /// residual-parallax chains can link a true object at badly wrong
 /// hypotheses, so the fit must not trust the seed), linear (λ, β) drift
 /// regression in the transformed frame, χ² evaluated by forward-modeling
@@ -272,11 +382,11 @@ fn fit_members(prep: &[Prepared], members: &[usize]) -> Option<(CandidateFit, f6
             let (l, b) = helio_lonlat(&prep[i], r)?;
             let lr = *lam_ref.get_or_insert(l);
             let mut l = l;
-            while l - lr > std::f64::consts::PI {
-                l -= std::f64::consts::TAU;
+            while l - lr > PI {
+                l -= TAU;
             }
-            while l - lr < -std::f64::consts::PI {
-                l += std::f64::consts::TAU;
+            while l - lr < -PI {
+                l += TAU;
             }
             lam.push(l);
             bet.push(b);
@@ -324,8 +434,8 @@ fn fit_members(prep: &[Prepared], members: &[usize]) -> Option<(CandidateFit, f6
 
     // Stage 1: coarse scan of the full 1/d range; stage 2: fine refinement
     // (INV_D_STEP resolution) around the coarse minimum.
-    let (inv_lo, inv_hi) = (1.0 / R_MAX_AU, 1.0 / R_MIN_AU);
-    let coarse_step = (inv_hi - inv_lo) / 60.0;
+    let (inv_lo, inv_hi) = (1.0 / FIT_MAX_AU, 1.0 / FIT_MIN_AU);
+    let coarse_step = (inv_hi - inv_lo) / COARSE_STEPS as f64;
     let mut best: Option<(f64, f64, [f64; 4])> = None;
     let consider = |inv_d: f64, best: &mut Option<(f64, f64, [f64; 4])>| {
         if let Some((chi2, params)) = eval(inv_d) {
@@ -334,7 +444,7 @@ fn fit_members(prep: &[Prepared], members: &[usize]) -> Option<(CandidateFit, f6
             }
         }
     };
-    for k in 0..=60 {
+    for k in 0..=COARSE_STEPS {
         consider(inv_lo + k as f64 * coarse_step, &mut best);
     }
     let coarse_center = best.as_ref()?.1;
@@ -379,7 +489,7 @@ fn fit_members(prep: &[Prepared], members: &[usize]) -> Option<(CandidateFit, f6
     let mjds: Vec<f64> = members.iter().map(|&i| prep[i].mjd).collect();
     let arc = mjds.iter().cloned().fold(f64::MIN, f64::max)
         - mjds.iter().cloned().fold(f64::MAX, f64::min);
-    let nights: std::collections::HashSet<i64> = members.iter().map(|&i| prep[i].night).collect();
+    let nights: HashSet<i64> = members.iter().map(|&i| prep[i].night).collect();
     let dof = 2 * members.len() - 5;
 
     Some((
@@ -396,65 +506,90 @@ fn fit_members(prep: &[Prepared], members: &[usize]) -> Option<(CandidateFit, f6
             n_nights: nights.len(),
             static_delta_chi2: chi2_static - chi2,
             implied_h_mag: None,
+            found_fraction: None,
         },
         chi2_static,
     ))
+}
+
+/// The fraction of the visits expected to show the body of `fit`, at `mag`,
+/// that are among the epochs of `members`.
+fn found_fraction(
+    visits: &[(&VisitInfo, [f64; 3])],
+    prep: &[Prepared],
+    members: &[usize],
+    fit: &CandidateFit,
+    mag: f64,
+) -> f64 {
+    let t0 = members.iter().map(|&i| prep[i].mjd).sum::<f64>() / members.len() as f64;
+    let expected: f64 = visits
+        .iter()
+        .map(|(v, earth)| {
+            let dt = v.mjd - t0;
+            let (ra, dec) = forward_radec(
+                (fit.lambda0_deg + fit.dlam_dt_deg_day * dt).to_radians(),
+                (fit.beta0_deg + fit.dbeta_dt_deg_day * dt).to_radians(),
+                fit.d_au,
+                earth,
+            );
+            if angular_sep_deg(ra, dec, v.ra, v.dec) > v.radius_deg {
+                return 0.0;
+            }
+            logistic_efficiency(mag, fiducial_depth(&v.band), EFFICIENCY_STEEPNESS)
+        })
+        .sum();
+    members.len() as f64 / expected.max(members.len() as f64)
 }
 
 /// Run the linker over one tile-window input. `detections` should already be
 /// the unassociated selection; the caller decides that policy.
 pub fn link(input: &LinkerInput, earth: &mut impl EarthProvider, ts: &Timescale) -> Vec<Candidate> {
     let prep = prepare(input, earth, ts);
-    if prep.len() < MIN_NIGHTS {
-        return Vec::new();
-    }
+    let is_static = static_sources(&prep);
+    // No magnitude means a flux of zero or less: something fainter than in the
+    // reference image, not a body that has moved there.
+    let linkable: Vec<usize> = (0..prep.len())
+        .filter(|&i| !is_static[i] && input.detections[i].psf_mag.is_some())
+        .collect();
+    let visits: Vec<(&VisitInfo, [f64; 3])> = input
+        .visits
+        .iter()
+        .map(|v| {
+            let e = earth.earth_position(&mjd_to_time(ts, v.mjd));
+            (v, [e.x, e.y, e.z])
+        })
+        .collect();
 
+    // Every track at every hypothesis. A body gives nearly the same one at
+    // neighbouring hypotheses.
     let inv_lo = 1.0 / R_MAX_AU;
     let inv_hi = 1.0 / R_MIN_AU;
     let steps = ((inv_hi - inv_lo) / INV_D_STEP).ceil() as usize;
-
-    // Collect raw (member-set → seed) candidates across hypotheses, deduped
-    // by member overlap.
-    let mut raw: Vec<(Vec<usize>, f64)> = Vec::new();
+    let mut tracks: HashSet<Vec<usize>> = HashSet::new();
     for k in 0..=steps {
         let inv_d = inv_lo + k as f64 * INV_D_STEP;
-        let groups = cluster_at_hypothesis(&prep, 1.0 / inv_d);
-        if !groups.is_empty() && std::env::var("P9_LINK_DEBUG").is_ok() {
-            eprintln!(
-                "k={k} inv_d={inv_d:.6e} r={:.0}: {} groups",
-                1.0 / inv_d,
-                groups.len()
-            );
-        }
-        for mut group in groups {
-            group.sort_unstable();
-            match raw.iter_mut().find(|(g, _)| overlap_frac(g, &group) >= 0.5) {
-                Some((g, _)) => {
-                    if group.len() > g.len() {
-                        *g = group;
-                    }
-                }
-                None => raw.push((group, inv_d)),
-            }
-        }
+        tracks.extend(tracks_at_hypothesis(&prep, &linkable, 1.0 / inv_d));
     }
 
-    let mut out = Vec::new();
-    for (members, _seed) in raw {
+    let mut passed: Vec<(Vec<usize>, CandidateFit)> = Vec::new();
+    for members in tracks {
         let Some((mut fit, _)) = fit_members(&prep, &members) else {
             continue;
         };
-        if fit.dof == 0 || fit.chi2 / fit.dof as f64 > MAX_CHI2_PER_DOF {
+        if fit.chi2 / fit.dof as f64 > MAX_CHI2_PER_DOF {
             continue;
         }
         if fit.static_delta_chi2 < MIN_STATIC_DELTA_CHI2 {
             continue;
         }
-        let n_mean = 0.9856 / fit.d_au.powf(1.5);
         let rate = ((fit.dlam_dt_deg_day * fit.beta0_deg.to_radians().cos()).powi(2)
             + fit.dbeta_dt_deg_day.powi(2))
         .sqrt();
-        if rate > DRIFT_MARGIN * n_mean {
+        if rate > DRIFT_MARGIN * mean_motion_deg_day(fit.d_au) {
+            continue;
+        }
+        let range = R_MIN_AU * (1.0 - D_MARGIN)..=R_MAX_AU * (1.0 + D_MARGIN);
+        if !range.contains(&fit.d_au) {
             continue;
         }
         // Photometric plausibility: implied absolute magnitude at the fitted
@@ -464,29 +599,45 @@ pub fn link(input: &LinkerInput, earth: &mut impl EarthProvider, ts: &Timescale)
             .iter()
             .filter_map(|&i| input.detections[i].psf_mag)
             .collect();
-        if !mags.is_empty() {
-            let mean_m = mags.iter().sum::<f64>() / mags.len() as f64;
-            let d = fit.d_au;
-            let h = mean_m - 5.0 * (d * (d - 1.0)).log10();
-            fit.implied_h_mag = Some(h);
-            if !(H_MIN..=H_MAX).contains(&h) {
-                continue;
-            }
+        let mean_m = mags.iter().sum::<f64>() / mags.len() as f64;
+        let d = fit.d_au;
+        let h = mean_m - 5.0 * (d * (d - 1.0)).log10();
+        fit.implied_h_mag = Some(h);
+        if !(H_MIN..=H_MAX).contains(&h) {
+            continue;
         }
-        out.push(Candidate {
+        fit.found_fraction = Some(found_fraction(&visits, &prep, &members, &fit, mean_m));
+        if fit.found_fraction < Some(MIN_FOUND_FRACTION) {
+            continue;
+        }
+        passed.push((members, fit));
+    }
+
+    // Of the tracks that share most of their detections, keep the longest.
+    passed.sort_by(|(a, fa), (b, fb)| {
+        (b.len().cmp(&a.len()))
+            .then(fa.chi2.total_cmp(&fb.chi2))
+            .then(a.cmp(b))
+    });
+    let mut kept: Vec<(Vec<usize>, CandidateFit)> = Vec::new();
+    for (members, fit) in passed {
+        if kept.iter().all(|(k, _)| overlap_frac(k, &members) < 0.5) {
+            kept.push((members, fit));
+        }
+    }
+    kept.into_iter()
+        .map(|(members, fit)| Candidate {
             members: members
                 .iter()
                 .map(|&i| input.detections[i].alert_id)
                 .collect(),
             fit,
-        });
-    }
-    out.sort_by(|a, b| a.fit.chi2.partial_cmp(&b.fit.chi2).unwrap());
-    out
+        })
+        .collect()
 }
 
 fn overlap_frac(a: &[usize], b: &[usize]) -> f64 {
-    let sa: std::collections::HashSet<_> = a.iter().collect();
+    let sa: HashSet<_> = a.iter().collect();
     let inter = b.iter().filter(|x| sa.contains(x)).count();
     inter as f64 / a.len().min(b.len()).max(1) as f64
 }
@@ -515,19 +666,9 @@ pub fn calibrate(
     n_inject: usize,
     seed: u64,
 ) -> InjectionResult {
-    use p9_core::analysis::surveys::logistic_efficiency;
     use rand::Rng;
     use rand::SeedableRng;
     let mut rng = rand::rngs::StdRng::seed_from_u64(seed);
-
-    let fiducial = |band: &str| match band {
-        "u" => 23.9,
-        "g" => 24.8,
-        "r" => 24.3,
-        "i" => 23.9,
-        "z" => 23.3,
-        _ => 22.1,
-    };
 
     let mut detail = Vec::new();
     let mut recovered_count = 0usize;
@@ -547,7 +688,6 @@ pub fn calibrate(
             mjd: vref.mjd,
             sigma: DEFAULT_SIGMA_ARCSEC,
             night: night_of(vref.mjd),
-            idx: 0,
         };
         let Some((l0, b0)) = helio_lonlat(&p_ref, d) else {
             continue;
@@ -572,7 +712,7 @@ pub fn calibrate(
             if sep > v.radius_deg {
                 continue;
             }
-            let eps = logistic_efficiency(v_mag, fiducial(&v.band), 4.0);
+            let eps = logistic_efficiency(v_mag, fiducial_depth(&v.band), EFFICIENCY_STEEPNESS);
             if rng.gen::<f64>() >= eps {
                 continue;
             }
@@ -588,14 +728,29 @@ pub fn calibrate(
                 sigma_arcsec: Some(DEFAULT_SIGMA_ARCSEC),
             });
         }
-        let nights: std::collections::HashSet<i64> =
-            synth.iter().map(|s| night_of(s.mjd)).collect();
+        let nights: HashSet<i64> = synth.iter().map(|s| night_of(s.mjd)).collect();
         let injectable = nights.len() >= MIN_NIGHTS;
 
-        // Run the linker on background + synthetic.
-        let mut merged = input.clone();
-        let synth_ids: std::collections::HashSet<u64> = synth.iter().map(|s| s.alert_id).collect();
+        // Run the linker on background + synthetic. Tracks are local, so only
+        // the background around the body's path can affect it.
+        let synth_ids: HashSet<u64> = synth.iter().map(|s| s.alert_id).collect();
         let n_synth = synth.len();
+        let reach_deg = BACKGROUND_MARGIN_DEG
+            + synth
+                .iter()
+                .map(|s| angular_sep_deg(s.ra, s.dec, vref.ra, vref.dec))
+                .fold(0.0, f64::max);
+        let near = |d: &&Detection| angular_sep_deg(d.ra, d.dec, vref.ra, vref.dec) <= reach_deg;
+        let mut merged = LinkerInput {
+            tile: input.tile,
+            mjd_start: input.mjd_start,
+            mjd_end: input.mjd_end,
+            detections: match injectable {
+                true => input.detections.iter().filter(near).cloned().collect(),
+                false => Vec::new(),
+            },
+            visits: input.visits.clone(),
+        };
         merged.detections.extend(synth);
         let cands = link(&merged, earth, ts);
         let hit = cands.iter().find(|c| {
@@ -687,7 +842,6 @@ mod tests {
             mjd: visits[0].mjd,
             sigma: DEFAULT_SIGMA_ARCSEC,
             night: night_of(visits[0].mjd),
-            idx: 0,
         };
         let (l0, b0) = helio_lonlat(&p0, d_true).unwrap();
         let n_mean = (0.9856 / d_true.powf(1.5)).to_radians(); // rad/day
@@ -745,7 +899,6 @@ mod tests {
             mjd: visits[0].mjd,
             sigma: DEFAULT_SIGMA_ARCSEC,
             night: night_of(visits[0].mjd),
-            idx: 0,
         };
         let (l0, b0) = helio_lonlat(&p0, d_true).unwrap();
         let n_mean = (0.9856 / d_true.powf(1.5)).to_radians(); // rad/day
@@ -771,6 +924,101 @@ mod tests {
             "10× mean-motion drift must not survive: {:?}",
             cands[0].fit
         );
+    }
+
+    /// Detections of a body at `d_au` that starts at the field centre and
+    /// moves at `rate` times the circular mean motion, in every visit.
+    fn body(input: &LinkerInput, d_au: f64, rate: f64, first_id: u64) -> Vec<Detection> {
+        let mut earth = CircularEarth;
+        let ts = Timescale::default();
+        let mut at = |v: &VisitInfo| {
+            let e = earth.earth_position(&mjd_to_time(&ts, v.mjd));
+            [e.x, e.y, e.z]
+        };
+        let v0 = &input.visits[0];
+        let (lon, lat) = equatorial_to_ecliptic(v0.ra.to_radians(), v0.dec.to_radians());
+        let p0 = Prepared {
+            u: unit_from_ecliptic(lon, lat),
+            earth: at(v0),
+            mjd: v0.mjd,
+            sigma: DEFAULT_SIGMA_ARCSEC,
+            night: night_of(v0.mjd),
+        };
+        let (l0, b0) = helio_lonlat(&p0, d_au).unwrap();
+        let motion = rate * mean_motion_deg_day(d_au).to_radians();
+        (first_id..)
+            .zip(&input.visits)
+            .map(|(alert_id, v)| {
+                let (ra, dec) = forward_radec(l0 + motion * (v.mjd - v0.mjd), b0, d_au, &at(v));
+                Detection {
+                    alert_id,
+                    mjd: v.mjd,
+                    ra,
+                    dec,
+                    band: v.band.clone(),
+                    psf_mag: Some(21.8),
+                    sigma_arcsec: Some(0.1),
+                }
+            })
+            .collect()
+    }
+
+    /// Stars detected at every visit, 20″ apart on a grid around the body's
+    /// path, don't hide it.
+    #[test]
+    fn crowding_does_not_hide_a_body() {
+        let mut input = empty_input();
+        input.detections = body(&input, 600.0, 0.5, 0);
+        let mut id = 1000;
+        for v in input.visits.clone() {
+            for k in 0..40 * 40 {
+                let offset = |n: i32| f64::from(n - 20) * 20.0 / 3600.0;
+                input.detections.push(Detection {
+                    alert_id: id,
+                    mjd: v.mjd,
+                    ra: v.ra + offset(k % 40),
+                    dec: v.dec + offset(k / 40),
+                    band: v.band.clone(),
+                    psf_mag: Some(21.0),
+                    sigma_arcsec: Some(0.1),
+                });
+                id += 1;
+            }
+        }
+        let cands = link(&input, &mut CircularEarth, &Timescale::default());
+        assert_eq!(cands.len(), 1);
+        assert!(cands[0].members.iter().filter(|&&m| m < 1000).count() >= 9);
+        assert!((cands[0].fit.d_au / 600.0 - 1.0).abs() < 0.10);
+    }
+
+    /// A reversed Earth gives a real body no track, so what is found with one
+    /// is chance.
+    #[test]
+    fn a_reversed_earth_finds_no_real_body() {
+        let mut input = empty_input();
+        input.detections = body(&input, 600.0, 0.5, 0);
+        let ts = Timescale::default();
+        assert_eq!(link(&input, &mut CircularEarth, &ts).len(), 1);
+        assert!(link(&input, &mut ReversedEarth(CircularEarth), &ts).is_empty());
+    }
+
+    #[test]
+    fn detections_without_flux_are_not_linked() {
+        let mut input = empty_input();
+        input.detections = body(&input, 600.0, 0.5, 0);
+        for d in &mut input.detections {
+            d.psf_mag = None;
+        }
+        assert!(link(&input, &mut CircularEarth, &Timescale::default()).is_empty());
+    }
+
+    /// A body just outside the range is not reported at its edge.
+    #[test]
+    fn a_body_nearer_than_the_range_is_not_a_candidate() {
+        let mut input = empty_input();
+        input.detections = body(&input, 240.0, 0.2, 0);
+        let cands = link(&input, &mut CircularEarth, &Timescale::default());
+        assert!(cands.is_empty(), "{:?}", cands[0].fit);
     }
 
     #[test]
@@ -815,7 +1063,6 @@ mod tests {
             mjd: visits[0].mjd,
             sigma: 0.1,
             night: night_of(visits[0].mjd),
-            idx: 0,
         };
         let (l0, b0) = helio_lonlat(&p0, 500.0).unwrap();
         for (k, v) in visits.iter().enumerate() {
@@ -855,7 +1102,6 @@ mod tests {
             mjd: visits[0].mjd,
             sigma: 0.1,
             night: night_of(visits[0].mjd),
-            idx: 0,
         };
         let (l0, b0) = helio_lonlat(&p0, d_decoy).unwrap();
         for (k, v) in visits.iter().enumerate() {

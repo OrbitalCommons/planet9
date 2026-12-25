@@ -30,13 +30,18 @@ smoke tests, not for candidates).
 For each 1/d hypothesis (~580 steps over 300–1000 AU), every detection is
 inverted to a heliocentric ecliptic direction; a real body at that distance
 collapses to a point drifting at its own mean motion (≤ 0.7″/day) while
-stars and wrong-distance movers smear. Drift-aware λ-sweep clustering
-proposes member sets with ≥ 3 distinct Chile nights; each set is refit with
-the full 5-parameter model over the ENTIRE distance range (the cluster's
-hypothesis is a proposal, not a prior — residual-parallax chains can link a
-true object at wrong hypotheses), and must pass χ²/dof ≤ 3, beat a
-static-source model by Δχ² ≥ 25, and land in a loose implied-H window
-before becoming a candidate record.
+stars and wrong-distance movers smear. Sources that stay in one place, and
+detections with no positive flux, are dropped first. Then every set of
+detections along one track, no faster than a bound body moves at that
+distance and on ≥ 3 distinct Chile nights, is refit with the full
+5-parameter model at any distance from 150 to 2000 AU. It becomes a
+candidate record if it fits (χ²/dof ≤ 3), beats a static source (Δχ² ≥ 25),
+lies in the range, has a plausible implied H, and shows up in enough of the
+visits that should have seen it.
+
+`--null` runs the same search with the Earth on the other side of the Sun,
+where no real body has a track. What it finds is chance alignments, so run it
+beside every search.
 
 ## Gates and knobs (linker.rs constants)
 
@@ -44,7 +49,10 @@ before becoming a candidate record.
 |---|---|---|
 | R range | 300–1000 AU | posterior residual band; below 300 the SSP/community own it |
 | INV_D_STEP | 4e-6 AU⁻¹ | ≤ 2″ smear over 90-day windows |
-| LINK_TOL / DRIFT_MAX | 3″ / 1.5″ day⁻¹ | transform residual + noise / own motion ceiling with margin |
+| TRACK_TOL | 1″ | transform residual (≤ 0.4″) + noise on three detections |
+| STATIC_RADIUS, _MIN_NIGHTS, _MIN_DAYS | 1″, 3, 10 days | fixed sources: 58–85% of detections in the crowded autumn tiles sit within 1″ of one ≥ 10 days apart |
+| D_MARGIN | 10% | the fit's own distance error at the range's edges |
+| MIN_FOUND_FRACTION | 0.3 | detections / visits expected to show the body; vetoes chance alignments in fields visited hundreds of times |
 | MIN_NIGHTS | 3 | over-determines the 5-param fit |
 | χ²/dof, static Δχ², H window | ≤ 3, ≥ 25, [−9, 5] | fit quality, star veto, photometric plausibility |
 | DRIFT_MARGIN | 2 × mean motion at fitted d | the 5-param model absorbs arbitrary sky motion into the drift term unless drift is tied to the distance it claims — the ungated first 90-day run yielded 4 chance triplets at 4–45× the bound-orbit ceiling |
