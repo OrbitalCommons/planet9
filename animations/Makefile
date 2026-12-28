@@ -6,6 +6,7 @@
 #   make film ONLY='Scorecard|Roadmap'   render the scenes matching a regex
 #   make sound                     add score and narration: out/planet9_film_sound.mp4
 #   make sound VOICE=bf_emma       narrate in another Kokoro voice
+#   make youtube Q=h               captions, description, title, tags, thumbnail: out/youtube/
 #   make narration-check           validate narration/*.yaml against the running order
 #   make voice-model               download the speech model to ~/.cache/p9-kokoro (once)
 #   make sheet FILE=scenes/frame/scorecard.py SCENE=Scorecard   contact sheet of one scene
@@ -31,7 +32,7 @@ VOICE ?= bm_george
 KOKORO_DIR ?= $(HOME)/.cache/p9-kokoro
 KOKORO_URL := https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0
 
-.PHONY: help data list film sound narration-check voice-model sheet scene file clean
+.PHONY: help data list film sound youtube narration-check voice-model sheet scene file clean
 
 help:
 	@sed -n '1,/^$$/p' Makefile | sed 's/^# \{0,1\}//'
@@ -47,6 +48,9 @@ film:
 
 sound:
 	$(RUN) P9_KOKORO_DIR=$(KOKORO_DIR) python3 soundtrack.py --quality $(Q) --voice $(VOICE)
+
+youtube:
+	$(RUN) P9_KOKORO_DIR=$(KOKORO_DIR) python3 tools/youtube.py --quality $(Q) --voice $(VOICE)
 
 narration-check:
 	$(RUN) python3 soundtrack.py --quality $(Q) --check

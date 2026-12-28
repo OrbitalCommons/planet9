@@ -30,7 +30,11 @@ data). Run `make` at the top level for the build directions:
 
 ## Live data watch
 
-- `paper_watch/` — arXiv literature watch ledger and findings.
+- `paper_watch/` — arXiv literature watch ledger and findings. A nightly
+  agent follows [PAPER_SEARCH.md](PAPER_SEARCH.md): it flags new papers as
+  "Planet Nine paper watch" issues, then implements the oldest flagged paper
+  that has no crate yet, one draft pull request per paper. The current
+  ledger is on the `meawoppl/paper-watch-ledger` branch.
 - `rubin_watch/` — operational census and coverage ledgers for Rubin/LSST
   alerts and MPC publishing: discovery ingestion, coverage tracking, broker
   intake and a slow-mover search, with run reports in

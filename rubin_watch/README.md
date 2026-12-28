@@ -50,6 +50,17 @@ tables or re-fit the Planet Nine posterior; adoption remains a reviewed step.
 
 ## Status
 
+- 2026-12-24 (later) — **Linker fixed for crowded fields; both windows
+  searched again: 0 candidates, 0 chance alignments.** Recovery of autumn
+  bodies seen ≥ 11 times rose from 83% to 97%. See
+  `reports/rubin-watch/2026-12-24-crowded-fields.md`.
+- 2026-12-24 — **Autumn search run: 0 candidates, a weak null.** Fink's
+  archive resumed on 10-30; 30 nights and 527k rows pulled. Coverage is now
+  4,491 deg², 1,418 deg² with ≥ 3 r visits. Only 38 of 107 tiles have the
+  three nights the linker needs, and injections show that crowded tiles hide
+  well-observed bodies (0403: 17/40, against 38/40 without the background).
+  See
+  `reports/rubin-watch/2026-12-24-autumn-search.md`.
 - 2026-12-09 — **Second MPC sync** (first since the seed). Ledger 370 →
   486 minor planets (184 → 190 vetted, 186 → 296 provisional): 116 new,
   of which 6 land in the ETNO class (a ≥ 250, q ≥ 40) — 2025 MC403
