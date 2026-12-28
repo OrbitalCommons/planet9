@@ -19,7 +19,8 @@ animations/
     preface/       orbital-mechanics + observational-astronomy primer (P00–P13)
     papers/<crate>/scene.py   one module per reproduced paper
     frame/         Invitation, Roadmap, Chapters, HowWeReproduce, the
-                   act-closing trend scenes, Scorecard, Credits
+                   act-closing trend scenes, Scorecard, Credits, and the
+                   YouTube Thumbnail (a still, not in the film)
     synthesis/     what the reproductions say taken together
     finale/        where the planet can still hide, and what Rubin and a space
                    telescope would each take
@@ -29,8 +30,11 @@ animations/
   narration/       the voice-over, one line per scene, plus lexicon.yaml
                    (pronunciations); README.md there is the spec
   tools/contact_sheet.py      render a scene and tile frames for review
+  tools/youtube.py            captions, description, title, tags and thumbnail
+                              for an upload
   tests/           unit tests for the ledger comparison rules, the tally, the
-                   chapter list, the narration files and the score
+                   chapter list, the narration files, the score and the
+                   YouTube packager
   assembler.py     render every scene (cached per scene) and join the film
   soundtrack.py    add the score and narration: out/planet9_film_sound.mp4
   serve.py         stream out/ over HTTP with range requests
@@ -136,7 +140,9 @@ rendered again. A scene that fails to render fails the build and no film is
 written. Before joining, the assembler checks that every clip exists (ffmpeg
 would stop at the first missing one and still exit 0); if any is missing,
 usually because its inputs changed mid-render, it exits and asks for another
-run. The film lands in `out/` (gitignored).
+run. The film lands in `out/` (gitignored). Run under the Agent Portal, the
+assembler and `soundtrack.py` also show their progress as a live bar
+(`agent-portal progress`); without `agent-portal` on PATH they skip it.
 
 ## Sound
 
@@ -175,6 +181,30 @@ every build. A four-note bell figure (tonic, fifth, seventh, ninth) marks every
 act card and Learn card. The score drops by about 9 dB under the narrator.
 
 The mix levels are the three constants at the top of `soundtrack.py`.
+
+## YouTube
+
+```bash
+cd animations
+make film Q=h JOBS=10     # 1080p60, about an hour; each worker needs ~2 GB
+make sound Q=h            # out/planet9_film_1080p60_sound.mp4: the file to upload
+make youtube Q=h          # out/youtube/
+```
+
+`tools/youtube.py` writes what the upload form asks for besides the video:
+
+- `captions.srt`: the narration as subtitles, cut from the same timings
+  `soundtrack.py` uses (each line starts half a second into its scene and lasts
+  as long as its cached speech), in cues of at most two 42-character lines.
+- `description.txt`: the summary, the three jumps, and every chapter as a
+  YouTube timestamp (`m:ss`, or `h:mm:ss` past the hour), which YouTube turns
+  into chapters. Its numbers (paper count, tally, what survives, the reference
+  plan's hours and odds) are read from the ledger, `anim.json` and
+  `figures/space_strategy.json`.
+- `title.txt`, `tags.txt`: fixed in the script; it checks YouTube's limits.
+- `thumbnail.png`: `scenes/frame/thumbnail.py` at 1280x720.
+
+Run it at the quality you upload: the timestamps come from that build's clips.
 
 ## Preface curriculum
 

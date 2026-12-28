@@ -119,6 +119,7 @@ def main():
                     late.append(f"{scene}: {excess:.1f}s too long at speed {speed}")
                 if done % 20 == 0 or done == len(jobs):
                     print(f"spoken {done}/{len(jobs)}", flush=True)
+                assembler.progress(done, len(jobs), "Speaking the narration")
         if late:
             sys.exit("these lines overrun their scenes; shorten them:\n" + "\n".join(late))
 
@@ -142,6 +143,7 @@ def main():
             mix = music * (MUSIC_LEVEL * duck(voice))[:, None] + voice[:, None]
             mux.stdin.write((limit(mix) * 32767).astype("<i2").tobytes())
             print(f"mixed section {name}: {n / SR / 60:.1f} min", flush=True)
+            assembler.progress(k + 1, len(parts), "Mixing the soundtrack")
     mux.stdin.close()
     if mux.wait() != 0:
         sys.exit("ffmpeg failed to write the film with sound")
@@ -149,4 +151,7 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    try:
+        main()
+    finally:
+        assembler.progress(0, None, "")

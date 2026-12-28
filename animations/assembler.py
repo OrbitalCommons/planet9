@@ -20,6 +20,7 @@ import hashlib
 import json
 import os
 import re
+import shutil
 import subprocess
 import sys
 from concurrent.futures import ThreadPoolExecutor, as_completed
@@ -36,6 +37,20 @@ QMAP = {"l": "480p15", "m": "720p30", "h": "1080p60", "k": "2160p60"}
 ENV = {**os.environ, "PYTHONPATH": HERE}
 SHARED_INPUTS = ("p9_manim/*.py", "ledger/*.yaml", "manifest.yaml", "scenes/companions.py",
                  "data/anim.json", "../figures/space_strategy.json")
+
+
+def progress(done, total, label):
+    """Show ``done/total`` as a live bar in the Agent Portal when this runs
+    under one (``agent-portal`` on PATH); otherwise do nothing. ``total`` of
+    None removes the bar."""
+    if not shutil.which("agent-portal"):
+        return
+    args = ["--done"] if total is None else [f"{done}/{total}", "--label", label]
+    try:
+        subprocess.run(["agent-portal", "progress", "--id", "p9-film", *args],
+                       capture_output=True, timeout=10)
+    except (OSError, subprocess.TimeoutExpired):
+        pass
 
 
 def _digest(paths):
@@ -93,6 +108,7 @@ def render_all(todo, entries, shared, quality, qdir, jobs):
             idx, ok, err = fut.result()
             print(f"[{done}/{len(todo)}] {'ok' if ok else 'FAIL'}: {entries[idx]['scene']}",
                   flush=True)
+            progress(done, len(todo), f"Rendering {qdir}")
             if not ok:
                 failed.append(idx)
                 print(f"    {err}", file=sys.stderr, flush=True)
@@ -232,4 +248,7 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    try:
+        main()
+    finally:
+        progress(0, None, "")
