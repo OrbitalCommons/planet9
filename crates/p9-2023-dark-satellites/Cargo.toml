@@ -1,0 +1,11 @@
+[package]
+name = "p9-2023-dark-satellites"
+version = "0.1.0"
+edition = "2021"
+description = "Reproduction of Chan (2023) 'What if planet 9 has satellites?' (arXiv:2301.13471)"
+
+[dependencies]
+p9-core = { version = "0.1.0", path = "../p9-core" }
+
+[dev-dependencies]
+approx.workspace = true

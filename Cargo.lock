@@ -1819,6 +1819,14 @@ dependencies = [
 ]
 
 [[package]]
+name = "p9-2023-dark-satellites"
+version = "0.1.0"
+dependencies = [
+ "approx",
+ "p9-core",
+]
+
+[[package]]
 name = "p9-2023-lsst-strategy"
 version = "0.1.0"
 dependencies = [
