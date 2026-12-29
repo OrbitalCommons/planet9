@@ -33,5 +33,6 @@
 //! the longitude of perihelion (Sec. 4).
 
 pub mod integrate;
+pub mod longitude;
 pub mod phase;
 pub mod sample;

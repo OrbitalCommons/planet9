@@ -54,6 +54,19 @@ impl Tno {
     }
 }
 
+/// Objects shared with the Brown & Batygin (2021) sample, marked in Table 1.
+pub const SHARED: [&str; 9] = [
+    "Sedna",
+    "2013 RA109",
+    "2015 RX245",
+    "2010 GB174",
+    "474640",
+    "2013 FT28",
+    "2012 VP113",
+    "148209",
+    "505478",
+];
+
 macro_rules! tno {
     ($name:literal, $a:literal, $sa:literal, $q:literal, $e:literal, $i:literal, $w:literal,
      $node:literal, $tp:literal, $psi:literal, $class:ident) => {
