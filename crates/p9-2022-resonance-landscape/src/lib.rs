@@ -13,3 +13,7 @@
 //! * Abstract: 148209 overlaps the 20:1 resonance and 474640 the 36:1.
 //! * Sec. 3.2: the five ruled out are 506479, 496315, 505478, 2016 SD106 and
 //!   2015 RX245, mostly by their phase from Neptune rather than by a.
+
+pub mod integrate;
+pub mod phase;
+pub mod sample;
