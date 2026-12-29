@@ -29,8 +29,16 @@
 //!   plus one clone of 2013 RA109, whose psi "only marginally overlaps the
 //!   stable islands" according to Sec. 3.2.
 //!
-//! Not reproduced: the maps themselves, and the few-percent non-uniformity in
-//! the longitude of perihelion (Sec. 4).
+//! Sec. 4.2 finds that resonances make the expected number of detections vary
+//! with longitude of perihelion by about 5% for all 23 objects and 9% for the 9
+//! shared with Brown & Batygin (2021), too little to explain the observed
+//! clustering. Reduced runs also give a few percent, but are not converged: 4%
+//! and 8% with 16 clones per object, 3% and 6% with 64, against the paper's
+//! 300. This carries Neptune back to the date of each perihelion passage. The
+//! printed relation, M = psi + lambda_N - varpi, gives 13-20% if psi is taken
+//! at perihelion and lambda_N today; see [`longitude::Epoch`].
+//!
+//! The maps themselves are not reproduced.
 
 pub mod integrate;
 pub mod longitude;

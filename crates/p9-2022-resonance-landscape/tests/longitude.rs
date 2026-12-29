@@ -46,8 +46,10 @@ fn rebin_conserves_the_total() {
 #[test]
 #[ignore = "integrates 1500 Myr of clones: about 20 CPU-minutes"]
 fn detections_vary_by_a_few_percent() {
-    // Reduced from the paper's 300 clones and 40 Myr to 16 and 4 Myr. The
-    // tolerance covers the scatter between runs of different size (see the PR).
+    // Reduced from the paper's 300 clones and 40 Myr to 16 and 4 Myr, which is
+    // not converged: this run gives 4.4% and 8.3%, close to the published 5%
+    // and 9%, but 64 clones give 2.8% and 6.0%. So this checks only the size of
+    // the effect, over a range that holds both runs.
     let phases: Vec<Vec<f64>> = TABLE_1
         .par_iter()
         .map(|t| phase_distribution(t, 16, 4e6))
@@ -62,9 +64,9 @@ fn detections_vary_by_a_few_percent() {
         variation(&rebin(&varpi_distribution(objects, phases, epoch), 20))
     };
     let all = varies(&TABLE_1, &phases, Epoch::AtPerihelion);
-    assert!((all - 0.05).abs() < 0.015, "{all}");
+    assert!((0.02..0.06).contains(&all), "{all}");
     let nine = varies(&shared, &shared_phases, Epoch::AtPerihelion);
-    assert!((nine - 0.09).abs() < 0.02, "{nine}");
+    assert!((0.04..0.10).contains(&nine), "{nine}");
     // Read literally, the paper's M = psi + lambda_N - varpi gives far more.
     assert!(varies(&TABLE_1, &phases, Epoch::AsPublished) > 2.0 * all);
 }
