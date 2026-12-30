@@ -1,0 +1,8 @@
+[package]
+name = "p9-2023-radial-distribution"
+version = "0.1.0"
+edition = "2021"
+description = "Reproduction of Nesvorny, Bernardinelli, Vokrouhlicky & Batygin (2023) 'Radial Distribution of Distant Trans-Neptunian Objects Points to Sun's Formation in a Stellar Cluster' (arXiv:2308.11059)"
+
+[dependencies]
+p9-core = { path = "../p9-core" }

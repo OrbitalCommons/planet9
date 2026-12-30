@@ -1,0 +1,8 @@
+[package]
+name = "p9-2023-axion-star"
+version = "0.1.0"
+edition = "2021"
+description = "Axion-star abundance and mass-radius constraints of Di and Shi (2023)"
+
+[dependencies]
+p9-core = { path = "../p9-core" }
