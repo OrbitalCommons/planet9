@@ -1,0 +1,11 @@
+[package]
+name = "p9-2026-flyby-survival"
+version = "0.1.0"
+edition = "2021"
+description = "Reproduction of Dahlen, Edelman & Martin (2026) 'On The Survival Of Planet 9 Against Stellar Flybys' (arXiv:2611.41595)"
+
+[dependencies]
+p9-core = { path = "../p9-core" }
+nalgebra = { workspace = true }
+rand = { workspace = true }
+rayon = { workspace = true }

@@ -1,0 +1,8 @@
+[package]
+name = "p9-2020-ism-forces"
+version = "0.1.0"
+edition = "2021"
+description = "Reproduction of Hoang & Loeb (2020) 'Can Planet Nine Be Detected Gravitationally by a Sub-Relativistic Spacecraft?' (arXiv:2005.01120)"
+
+[dependencies]
+p9-core = { path = "../p9-core" }

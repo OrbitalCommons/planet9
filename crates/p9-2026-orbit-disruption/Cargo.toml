@@ -1,0 +1,11 @@
+[package]
+name = "p9-2026-orbit-disruption"
+version = "0.1.0"
+edition = "2021"
+description = "Reproduction of Zeebe (2026) 'Disruptions of Planet Nine's Orbit due to Stellar Encounters' (arXiv:2612.02363)"
+
+[dependencies]
+p9-core = { path = "../p9-core" }
+nalgebra = { workspace = true }
+rand = { workspace = true }
+rayon = { workspace = true }

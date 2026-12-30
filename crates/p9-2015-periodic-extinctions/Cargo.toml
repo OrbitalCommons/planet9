@@ -1,0 +1,8 @@
+[package]
+name = "p9-2015-periodic-extinctions"
+version = "0.1.0"
+edition = "2021"
+description = "Secular precession model of Whitmire (2015)"
+
+[dependencies]
+p9-core = { path = "../p9-core" }
