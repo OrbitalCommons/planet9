@@ -2386,6 +2386,22 @@ dependencies = [
 ]
 
 [[package]]
+name = "p9-2026-pulsar-accelerometer"
+version = "0.1.0"
+dependencies = [
+ "nalgebra",
+ "p9-core",
+]
+
+[[package]]
+name = "p9-2026-pulsar-orbit"
+version = "0.1.0"
+dependencies = [
+ "nalgebra",
+ "p9-core",
+]
+
+[[package]]
 name = "p9-2026-stellar-companions"
 version = "0.1.0"
 dependencies = [
