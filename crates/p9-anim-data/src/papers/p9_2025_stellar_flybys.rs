@@ -1,5 +1,6 @@
 //! Film export for `p9-2025-stellar-flybys`: the numbers its scene and ledger entry draw.
 
+use crate::comparison::Comparison;
 use p9_2025_stellar_flybys::encounter::{
     CLUSTER_DENSITY_PER_PC3, CLUSTER_RESIDENCE_TIME_YR, CLUSTER_VELOCITY_DISPERSION_KMS,
     PERTURBER_MASS_SOLAR, Q_STAR_MAX_AU, expected_close_encounters, focused_cross_section_au2,
@@ -109,6 +110,12 @@ pub fn export() -> Value {
         "p_after_geometry": p_enc * f_geom,
         "p_total": total,
         "published_max": PUBLISHED_MAX_PROBABILITY,
+        "comparison": Comparison::UpperLimit(PUBLISHED_MAX_PROBABILITY).evaluate(total,
+            if total <= PUBLISHED_MAX_PROBABILITY {
+                "below the paper's upper limit"
+            } else {
+                "above the paper's upper limit"
+            }),
         "orientations": orientations,
         "n_orientations": N_ORIENTATIONS,
         "n_accepted": accepted,

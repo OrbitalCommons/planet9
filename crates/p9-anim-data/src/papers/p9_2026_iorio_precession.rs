@@ -43,7 +43,7 @@ struct Candidate {
 fn candidates(mercury_mass_earth: f64) -> [Candidate; 5] {
     [
         Candidate {
-            name: "Planet Nine, 4.9 M⊕",
+            name: "Planet9, 4.9 M⊕",
             mass_earth: 4.9,
             a_au: 520.0,
             e: 0.538,
@@ -52,7 +52,7 @@ fn candidates(mercury_mass_earth: f64) -> [Candidate; 5] {
             published_verdict: "beyond 560 AU",
         },
         Candidate {
-            name: "Planet Nine, 8.4 M⊕",
+            name: "Planet9, 8.4 M⊕",
             mass_earth: 8.4,
             a_au: 520.0,
             e: 0.538,

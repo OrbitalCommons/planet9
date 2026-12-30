@@ -5,6 +5,9 @@ use std::sync::Arc;
 
 use nalgebra::Vector3;
 
+/// A user-supplied heliocentric acceleration field a(r), AU/day².
+pub type AccelerationField = Arc<dyn Fn(&Vector3<f64>) -> Vector3<f64> + Send + Sync>;
+
 /// Extra acceleration applied during the kick stage of an integrator.
 ///
 /// These are position-dependent perturbations (potential kicks), so they
@@ -20,7 +23,7 @@ pub enum ExtraForce {
     /// Milky Way vertical disk tide, evaluated in the galactic frame.
     GalacticTide,
     /// User-supplied acceleration field a(r) in AU/day², heliocentric.
-    Custom(Arc<dyn Fn(&Vector3<f64>) -> Vector3<f64> + Send + Sync>),
+    Custom(AccelerationField),
 }
 
 impl ExtraForce {

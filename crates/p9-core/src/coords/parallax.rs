@@ -5,7 +5,7 @@
 //! which gives Planet Nine a huge annual parallax (~arcminutes). A low-Earth
 //! orbit adds a second, far shorter baseline — the orbit *diameter*,
 //! ~14,000 km ≈ 9.4e-5 AU — so its per-orbit parallax is ~2e4× smaller than the
-//! annual one and lands well below an arcsecond (sub-pixel for the JBT/SPENCER
+//! annual one and lands well below an arcsecond (sub-pixel for the Aperture1
 //! 0.130″/px scale). Being in LEO helps by getting above the atmosphere
 //! (depth, continuous all-sky access), not by parallax.
 //!
@@ -63,7 +63,7 @@ mod tests {
         // At a representative 460 AU the per-orbit swing is ~0.042".
         let p = leo_parallax_arcsec(650.0, 460.0);
         assert_relative_eq!(p, 0.0421, epsilon = 0.002);
-        // Sub-pixel for the JBT/SPENCER 0.130"/px scale.
+        // Sub-pixel for the Aperture1 0.130"/px scale.
         assert!(p < 0.130);
     }
 
@@ -82,7 +82,7 @@ mod tests {
 
     #[test]
     fn crossover_is_far_inside_planet_nine() {
-        // LEO wobble reaches one JBT pixel (0.130") only inside ~149 AU —
+        // LEO wobble reaches one Aperture1 pixel (0.130") only inside ~149 AU —
         // i.e. never for P9 at 300-800 AU, but yes for nearer scattered-disk
         // objects.
         let d = leo_parallax_crossover_au(650.0, 0.130);

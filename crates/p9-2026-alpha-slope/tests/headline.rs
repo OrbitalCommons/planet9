@@ -12,7 +12,7 @@
 //!    not hard-coded.
 //!
 //!    Computed values (this build, TNO distances 35–120 AU):
-//!      reflected: α ≈ −4.04   thermal: α ≈ −2.00
+//!    reflected: α ≈ −4.04   thermal: α ≈ −2.00
 //!
 //! 2. **The funnel.** The published Q1–Q6 bin counts (8557 → 1089 → 186 →
 //!    {53, 24, 109}) are internally consistent and match the paper, and Pluto's
@@ -112,9 +112,10 @@ fn funnel_counts_match_published_and_are_consistent() {
     assert_eq!(ANOMALOUS, 109);
     // The three α-classes partition the Q4–Q6 survivors.
     assert_eq!(REFLECTED + SELF_LUMINOUS + ANOMALOUS, PASS_Q4_Q6);
-    // Each cut is a subset of the previous stage.
-    assert!(PASS_Q4_Q6 <= PASS_Q1_Q3 && PASS_Q1_Q3 <= CANDIDATE_BINS);
 }
+
+// Each cut is a subset of the previous stage.
+const _: () = assert!(PASS_Q4_Q6 <= PASS_Q1_Q3 && PASS_Q1_Q3 <= CANDIDATE_BINS);
 
 #[test]
 fn pluto_recovers_no_reflected_slope() {

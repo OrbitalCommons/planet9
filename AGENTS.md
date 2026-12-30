@@ -31,10 +31,26 @@ indirection in the consuming crate:
 ## Manim film (`animations/`)
 
 - Spec: `animations/STYLE.md`. Python draws, Rust computes: every number a scene
-  shows comes from `crates/p9-anim-data` (`papers/<crate>.rs`, `preface/<file>.rs`)
-  via `animations/data/anim.json`.
+  shows comes from `crates/p9-anim-data` (`papers/<crate_with_underscores>.rs`,
+  `preface/<file>.rs` including `finale.rs`, `synthesis/<file>.rs`) via
+  `animations/data/anim.json`. The space-strategy finale scenes also read
+  `figures/space_strategy.json` from `p9-space-strategy`.
 - Use a per-worktree `CARGO_TARGET_DIR` when regenerating `anim.json`; a shared
   one lets worktrees overwrite each other's `p9-anim-data` binary silently.
+  `make anim-data` (or `make -C animations data`) sets one for you.
+- `make` at the repo root lists the workspace targets (`check`, `test`, `fmt`,
+  `clippy`, `anim-data`, `film`); `make clippy` runs with `-D warnings` and
+  passes. The film's Python tests run with
+  `PYTHONPATH=animations ~/.cache/p9-manim-env/bin/python3 -m unittest discover -s animations/tests`
+  (unittest, not pytest; the interpreter needs manim and PyYAML).
+- Renders are long (the full film is ~20 min at 480p, ~1 h at 1080p60). Under
+  the Agent Portal, `assembler.py` and `soundtrack.py` show their progress as a
+  live bar (`agent-portal progress --id p9-film`); elsewhere they skip it. Run
+  them in the background and let the bar and the `[k/n] ok:` log lines report
+  progress instead of polling.
+- For YouTube, `make film Q=h`, `make sound Q=h`, then `make youtube Q=h`
+  writes captions, description, title, tags and thumbnail to
+  `animations/out/youtube/` (see `animations/README.md`).
 - Check scenes with `animations/tools/contact_sheet.py` (`python3`, wrapped in
   `timeout`), and look at every frame.
 - Shared plotting/layout helpers live in `animations/p9_manim/`; reuse them

@@ -5,12 +5,11 @@ use std::fmt::Write;
 use crate::stability::{classify, StabilityClass};
 use p9_core::analysis::resonance::critical_perihelion;
 
-/// Generate a stability map plot on the (a, q) plane.
+/// Generate a stability map plot on the (a, q) plane over
+/// `a_range = (a_min, a_max)` and `q_range = (q_min, q_max)` (AU).
 pub fn stability_map_plot(
-    a_min: f64,
-    a_max: f64,
-    q_min: f64,
-    q_max: f64,
+    (a_min, a_max): (f64, f64),
+    (q_min, q_max): (f64, f64),
     n_a: usize,
     n_q: usize,
     width: u32,
@@ -143,7 +142,7 @@ mod tests {
 
     #[test]
     fn test_stability_map_valid_svg() {
-        let svg = stability_map_plot(100.0, 500.0, 28.0, 50.0, 20, 20, 600, 400);
+        let svg = stability_map_plot((100.0, 500.0), (28.0, 50.0), 20, 20, 600, 400);
         assert!(svg.contains("<svg"));
         assert!(svg.contains("</svg>"));
         assert!(svg.contains("Scattered Disk Stability Map"));
@@ -151,7 +150,7 @@ mod tests {
 
     #[test]
     fn test_stability_map_contains_all_colors() {
-        let svg = stability_map_plot(100.0, 500.0, 28.0, 60.0, 30, 30, 600, 400);
+        let svg = stability_map_plot((100.0, 500.0), (28.0, 60.0), 30, 30, 600, 400);
         assert!(svg.contains("crimson"), "should have chaotic regions");
         assert!(svg.contains("steelblue"), "should have stable regions");
     }
