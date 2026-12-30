@@ -1190,6 +1190,15 @@ dependencies = [
 ]
 
 [[package]]
+name = "p9-2009-iorio-tidal"
+version = "0.1.0"
+dependencies = [
+ "approx",
+ "nalgebra",
+ "p9-core",
+]
+
+[[package]]
 name = "p9-2013-iorio-new-horizons"
 version = "0.1.0"
 dependencies = [
@@ -2032,6 +2041,14 @@ dependencies = [
 ]
 
 [[package]]
+name = "p9-2023-dark-satellites"
+version = "0.1.0"
+dependencies = [
+ "approx",
+ "p9-core",
+]
+
+[[package]]
 name = "p9-2023-lsst-strategy"
 version = "0.1.0"
 dependencies = [
@@ -2376,6 +2393,22 @@ dependencies = [
  "serde",
  "serde_json",
  "uom 0.38.0",
+]
+
+[[package]]
+name = "p9-2026-pulsar-accelerometer"
+version = "0.1.0"
+dependencies = [
+ "nalgebra",
+ "p9-core",
+]
+
+[[package]]
+name = "p9-2026-pulsar-orbit"
+version = "0.1.0"
+dependencies = [
+ "nalgebra",
+ "p9-core",
 ]
 
 [[package]]
