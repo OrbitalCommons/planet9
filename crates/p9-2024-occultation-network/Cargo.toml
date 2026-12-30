@@ -1,0 +1,9 @@
+[package]
+name = "p9-2024-occultation-network"
+version = "0.1.0"
+edition = "2021"
+description = "Reproduction of Gomes & Bernstein (2025) 'An automated occultation network for gravitational mapping of the trans-neptunian solar system' (arXiv:2410.16348)"
+
+[dependencies]
+p9-core = { path = "../p9-core" }
+nalgebra = { workspace = true }

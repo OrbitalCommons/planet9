@@ -1,0 +1,8 @@
+[package]
+name = "p9-2026-variable-galactic-tides"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+p9-core = { path = "../p9-core" }
+nalgebra = { workspace = true }
