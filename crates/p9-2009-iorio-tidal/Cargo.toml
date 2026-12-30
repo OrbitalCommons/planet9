@@ -1,0 +1,12 @@
+[package]
+name = "p9-2009-iorio-tidal"
+version = "0.1.0"
+edition = "2021"
+description = "Reproduction of Iorio (2009) 'Constraints on planet X/Nemesis from Solar System's inner dynamics' (arXiv:0904.1562)"
+
+[dependencies]
+nalgebra.workspace = true
+p9-core = { version = "0.1.0", path = "../p9-core" }
+
+[dev-dependencies]
+approx.workspace = true
