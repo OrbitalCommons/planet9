@@ -1,0 +1,9 @@
+[package]
+name = "p9-2023-small-spacecraft"
+version = "0.1.0"
+edition = "2021"
+description = "Reproduction of Koprucu & Tekin (2024) 'A search for Planet Nine with small spacecraft: Three-body, post-Newtonian, non-gravitational, planetary and Kuiper Belt effects' (arXiv:2309.11863)"
+
+[dependencies]
+p9-core = { path = "../p9-core" }
+nalgebra = { workspace = true }
