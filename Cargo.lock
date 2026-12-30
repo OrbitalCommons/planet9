@@ -1807,6 +1807,14 @@ dependencies = [
 ]
 
 [[package]]
+name = "p9-2022-selfgrav-disk"
+version = "0.1.0"
+dependencies = [
+ "p9-core",
+ "rand 0.8.5",
+]
+
+[[package]]
 name = "p9-2022-uranus-tilt"
 version = "0.1.0"
 dependencies = [
@@ -2092,6 +2100,26 @@ dependencies = [
 ]
 
 [[package]]
+name = "p9-2026-cold-classical"
+version = "0.1.0"
+dependencies = [
+ "nalgebra",
+ "p9-core",
+ "rand 0.8.5",
+ "rayon",
+]
+
+[[package]]
+name = "p9-2026-earth-class"
+version = "0.1.0"
+dependencies = [
+ "nalgebra",
+ "p9-core",
+ "rand 0.8.5",
+ "rayon",
+]
+
+[[package]]
 name = "p9-2026-flyby-evolution"
 version = "0.1.0"
 dependencies = [
@@ -2101,6 +2129,15 @@ dependencies = [
  "rand 0.8.5",
  "rayon",
  "serde",
+]
+
+[[package]]
+name = "p9-2026-forced-planes"
+version = "0.1.0"
+dependencies = [
+ "nalgebra",
+ "p9-core",
+ "rand 0.8.5",
 ]
 
 [[package]]
