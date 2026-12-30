@@ -1498,6 +1498,16 @@ dependencies = [
 ]
 
 [[package]]
+name = "p9-2017-planet-x-audit"
+version = "0.1.0"
+dependencies = [
+ "nalgebra",
+ "p9-core",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
 name = "p9-2017-resonance-hopping"
 version = "0.1.0"
 dependencies = [
@@ -2376,6 +2386,14 @@ dependencies = [
  "p9-core",
  "serde",
  "serde_json",
+]
+
+[[package]]
+name = "p9-2026-variable-galactic-tides"
+version = "0.1.0"
+dependencies = [
+ "nalgebra",
+ "p9-core",
 ]
 
 [[package]]
