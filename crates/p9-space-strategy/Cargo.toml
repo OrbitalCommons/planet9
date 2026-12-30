@@ -2,7 +2,7 @@
 name = "p9-space-strategy"
 version = "0.1.0"
 edition = "2021"
-description = "Where a small space telescope should image to find Planet Nine or notable distant TNOs: residual-probability tiling, depth tiers, and an opposition calendar"
+description = "Where a space telescope should image to find Planet Nine or notable distant TNOs: residual-probability tiling, depth tiers, and an opposition calendar"
 
 [dependencies]
 nalgebra = "0.32"

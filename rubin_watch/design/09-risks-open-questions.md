@@ -26,6 +26,7 @@
 | OQ-5 | Published machine-readable completed-visit feed (schedview/almanac) as Layer-2 source 2 | quality upgrade only | one-afternoon spike during Phase 2 |
 | OQ-6 | Negative-flux DIA sources: does Fink transfer carry them with usable reliability scores? | R-4 mitigation from year 2 | test in Phase 3 with a known slow mover (e.g. Sedna: d ≈ 80 AU, in template, dipole signature expected) |
 | OQ-7 | Alert astrometric error model (per-band, per-airmass) sufficiency for the 5-param fit χ² | Phase-4 thresholds | measure empirically from selection-A residuals of known TNOs — a free calibration set |
+| OQ-8 | The ledger's quality record mixes sources (arc and U from SBDB, opposition count filled from MPC), so it can describe no single fit. Raised by the 2015 DR370 demotion on 2026-12-09 | nothing (tiers are computed from the merged record) | keep quality provenance per source in a future schema version; see `reports/rubin-watch/2026-12-09-mpc.md` |
 
 ## Decision log
 

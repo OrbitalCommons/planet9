@@ -60,10 +60,8 @@ pub fn identify_resonance(a: f64, a_p: f64, tolerance_frac: f64) -> Option<(u32,
         let a_res = resonance_semimajor_axis(a_p, p, q);
         let delta = (a - a_res).abs() / a_res;
 
-        if delta < tolerance_frac {
-            if best.is_none() || delta < best.unwrap().2 {
-                best = Some((p, q, delta));
-            }
+        if delta < tolerance_frac && (best.is_none() || delta < best.unwrap().2) {
+            best = Some((p, q, delta));
         }
     }
 

@@ -67,10 +67,10 @@ for each tile (healpix nside 8, ~53 deg²) and 90-day window W:
   for each hypothesis 1/d on the grid (below):
     for each detection: invert topocentric→heliocentric direction
       assuming distance d (Earth state from EarthProvider at each mjd)
-    cluster in (λ, β) with tolerance θ_link, allowing a linear drift
+    find tracks in (λ, β) with tolerance θ_link, along one linear drift
       (dλ/dt, dβ/dt) ≤ the max heliocentric rate at d      [5-param model:
       λ0, β0, 1/d, dλ/dt, dβ/dt]
-    clusters with ≥ 3 distinct nights → least-squares refit of the 5
+    tracks with ≥ 3 distinct nights → least-squares refit of the 5
       parameters over the raw (ra, dec, mjd); keep χ²/dof ≤ 3
   merge candidates found under adjacent hypotheses (same members ⇒ one
   candidate; record the 1/d interval that links it)

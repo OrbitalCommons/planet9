@@ -63,7 +63,7 @@ def verdict(sample, color, note):
                      color=P.FG),
         layout.label(f"{sample['sigma_two_sided']:.1f}σ", font_size=34, color=color,
                      weight="BOLD"),
-        layout.label(note, font_size=15, color=P.FG, line_spacing=0.9),
+        layout.label(note, font_size=16, color=P.FG, line_spacing=0.9),
     ).arrange(DOWN, buff=0.22, aligned_edge=LEFT)
     return rows.move_to([3.95, 0.7, 0], aligned_edge=LEFT)
 
@@ -84,56 +84,60 @@ class ApsidalClustering2026(Scene):
         VGroup(ax, labels).shift(LEFT * 2.1)
         flat_line = DashedLine(ax.c2p(0, flat), ax.c2p(360, flat), color=P.MUTED,
                                stroke_width=2.5)
-        flat_lab = layout.label("flat: no clustering", font_size=15, color=P.FG)
+        flat_lab = layout.label("flat: no clustering", font_size=16, color=P.FG)
         flat_lab.next_to(ax.c2p(200, flat), UP, buff=0.1)
 
         # 1. flat line or bump?
         ticks = VGroup(*[Line(ax.c2p(v, 0.0), ax.c2p(v, 0.035), color=P.GREEN, stroke_width=4)
                          for v in real["varpi_deg"]])
         bump = fit_curve(ax, real, P.GREEN)
-        cap = layout.caption(
-            f"The perihelia of {n0} distant objects: a flat line, or a bump?", font_size=22)
-        self.play(Create(ax), FadeIn(labels), FadeIn(cap))
+        self.play(Create(ax), FadeIn(labels))
+        cap = layout.say(
+            self, f"The perihelia of {n0} distant objects: a flat line, or a bump?", hold=False)
         self.play(FadeIn(ticks, lag_ratio=0.1), Create(flat_line), FadeIn(flat_lab))
         self.play(Create(bump), run_time=1.4)
-        timing.hold_to_read(self, cap, settle=0.6)
+        timing.hold_to_read(self, cap, settle=0)
 
         # 2. every object votes
         v_real = votes(ax, real, flat, [P.GREEN] * n0)
         verdict_real = verdict(real, P.GREEN,
                                f"paper, {d['paper_n_before']} stable objects:\n"
                                f"{d['paper_sigma21']:.1f}σ")
-        cap2 = layout.caption(
-            "Each object votes: bump above the flat line counts for clustering", font_size=22)
-        self.play(FadeOut(cap), FadeIn(cap2), FadeOut(ticks))
+        cap = layout.say(
+            self, "Each object votes: bump above the flat line counts for clustering", cap,
+            hold=False)
+        self.play(FadeOut(ticks), run_time=0.4)
         self.play(LaggedStart(*[Create(x) for x in v_real], lag_ratio=0.15), run_time=1.8)
         self.play(FadeIn(verdict_real, lag_ratio=0.1))
-        timing.hold_to_read(self, cap2, verdict_real, settle=1.0)
+        timing.hold_to_read(self, cap, settle=0.3)
 
         # 3. two newcomers that sit where the bump is low
         new_cols = [P.GREEN] * n0 + [P.RED] * (plus["n"] - n0)
         newcomers = VGroup(*[
             Line(ax.c2p(v, 0.0), ax.c2p(v, 0.06), color=P.RED, stroke_width=6)
             for v in plus["varpi_deg"][n0:]])
-        new_lab = layout.label("2017 OF201 and Ammonite", font_size=15, color=P.RED)
+        new_lab = layout.label("2017 OF201 and Ammonite", font_size=16, color=P.RED)
         new_lab.move_to(ax.c2p(288, 0.30))
-        cap3 = layout.caption(
-            "Add the two 2025 discoveries: they vote against, and the bump sags",
-            font_size=22)
-        self.play(FadeOut(cap2), FadeIn(cap3), FadeIn(newcomers, lag_ratio=0.3),
-                  FadeIn(new_lab))
-        timing.hold_to_read(self, cap3, settle=0.4)
+        cap = layout.say(self, "Add the two 2025 discoveries: both sit where the bump is low",
+                         cap, hold=False)
+        self.play(FadeIn(newcomers, lag_ratio=0.3), FadeIn(new_lab))
+        timing.hold_to_read(self, cap, settle=0)
         v_plus = votes(ax, plus, flat, new_cols)
         verdict_plus = verdict(plus, P.RED,
                                f"paper, {d['paper_n_sample']} stable objects:\n"
                                f"{d['paper_sigma25']:.1f}σ")
+        cap = layout.say(self, "Refit with them: they vote against, and the bump sags",
+                         cap, hold=False)
+        # Swap the verdict text by fading, not morphing: a Transform between
+        # two Text objects scrambles the digits mid-flight.
         self.play(ReplacementTransform(bump, fit_curve(ax, plus, P.RED)),
                   ReplacementTransform(v_real, v_plus), FadeOut(newcomers), FadeOut(new_lab),
-                  ReplacementTransform(verdict_real, verdict_plus), run_time=2.0)
-        timing.hold_to_read(self, cap3, verdict_plus, settle=1.4)
-        self.play(FadeOut(cap3))
+                  FadeOut(verdict_real, shift=UP * 0.2), run_time=2.0)
+        self.play(FadeIn(verdict_plus, shift=UP * 0.2, lag_ratio=0.1))
+        timing.hold_to_read(self, cap, settle=0.3)
+        self.play(FadeOut(cap))
 
         layout.show_takeaway(
             self, f"Off-cluster newcomers dilute it: {real['sigma_two_sided']:.1f}σ to "
                   f"{plus['sigma_two_sided']:.1f}σ here, {d['paper_sigma21']:.1f}σ to "
-                  f"{d['paper_sigma25']:.1f}σ in the paper.")
+                  f"{d['paper_sigma25']:.1f}σ in the paper.", settle=1.5)

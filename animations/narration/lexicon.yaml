@@ -1,0 +1,28 @@
+# Words the synthesiser gets wrong, and a spelling it gets right. Matched as
+# whole words, case-sensitive, longest first.
+# Two separate letters: "A-U" runs them into one word.
+A U: eh U
+Act I: Act one
+Act II: Act two
+Act III: Act three
+Act IV: Act four
+Act V: Act five
+Batygin: Bah-tee-ghin
+Beust: Bust
+Cáceres: Kah-seh-ress
+IRAS: Eye-rass
+Khain: Kine
+Kuiper: Kyper
+Li: Lee
+MOND: Monned
+Niku: Neekoo
+OSSOS: Ossoss
+Oort: Ort
+varpi: var-pie
+2013 F T 28: twenty thirteen F T twenty eight
+2014 F E 72: twenty fourteen F E seventy two
+2014 S R 349: twenty fourteen S R three four nine
+2015 B P 519: twenty fifteen B P five one nine
+2017 O F 201: twenty seventeen O F two oh one
+B P 519: B P five one nine
+O F 201: O F two oh one

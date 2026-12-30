@@ -46,6 +46,25 @@ def citation_chip(text):
     return t
 
 
+_COUNT_WORDS = ("zero", "one", "two", "three", "four", "five", "six", "seven", "eight",
+                "nine", "ten", "eleven", "twelve")
+
+
+def count_word(n, capital=False):
+    """An exported count as prose: "one".."twelve", digits beyond. ``n`` must be
+    integer-valued (JSON may hand back 6.0); anything else raises."""
+    if isinstance(n, float):
+        if not n.is_integer():
+            raise ValueError(f"count_word needs a whole number, got {n}")
+        n = int(n)
+    if not isinstance(n, int):
+        raise TypeError(f"count_word needs an int, got {type(n).__name__}")
+    if not 1 <= n <= 12:
+        return str(n)
+    word = _COUNT_WORDS[n]
+    return word.capitalize() if capital else word
+
+
 def label(text, font_size=18, color=None, weight="NORMAL", **kw):
     """A small Text label with even kerning. manim rounds glyph advances to whole
     pixels, so small sizes space unevenly; render at a safe size and scale the
@@ -57,6 +76,13 @@ def label(text, font_size=18, color=None, weight="NORMAL", **kw):
     return t
 
 
+def centred_lines(text, width, font_size, buff=0.16, **kw):
+    """``text`` wrapped to ``width`` characters, each line centred on the block."""
+    lines = VGroup(*[label(line, font_size=font_size, **kw)
+                     for line in timing.wrap(text, width=width).split("\n")])
+    return lines.arrange(DOWN, buff=buff)
+
+
 def caption(text, font_size=None):
     """Bottom caption line."""
     t = label(text, font_size=font_size or T.SMALL_SIZE, color=T.FG)
@@ -64,9 +90,17 @@ def caption(text, font_size=None):
     return t
 
 
+TAKEAWAY_MAX_W = 12.9
+
+
 def takeaway(text):
-    """A highlighted one-line takeaway box near the bottom."""
+    """A highlighted takeaway box near the bottom: one line, or two when one
+    would not fit the frame."""
     t = Text(text, color=T.FG, font_size=T.SMALL_SIZE, weight="BOLD")
+    if t.width > TAKEAWAY_MAX_W:
+        t = centred_lines(text, len(text) // 2 + 8, T.SMALL_SIZE, weight="BOLD")
+    if t.width > TAKEAWAY_MAX_W:
+        raise ValueError(f"takeaway is {t.width:.1f} wide (limit {TAKEAWAY_MAX_W}): {text!r}")
     box = SurroundingRectangle(t, color=T.TEAL, buff=0.25, corner_radius=0.12)
     box.set_fill(T.TEAL, opacity=0.08)
     g = VGroup(box, t)
@@ -74,10 +108,34 @@ def takeaway(text):
     return g
 
 
-def footer_credit(text="p9-core models"):
-    t = Text(text, color=T.MUTED, font_size=14)
-    t.to_corner(DL, buff=0.25)
-    return t
+def scene_title(badge, text):
+    """The header of a scene that is not a paper: a badge chip pinned top-left
+    and a one-line title centred in the header zone."""
+    title = label(text, font_size=24, color=T.FG, weight="BOLD")
+    title.to_edge(UP, buff=0.32)
+    return VGroup(concept_badge(badge), title)
+
+
+CAPTION_MAX_W = 13.4
+
+
+def say(scene, text, old=None, hold=True, settle=0.6):
+    """Put a caption on screen, replacing ``old`` if given, and by default hold
+    it long enough to read. Returns the caption so the caller can replace it.
+    A caption is a sentence, so one written without closing punctuation gets its
+    full stop here. A caption too long for the frame is an error, not something
+    to shrink."""
+    if text[-1] not in ".?!:…":
+        text += "."
+    cap = caption(text)
+    if cap.width > CAPTION_MAX_W:
+        raise ValueError(f"caption is {cap.width:.1f} wide (limit {CAPTION_MAX_W}): {text!r}")
+    if old is not None:
+        scene.play(FadeOut(old), run_time=0.3)
+    scene.play(FadeIn(cap, shift=UP * 0.1), run_time=0.5)
+    if hold:
+        timing.hold_to_read(scene, cap, settle=settle)
+    return cap
 
 
 # ---- classy equations -------------------------------------------------------
