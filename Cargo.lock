@@ -1453,6 +1453,24 @@ dependencies = [
 ]
 
 [[package]]
+name = "p9-2017-bimodal-nodes"
+version = "0.1.0"
+dependencies = [
+ "p9-core",
+ "rand 0.8.5",
+ "rand_distr",
+]
+
+[[package]]
+name = "p9-2017-binary-stripping"
+version = "0.1.0"
+dependencies = [
+ "nalgebra",
+ "p9-core",
+ "rand 0.8.5",
+]
+
+[[package]]
 name = "p9-2017-dynamics"
 version = "0.1.0"
 dependencies = [
@@ -1488,6 +1506,13 @@ dependencies = [
  "serde",
  "serde_json",
  "uom 0.38.0",
+]
+
+[[package]]
+name = "p9-2017-vn112-pair"
+version = "0.1.0"
+dependencies = [
+ "p9-core",
 ]
 
 [[package]]
@@ -1751,6 +1776,16 @@ dependencies = [
  "serde",
  "serde_json",
  "uom 0.38.0",
+]
+
+[[package]]
+name = "p9-2021-close-encounters"
+version = "0.1.0"
+dependencies = [
+ "p9-core",
+ "rand 0.8.5",
+ "rand_distr",
+ "rayon",
 ]
 
 [[package]]
