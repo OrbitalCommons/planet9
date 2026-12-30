@@ -1,0 +1,256 @@
+# Act II, second half: scenes 125 to 159 of the running order.
+- scene: Claim_p9_2020_clement_precession
+  say: >-
+    The giant planets turn every distant orbit at its own speed. An alignment
+    needs a shepherd, and enough orbits to prove it.
+
+- scene: ClementPrecession2020
+  say: >-
+    Distant orbits, long axes leaning one way. The arrow averages their
+    directions: longer means a tighter bunch. Now let the
+    giant planets work. Each orbit swings round at its own pace, and within a
+    few hundred million years the bunch has dissolved into noise. In the
+    paper's simulations, Planet Nine keeps herding it back. Then the awkward
+    part. Point seventeen orbits in random directions and the arrow does not
+    vanish. Thousands of tries, and it never quite does. In a small
+    sample, randomness does a fair impression of a pattern.
+
+- scene: Adds_p9_2020_clement_precession
+  say: >-
+    The planet does its job in simulations, and the sample cannot yet
+    prove it. Seventeen orbits is a rumour, not a census. The random baseline
+    here is our own calculation, with no published figure to mark it against.
+
+- scene: Claim_p9_2020_secular_octupole
+  say: >-
+    Jupiter has a companion going round the wrong way. Supposedly it
+    began far beyond Neptune, and Planet Nine sent it.
+
+- scene: SecularOctupole2020
+  say: >-
+    This asteroid shares Jupiter's orbit and goes round it backwards, which is
+    a bold way to share anything. Its orbit is
+    tipped almost upside down. The paper ran copies of it back a hundred
+    million years and found them far beyond Neptune, steeply tilted, where
+    Planet Nine is predicted to put such orbits. We did not rerun
+    those. We computed the mechanism. A steady pull leaves an orbit's
+    shape alone. But Planet Nine's orbit is lopsided, and that bends the paths
+    into loops. An orbit on a loop stays lined up with the planet and dives
+    toward the Sun.
+
+- scene: Adds_p9_2020_secular_octupole
+  say: >-
+    A wrong-way asteroid at Jupiter and tilted orbits past Neptune become one
+    story with one culprit. The clone integrations are the paper's. Ours is the
+    theory underneath, so there is no number to compare.
+
+- scene: Claim_p9_2020_resonance_hopping
+  say: >-
+    In simulations, distant objects leap from one resonance with Planet Nine
+    to another. Somebody is pushing. The question is who.
+
+- scene: ResonanceHopping2020
+  say: >-
+    Think of Planet Nine's resonances as rungs on a ladder. An orbit ought to
+    sit on one. But every time the object swings past Neptune it gets a small
+    shove, and the shoves add up to a random walk across the rungs. Now sort
+    thousands of simulated orbits. Hardly any stay on one rung. Many more hop
+    between them, most of all near Planet Nine. And more than half are in no
+    resonance at all. In the paper, all three groups stay lined up against
+    Planet Nine's orbit anyway.
+
+- scene: Adds_p9_2020_resonance_hopping
+  say: >-
+    Neptune does the pushing. And since aligned orbits survive without any
+    resonance, the alignment comes from slow, steady gravity, not from
+    resonances. Our figures are our own model's; nothing to mark.
+
+- scene: Claim_p9_2021_oort_cloud
+  say: >-
+    If Planet Nine herds the Kuiper belt, it should also reach further and
+    drag strangers in. That complicates the guest list.
+
+- scene: OortCloud2021
+  say: >-
+    Inner Oort cloud orbits keep well away from the planets, and left alone
+    they stay there. Add Planet Nine for billions of years and its slow pull
+    walks a good many down into the belt. Without it, none move. Now ask which
+    way everything points. The natives mostly point away from the planet. The
+    recruits are herded less tightly. Our simplified model lands below the
+    paper on both counts, but keeps the order.
+
+- scene: Adds_p9_2021_oort_cloud
+  say: >-
+    Here we differ from the paper, and plainly: our reduced runs confine far
+    fewer orbits than it reports. The ordering survives. So does the moral:
+    mix two populations, and the planet you infer changes.
+
+- scene: Claim_p9_2021_perihelion_gap
+  say: >-
+    Sort the distant orbits by closest approach to the Sun and there is a lane
+    almost nobody uses. Luck, or a sweeper?
+
+- scene: PerihelionGap2021
+  say: >-
+    The orbits the paper had, ranked by closest approach to the
+    Sun. A crowd down low, where Neptune still tugs. A few up high, cut loose.
+    Between them, a lane with almost nothing in it. Could one smooth population
+    leave that by accident? Fit one and roll the dice: rarely. Then a new
+    object was found, sitting in the gap. Naturally. The odds of chance go up,
+    and the lane is thin, not empty. The paper's explanation: a
+    distant planet hurries orbits through.
+
+- scene: Adds_p9_2021_perihelion_gap
+  say: >-
+    The gap is a prediction with a number on it: about a fifth as many objects
+    inside as just outside. The odds are our own, with no published
+    figure to match. And one newcomer has already made chance more respectable.
+
+- scene: Claim_p9_2021_detached_inclinations
+  say: >-
+    Eight planets or nine should tilt the far belt differently. Count
+    tilts, and learn which solar system you inhabit.
+
+- scene: DetachedInclinations2021
+  say: >-
+    Two things slowly turn the plane of a distant orbit: the giant planets,
+    and Planet Nine. Further out, the giants' grip weakens and Planet Nine's
+    tightens. They trade places near
+    {papers.p9-2021-detached-inclinations.a_equal_au|.0f} A U. Now view the
+    belt edge on. Planet Nine's orbit is tilted, and past the crossover the
+    belt's own plane leans up toward it. Then the honest part. The paper's
+    formation models find that eight planets leave no detached orbits below
+    about twenty degrees. We did not run those. Our simple model tilts
+    orbits further with Planet Nine, but puts plenty below that floor
+    with no ninth planet at all.
+
+- scene: Adds_p9_2021_detached_inclinations
+  say: >-
+    The test is clean: find flat, detached orbits far out, and eight planets
+    have explaining to do. We reproduce the tug of war, not the floor, so this
+    one is not scored.
+
+- scene: Claim_p9_2021_stability
+  say: >-
+    Neptune throws some distant orbits about and leaves others alone. This
+    paper draws the line between them, with algebra.
+
+- scene: Stability2021
+  say: >-
+    A long orbit meets Neptune only at its closest approach, and each meeting
+    is a kick. The kicks organise into resonances, drawn here as islands. Keep
+    the orbit far from Neptune and the islands stand apart. Dip closer and
+    they widen until they overlap, and the orbit is free to wander. Watch it
+    with only the Sun and Neptune: the far orbits stay put, the close ones
+    drift without pattern. Overlap sets a boundary. Of the clustered orbits
+    shown, all but one sit above it.
+
+- scene: Adds_p9_2021_stability
+  say: >-
+    The boundary now has a formula, and our evaluation of it lands on the
+    paper's value almost exactly. Most of the aligned orbits sit where Neptune
+    cannot scatter them.
+
+- scene: Claim_p9_2024_neptune_crossing
+  say: >-
+    Objects that cross Neptune's orbit do not last. If you keep finding them,
+    somebody is restocking the shelf.
+
+- scene: NeptuneCrossing2024
+  say: >-
+    Seventeen far-out objects dip inside Neptune's orbit. Neptune evicts such
+    tenants quickly, so something must send replacements. Simulate the
+    far disk with Planet Nine and orbits walk in past Neptune. Without it,
+    in our small simulation, nothing crosses. Now the test. Score
+    each real object by where its closest approach falls in the model's range.
+    A good model spreads the scores out. With Planet Nine, they spread.
+    Without, all seventeen pile up at zero. Combine the scores:
+    in the paper, with the planet the total is ordinary. Without, about five sigma
+    from ordinary.
+
+- scene: Adds_p9_2024_neptune_crossing
+  say: >-
+    This evidence does not depend on which way the orbits point, which is the
+    part everyone was arguing about. Placed on our own null, the paper's
+    statistic gives the same five sigma.
+
+- scene: Claim_p9_2024_oort_selfgrav
+  say: >-
+    Perhaps no planet is needed. If the inner Oort cloud weighs a few Earths,
+    its own gravity might rearrange the orbits.
+
+- scene: OortSelfgrav2024
+  say: >-
+    Far beyond Neptune, whose orbit is that orange speck, a thin cloud of icy
+    bodies may surround the Sun. Could its own gravity reshape an orbit inside
+    it? Follow one. The cloud pulls its closest approach inward and flattens
+    its tilt. It works. It is also glacial: that small drift took the Sun's
+    whole lifetime. Run the clock far past today and the orbit finally swings
+    out and back. Elsewhere, the same story. The cloud alone
+    turns orbits far more slowly than the giant planets do, and only the
+    innermost manage one turn in the time available.
+
+- scene: Adds_p9_2024_oort_selfgrav
+  say: >-
+    A real effect, correctly calculated, and too slow to matter: the solar
+    system has not been open long enough. The paper calls the cloud's
+    self-gravity negligible out here. Our turning times say the same, though
+    there is no single published figure to check them against.
+
+- scene: Claim_p9_2025_perturbation
+  say: >-
+    The stability theory from 2021 works far out. Closer to Neptune it needs
+    more terms. Here they are.
+
+- scene: Perturbation2025
+  say: >-
+    The earlier theory used one family of Neptune's resonances. For an orbit
+    that passes close to Neptune, that family's islands stand apart, which
+    would mean calm. The new theory adds three more families, and they sit in
+    the gaps. Stack them together and the islands overlap: chaos. Lift the
+    orbit further out and the islands shrink apart again. So with every family
+    counted, chaos reaches orbits much farther from Neptune. The dashed line
+    is the paper's fit. The white one is ours.
+
+- scene: Adds_p9_2025_perturbation
+  say: >-
+    The extra families set no new limit on their own. The damage is done where
+    the chains intersect. Our boundary comes in a little under the paper's,
+    close enough to count as agreement.
+
+- scene: Claim_p9_2026_cluster_inclinations
+  say: >-
+    The Sun was born in a crowd. A rough crowd leaves distant orbits
+    steeply tilted, unless Planet Nine tidied up.
+
+- scene: ClusterInclinations2026
+  say: >-
+    How tilted are the distant orbits, really? Surveys look near the planets' plane and find flat orbits more
+    easily, so weigh each object by where it was found. Then guess a spread of
+    tilts and see whether the objects agree. A wide spread, the kind a violent
+    birth cluster leaves, sags off the line. A narrow one fits. Try every
+    guess and the wide one is ruled out, by us even more firmly
+    than by the paper. Could Planet Nine have flattened a stirred disk?
+    Run both starts. The stirred one never flattens. The quiet one
+    stays near what we see.
+
+- scene: Adds_p9_2026_cluster_inclinations
+  say: >-
+    So the Sun's birthplace was gentle, on the testimony of nineteen objects.
+    Our best-fitting width matches the paper's. Our evolution runs are much
+    shorter than its own, so read those curves as a sketch.
+
+- scene: ActRecap_II
+  say: >-
+    That was Act Two. Most of these papers have no like-for-like number,
+    because we rebuilt the mechanism and not the supercomputer. Where we could
+    compare, we mostly agreed. As for the planet: it can confine orbits, lift
+    them clear of Neptune and tip them over. It just will not stay put.
+
+- scene: OrbitDrift
+  say: >-
+    So where is it? Every proposed orbit on one scale, with Neptune's orbit as
+    the small ring, for humility. Each new proposal fades the last. One
+    balloons. Most shrink. Now the first in white against the latest in blue:
+    closer and lighter. It has travelled a long way for something nobody has
+    seen.

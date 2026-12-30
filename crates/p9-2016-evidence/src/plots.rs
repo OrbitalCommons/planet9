@@ -15,6 +15,9 @@ use p9_core::constants::*;
 use p9_core::data::stable_kbos::KboRecord;
 use p9_core::initial_conditions::scattered_disk_sim::DiskSnapshot;
 
+/// A labelled panel: its axis title and the per-KBO value it plots.
+type Panel<'a> = (&'a str, Box<dyn Fn(&KboRecord) -> f64>);
+
 /// Generate Figure 1: KBO orbital angles vs semi-major axis.
 ///
 /// Three panels: ϖ vs a, Ω vs a, ω vs a
@@ -41,7 +44,7 @@ pub fn figure1_kbo_clustering(kbos: &[KboRecord], width: u32, height: u32) -> St
     let a_range = a_max - a_min;
 
     // Panel labels and data extractors
-    let panels: Vec<(&str, Box<dyn Fn(&KboRecord) -> f64>)> = vec![
+    let panels: Vec<Panel> = vec![
         (
             "ϖ (deg)",
             Box::new(|k: &KboRecord| (k.elements.omega + k.elements.omega_big) * RAD2DEG),

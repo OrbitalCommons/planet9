@@ -15,7 +15,7 @@
 mod tests {
     use crate::resonance_chain::resonance_semimajor;
     use p9_core::analysis::hansen::{
-        hansen_coefficient, hansen_x0_neg3_0, hansen_x_neg3_2_neptune_chain, mean_to_true_anomaly,
+        hansen_coefficient, hansen_x0_neg3_0, hansen_x_neg3_2_neptune_chain,
     };
 
     #[test]

@@ -6,7 +6,8 @@ trajectory past the crate's disc of tracers, then morphs each drawn tracer
 from its circular pre-flyby orbit to the orbit the crate's integration left it
 on, coloured by the Table 1 family it falls in. It then sets the computed
 family census against Table 1, and follows the tracers left with perihelia near
-Neptune through the crate's reduced-scale long-term integration.
+Neptune through the crate's reduced-scale long-term integration. That run
+covers 5 Myr, so the paper's 10 Myr and 4.5 Gyr losses are quoted, not drawn.
 Data: anim.json -> papers -> p9-2026-flyby-evolution.
 """
 import numpy as np
@@ -15,12 +16,11 @@ from manim import (
     LEFT,
     RIGHT,
     UP,
-    Circle,
     Create,
-    DashedLine,
     Dot,
     FadeIn,
     FadeOut,
+    Indicate,
     LaggedStart,
     Line,
     Polygon,
@@ -34,7 +34,8 @@ from manim import (
 )
 
 import p9_manim as P
-from p9_manim import dataio, layout, orbits, paper, timing, widgets
+from p9_manim import dataio, layout, orbits, paper
+from p9_manim.plot import Plot
 
 CRATE = "p9-2026-flyby-evolution"
 
@@ -43,10 +44,10 @@ FAMILY = {
     "hot KB": ("Kuiper belt", P.GREEN),
     "detached": ("detached and Sedna-like", P.TEAL),
     "Sedna-like": ("detached and Sedna-like", P.TEAL),
-    "inclined": ("steeply inclined or retrograde", P.PURPLE),
-    "retrograde": ("steeply inclined or retrograde", P.PURPLE),
-    "inner": ("thrown into the planets' region", P.RED),
-    None: ("in no Table 1 family", P.MUTED),
+    "inclined": ("steeply tilted or backwards", P.PURPLE),
+    "retrograde": ("steeply tilted or backwards", P.PURPLE),
+    "inner": ("thrown in among the planets", P.RED),
+    None: ("in none of the paper's families", P.MUTED),
 }
 BAR_COLOUR = {
     "cold KB": P.GREEN, "hot KB": P.GREEN, "detached": P.TEAL, "Sedna-like": P.TEAL,
@@ -56,7 +57,7 @@ BAR_COLOUR = {
 # view of the disc frame: turned by AZ about the disc pole, tilted EL toward us
 AZ, EL = np.radians(30.0), np.radians(28.0)
 SCALE = 3.5 / 300.0  # scene units per AU
-CENTRE = np.array([-1.6, 0.35, 0.0])
+CENTRE = np.array([-2.0, 0.35, 0.0])
 CLIP_AU = 280.0
 # drawn post-flyby orbits are cut where they run beyond this distance
 ORBIT_CLIP_AU = 230.0
@@ -72,6 +73,30 @@ def view(x, y, z):
 def polyline(points, color, stroke_width=1.6, opacity=0.8):
     m = VMobject(color=color, stroke_width=stroke_width)
     m.set_points_as_corners(points)
+    return m.set_stroke(opacity=opacity)
+
+
+def broken_polyline(points, color, stroke_width, opacity):
+    """A polyline through ``points`` that breaks wherever a point is None.
+
+    Returns None when no run of two or more points survives.
+    """
+    runs, run = [], []
+    for p in points:
+        if p is None:
+            if len(run) > 1:
+                runs.append(run)
+            run = []
+        else:
+            run.append(p)
+    if len(run) > 1:
+        runs.append(run)
+    if not runs:
+        return None
+    m = VMobject(color=color, stroke_width=stroke_width)
+    for r in runs:
+        m.start_new_path(r[0])
+        m.add_points_as_corners(r[1:])
     return m.set_stroke(opacity=opacity)
 
 
@@ -97,24 +122,23 @@ class FlybyEvolution2026(Scene):
         sun = orbits.sun(radius=0.07).move_to(view(0, 0, 0)).set_z_index(5)
         nep_au = dataio.body("Neptune")["a_au"]
         nep = ring(nep_au, 64, P.FG, stroke_width=1.6, opacity=0.9)
-        nep_lab = layout.label("Neptune's orbit (white)", font_size=14, color=P.FG)
-        nep_lab.move_to(view(0, -disc["r_max_au"], 0) + DOWN * 0.45 + LEFT * 1.2)
-        nep_lab = VGroup(nep_lab, Line(nep_lab.get_right() + RIGHT * 0.05,
-                                       view(nep_au * 0.5, -nep_au * 0.87, 0), color=P.FG,
-                                       stroke_width=1.0).set_stroke(opacity=0.7))
+        nep_text = layout.label("Neptune's orbit", font_size=16, color=P.FG)
+        nep_text.move_to(view(0, -disc["r_max_au"], 0) + DOWN * 0.5 + LEFT * 1.5)
+        nep_lab = VGroup(nep_text, Line(nep_text.get_right() + RIGHT * 0.06,
+                                        view(nep_au * 0.5, -nep_au * 0.87, 0), color=P.FG,
+                                        stroke_width=1.0).set_stroke(opacity=0.7))
         edges = VGroup(ring(disc["r_min_au"], 72, P.MUTED, 1.0, 0.5),
                        ring(disc["r_max_au"], 96, P.MUTED, 1.0, 0.5))
         drawn = d["drawn_orbits"]
         before = VGroup(*[ring(o["r0_au"], len(o["x"]), P.GREEN, 1.2, 0.55) for o in drawn])
         disc_lab = layout.label(
-            f"the young disc: {disc['r_min_au']:.0f}–{disc['r_max_au']:.0f} AU, circular orbits",
-            font_size=15, color=P.GREEN)
+            f"the young disk: {disc['r_min_au']:.0f}–{disc['r_max_au']:.0f} AU, circular orbits",
+            font_size=16, color=P.GREEN)
         disc_lab.next_to(view(0, disc["r_max_au"], 0), UP, buff=0.3)
 
         path = fb["path"]
         pts = [view(p["x"], p["y"], p["z"]) for p in path
                if np.linalg.norm([p["x"], p["y"], p["z"]]) <= CLIP_AU]
-        track = polyline(pts, P.ORANGE, stroke_width=2.0, opacity=0.9)
         k = ValueTracker(0.0)
         star = always_redraw(lambda: Dot(pts[min(int(k.get_value()), len(pts) - 1)], radius=0.1,
                                          color=P.ORANGE).set_z_index(6))
@@ -122,48 +146,45 @@ class FlybyEvolution2026(Scene):
                                                stroke_width=2.0, opacity=0.9))
         peri = view(fb["periastron"]["x"], fb["periastron"]["y"], fb["periastron"]["z"])
         peri_dot = Dot(peri, radius=0.05, color=P.ORANGE)
-        peri_lab = layout.label(f"closest: {fb['q_au']:.0f} AU", font_size=15, color=P.ORANGE)
-        peri_lab.next_to(peri, UP + RIGHT, buff=0.08)
 
         facts = VGroup(
-            layout.label("the passing star", font_size=17, color=P.ORANGE, weight="BOLD"),
+            layout.label("the passing star", font_size=18, color=P.ORANGE, weight="BOLD"),
             layout.label(f"{fb['mass_solar']:.1f} solar masses", font_size=16),
-            layout.label(f"closest approach {fb['q_au']:.0f} AU", font_size=16),
-            layout.label(f"path tilted {fb['inclination_deg']:.0f}° to the disc", font_size=16),
+            layout.label(f"closest approach {fb['q_au']:.0f} AU (dot)", font_size=16),
+            layout.label(f"path tilted {fb['inclination_deg']:.0f}° to the disk", font_size=16),
             layout.label(f"{fb['periastron_speed_kms']:.1f} km/s at closest", font_size=16),
-            layout.label(f"crossing takes ~{2 * abs(path[0]['t_yr']):,.0f} yr", font_size=16,
-                         color=P.MUTED),
-        ).arrange(DOWN, buff=0.15, aligned_edge=LEFT).move_to([4.9, 1.2, 0])
+        ).arrange(DOWN, buff=0.15, aligned_edge=LEFT).move_to([4.2, 1.75, 0])
 
-        cap = layout.caption("Before: a flat disc of small bodies around the young Sun",
-                             font_size=22)
-        self.play(FadeIn(sun), FadeIn(edges), Create(nep), FadeIn(nep_lab),
-                  LaggedStart(*[Create(r) for r in before], lag_ratio=0.01), FadeIn(disc_lab),
-                  FadeIn(cap), run_time=1.6)
-        timing.hold_to_read(self, cap, disc_lab, settle=0.4)
-        cap2 = layout.caption("A star sweeps past on its exact computed path", font_size=22)
-        self.play(FadeOut(cap), FadeIn(cap2), FadeIn(facts), FadeOut(disc_lab), run_time=0.6)
+        self.play(FadeIn(sun), FadeIn(edges), Create(nep), run_time=0.6)
+        cap = layout.say(self, "Before: a flat disk of small bodies around the young Sun",
+                         hold=False)
+        self.play(LaggedStart(*[Create(r) for r in before], lag_ratio=0.01), FadeIn(disc_lab),
+                  FadeIn(nep_lab), run_time=1.6)
+        self.wait(1.2)
+        self.play(FadeOut(disc_lab), FadeIn(facts), run_time=0.4)
+        cap = layout.say(self, "A star passes close by, on a path tilted steeply to the disk", cap,
+                         hold=False)
         self.add(trail, star)
         i_peri = int(np.argmin([np.linalg.norm(p - peri) for p in pts]))
         self.play(k.animate.set_value(i_peri), run_time=3.0, rate_func=linear)
-        self.play(FadeIn(peri_dot), FadeIn(peri_lab), run_time=0.4)
+        self.play(FadeIn(peri_dot), FadeOut(nep_lab), run_time=0.4)
 
-        after = VGroup()
-        for o in drawn:
+        # each orbit becomes the one the integration left it on; where that
+        # orbit runs beyond the clip its line breaks instead of cutting a chord
+        morphs, lost = [], []
+        for b, o in zip(before, drawn):
             col = FAMILY[o["group"]][1]
             p3 = [view(x, y, z) if np.sqrt(x * x + y * y + z * z) <= ORBIT_CLIP_AU
                   else None for x, y, z in zip(o["x"], o["y"], o["z"])]
-            last = next(p for p in p3 if p is not None)
-            filled = []
-            for p in p3:
-                last = p if p is not None else last
-                filled.append(last)
-            after.add(polyline(filled, col, 1.3, 0.75))
-        cap3 = layout.caption("After: computed orbits, coloured by the paper's families",
-                              font_size=22)
-        self.play(k.animate.set_value(len(pts) - 1),
-                  *[Transform(b, a) for b, a in zip(before, after)],
-                  FadeOut(cap2), FadeIn(cap3), run_time=3.5, rate_func=linear)
+            a = broken_polyline(p3, col, 1.3, 0.75 if o["group"] else 0.4)
+            if a is None:
+                lost.append(FadeOut(b))
+            else:
+                morphs.append(Transform(b, a))
+        cap = layout.say(self, "After: the orbits it leaves behind, coloured by family", cap,
+                         hold=False)
+        self.play(k.animate.set_value(len(pts) - 1), *morphs, *lost, run_time=3.5,
+                  rate_func=linear)
         self.remove(star)
         seen = []
         key_rows = []
@@ -172,22 +193,22 @@ class FlybyEvolution2026(Scene):
             if name in seen:
                 continue
             seen.append(name)
-            key_rows.append(VGroup(Line(np.zeros(3), RIGHT * 0.35, color=col, stroke_width=3),
-                                   layout.label(name, font_size=15, color=col))
-                            .arrange(RIGHT, buff=0.12))
-        key = VGroup(*key_rows).arrange(DOWN, buff=0.14, aligned_edge=LEFT)
-        key.move_to([4.9, -1.3, 0])
+            key_rows.append(VGroup(
+                Line(np.zeros(3), RIGHT * 0.35, color=col, stroke_width=3),
+                layout.label(name, font_size=16, color=col if g else P.SUBTLE),
+            ).arrange(RIGHT, buff=0.12))
+        key = VGroup(*key_rows).arrange(DOWN, buff=0.15, aligned_edge=LEFT)
+        key.next_to(facts, DOWN, buff=0.5, aligned_edge=LEFT)
         unb = VGroup(
-            layout.label(f"{pct(d['unbound_fraction'])} of tracers torn away entirely",
-                         font_size=15, color=P.MUTED),
-            layout.label(f"orbits drawn out to {ORBIT_CLIP_AU:.0f} AU", font_size=15,
-                         color=P.MUTED),
-        ).arrange(DOWN, buff=0.1, aligned_edge=LEFT).next_to(key, DOWN, buff=0.2,
+            layout.label(f"{pct(d['unbound_fraction'])} of the disk is torn away entirely",
+                         font_size=16, color=P.SUBTLE),
+            layout.label(f"orbits are drawn out to {ORBIT_CLIP_AU:.0f} AU", font_size=16,
+                         color=P.SUBTLE),
+        ).arrange(DOWN, buff=0.1, aligned_edge=LEFT).next_to(key, DOWN, buff=0.3,
                                                                aligned_edge=LEFT)
-        self.play(FadeIn(key), FadeIn(unb), run_time=0.6)
-        timing.hold_to_read(self, cap3, key, unb, settle=1.0)
-        self.play(FadeOut(VGroup(sun, edges, nep, nep_lab, before, track, trail, peri_dot, peri_lab,
-                                 facts, key, unb, cap3)), run_time=0.7)
+        self.play(LaggedStart(*[FadeIn(r) for r in key_rows], lag_ratio=0.2), run_time=1.0)
+        self.play(FadeIn(unb), run_time=0.4)
+        self.wait(2.6)
 
         # 2. the family census against the paper's Table 1
         fams = d["families"]
@@ -207,100 +228,107 @@ class FlybyEvolution2026(Scene):
                         [x_bar + per * f["published_t0"], y + 0.3, 0], color=P.FG,
                         stroke_width=3)
             nums = VGroup(
-                layout.label(pct(f["fraction"]), font_size=16, color=col),
-                layout.label(pct(f["published_t0"]), font_size=16, color=P.FG),
+                layout.label(pct(f["fraction"]), font_size=17, color=col),
+                layout.label(pct(f["published_t0"]), font_size=17, color=P.FG),
             ).arrange(RIGHT, buff=0.5)
-            nums.move_to([5.6, y, 0])
+            nums.move_to([5.5, y, 0])
             rows.add(VGroup(lab, bar, nums))
             ticks.add(tick)
-        heads = VGroup(layout.label("here", font_size=15, color=P.GREEN),
-                       layout.label("paper", font_size=15, color=P.FG)).arrange(RIGHT, buff=0.55)
-        heads.move_to([5.6, 2.85, 0])
+        heads = VGroup(layout.label("here", font_size=16, color=P.GREEN),
+                       layout.label("paper", font_size=16, color=P.FG)).arrange(RIGHT, buff=0.5)
+        heads.move_to([5.5, 2.85, 0])
         base = Line([x_bar, 2.65, 0], [x_bar, -2.0, 0], color=P.MUTED, stroke_width=1.2)
         tick_key = VGroup(Line(UP * 0.15, DOWN * 0.15, color=P.FG, stroke_width=3),
-                          layout.label("white tick: the paper's Table 1, just after the flyby",
-                                       font_size=15, color=P.FG)).arrange(RIGHT, buff=0.15)
-        tick_key.move_to([0.4, -2.45, 0])
-        cap4 = layout.caption(
-            f"Computed from {d['n_tracers']:,} tracers: which family each one ends up in",
-            font_size=22)
-        self.play(FadeIn(base), FadeIn(heads), FadeIn(cap4), run_time=0.5)
+                          layout.label("white tick: the paper's share, just after the flyby",
+                                       font_size=16, color=P.FG)).arrange(RIGHT, buff=0.15)
+        tick_key.move_to([0.4, -2.35, 0])
+        self.play(LaggedStart(
+            FadeOut(VGroup(sun, edges, nep, before, trail, peri_dot, facts, key, unb)),
+            FadeIn(VGroup(base, heads)), lag_ratio=0.5), run_time=1.0)
+        cap = layout.say(
+            self, f"Sort all {d['n_tracers']:,} simulated bodies into the paper's families", cap,
+            hold=False)
         self.play(LaggedStart(*[FadeIn(r) for r in rows], lag_ratio=0.12), run_time=1.6)
         self.play(LaggedStart(*[Create(t) for t in ticks], lag_ratio=0.08), FadeIn(tick_key),
                   run_time=1.0)
-        timing.hold_to_read(self, cap4, settle=0.6)
-        cap5 = layout.caption(
-            "Belt, Sedna-like and injected shares land near the paper's; too few steep orbits here",
-            font_size=22)
-        self.play(FadeOut(cap4), FadeIn(cap5), run_time=0.5)
-        timing.hold_to_read(self, cap5, settle=1.0)
-        self.play(FadeOut(VGroup(rows, ticks, heads, base, tick_key, cap5)), run_time=0.7)
+        self.wait(1.2)
+        steep = [j for j, f in enumerate(fams) if f["label"] in ("inclined", "retrograde")]
+        cap = layout.say(self, "Tilted and backwards orbits come out rarer here than in the paper",
+                         cap, hold=False)
+        self.play(*[Indicate(rows[j], scale_factor=1.04, color=P.PURPLE) for j in steep],
+                  run_time=1.4)
+        self.wait(1.6)
 
-        # 3. then 4.5 billion years of the planets: the near-Neptune tracers
+        # 3. then the planets go to work on the tracers left near Neptune
         ev = d["evolution"]
-        ax, labs = widgets.labeled_axes(
-            [0, 150, 25], [0, 45, 10], x_label="semi-major axis  (AU)",
-            y_label="perihelion  (AU)", y_rotate=True, numbers=True,
-            x_length=6.0, y_length=4.0, shift_down=0)
-        ax.move_to([-3.1, 0.4, 0])
-        labs[0].next_to(ax, DOWN, buff=0.45)
-        labs[1].next_to(ax, LEFT, buff=0.45)
-        band = Polygon(ax.c2p(0, 30), ax.c2p(150, 30), ax.c2p(150, 40), ax.c2p(0, 40),
-                       stroke_width=0).set_fill(P.ORANGE, opacity=0.14)
-        band_lab = layout.label("perihelion near Neptune: 30–40 AU", font_size=14,
-                                color=P.ORANGE).next_to(ax.c2p(75, 40), UP, buff=0.08)
+        followed = ev["tracers"]
+        q_lo, q_hi = d["near_neptune_band_au"]
+        a_max = 150
+        plot = Plot((0, a_max), (0, 45), [0, 50, 100, 150], [0, 10, 20, 30, 40],
+                    "orbit size  (semi-major axis, AU)", "perihelion  (AU)",
+                    width=5.2, height=3.5, centre=(-3.0, 0.5))
+        band = plot.band(0, a_max, q_lo, q_hi, P.ORANGE, opacity=0.14)
+        band_lab = layout.label(f"perihelion near Neptune: {q_lo:.0f}–{q_hi:.0f} AU",
+                                font_size=16, color=P.ORANGE)
+        band_lab.next_to(plot.p(a_max / 2, q_hi), UP, buff=0.1)
         movers = VGroup()
-        for tr in ev["tracers"]:
+        for tr in followed:
             s = tr["start"]
-            if s["a_au"] > 150:
+            if s["a_au"] > a_max:
                 continue
-            dot = Dot(ax.c2p(s["a_au"], s["q_au"]), radius=0.04, color=P.GREEN)
+            dot = Dot(plot.p(s["a_au"], s["q_au"]), radius=0.045, color=P.GREEN)
             e = tr["end"]
-            end = None if e is None else ax.c2p(min(e["a_au"], 150), max(e["q_au"], 0))
-            movers.add(dot)
-            dot.end = end
+            dot.end = None if e is None else plot.p(min(e["a_au"], a_max), max(e["q_au"], 0))
             dot.left_band = not tr["still_near_neptune"]
-        t_ax, t_labs = widgets.labeled_axes(
-            [0, ev["span_myr"], 1], [0, 0.7, 0.1], x_label="million years after the flyby",
-            y_label="share that has left", y_rotate=True, numbers=True,
-            x_length=4.4, y_length=4.0, shift_down=0)
-        t_ax.move_to([3.9, 0.4, 0])
-        t_labs[0].next_to(t_ax, DOWN, buff=0.45)
-        t_labs[1].next_to(t_ax, LEFT, buff=0.45)
+            movers.add(dot)
         tt = np.array(ev["t_myr"])
         loss = np.array(ev["loss"])
+        t_plot = Plot((0, ev["span_myr"]), (0, 0.2), list(range(int(ev["span_myr"]) + 1)),
+                      [0, 0.05, 0.1, 0.15, 0.2], "million years after the flyby",
+                      "share kicked out of the band", width=4.2, height=3.5, centre=(4.1, 0.5),
+                      y_fmt=lambda v: f"{100 * v:.0f}%")
         tk = ValueTracker(0.0)
-        loss_curve = always_redraw(lambda: widgets.curve(
-            t_ax, tt[tt <= tk.get_value() + 1e-9], loss[tt <= tk.get_value() + 1e-9],
-            color=P.RED) if tk.get_value() > tt[1] else VGroup())
-        pub_lines = VGroup()
-        for v, when in ((ev["published_loss_10myr"], "by 10 Myr"),
-                        (ev["published_loss_4_5gyr"], "by 4.5 Gyr")):
-            pub_lines.add(DashedLine(t_ax.c2p(0, v), t_ax.c2p(ev["span_myr"], v), color=P.FG,
-                                     stroke_width=1.6))
-            pub_lines.add(layout.label(f"paper: {pct(v)} {when}", font_size=14, color=P.FG)
-                          .next_to(t_ax.c2p(0, v), UP, buff=0.06)
-                          .align_to(t_ax.c2p(0, v), LEFT).shift(RIGHT * 0.1))
-        cap6 = layout.caption(
-            f"Follow {ev['n_followed']} tracers left with perihelia near Neptune",
-            font_size=22)
-        self.play(FadeIn(ax), FadeIn(labs), FadeIn(band), FadeIn(band_lab), FadeIn(movers),
-                  FadeIn(t_ax), FadeIn(t_labs), FadeIn(cap6), run_time=1.0)
-        timing.hold_to_read(self, cap6, settle=0.3)
+
+        def traced():
+            m = tt <= tk.get_value() + 1e-9
+            if m.sum() < 2:
+                return VGroup()
+            return t_plot.curve(tt[m], loss[m], P.ORANGE)
+
+        loss_curve = always_redraw(traced)
+        self.play(LaggedStart(
+            FadeOut(VGroup(rows, ticks, heads, base, tick_key)),
+            FadeIn(VGroup(plot, band, band_lab, movers, t_plot)), lag_ratio=0.5), run_time=1.0)
+        cap = layout.say(
+            self, f"Now follow {ev['n_followed']} bodies whose perihelion lies near Neptune", cap,
+            hold=False)
+        self.wait(1.6)
         self.add(loss_curve)
         anims = []
         for dot in movers:
             if dot.end is not None:
                 anims.append(dot.animate.move_to(dot.end).set_color(
-                    P.RED if dot.left_band else P.GREEN))
-        cap7 = layout.caption(
-            f"Neptune's kicks start clearing the band: {pct(d['near_neptune_loss'])} gone in "
-            f"{ev['span_myr']:.0f} Myr", font_size=22)
-        self.play(*anims, tk.animate.set_value(tt[-1]), FadeOut(cap6), FadeIn(cap7),
-                  run_time=4.0, rate_func=linear)
-        self.play(FadeIn(pub_lines), run_time=0.5)
-        timing.hold_to_read(self, cap7, pub_lines, settle=1.2)
-        self.play(FadeOut(cap7), run_time=0.4)
+                    P.ORANGE if dot.left_band else P.GREEN))
+        cap = layout.say(
+            self, f"Neptune's kicks push {pct(d['near_neptune_loss'])} out of the band in "
+            f"{ev['span_myr']:.0f} million years", cap, hold=False)
+        self.play(*anims, tk.animate.set_value(tt[-1]), run_time=4.0, rate_func=linear)
+        self.wait(0.6)
+        pub_note = VGroup(
+            layout.label(f"paper: {pct(ev['published_loss_10myr'])} by {d['published_early_epoch_myr']:g} Myr", font_size=16,
+                         color=P.FG),
+            layout.label(f"paper: {pct(ev['published_loss_4_5gyr'])} by {d['published_late_epoch_gyr']:g} Gyr", font_size=16,
+                         color=P.FG),
+        ).arrange(DOWN, buff=0.08, aligned_edge=LEFT)
+        pub_note.next_to(t_plot.p(0, 0.2), DOWN + RIGHT, buff=0.15)
+        cap = layout.say(
+            self, f"The paper runs far longer and loses {pct(ev['published_loss_4_5gyr'])}", cap,
+            hold=False)
+        self.play(FadeIn(pub_note), run_time=0.6)
+        self.wait(2.0)
+        self.play(FadeOut(cap), run_time=0.3)
 
         layout.show_takeaway(
-            self, "Neptune slowly clears the 30–40 AU excess: the flyby fits even better")
+            self, f"Neptune clears {pct(d['near_neptune_loss'])} of the band in "
+            f"{ev['span_myr']:.0f} Myr. Paper: {pct(ev['published_loss_10myr'])} by {d['published_early_epoch_myr']:g} Myr.",
+            settle=1.2)

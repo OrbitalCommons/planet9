@@ -106,7 +106,7 @@ impl CoverageMap {
             if pixels.last().is_some_and(|&p| p >= npix) {
                 return Err(format!("band {band}: pixel index out of range"));
             }
-            if n_visits.iter().any(|&n| n == 0) {
+            if n_visits.contains(&0) {
                 return Err(format!("band {band}: zero-visit pixel in sparse list"));
             }
             if !fiducial_depth.contains_key(band) {

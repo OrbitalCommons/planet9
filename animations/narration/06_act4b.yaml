@@ -1,0 +1,239 @@
+# Act IV, second half: Rubin's strategy to hidden companions, the act recap
+# and the exclusion staircase. Running-order indices 220 to 254.
+
+- scene: Claim_p9_2023_lsst_strategy
+  say: >-
+    Rubin has ten years and one sky. This paper simulates the schedules, to
+    see which choices change what it finds.
+
+- scene: LsstStrategy2023
+  say: >-
+    Every dot is a place Planet Nine could be. Rubin surveys the south, and
+    inside its footprint this forecast finds essentially every one. The catch
+    is the word inside: about half of them sit too far north. Now turn the
+    knobs. Deeper images, a modest gain. Stricter linking, barely a flicker.
+    Moving the northern limit, everything. The telescope is good enough. It
+    only has to be pointed at the planet.
+
+- scene: Adds_p9_2023_lsst_strategy
+  say: >-
+    No like for like number here: the paper scores its own metrics, we score
+    Planet Nines. The moral is shared. Cadence is fine tuning, and the
+    footprint decides. Ours holds about half the predicted orbits.
+
+- scene: Claim_p9_2024_panstarrs
+  say: >-
+    The northern sky again, one magnitude deeper. In this business a magnitude
+    is the difference between a null result and a better null result.
+
+- scene: PanStarrs2024
+  say: >-
+    Two searches in. Red predictions are gone, teal ones are still at large.
+    Pan-STARRS saw everything north of minus thirty degrees and found no
+    planet, so the brighter teal dots turn red too. The histogram shows why:
+    it takes the next slice past Z T F. Notice who survives. Farther out and
+    fainter than first predicted, which is also harder to check.
+
+- scene: Adds_p9_2024_panstarrs
+  say: >-
+    After three searches our model rules out
+    {papers.p9-2024-panstarrs.cumulative|.0%} of the reference population. The
+    paper says seventy eight. Same direction, several points short, and we
+    mark it as a difference rather than round it away. Later searches are not
+    counted yet.
+
+- scene: Claim_p9_2025_simons_forecast
+  say: >-
+    Forty kelvin is not warm, but it glows in millimetre light, and that glow
+    fades with distance more gently than reflected sunlight.
+
+- scene: SimonsForecast2025
+  say: >-
+    Signal to noise against distance, for five Earth masses. Purple is A C T,
+    the millimetre telescope that already looked. Simons, in its shallow half,
+    does no better. Its deep fields carry on to about nine hundred A U. Now
+    mass against distance: a survey detects every predicted planet below its
+    line, and the deep line clears most of the white box.
+
+- scene: Adds_p9_2025_simons_forecast
+  say: >-
+    A forecast, not a search, so nothing is ruled out yet. Our reach matches
+    the paper's. One confession from the small print: we set our survey depths
+    from that reach, so this agreement is partly arranged.
+
+- scene: Claim_p9_2025_iras_akari
+  say: >-
+    Two infrared satellites mapped the whole sky, twenty three years apart.
+    Anything that moved the right amount deserves a look.
+
+- scene: IrasAkari2025
+  say: >-
+    In twenty three years a distant planet drifts across the sky, and the
+    farther away it is, the less it moves. So pair up sources that moved the
+    right amount. Thirteen pairs pass the cuts. One survives a look at the
+    images: IRAS, then AKARI, deep in the south. Two cautions. Unrelated
+    sources alone should give about {papers.p9-2025-iras-akari.chance_pairs|.0f}
+    such pairs. And only a rather warm planet would be this bright.
+
+- scene: Adds_p9_2025_iras_akari
+  say: >-
+    We recover the separation of the pair exactly, which was the easy part.
+    Two dots do not make an orbit. Until somebody observes it again, it
+    stays a candidate.
+
+- scene: Claim_p9_2025_parallax_search
+  say: >-
+    Forget the planet's motion. The Earth moves every night, and anything
+    nearby shifts against the stars. Nearby, here, means several hundred A U.
+
+- scene: ParallaxSearch2025
+  say: >-
+    Orange is the shift in one night, purely because Earth moved. Blue is the
+    planet's own orbital motion, about twenty times smaller. So look for a
+    jump of a few arc seconds between consecutive nights. To scale: the
+    planet hops several image widths and the star stays put. Nothing in the
+    field made that jump. The field, however, is a sliver of the sky.
+
+- scene: Adds_p9_2025_parallax_search
+  say: >-
+    A clean null, from a method that works. The footnote is scale. The field
+    is a sliver of the sky, and the updated prediction is fainter
+    than these images reach. Two nights are enough, for a small field.
+
+- scene: Claim_p9_2025_akari_refutation
+  say: >-
+    Same satellite, new trick. AKARI rescanned every field six months later,
+    by which time a distant planet should have stepped aside.
+
+- scene: AkariRefutation2025
+  say: >-
+    In six months Earth crosses its orbit, and a distant planet seems to jump
+    aside. Its own motion, the blue sliver, hardly counts. So the signature is a source that is there, then half a year later is not.
+    Five million detections go in. Cut by cut, two come out, each seen on one
+    date. They sit three degrees apart, and parallax moves a planet far
+    less. Not one object twice. Two strangers.
+
+- scene: Adds_p9_2025_akari_refutation
+  say: >-
+    We compute the largest six month shift as
+    {papers.p9-2025-akari-refutation.parallax_max|.0f} arc minutes. The paper
+    rounds to twenty five, and our gauge counts that as a difference. The
+    substance is untouched: two candidates, one sighting each, neither near
+    the earlier pair.
+
+- scene: Claim_p9_2025_ps1_holman
+  say: >-
+    Pan-STARRS, take two: every exposure, with fake planets planted in the
+    data to keep the search honest.
+
+- scene: Ps1Holman2025
+  say: >-
+    Three searches in, the teal dots are still possible. Now the same
+    telescope, every exposure, a magnitude deeper than the 2024 pass. No
+    planet, so more teal turns red. Look where the survivors live: far south,
+    where this telescope cannot see, or in the galactic plane, where it is
+    crowded. Along the way the search found a crop of ordinary solar system
+    objects. Just not the one it came for.
+
+- scene: Adds_p9_2025_ps1_holman
+  say: >-
+    Here we part company. For this search alone the paper excludes seventy six
+    percent. Our simpler survey model says
+    {papers.p9-2025-ps1-holman.alone|.0%}, about ten points more generous.
+    They measured their efficiency with planted fakes. We did not.
+
+- scene: Claim_p9_2025_russell_albedo
+  say: >-
+    Nobody has seen Planet Nine, but cold planets of about its mass have been
+    weighed and measured elsewhere. So borrow their composition.
+
+- scene: RussellAlbedo2025
+  say: >-
+    Earth, for scale. Known cold planets of this mass are mini-Neptunes, with
+    a few percent of hydrogen and helium at most. Searches had assumed
+    something bigger, a scaled-down Neptune. Smaller means fainter. At the
+    distance marked, the new band slips below what Pan-STARRS can see.
+
+- scene: Adds_p9_2025_russell_albedo
+  say: >-
+    Our bright end lands a tenth of a magnitude from the paper's, which counts
+    as agreement. The awkward lesson: the planet may be fainter than the
+    searches assumed.
+
+- scene: Claim_p9_2025_stacking
+  say: >-
+    One image is too shallow, so add thousands, shifted along the planet's
+    path. The catch: nobody knows the path.
+
+- scene: Stacking2025
+  say: >-
+    Stack more images and fainter things appear. Enough Z T F frames reach
+    about as deep as one from Rubin. But only along the right orbit.
+    Over six years a slightly wrong motion smears the signal away, so the
+    trial orbits must be packed closely. That means a great many trials,
+    and with that many tries noise gets lucky, so the bar rises. It costs
+    little. The payoff: most planets not yet ruled out come within
+    reach.
+
+- scene: Adds_p9_2025_stacking
+  say: >-
+    The paper puts another eighteen percent of its original population within
+    a six year stack. Our model says {papers.p9-2025-stacking.p9_new|.0%}.
+    Near, not matching, and marked so. Mind the denominators.
+
+- scene: Claim_p9_2026_alpha_slope
+  say: >-
+    Does a distant body reflect sunlight, or glow by itself? In principle,
+    the way it fades with distance tells you.
+
+- scene: AlphaSlope2026
+  say: >-
+    Sunlight travels out to the body and back, so reflected light fades as the
+    fourth power of distance. A body that shines by itself pays the toll once:
+    second power. Fit the slope, learn the physics. The trouble: Pluto's
+    distance barely changes across the record, so a small calibration drift
+    tilts the fit. Enough drift makes Pluto look self-luminous, which it is
+    not. Then the archive. Thousands of bins go in, under two hundred fit
+    cleanly, and most match neither law. Every self-luminous one comes from a
+    single survey. Calibration, not physics. And Pluto fails in every bin.
+
+- scene: Adds_p9_2026_alpha_slope
+  say: >-
+    On clean synthetic light our fit recovers the textbook slope, so the
+    method is sound. The archive is not. The test wants one uniformly
+    calibrated survey, which describes Rubin.
+
+- scene: Claim_p9_2026_stellar_companions
+  say: >-
+    Suppose the Sun has a dark companion, far out and felt only through
+    gravity. How heavy could it be before the planets noticed?
+
+- scene: StellarCompanions2026
+  say: >-
+    A hidden companion would tug on the planets, and the tug weakens as the
+    cube of distance. So the farther out it sits, the heavier it can be: an
+    Earth near three hundred A U, a Jupiter near two thousand. Could smooth
+    dark matter do it? Inside a thousand A U it totals less than one Pluto.
+
+- scene: Adds_p9_2026_stellar_companions
+  say: >-
+    At a thousand A U the paper allows thirty eight Earth masses. Our
+    interpolated curve says
+    {papers.p9-2026-stellar-companions.envelope_1000|.0f}, just outside
+    tolerance, so it gets the
+    difference mark. There is room for a dark companion, provided it is
+    compact.
+
+- scene: ActRecap_IV
+  say: >-
+    Act four in one table: how bright, who looked, who looks next. Ticks where
+    we matched the paper, triangles where we did not. The verdict: every search came back empty, and each removed the bright, nearby
+    orbits first. What survives is far, faint and close to the Milky Way.
+
+- scene: ExclusionStaircase
+  say: >-
+    Each step is a search that found nothing and removed the orbits it would
+    have seen. By our recomputed running total,
+    {papers.p9-2025-ps1-holman.cumulative|.0%} of the predicted orbits are
+    gone. Each total assumes a model of where the planet could be. The rest
+    is where it hides, if it exists.

@@ -1,0 +1,401 @@
+# Act I, the evidence and its critics: scenes 37 to 90 of the running order.
+- scene: ActCard_I
+  say: >-
+    Act one. A handful of distant orbits appear to line up. A planet, or just
+    where we pointed the telescopes?
+
+- scene: Claim_p9_2016_evidence
+  say: >-
+    January 2016. The paper that started all this, and the reason the next two
+    hours exist.
+
+- scene: Evidence2016
+  say: >-
+    Here are the six most distant stable orbits known in 2016, seen from above.
+    Their closest points to the Sun all sit on the same side. The orbits also
+    tilt the same way: a second coincidence on top of the first. So deal out
+    random sets of six orbits, a great many times, and ask how often chance
+    manages both. Almost never. The paper's explanation is a planet of about
+    ten Earth masses on a long eccentric orbit of its own, pointing the
+    opposite way across the Sun and holding the six in place. Six orbits is
+    not many. It was enough to start a decade of argument.
+
+- scene: Adds_p9_2016_evidence
+  say: >-
+    The paper put the odds of coincidence at seven in a hundred thousand. Our
+    reproduction comes out a shade more confident, and within tolerance. With
+    six objects, nobody should frame either number.
+
+- scene: Claim_p9_2016_constraints
+  say: >-
+    Two months later, the sequel. Announce a planet, and people expect to be
+    told where to point.
+
+- scene: Constraints2016
+  say: >-
+    The paper simulated a grid of trial planets to see which ones reproduce
+    the alignment. We did not rerun their four billion year simulations; life
+    is short. We follow their nominal planet onto the sky instead. This is its
+    path, coloured by whether a wide survey could already have seen it. The
+    red part is bright enough, and it is most of the path. Encouraging, until
+    you remember Kepler. Each dot is the planet at equal steps in time. It
+    hurries through the bright part and dawdles at the far end, faint, where
+    the wide surveys run out.
+
+- scene: Adds_p9_2016_constraints
+  say: >-
+    The paper says surveys had already covered the bright two thirds of the
+    orbit. We get {papers.p9-2016-constraints.orbit_fraction_wide|.0%}, just
+    outside our own tolerance. Either way, the planet spends its time in the
+    other part.
+
+- scene: Claim_p9_2016_sheppard_etnos
+  say: >-
+    August 2016. A survey built to find exactly these objects reports back. New
+    data, the natural enemy of a tidy pattern.
+
+- scene: SheppardEtnos2016
+  say: >-
+    Early 2016: six distant orbits, all reaching out to one side. The new
+    survey adds two that are detached and distant enough to join the sample.
+    2014 S R 349 falls in with the group. 2013 F T 28 points almost exactly
+    the other way. Zoom out for a third find, 2014 F E 72, which reaches the
+    outer Oort cloud. Now the two angles, one at a time. In longitude of perihelion, one newcomer joins and
+    one flips to the far side. In argument of perihelion, the paper has both
+    fitting the group. In our reproduction, F T 28 does not.
+
+- scene: Adds_p9_2016_sheppard_etnos
+  say: >-
+    The sample grows from six to eight and gains its first anti-aligned orbit.
+    Our angle for F T 28 matches the paper. And note that exactly opposite is
+    not the same as random. Opposite is still a pattern.
+
+- scene: Claim_p9_2017_bias
+  say: >-
+    June 2017. The obvious objection: we only find these objects where we look.
+    One of the proposers runs the test.
+
+- scene: Bias2017
+  say: >-
+    Here is where the ten known distant orbits come to perihelion on the sky.
+    That matters, because perihelion is the only time they are bright enough
+    to find, and very little gets found in front of the Milky Way. So
+    discovery has favourite directions, and this curve models them. Now line up ten random orbits,
+    over and over. With the bias, strong alignment becomes more common,
+    exactly as you would fear. But it still seldom reaches the real orbits.
+    One caution: our bias is a simplified stand-in, where the paper modelled
+    each survey. Ask for a second alignment as well, and chance all but gives
+    up.
+
+- scene: Adds_p9_2017_bias
+  say: >-
+    The paper gives the perihelion alignment a one point two percent chance
+    under survey bias. Our simpler model says {papers.p9-2017-bias.p_varpi|.1%}.
+    A real disagreement, and an instructive one. The answer depends on how you
+    model where the telescopes looked.
+
+- scene: Claim_p9_2017_ossos_bias
+  say: >-
+    Same month, different team. Their survey recorded exactly where it looked
+    and how deep, so its blind spots are data too.
+
+- scene: OssosBias2017
+  say: >-
+    Start with a made-up population whose perihelia point every which way. No
+    planet, no pattern. Now observe it the way a real
+    survey does: a few blocks of sky near the ecliptic, down to a fixed
+    brightness. Most of the population is never found, and the biggest loss is
+    simply being at perihelion somewhere the survey never looked. Plot the
+    directions of the ones it did find, and they come back looking clustered.
+    The survey manufactured it. Then the real thing: four of the most distant
+    OSSOS orbits, no more aligned than a uniform sky would look through the
+    same window.
+
+- scene: Adds_p9_2017_ossos_bias
+  say: >-
+    No published number to match, so this one goes unscored. The paper's own
+    test used eight distant objects and found them consistent with pointing
+    every way; we drew the four farthest. A survey can only report on the sky
+    it looked at.
+
+- scene: Claim_p9_2018_bp519
+  say: >-
+    May 2018. A survey built to measure dark energy finds something in our
+    back yard, tilted at an unreasonable angle.
+
+- scene: Bp519Discovery2018
+  say: >-
+    Every orbital plane, seen edge on. The clustered orbits tilt modestly;
+    Pluto would sit comfortably among them. Then 2015 B P 519, nearly twice as
+    steep as any of them. The known giant planets cannot tip an orbit that
+    far. In our model, without Planet Nine, the tilt of a scattered orbit
+    never changes. With it, moderately tilted orbits are pumped up past this
+    one. As for direction, its perihelion lands on the cluster's side of the
+    sky, though well off the middle. It joins the club without improving the
+    average.
+
+- scene: Adds_p9_2018_bp519
+  say: >-
+    Nothing published to score against here. What our model does show is a
+    distant planet lifting an orbit past fifty four degrees. That would make
+    B P 519 the first of a predicted class: steeply tilted, and shepherded all
+    the same.
+
+- scene: Claim_p9_2019_clustering
+  say: >-
+    January 2019. The bias gets modelled more fully, for direction and tilt at
+    once, and the sample has grown.
+
+- scene: Clustering2019
+  say: >-
+    Turn each orbit into two arrows: one for where its perihelion points, one
+    for how its plane tilts. Average the arrows. Random directions cancel;
+    these leave something behind. Then the null: thousands of fake samples,
+    placed only where surveys could have found them, averaged the same way.
+    The real sample sits out toward the edge of both clouds, and almost
+    nothing matches it in both at once. Last, a fair word about small samples.
+    With four orbits, only near perfect alignment would stand out. And even
+    with fourteen, the perihelia alone fall just short of the line. The tilts
+    carry the verdict.
+
+- scene: Adds_p9_2019_clustering
+  say: >-
+    The paper quotes a two in a thousand chance that bias and luck did this.
+    Our Monte Carlo agrees. Note the direction of travel, though: more orbits,
+    and a less dramatic number than 2016.
+
+- scene: Claim_p9_2019_review
+  say: >-
+    February 2019. Three years in, the hypothesis gets a review, and the planet
+    gets a diet.
+
+- scene: Review2019
+  say: >-
+    The 2016 planet: ten Earth masses on a long, eccentric loop. The 2019
+    revision: about half the mass, closer in, on a rounder orbit. The thin
+    rings are other fits that also work. Next, where the planet's grip begins.
+    Inside a critical distance, orbits are free to precess. Beyond it the
+    planet holds them in place, and nearly all the clustered objects lie
+    beyond it. Finally, brightness. Each bar runs from perihelion, brightest,
+    to aphelion, faintest, against the limits of real surveys. A closer planet
+    is a brighter planet. Which sharpens the awkward question of why nobody
+    has seen it.
+
+- scene: Adds_p9_2019_review
+  say: >-
+    Our critical distance matches the paper's: orbits are confined beyond about
+    two hundred and fifty A U. Meanwhile the planet has lost half its mass and
+    moved in. Hold on to that. It is not the last time the planet moves.
+
+- scene: Claim_p9_2019_ossos_scattering
+  say: >-
+    May 2019. A different test. Not the orbits a planet lines up, but the ones
+    Neptune is still kicking around.
+
+- scene: OssosScattering2019
+  say: >-
+    Neptune can only kick an orbit whose perihelion comes close enough. Below
+    this line an object is scattering. Above it, detached and out of reach.
+    Here are some synthetic scattering objects, all just inside the divide.
+    Add a distant planet, and its slow tug lifts their perihelia clear of
+    Neptune. In our reduced model, five Earth masses detaches every one of
+    them, and even one Earth mass frees most. That is the test: plenty of
+    objects are still scattering today, so the planet cannot pull too hard.
+
+- scene: Adds_p9_2019_ossos_scattering
+  say: >-
+    The paper's verdict is mixed. A five Earth mass planet gets the steeply
+    tilted share right, but makes too many detached objects overall. Ours is a
+    reduced model, so it stays unscored.
+
+- scene: Claim_p9_2020_des_isotropy
+  say: >-
+    March 2020. The Dark Energy Survey puts the question to its own objects.
+    A small sample. You may sense a theme.
+
+- scene: DesIsotropy2020
+  say: >-
+    The Dark Energy Survey watched one patch of southern sky. Here is where its
+    extreme orbits come closest to the Sun. Put their perihelion directions on
+    a dial and they look bunched. Against a uniform sky, that would be a
+    result. But send random orbits through the same footprint, in purple, and
+    they bunch in the same place. The survey's window does the clustering for
+    free. The paper runs twelve tests: three angles, four definitions of
+    extreme. Against a uniform sky, most of them cry foul. Through the survey's
+    own selection only two still do, and across twelve attempts that is hardly
+    a scandal.
+
+- scene: Adds_p9_2020_des_isotropy
+  say: >-
+    We match the paper: two of twelve tests dip to about three in a hundred,
+    both in the same angle. With three to seven objects per test, that neither
+    needs a planet nor forbids one. A careful, honest shrug.
+
+- scene: Claim_p9_2021_napier_critique
+  say: >-
+    February 2021. Three surveys pooled, each one's pointing history simulated.
+    The title of the paper does not leave you guessing.
+
+- scene: NapierCritique2021
+  say: >-
+    Ten distant objects on a dial. The paper used fourteen; these are the ones
+    our workspace has vetted. Their perihelia bunch on one side, and if every
+    direction were equally likely, that would be rare. But surveys do not look
+    everywhere. The purple lobe is a simple stand-in for their sensitivity,
+    not the paper's full simulator. Seen through it, uniform populations look
+    this aligned often enough to shrug at. Then the uncomfortable part. Turn
+    the same bias a quarter of the way round, and the alignment is remarkable
+    again. So the verdict rests on knowing exactly where each survey pointed.
+    Bookkeeping, promoted to planetary science.
+
+- scene: Adds_p9_2021_napier_critique
+  say: >-
+    The paper finds its fourteen objects match a uniform population at anywhere
+    from seventeen to ninety four percent. Ours lands inside that band, from a
+    cruder model, so it goes unscored. Neither version excludes a planet. The
+    sample is too small.
+
+- scene: Claim_p9_2021_orbit
+  say: >-
+    August 2021. The reply. If the clustering is real, you can run the argument
+    backwards and solve for the planet.
+
+- scene: Orbit2021
+  say: >-
+    First the null. Random orbits, found by surveys that avoid the galactic
+    plane, rarely line up as well as the real ones. Our confidence in the
+    clustering comes out a little below the paper's, from ten vetted objects
+    against their eleven. Then the inversion. Each dot is a draw from the
+    published posterior: a mass and a distance, with honest uncertainty in
+    both. Finally, from above. The planet's orbit points the opposite way from
+    the ones it shepherds. Smaller and closer than the 2016 version. Brighter,
+    too. Still unseen.
+
+- scene: Adds_p9_2021_orbit
+  say: >-
+    The paper reports ninety nine point six percent confidence in the
+    clustering. Our survey bias Monte Carlo gets
+    {papers.p9-2021-orbit.confidence_mc_bias|.1%}. Close in spirit, outside our
+    tolerance, so we score it a miss. What lasts is the map of sky to search.
+
+- scene: Claim_p9_2021_des_catalog
+  say: >-
+    September 2021. Six years of images, searched as one data set. The prize is
+    not the objects, but knowing how they were found.
+
+- scene: DesCatalog2021
+  say: >-
+    One footprint, about an eighth of the sky. Hundreds of distant objects,
+    more than half of them new, sixteen of them extreme. A confession: our
+    reproduction encodes only eight of those, shown in green. What makes this a
+    test, and not just a list, is the next curve. For any brightness, we know
+    the chance the survey would have caught it. Now the question. Against a
+    uniform sky, all three orbital angles look bunched. Allow for where the
+    survey looked, and the bunching goes away. Same objects. Different null.
+
+- scene: Adds_p9_2021_des_catalog
+  say: >-
+    The number we checked is the humblest available: the footprint, which
+    matches. The real gift is the public survey simulator. Anyone's favourite
+    theory can now be put through the same telescope.
+
+- scene: Claim_p9_2024_siraj_orbit
+  say: >-
+    October 2024. An independent team refits the planet, using only orbits
+    stable for billions of years. They get a different planet.
+
+- scene: SirajOrbit2024
+  say: >-
+    How tightly the orbits are confined pins down just one thing: the planet's
+    mass divided by its distance cubed. A ridge, not a point: heavy and far
+    does the job of light and near. A prior on distance picks a spot
+    on the ridge. With our ten objects, the spot is heavier than the paper's.
+    Their sample is larger and less tightly aligned, so their planet is
+    lighter. Drawn as orbits: the 2021 planet, wide and tilted. The 2024
+    planet, closer, lighter and nearly flat. By the paper's own reckoning the
+    two barely overlap. Same solar system, two planets. At most one of them
+    exists.
+
+- scene: Adds_p9_2024_siraj_orbit
+  say: >-
+    The paper fits four point four Earth masses. Our reduced sample gives
+    {papers.p9-2024-siraj-orbit.map_mass|.1f}, which is not their posterior, and
+    we score it a miss. The lesson is the useful part. The fitted planet
+    depends heavily on which orbits you let into the sample.
+
+- scene: Claim_p9_2025_clustering
+  say: >-
+    March 2025. Not every distant orbit is an equally reliable witness. Neptune
+    has been knocking some about.
+
+- scene: Clustering2025
+  say: >-
+    Neptune gives a distant orbit a small kick at every perihelion passage, and
+    the kicks add up to a slow wander. We measure it by integrating clones of
+    each object, far fewer and for far less time than the paper did. All ten
+    of ours wander slowly enough to count as stable. So where do stable orbits
+    point? One way. Our fitted bump is centred close to the paper's, though
+    broader. The paper also finds its unstable orbits split into two groups.
+    We found none, so there we have nothing to say. Last, the poles: on
+    average, tilted together away from the plane of the planets.
+
+- scene: Adds_p9_2025_clustering
+  say: >-
+    Our stable orbits cluster around the direction the paper finds. Its sharper
+    claim is the sorting: stable orbits bunch, unstable ones split in two. Any
+    rival explanation now has to reproduce that as well.
+
+- scene: Claim_p9_2025_new_discoveries
+  say: >-
+    May 2025. A dwarf planet candidate turns up in old images. It travels far
+    enough out that Planet Nine should have a say.
+
+- scene: NewDiscoveries2025
+  say: >-
+    The ten baseline orbits from above, bunched to one side. The arrow is their
+    average direction, and its length is how well they agree. Enter 2017
+    O F 201, on an enormous orbit, pointing well off the cluster. The arrow
+    shrinks. Then Ammonite, another Sedna-like orbit, pointing further off
+    still. The arrow shrinks again. Two new objects, and the alignment has
+    lost a good part of its length.
+
+- scene: Adds_p9_2025_new_discoveries
+  say: >-
+    Our orbit for O F 201 matches the paper's. The drop in alignment is our own
+    sum, on a frozen sample of ten, so treat its size with care. Its direction
+    is not in doubt. New objects are not obliged to cooperate.
+
+- scene: Claim_p9_2026_apsidal_clustering
+  say: >-
+    April 2026. The authors of the second fit return, with a method that
+    ignores where telescopes pointed.
+
+- scene: ApsidalClustering2026
+  say: >-
+    Two models for where the perihelia point. A flat line: no clustering. Or a
+    bump. Each object votes, according to whether it sits where the bump is
+    high. On our ten objects, the bump wins. Now add the two discoveries from
+    2025. Both sit where the bump is low, so both vote against, and the
+    refitted bump sags. The paper sees the same slide in its own larger sample.
+
+- scene: Adds_p9_2026_apsidal_clustering
+  say: >-
+    The paper's clustering falls from two point seven sigma to one point nine
+    as its stable sample grows. Ours, on a smaller frozen sample, lands on the
+    same final figure, with the direction poorly pinned down. More orbits,
+    less certainty.
+
+- scene: ActRecap_I
+  say: >-
+    Where does that leave us? Most of our reproductions matched, a few did not,
+    and we have said which. The people who found the alignment still find it.
+    The surveys that know their own blind spots mostly do not. Both camps are
+    working from the same few dozen orbits.
+
+- scene: ClusteringSeeSaw
+  say: >-
+    Every verdict on the clustering, in date order. Green says the alignment is
+    real. Red says survey bias is enough. Watch the green. The discoverers' own
+    number drifts down with each analysis. The red never gets far off the
+    floor. Nobody has landed a knockout, and the statistics alone will not
+    settle it.

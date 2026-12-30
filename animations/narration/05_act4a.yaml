@@ -1,0 +1,240 @@
+- scene: ActCard_IV
+  say: >-
+    Act four, the hunt. First, an awkward question. How bright is a thing
+    nobody has seen?
+
+- scene: Claim_p9_2016_cowan_thermal
+  say: >-
+    February 2016. Three cosmologists notice that their Big Bang telescopes
+    might also catch one cold planet.
+
+- scene: CowanThermal2016
+  say: >-
+    In visible light the planet has nothing of its own. It reflects the Sun,
+    and out there the Sun is not generous. Go to longer wavelengths and its
+    own heat takes over. Forty kelvin still counts as glowing. Cosmology
+    surveys scan at one to three millimetres, where the planet is faintly in
+    band. Now the catch. Our plain blackbody gives about
+    {papers.p9-2016-cowan-thermal.flux_1mm_mjy|.0f} millijanskys at seven
+    hundred A U. The paper quotes thirty.
+
+- scene: Adds_p9_2016_cowan_thermal
+  say: >-
+    The first proposal to find it by warmth instead of reflection. Our
+    blackbody gives under half the paper's brightness, so read their figure as
+    generous. The real obstacle is company. Thousands of asteroids are exactly
+    as bright.
+
+- scene: Claim_p9_2016_linder_evolution
+  say: >-
+    Same month. Planets are born hot and spend the rest of time cooling. Two
+    modellers work out what is left.
+
+- scene: LinderEvolution2016
+  say: >-
+    Reflected sunlight has to get out there and back, so it fades as the
+    fourth power of distance. On that, our curves and the paper's models agree
+    nicely. In the mid infrared the planet shines by its own leftover heat,
+    and here we part company. Our single temperature model comes out about a
+    magnitude fainter than the paper's cooling models. Ours is the crude one.
+
+- scene: Adds_p9_2016_linder_evolution
+  say: >-
+    Sunlight alone would leave it near ten kelvin. Its own heat makes that
+    forty seven. In visible light we land within two tenths of a magnitude of
+    the paper. Whether any survey would catch it, our model does not say.
+
+- scene: Claim_p9_2016_fortney_thermal
+  say: >-
+    April. Uranus and Neptune models, applied to a planet with no data
+    whatsoever.
+
+- scene: FortneyThermal2016
+  say: >-
+    Sunlight alone would leave the planet at
+    {papers.p9-2016-fortney-thermal.t_solar_10me|.0f} kelvin. Heat left from
+    its formation holds it near {papers.p9-2016-fortney-thermal.teff_10me|.0f}
+    instead, inside the paper's range. At that point the Sun is mostly there
+    for the gravity. A blackbody that cold emits essentially nothing where
+    WISE looks. But a planet is not a blackbody. With its methane frozen out,
+    the paper's atmosphere leaks light there, some twenty powers of ten more.
+
+- scene: Adds_p9_2016_fortney_thermal
+  say: >-
+    Cold, blue and very reflective. Our temperature lands in the paper's
+    range, though we scaled the heat flow to their models. The news is the
+    leak, which puts the planet on the edge of WISE's reach.
+
+- scene: Claim_p9_2016_wise_coadd
+  say: >-
+    October. If it leaks infrared, WISE may already have its picture. You only
+    have to add up a day of exposures.
+
+- scene: WiseCoadd2016
+  say: >-
+    They start with the patch of sky that Cassini ranging favoured. Our
+    rectangle is a little smaller than the paper's region. Now the method.
+    Every tenfold increase in exposures buys a bit over a magnitude, and one
+    day of WISE passes reaches the depth the paper reports. How far that sees
+    depends on the atmosphere. For the brightest model, stacking nearly
+    doubles the reach, and we reproduce that. In reflected sunlight alone, it
+    barely leaves the driveway.
+
+- scene: Adds_p9_2016_wise_coadd
+  say: >-
+    Nothing there. In that patch, a planet glowing like the brightest model is
+    ruled out to eight hundred A U, and our reach matches. Note the two
+    conditions. That patch, and that atmosphere.
+
+- scene: Claim_p9_2018_wise_search
+  say: >-
+    A year later the same lead author drops the patch and searches everything
+    outside the galactic plane.
+
+- scene: WiseSearch2018
+  say: >-
+    Six hundred hypothetical Planet Nines, drawn from the predicted orbits.
+    WISE searched the sky outside the crowded galactic plane and found none of
+    them. Our footprint is simpler than the paper's, so it covers a little
+    more. Now slide the planet outward. By its own heat it stays visible past
+    eight hundred A U. In reflected sunlight it is gone by about two hundred.
+    So if it glows, WISE rules out
+    {papers.p9-2018-wise-search.fraction_luminous|.0%} of the predicted
+    orbits. If it only reflects, almost none.
+
+- scene: Adds_p9_2018_wise_search
+  say: >-
+    The paper searched seventy six percent of the sky. Our footprint says
+    {papers.p9-2018-wise-search.sky_fraction|.0%}, because we did not
+    reproduce every mask. What nobody searched is the Milky Way. Remember
+    that.
+
+- scene: Claim_p9_2019_tess_yield
+  say: >-
+    2019. TESS was built to find planets around other stars. A proposal: try
+    it on ours.
+
+- scene: TessYield2019
+  say: >-
+    In a single TESS image a distant planet is buried in noise. So here is a
+    trick we will meet again. Guess an orbit. Slide every image back along it.
+    Add them up. The stars smear out, and anything that really moved that way
+    piles up in one spot. Stacking a whole sector reaches magnitude twenty
+    two, as the paper says. That covers most of the box of plausible planets.
+    There is a second limit. Past about nine hundred A U the planet barely
+    moves in a month, and to this method that makes it a star. Note the genre.
+    This is a forecast, not a search.
+
+- scene: Adds_p9_2019_tess_yield
+  say: >-
+    Our stacked depth matches the paper's, which is what happens when the
+    physics is a square root. Bright enough to about seven hundred A U, moving
+    enough to nine hundred. Consolation prize: hundreds of new Kuiper belt
+    objects.
+
+- scene: Claim_p9_2020_tess_shiftstack
+  say: >-
+    A year later somebody does it for real, and aims straight at the galactic
+    plane.
+
+- scene: TessShiftstack2020
+  say: >-
+    TESS has coarse pixels, and distant things crawl. Planet Nine would cross
+    ten to fifteen of them in a whole sector. Not knowing which way it goes,
+    the pipeline tries a grid of speeds and directions. Our grid needs
+    somewhat more trial tracks than the paper's own. Tested on known objects,
+    it found Sedna without being told where to look. But blind, the paper
+    says, it is reliable only for bright things within a hundred and fifty A
+    U. Planet Nine is bright enough. It is too far and too slow.
+
+- scene: Adds_p9_2020_tess_shiftstack
+  say: >-
+    The method works. It recovered Sedna and two fainter objects. But Planet
+    Nine crawls two to three times slower than anything the blind search
+    trusts, so the galactic plane stays open. It will come up again.
+
+- scene: Claim_p9_2021_act_mm
+  say: >-
+    The idea that opened this act gets its test. A cosmology telescope, seven
+    years of millimetre maps.
+
+- scene: ActMm2021
+  say: >-
+    Heat fades only as distance squared, so a millimetre telescope sees a long
+    way. The map is not equally deep. Its deepest patches rule the planet out
+    far from the Sun, the shallow ones only close in. Nothing turned up, so a
+    block of mass and distance is gone. Our reach falls a little short of the
+    paper's, because our planet is a couple of degrees colder. WISE, in
+    reflected sunlight, gave up far sooner.
+
+- scene: Adds_p9_2021_act_mm
+  say: >-
+    No planet, across nearly half the sky. That removes about a sixth of the
+    paper's lighter orbits and a tenth of its heavier ones. Our fluxes run
+    slightly faint, because we assumed a colder planet.
+
+- scene: Claim_p9_2021_ztf
+  say: >-
+    Brown and Batygin go looking for their own planet, in three years of
+    someone else's public images.
+
+- scene: Ztf2021
+  say: >-
+    This is the first search scored against a whole population of predicted
+    planets, not one favourite. The survey sees the northern sky every few
+    nights. It found nothing that moves like Planet Nine, so every planet it
+    would have caught turns red. We get {papers.p9-2021-ztf.ztf|.0%}. The
+    paper gets fifty six. Sort them by brightness. The bright ones are gone.
+    The faint ones survive.
+
+- scene: Adds_p9_2021_ztf
+  say: >-
+    Half the predicted orbits, removed in one paper by the people who
+    predicted them. Our count comes in a little under theirs. Note which half
+    went: the bright, nearby one. From here the planet only gets fainter.
+
+- scene: Claim_p9_2022_iras_candidate
+  say: >-
+    Or perhaps it was recorded in 1983, and has been sitting in a catalogue
+    ever since.
+
+- scene: IrasCandidate2022
+  say: >-
+    As the Earth circles the Sun, a distant body seems to trace a small loop
+    on the sky. So in an old infrared survey, a slow planet looks like a
+    source that shifts between passes. The IRAS catalogues hold hundreds of
+    such pairings. Unrelated sources lining up by accident could supply all of
+    them. Checking the raw scans leaves exactly one. At forty kelvin, its
+    brightness puts it nearer than the paper's two hundred and twenty five A
+    U. Then the map. Predicted Planet Nines hug the ecliptic. This candidate
+    sits {papers.p9-2022-iras-candidate.candidate.ecliptic_lat_deg|.0f}
+    degrees off it. An interesting dot, in the wrong sky.
+
+- scene: Adds_p9_2022_iras_candidate
+  say: >-
+    One survivor out of hundreds. Our flux model puts it at
+    {papers.p9-2022-iras-candidate.implied_distance_au|.0f} A U, not the
+    paper's two hundred and twenty five. A different estimate, not a
+    refutation. It sits in galactic cirrus, and remains unconfirmed.
+
+- scene: Claim_p9_2022_des
+  say: >-
+    The Dark Energy Survey goes far deeper than the last search. The catch is
+    where it points.
+
+- scene: Des2022
+  say: >-
+    Start with the predicted planets and cross off what the last search
+    already removed, the bright northern ones. Now the Dark Energy Survey. It
+    reaches far fainter, but only in one southern patch. Depth is not the
+    problem. If a planet crosses the patch, the survey catches it more than
+    four times in five. The problem is that few of them cross. In our
+    population even fewer do, so our new exclusion is
+    {papers.p9-2022-des.des_unique|.1%} against the paper's five. A superb
+    net, cast over a small pond.
+
+- scene: Adds_p9_2022_des
+  say: >-
+    Deep enough to catch nearly everything that crosses it, and so little
+    crosses it that the total barely moves. Our figure is lower than the
+    paper's because fewer of our orbits pass through.

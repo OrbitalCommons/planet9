@@ -254,14 +254,18 @@ each ID one status:
 |---|---|
 | DONE | `git grep -l "<arXivID>" origin/main -- crates/` finds a crate, or `gh pr list --state merged --search "<arXivID> in:body"` finds a merged PR |
 | SKIPPED | the issue has a comment containing `paper-watch: skip <arXivID>` |
+| CLAIMED | the issue has a comment containing `paper-watch: claim <arXivID>` (another agent or a person is implementing it; leave it and any PR for it alone) |
 | READY | `gh pr list --state open --search "<arXivID> in:body" --json number,isDraft` finds a PR with `isDraft: false` (waiting for a human; not your job) |
 | IN PROGRESS | the same search finds a PR with `isDraft: true` |
 | TODO | none of the above |
 
+Check in that order; the first row that matches is the status. A claim is
+released by deleting the comment.
+
 - When every ID in an issue is DONE or SKIPPED, close the issue:
   `gh issue close <n> --comment "<one line per paper: crate/PR, or skip reason>"`.
 - **Your target is the first IN PROGRESS paper; if there is none, the first
-  TODO paper.** Ignore READY papers. If there is no target, Part B is finished.
+  TODO paper.** Ignore CLAIMED and READY papers. If there is no target, Part B is finished.
 
 ## Step B2 — Decide whether the target can be reproduced (TODO papers only)
 
@@ -359,9 +363,14 @@ pass in `$W`:
 
 ```
 cargo fmt --all -- --check
-cargo clippy -p <crate> --all-targets -- -D warnings
+cargo clippy -p <crate> --all-targets --no-deps -- -D warnings
 cargo test -p <crate> --release
 ```
+
+`--no-deps` matters: without it clippy also lints `p9-core` and the other
+crates this one depends on, which you may not edit, so a lint there would
+block every paper. Lints outside your crate are not your gate; if you see
+some, list them under "Follow-ups".
 
 Then push, rewrite the PR body as a description of what was reproduced (each
 number: published, ours, within tolerance or not; what runs behind `#[ignore]`;
