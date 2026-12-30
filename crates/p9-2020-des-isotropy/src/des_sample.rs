@@ -12,7 +12,8 @@
 //!   * Case 2: a > 250 AU, q > 30 AU  → 4 objects
 //!   * Case 3: a > 150 AU, q > 37 AU  → 4 objects
 //!   * Case 4: a > 250 AU, q > 37 AU  → 3 objects
-//! and applies Kuiper's test to Ω, ω and ϖ in each Case (12 tests total). The
+//!
+//! The paper applies Kuiper's test to Ω, ω and ϖ in each Case (12 tests total). The
 //! headline: the DES data alone are consistent with azimuthal isotropy.
 //!
 //! 2013 RF98 (the "⋆" object) is included in the table because DES recovered

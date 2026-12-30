@@ -223,7 +223,6 @@ pub fn most_constraining<'a>(p9: &Perturber, bounds: &'a [PlanetBound]) -> (&'a 
             (pl, r / pl.bound_arcsec_per_cy)
         })
         .max_by(|a, b| a.1.partial_cmp(&b.1).unwrap())
-        .map(|(pl, ratio)| (pl, ratio))
         .unwrap()
 }
 

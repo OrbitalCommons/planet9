@@ -7,7 +7,7 @@
 //! clustered model against an isotropic null:
 //!
 //! - **H1** — ϖ is drawn from a von Mises distribution
-//!     f(ϖ | µ, κ) = exp(κ·cos(ϖ − µ)) / (2π·I₀(κ))
+//!   f(ϖ | µ, κ) = exp(κ·cos(ϖ − µ)) / (2π·I₀(κ))
 //!   with (µ, κ) fitted by maximum likelihood from the sample
 //!   (µ = circular mean, κ = A⁻¹(R̄)).
 //! - **H0** — ϖ is uniform on the circle, density 1/2π (κ = 0).

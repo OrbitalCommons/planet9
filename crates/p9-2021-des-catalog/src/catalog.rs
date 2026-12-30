@@ -82,6 +82,11 @@ impl DesTno {
     }
 }
 
+/// Semimajor-axis cut defining an *extreme* TNO (AU; a > 150 AU).
+pub const EXTREME_A_MIN_AU: f64 = 150.0;
+/// Perihelion cut defining an *extreme* TNO (AU; q > 30 AU).
+pub const EXTREME_Q_MIN_AU: f64 = 30.0;
+
 /// The vetted DES extreme-TNO subset (a > 150 AU, q > 30 AU). Elements from
 /// the DES eTNO table; H magnitudes from the DES discovery photometry.
 pub const DES_EXTREME_TNOS: [DesTno; 8] = [
@@ -206,9 +211,9 @@ mod tests {
     #[test]
     fn all_objects_are_extreme_tnos() {
         for o in &DES_EXTREME_TNOS {
-            assert!(o.a > 150.0, "{}: a = {}", o.name, o.a);
+            assert!(o.a > EXTREME_A_MIN_AU, "{}: a = {}", o.name, o.a);
             let q = (o.perihelion_typed() / au(1.0)).value;
-            assert!(q > 30.0, "{}: q = {:.1}", o.name, q);
+            assert!(q > EXTREME_Q_MIN_AU, "{}: q = {:.1}", o.name, q);
         }
     }
 

@@ -36,6 +36,11 @@ pub fn uranus_obliquity() -> Angle {
     degrees(URANUS_OBLIQUITY_DEG)
 }
 
+/// Lu & Laughlin (2022) headline spin-axis precession constant for Uranus
+/// today (arcsec/yr). Reference label only; [`spin_axis::alpha_typed`]
+/// computes it.
+pub const ALPHA_PRESENT_ARCSEC_PER_YR: f64 = 0.045;
+
 #[cfg(test)]
 mod typed_tests {
     use super::*;
@@ -52,8 +57,3 @@ mod typed_tests {
         );
     }
 }
-
-/// Lu & Laughlin (2022) headline spin-axis precession constant for Uranus
-/// today (arcsec/yr). Reference label only; [`spin_axis::alpha_typed`]
-/// computes it.
-pub const ALPHA_PRESENT_ARCSEC_PER_YR: f64 = 0.045;

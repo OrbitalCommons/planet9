@@ -231,7 +231,7 @@ mod tests {
         // The located minimum-density interior bin sits inside the published
         // 50-65 AU window, within a stated tolerance of its centre (57.5 AU).
         assert!(
-            center >= GAP_Q_LOW_AU && center <= GAP_Q_HIGH_AU,
+            (GAP_Q_LOW_AU..=GAP_Q_HIGH_AU).contains(&center),
             "observed gap center {center} outside [{GAP_Q_LOW_AU}, {GAP_Q_HIGH_AU}]"
         );
         assert!(

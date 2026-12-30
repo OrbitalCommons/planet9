@@ -18,7 +18,7 @@ fn usage() -> ! {
         "usage: p9-rubin-watch mpc-sync [--dry-run] [--skip-battery] \
          [--ledger PATH] [--reports DIR] [--fixtures DIR]\n\
        p9-rubin-watch coverage [--map PATH]\n\
-       p9-rubin-watch link --input FILE.json [--out DIR] [--calibrate N]\n\
+       p9-rubin-watch link --input FILE.json [--out DIR] [--calibrate N | --null]\n\
          \n\
          mpc-sync: --fixtures DIR reads DIR/mpc_distant.json and \
          DIR/sbdb_query.json instead of the network.\n\
@@ -29,15 +29,29 @@ fn usage() -> ! {
     std::process::exit(2)
 }
 
+fn summary(c: &p9_rubin_watch::linker::Candidate) -> String {
+    format!(
+        "d={:.0} AU n={} nights={} chi2/dof={:.2} found={:.2} H={:.1}",
+        c.fit.d_au,
+        c.members.len(),
+        c.fit.n_nights,
+        c.fit.chi2 / c.fit.dof as f64,
+        c.fit.found_fraction.unwrap_or(f64::NAN),
+        c.fit.implied_h_mag.unwrap_or(f64::NAN)
+    )
+}
+
 fn link_main(mut argv: impl Iterator<Item = String>) -> ! {
     use p9_rubin_watch::linker;
     let mut input_path: Option<std::path::PathBuf> = None;
     let mut out_dir = std::path::PathBuf::from("rubin_watch/candidates");
     let mut calibrate: Option<usize> = None;
+    let mut null = false;
     while let Some(a) = argv.next() {
         match a.as_str() {
             "--input" => input_path = Some(argv.next().unwrap_or_else(|| usage()).into()),
             "--out" => out_dir = argv.next().unwrap_or_else(|| usage()).into(),
+            "--null" => null = true,
             "--calibrate" => {
                 calibrate = Some(
                     argv.next()
@@ -89,6 +103,18 @@ fn link_main(mut argv: impl Iterator<Item = String>) -> ! {
         std::process::exit(0);
     }
 
+    if null {
+        let cands = match ephem {
+            Ok(e) => linker::link(&input, &mut linker::ReversedEarth(e), &ts),
+            Err(_) => linker::link(&input, &mut linker::ReversedEarth(circular), &ts),
+        };
+        println!("chance alignments: {}", cands.len());
+        for c in &cands {
+            println!("  {}", summary(c));
+        }
+        std::process::exit(0);
+    }
+
     let cands = match ephem.as_mut() {
         Ok(e) => linker::link(&input, e, &ts),
         Err(_) => linker::link(&input, &mut circular, &ts),
@@ -118,12 +144,7 @@ fn link_main(mut argv: impl Iterator<Item = String>) -> ! {
 ",
             )
             .expect("write candidate");
-            println!(
-                "  {} d={:.0} AU chi2/dof={:.2} -> {path:?}",
-                id,
-                c.fit.d_au,
-                c.fit.chi2 / c.fit.dof.max(1) as f64
-            );
+            println!("  {id} {} -> {path:?}", summary(c));
         }
     }
     std::process::exit(if cands.is_empty() { 0 } else { 1 })

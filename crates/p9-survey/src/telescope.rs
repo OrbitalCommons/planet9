@@ -9,9 +9,9 @@
 //! shown to be negligible in `p9-2018-wise-search`, so this survey stays in
 //! the reflected-light regime.
 //!
-//! JBT 0.5 m + SPENCER parameters are derived from the `focalplane` simulator
-//! (CosmicFrontierLabs): the default "Cosmic Frontier JBT .5m" telescope
-//! (0.485 m aperture, f/12.3 → 5.97 m focal length) with the SPENCER imager
+//! Cosmic Frontier Aperture1 parameters are derived from the `focalplane`
+//! simulator (CosmicFrontierLabs): its default telescope (0.485 m aperture,
+//! f/12.3 → 5.97 m focal length) with its four-sensor imager
 //! (4× Sony IMX455, 9568×6380 px at 3.76 µm, read noise 1.58 e⁻, dark
 //! 0.0046 e⁻/s/px). That gives a 0.130″/px plate scale, ~0.080 deg² per chip
 //! → ~0.32 deg² instantaneous field. A photon-budget SNR=5 calculation against
@@ -24,19 +24,19 @@ use crate::schema::Telescope;
 use p9_core::analysis::surveys::Footprint;
 use p9_core::units::{meters, Length};
 
-/// JBT 0.5 m + SPENCER derived optics (see module docs / `focalplane`).
-pub const JBT_APERTURE_M: f64 = 0.485;
+/// Cosmic Frontier Aperture1 derived optics (see module docs / `focalplane`).
+pub const APERTURE1_DIAMETER_M: f64 = 0.485;
 
-/// [`JBT_APERTURE_M`] as a dimension-checked [`Length`].
-pub fn jbt_aperture() -> Length {
-    meters(JBT_APERTURE_M)
+/// [`APERTURE1_DIAMETER_M`] as a dimension-checked [`Length`].
+pub fn aperture1_diameter() -> Length {
+    meters(APERTURE1_DIAMETER_M)
 }
-pub const JBT_F_NUMBER: f64 = 12.3;
-pub const JBT_PLATE_SCALE_ARCSEC_PER_PX: f64 = 0.130;
-/// Instantaneous field of the 4-chip SPENCER array (deg²).
-pub const SPENCER_FIELD_DEG2: f64 = 0.32;
+pub const APERTURE1_F_NUMBER: f64 = 12.3;
+pub const APERTURE1_PLATE_SCALE_ARCSEC_PER_PX: f64 = 0.130;
+/// Instantaneous field of Aperture1's four-sensor imager (deg²).
+pub const APERTURE1_FIELD_DEG2: f64 = 0.32;
 
-/// The surveyed instruments: the Rubin/LSST ground baseline and JBT/SPENCER.
+/// The surveyed instruments: the Rubin/LSST ground baseline and Aperture1.
 pub fn catalog() -> Vec<Telescope> {
     vec![
         Telescope {
@@ -55,7 +55,7 @@ pub fn catalog() -> Vec<Telescope> {
                 .to_string(),
         },
         Telescope {
-            name: "JBT 0.5 m + SPENCER (space)".to_string(),
+            name: "Cosmic Frontier Aperture1 (space)".to_string(),
             band: "broadband visible (V proxy)".to_string(),
             // Operational per-field depth (a few stacked 300 s visits). Single
             // 300 s visit ≈ 23.8; deep multi-epoch shift-stack ≈ 26.
@@ -72,8 +72,8 @@ pub fn catalog() -> Vec<Telescope> {
                 coverage_fraction: 0.70,
             },
             space_based: true,
-            note: "Cosmic Frontier JBT 0.5 m (0.485 m, f/12.3) + SPENCER imager \
-                   (4× Sony IMX455, 0.130″/px, ~0.32 deg² field), from the \
+            note: "Cosmic Frontier Aperture1 (0.485 m, f/12.3; imager of \
+                   4× Sony IMX455, 0.130″/px, ~0.32 deg² field), from the \
                    focalplane simulator. Depth is ample (V≈24–26 stacked vs P9 \
                    V≈19–23); detection is gated by how much of the prior region \
                    the small field can tile (coverage_fraction)."
@@ -95,10 +95,10 @@ mod tests {
     }
 
     #[test]
-    fn jbt_is_space_all_sky() {
+    fn aperture1_is_space_all_sky() {
         let t = catalog()
             .into_iter()
-            .find(|t| t.name.contains("JBT"))
+            .find(|t| t.name.contains("Aperture1"))
             .unwrap();
         assert!(t.space_based);
         assert!(t.footprint.accepts(80.0, 30.0)); // northern, allowed from space

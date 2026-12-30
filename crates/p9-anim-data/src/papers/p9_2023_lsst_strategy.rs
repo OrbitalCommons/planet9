@@ -1,7 +1,7 @@
 //! Film export for `p9-2023-lsst-strategy`: the numbers its scene and ledger entry draw.
 
 use p9_2023_lsst_strategy::strategy::published::{
-    SINGLE_VISIT_DEPTH_R, STACK_DEPTH_R, VISITS_FOR_LINKING, VISITS_PER_FIELD,
+    SINGLE_VISIT_DEPTH_R, STACK_DEPTH_R, SURVEY_YEARS, VISITS_FOR_LINKING, VISITS_PER_FIELD,
 };
 use p9_2023_lsst_strategy::{
     LsstStrategy, P9Sample, dec_and_galactic_lat_deg, discoverable_fraction, discovery_probability,
@@ -82,6 +82,7 @@ pub fn export() -> Value {
         .collect();
 
     json!({
+        "survey_years": SURVEY_YEARS,
         "fraction": base.fraction,
         "fraction_in_footprint": base.fraction_in_footprint,
         "fraction_stack": fraction(&baseline.clone().with_stack_depth()),

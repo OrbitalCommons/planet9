@@ -1,0 +1,50 @@
+{
+  "source_url": "https://www.minorplanetcenter.net/Extended_Files/distant_extended.json.gz",
+  "headers": {
+    "Date": "Wed, 09 Dec 2026 23:17:29 GMT",
+    "Server": "Apache",
+    "Last-Modified": "Wed, 09 Dec 2026 13:12:25 GMT",
+    "ETag": "\"110198-6623335c3e099\"",
+    "Accept-Ranges": "bytes",
+    "Content-Length": "1114520",
+    "Access-Control-Allow-Origin": "*",
+    "Accept-CH": "Sec-CH-UA-Full-Version-List",
+    "Critical-CH": "Sec-CH-UA-Full-Version-List",
+    "Vary": "Sec-CH-UA-Full-Version-List",
+    "Connection": "close",
+    "Content-Type": "application/x-gzip"
+  },
+  "matching_rows": [
+    {
+      "H": 6.86,
+      "G": 0.15,
+      "Num_obs": 101,
+      "rms": 0.34,
+      "U": "8",
+      "Arc_years": "2015-2026",
+      "Perturbers": "M-v",
+      "Perturbers_2": "3Ek",
+      "Principal_desig": "2015 DR370",
+      "Epoch": 2461200.5,
+      "M": 359.9126,
+      "Peri": 227.88918,
+      "Node": 317.97397,
+      "i": 16.13029,
+      "e": 0.9034171,
+      "n": 0.00011618,
+      "a": 415.9520678,
+      "Ref": "E2026-TC5",
+      "Num_opps": 2,
+      "Computer": "MPCORBFIT",
+      "Hex_flags": "000A",
+      "Last_obs": "2026-05-13",
+      "Tp": 2461953.29931,
+      "Orbital_period": 8483.3020695,
+      "Perihelion_dist": 40.173857,
+      "Aphelion_dist": 791.7302786,
+      "Semilatus_rectum": 38.2338032,
+      "Synodic_period": 1.0001179,
+      "Orbit_type": "Distant Object"
+    }
+  ]
+}

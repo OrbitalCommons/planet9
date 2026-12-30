@@ -113,6 +113,9 @@ pub fn export() -> Value {
         "critical_ratio": critical,
         "critical_a": a9 * critical.powf(2.0 / 3.0),
         "critical_ratio_600": critical_600,
+        // Batygin & Morbidelli (2017); reproduction resonance.rs module docs.
+        "published_transition_period_ratio": [0.1, 0.15],
+        "alternative_planet": {"a_au": alt.a9, "e": alt.e9},
         "critical_by_mass": by_mass,
     })
 }
