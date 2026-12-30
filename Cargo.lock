@@ -2104,6 +2104,16 @@ dependencies = [
 ]
 
 [[package]]
+name = "p9-2026-flyby-survival"
+version = "0.1.0"
+dependencies = [
+ "nalgebra",
+ "p9-core",
+ "rand 0.8.5",
+ "rayon",
+]
+
+[[package]]
 name = "p9-2026-iorio-precession"
 version = "0.1.0"
 dependencies = [
@@ -2112,6 +2122,16 @@ dependencies = [
  "serde",
  "serde_json",
  "uom 0.38.0",
+]
+
+[[package]]
+name = "p9-2026-orbit-disruption"
+version = "0.1.0"
+dependencies = [
+ "nalgebra",
+ "p9-core",
+ "rand 0.8.5",
+ "rayon",
 ]
 
 [[package]]
