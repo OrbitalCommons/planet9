@@ -1,0 +1,11 @@
+[package]
+name = "p9-2026-cold-classical"
+version = "0.1.0"
+edition = "2021"
+description = "Reproduction of Siraj, Chyba & Tremaine (2026) 'Dynamical Excitation of the Cold Classical Kuiper Belt' (arXiv:2612.08196)"
+
+[dependencies]
+p9-core = { path = "../p9-core" }
+nalgebra = { workspace = true }
+rand = { workspace = true }
+rayon = { workspace = true }
