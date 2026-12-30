@@ -5,10 +5,10 @@ arxiv: '2110.13117'
 date: 2021-10
 kind: search
 headline: First big bite out of the search
-claim: Three years of public ZTF images should already contain Planet Nine if it is on one of
+claim: Three years of public ZTF images should already contain Planet9 if it is on one of
   the brighter, nearer predicted orbits.
-adds: The first search tested against the full predicted population. Nothing moves like Planet
-  Nine in ZTF, which removes the bright, nearby half of the predicted orbits and pushes the
+adds: The first search tested against the full predicted population. Nothing moves like Planet9
+  in ZTF, which removes the bright, nearby half of the predicted orbits and pushes the
   hunt fainter and toward the galactic plane.
 track: excluded
 excluded:

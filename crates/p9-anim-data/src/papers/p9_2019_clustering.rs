@@ -6,7 +6,7 @@ use p9_2019_clustering::clustering_analysis::{
 };
 use p9_2019_clustering::kbo_sample::{DistantKbo, paper_sample_a230};
 use p9_2019_clustering::ossos_comparison::{
-    detectable_resultant_threshold, ossos_sample, sensitivity_analysis,
+    DETECTION_ALPHA, detectable_resultant_threshold, ossos_sample, sensitivity_analysis,
 };
 use p9_2019_clustering::poincare_variables::{
     PoincareState, mean_state, perihelion_clustering, pole_clustering,
@@ -99,7 +99,7 @@ pub fn export() -> Value {
     let threshold_n: Vec<usize> = (THRESHOLD_N.0..=THRESHOLD_N.1).collect();
     let threshold_r: Vec<f64> = threshold_n
         .iter()
-        .map(|&n| detectable_resultant_threshold(n, 0.05))
+        .map(|&n| detectable_resultant_threshold(n, DETECTION_ALPHA))
         .collect();
 
     json!({
@@ -123,11 +123,15 @@ pub fn export() -> Value {
             "n": sensitivity.n_ossos,
             "perihelion": sensitivity.ossos_perihelion,
             "pole": sensitivity.ossos_pole,
-            "r_bar_needed": detectable_resultant_threshold(sensitivity.n_ossos, 0.05),
+            "r_bar_needed": detectable_resultant_threshold(sensitivity.n_ossos, DETECTION_ALPHA),
             "r_bar_varpi": mean_resultant_length(&varpis(&ossos)),
         },
         "r_bar_varpi": mean_resultant_length(&varpis(&kbos)),
-        "r_bar_needed": detectable_resultant_threshold(kbos.len(), 0.05),
-        "threshold": {"n": threshold_n, "r_bar": threshold_r},
+        "r_bar_needed": detectable_resultant_threshold(kbos.len(), DETECTION_ALPHA),
+        "threshold": {
+            "n": threshold_n,
+            "r_bar": threshold_r,
+            "confidence": 1.0 - DETECTION_ALPHA,
+        },
     })
 }

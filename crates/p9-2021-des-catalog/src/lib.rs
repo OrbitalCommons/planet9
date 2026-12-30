@@ -44,6 +44,9 @@ pub mod completeness;
 /// Published reference numbers from Bernardinelli et al. (2021), carried as
 /// labelled constants (not used to back-fill any computed quantity).
 pub mod reference {
+    /// Years of DES wide-survey data searched (title: "the six-year Dark
+    /// Energy Survey").
+    pub const SURVEY_YEARS: usize = 6;
     /// Total TNOs in the six-year DES catalog (Table / abstract).
     pub const N_TNOS: usize = 815;
     /// Newly reported TNOs.

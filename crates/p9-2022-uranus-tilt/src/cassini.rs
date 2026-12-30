@@ -119,7 +119,7 @@ mod tests {
         let c = critical_ratio(i);
         assert_relative_eq!(c, 1.7432, epsilon = 1e-3);
         // Bounds: between 1 (I→0 or 90°) and 2 (I=45°).
-        assert!(c >= 1.0 && c <= 2.0 + 1e-9);
+        assert!((1.0..=2.0 + 1e-9).contains(&c));
     }
 
     #[test]

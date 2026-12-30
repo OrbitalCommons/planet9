@@ -442,7 +442,7 @@ mod tests {
         // Synthetic map: full southern cap heavily visited in r + one
         // barely-visited and one crowded pixel; check acceptance semantics
         // and the linked-depth physics end to end.
-        use p9_core::coords::healpix::{ang2pix_ring, npix};
+        use p9_core::coords::healpix::ang2pix_ring;
         let nside = 64u32;
         let deep_pix = ang2pix_ring(nside, 40.0, -45.0);
         let thin_pix = ang2pix_ring(nside, 200.0, -45.0);

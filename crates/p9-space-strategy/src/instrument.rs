@@ -1,7 +1,7 @@
 //! The space telescope being planned for: depth as a function of integration,
 //! detection and linking of a slow mover, and the time a tile costs.
 //!
-//! The default is the JBT 0.5 m + SPENCER concept already catalogued in
+//! The default is Cosmic Frontier Aperture1, already catalogued in
 //! `p9_survey::telescope` (0.485 m, f/12.3, four IMX455 sensors, 0.13″ pixels,
 //! 0.32 deg² field; V ≈ 23.8 at 5σ in one 300 s exposure).
 //!
@@ -23,8 +23,8 @@
 //! spaced so it moves at least `min_motion_arcsec` between them.
 
 use p9_core::analysis::surveys::{logistic_efficiency, poisson_binomial_tail};
-use p9_survey::plan::JBT_REF_DEPTH_300S;
-use p9_survey::telescope::{JBT_PLATE_SCALE_ARCSEC_PER_PX, SPENCER_FIELD_DEG2};
+use p9_survey::plan::APERTURE1_REF_DEPTH_300S;
+use p9_survey::telescope::{APERTURE1_FIELD_DEG2, APERTURE1_PLATE_SCALE_ARCSEC_PER_PX};
 use serde::Serialize;
 
 /// Reference sky surface brightness behind the catalogued depth (V mag/arcsec²).
@@ -87,11 +87,11 @@ pub struct SpaceTelescope {
 impl Default for SpaceTelescope {
     fn default() -> Self {
         Self {
-            name: "JBT 0.5 m + SPENCER".to_string(),
-            fov_deg2: SPENCER_FIELD_DEG2,
-            reference_depth: JBT_REF_DEPTH_300S,
+            name: "Cosmic Frontier Aperture1".to_string(),
+            fov_deg2: APERTURE1_FIELD_DEG2,
+            reference_depth: APERTURE1_REF_DEPTH_300S,
             reference_exposure_s: 300.0,
-            pixel_arcsec: JBT_PLATE_SCALE_ARCSEC_PER_PX,
+            pixel_arcsec: APERTURE1_PLATE_SCALE_ARCSEC_PER_PX,
             dark_rate: 0.0046,
             read_noise_e: 1.58,
             max_subframe_s: 600.0,

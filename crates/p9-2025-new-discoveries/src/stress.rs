@@ -4,6 +4,7 @@
 //! `p9_core::analysis::circular`:
 //!   - the mean resultant length R̄ (clustering strength), and
 //!   - the small-n-corrected Rayleigh p-value (significance vs isotropy)
+//!
 //! for the baseline `BROWN_2017_SAMPLE` and for that sample with each new
 //! object (and both) appended. We also report each object's angular offset of
 //! ϖ from the baseline circular mean.

@@ -3,8 +3,8 @@
 Where to point next. This crate crosses the Planet Nine **current-position
 posterior** against the combined **coverage hull** of every wide optical search,
 and reports the *residual*: the high-probability sky that has **not** yet been
-searched deeply enough — restricted to what a small all-sky space telescope
-(the JBT 0.5 m / SPENCER concept, V ≈ 24.5) could actually detect.
+searched deeply enough — restricted to what an all-sky space telescope
+(Cosmic Frontier Aperture1, V ≈ 24.5) could actually detect.
 
 It reuses the workspace's own models — `p9-core` photometry and coordinates,
 and the orbit-solution catalog + sky grid from `p9-survey` — so the map tracks

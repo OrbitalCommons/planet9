@@ -5,6 +5,7 @@
 //! the giants' free apsidal precession rate, and the critical semi-major axis
 //! that separates circulation from libration.
 
+use p9_2016_obliquity_gomes::reference::SOLAR_SYSTEM_AGE_GYR;
 use p9_2018_secular_dynamics::published::LIBRATION_A_THRESHOLD_AU;
 use p9_2018_secular_dynamics::secular_model::{
     critical_semimajor_axis_typed, hamiltonian, librates, nominal_p9, precession_cross_check,
@@ -157,6 +158,8 @@ pub fn export() -> Value {
         "p9": {"mass_earth": p9.mass_earth, "a_au": p9.a, "e": p9.e},
         "a_crit_au": a_crit,
         "published_a_threshold_au": LIBRATION_A_THRESHOLD_AU,
+        // Shared reference age; not the 4 Gyr integration span of Li+ (2018).
+        "solar_system_age_gyr": SOLAR_SYSTEM_AGE_GYR,
         "a_crit_by_mass": a_crit_by_mass,
         "precession": {"a_au": a_grid, "period_myr": period_myr},
         "portraits": portraits,

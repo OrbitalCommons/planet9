@@ -175,7 +175,7 @@
     ]
   },
   "space_telescope": {
-    "name": "JBT 0.5 m + SPENCER (space)",
+    "name": "Cosmic Frontier Aperture1 (space)",
     "limiting_mag": 24.5,
     "dec_min_deg": -90.0,
     "dec_max_deg": 90.0,

@@ -8,12 +8,11 @@ kind: alternative
 headline: An early flyby is a long shot
 claim: A star that made the sednoids must also leave them at low inclination and apsidally aligned.
   How likely is a flyby that does all of it?
-adds: 'Only near-coplanar or ecliptic-symmetric passes keep i < 30° and the alignment: about 3% of
-  random orientations. Folded with the chance of any pass inside 1000 AU, a flyby that fits has odds
-  of 5% at most.'
+adds: 'The paper places the chance of a suitably gentle flyby at no more than 5%, after restricting the geometry to preserve the cold belt. Our estimate, in the readout below, sits well under that upper limit; 5% is not a point prediction.'
 track: none
 result:
   label: 'chance a fitting flyby occurred (paper: upper limit)'
   key: p_total
   fmt: pct1
   published: 0.05
+  comparison: '@comparison'

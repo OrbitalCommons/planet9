@@ -7,9 +7,7 @@ kind: evidence
 headline: Can the surveys fake the alignment?
 claim: Distant objects are found only near perihelion and only where surveys looked; model
   that bias for each object and ask whether the alignment survives.
-adds: The first bias-corrected test. Ten objects beyond 230 AU have only a 1.2% chance of
-  sharing their perihelion direction under the modelled survey bias, and 0.025% once the
-  clustering of their orbital planes is included. Bias is present but does not explain it.
+adds: 'For ten distant objects, the paper gives a 1.2% perihelion-alignment chance under survey bias, and 0.025% with orbital-plane clustering. Our perihelion-only model gives 3.8%; bias matters, but the result depends on the selection model.'
 track: clustering
 clustering:
   sigma: '@sigma'

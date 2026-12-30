@@ -1,17 +1,20 @@
-"""Auto-generated companion scenes that frame every paper and prereq scene.
+"""Auto-generated companion scenes that frame every paper, prereq scene and act.
 
 For every ledger entry this defines ``Claim_<crate>`` (played before the paper's
 scene: the date on the publication ribbon, the citation and the claim under
 test) and ``Adds_<crate>`` (played after: what the paper added, on the gauge it
 moves, with the reproduced number against the published one). For every prereq
-learning in ``content.PREFACE_LEARNING`` it defines ``Learn_<scene>``.
+learning in ``content.PREFACE_LEARNING`` it defines ``Learn_<scene>``. For every
+act in the manifest it defines ``ActCard_<act>`` (played before the act: its
+question and its papers on the ribbon) and ``ActRecap_<act>`` (played after:
+how each reproduction landed and where the act leaves the argument).
 
-The assembler interleaves these around their parent scene, so scene files stay
-about the physics.
+``manifest.running_order`` interleaves these around their parents, so scene
+files stay about the physics.
 """
 from manim import Scene
 
-from p9_manim import cards, content, contribution, ledger
+from p9_manim import acts, cards, content, contribution, ledger, manifest
 
 
 def _named(cls, name):
@@ -44,6 +47,22 @@ def _make_learn(key, text):
     return _named(_L, "Learn_" + key)
 
 
+def _make_act_card(act):
+    class _C(Scene):
+        def construct(self):
+            acts.present_act_card(self, act)
+
+    return _named(_C, "ActCard_" + act["act"])
+
+
+def _make_act_recap(act):
+    class _R(Scene):
+        def construct(self):
+            acts.present_act_recap(self, act)
+
+    return _named(_R, "ActRecap_" + act["act"])
+
+
 for _entry in ledger.entries():
     for _make in (_make_claim, _make_adds):
         _n, _c = _make(_entry)
@@ -52,3 +71,8 @@ for _entry in ledger.entries():
 for _key, _text in content.PREFACE_LEARNING.items():
     _n, _c = _make_learn(_key, _text)
     globals()[_n] = _c
+
+for _act in manifest.acts():
+    for _make in (_make_act_card, _make_act_recap):
+        _n, _c = _make(_act)
+        globals()[_n] = _c

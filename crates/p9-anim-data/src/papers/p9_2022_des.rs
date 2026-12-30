@@ -118,6 +118,10 @@ pub fn export() -> Value {
         "footprint_area_deg2": des.solid_angle_deg2(),
         "footprint_sky_fraction": des.solid_angle_deg2() / 41_252.96,
         "depth_r": des.depth_r,
+        // ZTF depth is V-band 95% object completeness; DES is r-band m50.
+        // The nominal depth difference is not a matched-band completeness gain.
+        "ztf_depth_v": ztf.depth_limit,
+        "nominal_depth_difference_mag": des.depth_r - ztf.depth_limit,
         "min_nights": des.min_nights,
         "n_injected": N_RECOVERY,
         "n_crossing": fid.n_crossing,

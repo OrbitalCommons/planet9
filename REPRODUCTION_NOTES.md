@@ -577,7 +577,7 @@ offset direction asserted.
 | DES per-color-model recoveries | within 0.052 | Table 1 | `p9-2022-des/src/color_models.rs` (tolerance 0.12) |
 | Neptune-crossing ζ null moments | −7.38 / σ 1.79 | −7.2 / 1.8 | `p9-2024-neptune-crossing/src/hypothesis_test.rs` |
 | B&B 2019 combined clustering p | 0.0026 (MC σ ≈ 4e-4) | 0.002 | `p9-2019-clustering/src/clustering_analysis.rs:273-283` |
-| Brown 2017 combined bias p | ≈2.3e-4 | 2.5e-4 | `p9-2017-bias` `#[ignore]`d 10⁶-iteration test (within 3×) |
+| Brown 2017 combined bias p | ≈2.3e-4 | 2.5e-4 | `p9-2017-bias` `#[ignore]`d 10⁶-iteration test against `PAPER_P_COMBINED` (within 3×) |
 | B&B 2016 joint significance | order 7e-5 band | 0.007% | `p9-2016-evidence` `#[ignore]`d 10⁷-trial MC (5e-6–1e-3 band) |
 | F5 resonance implied-a₉ peak | ~661 AU | 660 AU | `p9-2018-resonance/src/probability_analysis.rs` |
 | Critical period ratio (2017 dynamics) | in 0.1–0.15 | 0.1–0.15 | `p9-2017-dynamics/src/resonance.rs` |
@@ -795,7 +795,8 @@ reference Planet Nine population (the `p9-2021-orbit` posterior emulator +
 `p9_core::analysis::photometry`) through a real LSST detection model built on
 the reused `p9-survey` Rubin/LSST footprint preset (δ ∈ [−75°, +12°], |b| > 10°,
 coverage 0.85) and the shared single-visit (r ≈ 24.5) / ten-year-stack
-(r ≈ 27.0) depths kept as labelled `published::` constants. The per-orbit
+(r ≈ 27.0) depths kept as labelled `published::` constants (with the
+ten-year baseline as `published::SURVEY_YEARS`). The per-orbit
 discovery probability is `footprint(δ, b) · coverage · P(link | V)`, with the
 linking probability the binomial survival of ≥ N detections out of the field's
 visits at the single-visit recovery efficiency.

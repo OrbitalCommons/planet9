@@ -1,7 +1,7 @@
 //! Film export for `p9-2016-fortney-thermal`: the numbers its scene and ledger entry draw.
 
 use p9_2016_fortney_thermal::published::{MASS_MAX_EARTH, MASS_MIN_EARTH, TEFF_MAX_K, TEFF_MIN_K};
-use p9_2016_fortney_thermal::{P9Thermal, W1_WAVELENGTH_M, W2_WAVELENGTH_M};
+use p9_2016_fortney_thermal::{P9Thermal, REF_MASS_EARTH, W1_WAVELENGTH_M, W2_WAVELENGTH_M};
 use p9_core::analysis::thermal::{C_LIGHT, H_PLANCK, K_BOLTZ, R_EARTH_M, WIEN_X_NU};
 use serde_json::{Value, json};
 
@@ -16,7 +16,7 @@ const N_SED: usize = 141;
 const PUBLISHED_NEAR_IR_EXCESS_DEX: f64 = 20.0;
 
 pub fn export() -> Value {
-    let nominal = P9Thermal::new(10.0, DISTANCE_AU);
+    let nominal = P9Thermal::new(REF_MASS_EARTH, DISTANCE_AU);
 
     let masses: Vec<f64> = (0..=36).map(|k| 3.0 + 0.5 * k as f64).collect();
     let t_eff: Vec<f64> = masses
@@ -27,11 +27,11 @@ pub fn export() -> Value {
     let distances: Vec<f64> = (0..=48).map(|k| 40.0 + 20.0 * k as f64).collect();
     let t_solar: Vec<f64> = distances
         .iter()
-        .map(|&d| P9Thermal::new(10.0, d).solar_equilibrium_temp())
+        .map(|&d| P9Thermal::new(REF_MASS_EARTH, d).solar_equilibrium_temp())
         .collect();
     let t_total: Vec<f64> = distances
         .iter()
-        .map(|&d| P9Thermal::new(10.0, d).effective_temp())
+        .map(|&d| P9Thermal::new(REF_MASS_EARTH, d).effective_temp())
         .collect();
 
     let log_um: Vec<f64> = (0..N_SED)
@@ -52,6 +52,7 @@ pub fn export() -> Value {
 
     json!({
         "distance_au": DISTANCE_AU,
+        "mass_10me_earth": REF_MASS_EARTH,
         "teff_10me": nominal.effective_temp(),
         "teff_5me": P9Thermal::new(MASS_MIN_EARTH, DISTANCE_AU).effective_temp(),
         "teff_20me": P9Thermal::new(MASS_MAX_EARTH, DISTANCE_AU).effective_temp(),

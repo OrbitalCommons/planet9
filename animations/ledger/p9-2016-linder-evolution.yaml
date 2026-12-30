@@ -5,11 +5,9 @@ arxiv: '1602.07465'
 date: 2016-02
 kind: physical
 headline: How bright after 4.6 billion years?
-claim: Cooling models of a small ice giant give Planet Nine's present radius, temperature
+claim: Cooling models of a small ice giant give Planet9's present radius, temperature
   and brightness in every band from the optical to the far-infrared.
-adds: A 10 Earth-mass planet at 700 AU is still 47 K, far above the 10 K sunlight alone would
-  give. It is V = 21.7 in reflected light but magnitude 10-11 near 20 µm from its own heat.
-  A 50 Earth-mass planet would already have been seen.
+adds: 'The paper predicts 47 K for 10 Earth masses at 700 AU, versus 10 K from sunlight alone, and V = 21.7. Our model gives V = 21.9. Internal heat favors the mid-infrared, but the crate models no survey completeness or detection limit.'
 track: none
 result:
   label: V of 10 M⊕ at 700 AU
