@@ -111,7 +111,7 @@ pub fn parameter_comparison_plot(width: u32, height: u32) -> String {
     .unwrap();
 
     for e_val in [0.0, 0.2, 0.4, 0.6, 0.8] {
-        let y = margin + plot_h - (e_val as f64 - e_range.0) / (e_range.1 - e_range.0) * plot_h;
+        let y = margin + plot_h - (e_val - e_range.0) / (e_range.1 - e_range.0) * plot_h;
         writeln!(
             svg,
             r#"<text x="{}" y="{y:.1}" text-anchor="end" font-size="9" font-family="sans-serif">{e_val:.1}</text>"#,

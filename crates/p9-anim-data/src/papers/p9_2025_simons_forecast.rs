@@ -16,6 +16,8 @@ use serde_json::{Value, json};
 
 /// Reference-population members drawn on the mass-distance plane.
 const N_POP: usize = 500;
+/// Mass used by the forecast's `snr_5` and `reach_5` calculations.
+const REFERENCE_MASS_EARTH: f64 = 5.0;
 
 fn reach_au(mass_earth: f64, sens: &MmSensitivity) -> f64 {
     (max_detectable_distance(mass_earth, sens) / au(1.0)).value
@@ -59,24 +61,33 @@ pub fn export() -> Value {
                 "label": sens.survey,
                 "nu_ghz": sens.nu_hz / 1e9,
                 "flux_limit_mjy": sens.flux_limit_mjy,
-                "reach_5": reach_au(5.0, sens),
+                "reference_mass_earth": REFERENCE_MASS_EARTH,
+                // forecast.rs defines the published flux limit as ~2 sigma.
+                "snr_threshold": detection_significance(
+                    REFERENCE_MASS_EARTH, reach_au(REFERENCE_MASS_EARTH, sens), sens,
+                ),
+                "reach_5": reach_au(REFERENCE_MASS_EARTH, sens),
                 "reach_10": reach_au(10.0, sens),
                 "reach_au": masses.iter().map(|&m| reach_au(m, sens)).collect::<Vec<_>>(),
                 "snr_5": distances
                     .iter()
-                    .map(|&d| detection_significance(5.0, d, sens))
+                    .map(|&d| detection_significance(REFERENCE_MASS_EARTH, d, sens))
                     .collect::<Vec<_>>(),
                 "box_fraction": bx.detectable_fraction(sens),
             }),
         );
     }
 
-    let body = P9Thermal::new(5.0, 500.0);
+    let body = P9Thermal::new(REFERENCE_MASS_EARTH, 500.0);
     out.insert(
         "so_deep_reach_5".into(),
-        json!(reach_au(5.0, &SO_SENSITIVITY)),
+        json!(reach_au(REFERENCE_MASS_EARTH, &SO_SENSITIVITY)),
     );
-    out.insert("act_reach_5".into(), json!(reach_au(5.0, &ACT_SENSITIVITY)));
+    out.insert(
+        "act_reach_5".into(),
+        json!(reach_au(REFERENCE_MASS_EARTH, &ACT_SENSITIVITY)),
+    );
+    out.insert("reference_mass_earth".into(), json!(REFERENCE_MASS_EARTH));
     out.insert("mass_earth".into(), json!(masses));
     out.insert("distance_au".into(), json!(distances));
     out.insert(
@@ -85,7 +96,7 @@ pub fn export() -> Value {
             "temp_k": body.effective_temp(),
             "radius_earth": body.radius_m() / p9_core::analysis::thermal::R_EARTH_M,
             "flux_500_mjy": body.flux_mjy(SO_SENSITIVITY.nu_hz),
-            "flux_900_mjy": P9Thermal::new(5.0, 900.0).flux_mjy(SO_SENSITIVITY.nu_hz),
+            "flux_900_mjy": P9Thermal::new(REFERENCE_MASS_EARTH, 900.0).flux_mjy(SO_SENSITIVITY.nu_hz),
         }),
     );
     out.insert(

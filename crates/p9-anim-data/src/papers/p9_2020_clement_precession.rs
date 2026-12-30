@@ -127,6 +127,10 @@ pub fn export() -> Value {
         "p9": {"mass_earth": p9.mass_earth, "a_au": p9.a, "e": p9.e},
         "objects": objects,
         "n_objects": BROWN_2017_SAMPLE.len(),
+        // Clement & Kaib (2020), abstract, https://arxiv.org/html/2005.05326v1:
+        // >=~60% of DETECTABLE survivors after 4 Gyr, not of the initial disk.
+        "published_detectable_antialigned_fraction_lower_bound": 0.60,
+        "published_survivor_epoch_gyr": 4.0,
         "giant_period_fastest_gyr": fastest,
         "giant_period_slowest_gyr": slowest,
         "drift": {"t_gyr": t_gyr, "r_bar": r_bar_t},

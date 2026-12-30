@@ -1,7 +1,7 @@
 //! Film export for `p9-2025-akari-refutation`: the numbers its scene and ledger entry draw.
 
 use p9_2025_akari_refutation::expected_motion::{
-    parallax_range_arcmin, parallax_six_month_arcmin, proper_motion_range_arcmin,
+    HALF_YEAR, parallax_range_arcmin, parallax_six_month_arcmin, proper_motion_range_arcmin,
     proper_motion_six_month_arcmin, proper_motion_six_month_circular_arcmin,
 };
 use p9_2025_akari_refutation::published;
@@ -42,6 +42,10 @@ const CANDIDATES: [Candidate; 2] = [
         epoch: "2006-07-30",
     },
 ];
+
+/// The funnel's "six months" names the AKARI rescan interval the motion model
+/// uses; this fails to compile if `HALF_YEAR` changes without the label.
+const _: () = assert!(HALF_YEAR * 12.0 == 6.0);
 
 /// Source counts after each selection step (Chen et al. 2025, Secs. 3.3-3.7).
 const FUNNEL: [(&str, u64); 6] = [
@@ -108,6 +112,7 @@ pub fn export() -> Value {
             "pm_perihelion_arcmin": pm_perihelion,
             "eccentricity": FAST_ECCENTRICITY,
         },
+        "rescan_interval_months": HALF_YEAR * 12.0,
         "search_distance_au": [SEARCH_DISTANCE_AU.0, SEARCH_DISTANCE_AU.1],
         "parallax_range_arcmin": [par_lo, par_hi],
         "proper_motion_range_arcmin": [pm_lo, pm_hi],

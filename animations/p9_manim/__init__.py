@@ -8,5 +8,5 @@ from . import (  # noqa: F401
     ledger, gauges, contribution, sky,
 )
 from .theme import (  # noqa: F401
-    BG, FG, MUTED, BLUE, GREEN, RED, ORANGE, PURPLE, TEAL, YELLOW, SUN,
+    BG, FG, MUTED, SUBTLE, BLUE, GREEN, RED, ORANGE, PURPLE, TEAL, YELLOW, SUN,
 )

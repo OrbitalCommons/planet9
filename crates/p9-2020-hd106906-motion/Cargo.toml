@@ -1,0 +1,8 @@
+[package]
+name = "p9-2020-hd106906-motion"
+version = "0.1.0"
+edition = "2021"
+description = "Sky-plane velocity and binding audit of Nguyen et al. (2020)"
+
+[dependencies]
+p9-core = { path = "../p9-core" }
