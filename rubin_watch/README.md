@@ -50,6 +50,19 @@ tables or re-fit the Planet Nine posterior; adoption remains a reviewed step.
 
 ## Status
 
+- 2026-12-28 — **Third MPC sync.** Ledger 486 → 533 minor planets
+  (190 → 193 vetted, 296 → 340 provisional): 47 new, nothing promoted,
+  demoted, renamed or retired, 2 discrepant between MPC and SBDB
+  (2015 OB203, 2025 MA388). One new object is in the ETNO class
+  (a ≥ 250, q ≥ 40): 2026 DE92 (a ≈ 623 AU, q = 51.4 AU), single-opposition
+  (126-d arc, U = 7), so `provisional` and outside the vetted statistic.
+  The three new vetted objects (2014 XU61, 2024 FX28, 2025 NE671) are not in
+  the clustering cut, so every sample statistic is unchanged: vetted n = 19,
+  R̄ = 0.229, Rayleigh p = 0.37; frozen baseline n = 10, p = 0.011.
+  Vetted+provisional n = 28 → 29, R̄ = 0.126 → 0.094, p = 0.64 → 0.78.
+  2026 DA94 (e = 1.000, q = 4.3 AU) passes the census cut on its formal
+  a but is a near-parabolic orbit; it is tagged `watch_only`. See
+  `reports/rubin-watch/2026-12-28-mpc.md`.
 - 2026-12-24 (later) — **Linker fixed for crowded fields; both windows
   searched again: 0 candidates, 0 chance alignments.** Recovery of autumn
   bodies seen ≥ 11 times rose from 83% to 97%. See
