@@ -1,0 +1,10 @@
+[package]
+name = "p9-2026-forced-planes"
+version = "0.1.0"
+edition = "2021"
+description = "Reproduction of Matheson & Malhotra (2026) 'The forced orbital planes of the Plutinos and other resonant KBOs' (arXiv:2608.05457)"
+
+[dependencies]
+p9-core = { path = "../p9-core" }
+nalgebra = { workspace = true }
+rand = { workspace = true }

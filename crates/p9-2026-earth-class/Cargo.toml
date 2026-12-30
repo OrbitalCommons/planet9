@@ -1,0 +1,11 @@
+[package]
+name = "p9-2026-earth-class"
+version = "0.1.0"
+edition = "2021"
+description = "Reproduction of Lykawka, Bernardinelli & Horner (2026) 'Signatures of an Earth-class Planet in the Distant Solar System' (arXiv:2611.39197)"
+
+[dependencies]
+p9-core = { path = "../p9-core" }
+nalgebra = { workspace = true }
+rand = { workspace = true }
+rayon = { workspace = true }
