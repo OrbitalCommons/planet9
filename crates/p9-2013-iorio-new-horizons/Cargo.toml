@@ -1,0 +1,12 @@
+[package]
+name = "p9-2013-iorio-new-horizons"
+version = "0.1.0"
+edition = "2021"
+description = "Reproduction of Iorio (2013) 'Perspectives on effectively constraining the location of a massive trans-Plutonian object with the New Horizons spacecraft: a sensitivity analysis' (arXiv:1301.3831)"
+
+[dependencies]
+p9-core = { path = "../p9-core" }
+nalgebra = { workspace = true }
+
+[dev-dependencies]
+approx = { workspace = true }
