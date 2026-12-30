@@ -85,3 +85,9 @@ p9-core = { version = "0.1.0", path = "../p9-core" }
 rand = "0.8"
 serde = { workspace = true, features = ["derive"] }
 serde_json.workspace = true
+
+p9-viability = { path = "../p9-viability" }
+p9-search-hull = { path = "../p9-search-hull" }
+p9-rubin-watch = { path = "../p9-rubin-watch" }
+p9-survey = { path = "../p9-survey" }
+p9-space-strategy = { path = "../p9-space-strategy" }

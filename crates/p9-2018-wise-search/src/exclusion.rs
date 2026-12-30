@@ -8,6 +8,7 @@
 //!   * the W1 magnitude-efficiency at its thermal+reflected W1 magnitude
 //!     (`thermal_model` + `survey_model`), and
 //!   * the galactic-plane footprint mask (`sky`/`survey_model`).
+//!
 //! The expected exclusion fraction is the mean of these probabilities over a
 //! seeded population sampled across the Batygin & Brown mass/distance/orbit
 //! ranges.

@@ -5,11 +5,9 @@ arxiv: '1608.01421'
 date: 2016-08
 kind: indirect
 headline: The solar tilt in one formula
-claim: The Sun's tilt under Planet Nine follows in closed form from two precession frequencies,
+claim: The Sun's tilt under Planet9 follows in closed form from two precession frequencies,
   with the precession of the Sun's own spin axis included.
-adds: A closed form, θ = (2Ωy/Ωz) sin(Ωz t/2), replaces the numerical integrations. A 6° tilt
-  with the right node needs an effective semi-major axis a√(1-e²) of 340-480 AU, and the tilt
-  is largest where the two precessions match.
+adds: 'The paper’s node-constrained effective-distance range is 340–480 AU. Our illustrated 10 M⊕ curves at 30°–40° inclination give 6° at 431–455 AU with a 20-day solar rotation parameter; the reference precession periods use 10 days.'
 track: none
 result:
   label: planet-plane precession period
