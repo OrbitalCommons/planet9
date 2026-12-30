@@ -49,10 +49,10 @@ class Dial(VGroup):
             a, b = self.p(deg, radius), self.p(deg, radius + (0.12 if deg % 90 == 0 else 0.06))
             self.add(Line(a, b, color=P.MUTED, stroke_width=1.2))
         for deg in (0, 90, 180, 270):
-            lab = layout.label(f"{deg}°", font_size=13, color=P.MUTED)
-            self.add(lab.move_to(self.p(deg, radius + 0.38)))
+            lab = layout.label(f"{deg}°", font_size=16, color=P.SUBTLE)
+            self.add(lab.move_to(self.p(deg, radius + 0.42)))
         if title:
-            t = layout.label(title, font_size=15, color=P.FG)
+            t = layout.label(title, font_size=17, color=P.FG)
             self.add(t.move_to(self.centre + DOWN * (radius + 0.85)))
 
     def p(self, deg, r=None):
@@ -77,10 +77,10 @@ def log_axes(x_range, decades, x_label, y_label, x_length, y_length, shift):
     ax.get_x_axis().add_numbers(font_size=16)
     extras = VGroup()
     for k in range(lo, hi + 1):
-        t = MathTex(rf"10^{{{k}}}", color=P.MUTED).scale(0.5)
+        t = MathTex(rf"10^{{{k}}}", color=P.SUBTLE).scale(0.5)
         extras.add(t.next_to(ax.c2p(x_range[0], k - lo), LEFT, buff=0.15))
     xl = layout.label(x_label, font_size=18, color=P.FG).next_to(ax, DOWN, buff=0.12)
-    yl = layout.label(y_label, font_size=15, color=P.FG).rotate(np.pi / 2)
+    yl = layout.label(y_label, font_size=16, color=P.FG).rotate(np.pi / 2)
     yl.next_to(extras, LEFT, buff=0.15)
     extras.add(xl, yl)
 
@@ -113,12 +113,12 @@ class Clustering2025(Scene):
         gate = DashedLine(ax.c2p(30, crit), ax.c2p(85, crit), color=P.RED, stroke_width=2)
         gate_lab = layout.label("stable below this line", font_size=16, color=P.RED)
         gate_lab.next_to(ax.c2p(85, crit), UP, buff=0.1, aligned_edge=RIGHT)
-        cap = layout.caption("Neptune kicks a distant orbit at every perihelion passage",
-                             font_size=22)
-        self.play(FadeIn(frame), FadeIn(cap))
+        self.play(FadeIn(frame))
+        cap = layout.say(self, "Neptune kicks a distant orbit at every perihelion passage",
+                         hold=False)
         self.play(Create(theory), FadeIn(theory_lab), run_time=1.4)
         self.play(Create(gate), FadeIn(gate_lab))
-        timing.hold_to_read(self, cap, theory_lab, gate_lab, settle=0.5)
+        timing.hold_to_read(self, cap, settle=0)
 
         marks = VGroup()
         for o in objs:
@@ -128,7 +128,7 @@ class Clustering2025(Scene):
                      ax.c2p(o["q"], ylog(o["d_mean"] + o["d_std"])), color=col, stroke_width=2),
                 Dot(ax.c2p(o["q"], ylog(o["d_mean"])), radius=0.075, color=col).set_z_index(3)))
         fastest = max(objs, key=lambda o: o["d_mean"])
-        tag = layout.label(fastest["name"], font_size=15, color=P.GREEN)
+        tag = layout.label(fastest["name"], font_size=16, color=P.GREEN)
         tag.next_to(ax.c2p(fastest["q"], ylog(fastest["d_mean"])), RIGHT, buff=0.2)
         tag.shift(DOWN * 0.25)
         counts = VGroup(
@@ -139,19 +139,19 @@ class Clustering2025(Scene):
                          weight="BOLD"),
             layout.label(f"here: {cfg['n_clones']} clones, {cfg['t_total_yr'] / 1e6:.0f} Myr\n"
                          f"paper: {cfg['paper_n_clones']} clones, "
-                         f"{cfg['paper_t_total_yr'] / 1e9:.0f} Gyr", font_size=15,
+                         f"{cfg['paper_t_total_yr'] / 1e9:.0f} Gyr", font_size=16,
                          color=P.FG, line_spacing=0.9),
         ).arrange(DOWN, buff=0.25, aligned_edge=LEFT)
-        counts.move_to([5.2, 0.6, 0])
-        cap2 = layout.caption(
-            f"Measured on clones of {n} real objects: all wander slowly enough to be stable",
-            font_size=22)
+        counts.move_to([5.0, 0.6, 0])
+        cap = layout.say(
+            self, f"Measured on clones of {n} real objects: all wander slowly enough to be stable",
+            cap, hold=False)
         self.play(LaggedStart(*[FadeIn(x) for x in marks], lag_ratio=0.12), FadeIn(tag),
-                  FadeOut(cap), FadeIn(cap2), run_time=1.8)
+                  run_time=1.8)
         self.play(FadeIn(counts, lag_ratio=0.15))
-        timing.hold_to_read(self, cap2, counts, settle=1.0)
+        timing.hold_to_read(self, cap, settle=0.3)
         self.play(FadeOut(VGroup(frame, theory, theory_lab, gate, gate_lab, marks, tag, counts,
-                                 cap2)))
+                                 cap)))
 
         # 2. where the long-lived orbits point
         fit = d["fit"]
@@ -174,26 +174,32 @@ class Clustering2025(Scene):
             layout.label(f"chance of this alignment, allowing for\nwhere surveys look:  "
                          f"p = {100 * d['bias_mc_p']:.1f}%", font_size=17, color=P.FG,
                          line_spacing=0.9),
-            layout.label("paper: unstable orbits instead split\ninto two groups, near "
-                         + " and ".join(f"{m:.0f}°" for m in d["paper_unstable_modes_deg"]),
-                         font_size=17, color=P.RED, line_spacing=0.9),
+            layout.label("paper: its unstable orbits split into "
+                         f"{layout.count_word(len(d['paper_unstable_modes_deg']))}\ngroups, near "
+                         + " and ".join(f"{m:.0f}°" for m in d["paper_unstable_modes_deg"])
+                         + f" (red ticks)\nhere: {d['n_unstable']} unstable, so nothing to "
+                         "compare", font_size=17, color=P.RED, line_spacing=0.9),
         ).arrange(DOWN, buff=0.35, aligned_edge=LEFT)
         modes = VGroup(*[
             Line(dial.p(m, dial.radius - 0.25), dial.p(m, dial.radius + 0.25), color=P.RED,
                  stroke_width=5) for m in d["paper_unstable_modes_deg"]])
         rows.move_to([3.3, 0.7, 0])
-        cap3 = layout.caption(
-            f"The {d['n_kept']} stable orbits point one way: a von Mises bump fitted to them",
-            font_size=22)
-        self.play(FadeIn(dial), FadeIn(cap3))
+        self.play(FadeIn(dial))
+        cap = layout.say(
+            self, f"The {d['n_kept']} stable orbits point one way: a von Mises bump fitted to them",
+            hold=False)
         self.play(LaggedStart(*[FadeIn(x, scale=1.8) for x in dots], lag_ratio=0.1),
                   run_time=1.2)
         self.play(FadeIn(base), FadeIn(mine), FadeIn(rows[0]))
         self.play(Create(theirs), FadeIn(rows[1]))
         self.play(FadeIn(rows[2]))
+        timing.hold_to_read(self, cap, settle=0)
+        cap = layout.say(
+            self, "The paper also sorts out unstable orbits; this reproduction finds none",
+            cap, hold=False)
         self.play(FadeIn(rows[3]), Create(modes))
-        timing.hold_to_read(self, cap3, rows, settle=1.2)
-        self.play(FadeOut(VGroup(dial, dots, base, mine, theirs, rows, modes, cap3)))
+        timing.hold_to_read(self, cap, settle=0.3)
+        self.play(FadeOut(VGroup(dial, dots, base, mine, theirs, rows, modes, cap)))
 
         # 3. and how their planes tilt
         mp, lp = d["mean_pole"], d["laplace_pole"]
@@ -207,7 +213,7 @@ class Clustering2025(Scene):
                    stroke_width=1).set_stroke(opacity=0.5).move_to(ax2.c2p(0, 0))
             for r in (10, 20, 30)])
         ring_labs = VGroup(*[
-            layout.label(f"{r}°", font_size=12, color=P.MUTED)
+            layout.label(f"{r}°", font_size=16, color=P.SUBTLE)
             .move_to(ax2.c2p(r * 0.72, -r * 0.72) + np.array([0.18, -0.05, 0]))
             for r in (10, 20, 30)])
         poles = VGroup(*[Dot(ax2.c2p(o["pole_x_deg"], o["pole_y_deg"]), radius=0.07,
@@ -222,16 +228,19 @@ class Clustering2025(Scene):
                          font_size=18, color=P.FG, weight="BOLD"),
         ).arrange(DOWN, buff=0.3, aligned_edge=LEFT)
         key.move_to([3.3, 0.7, 0])
-        cap4 = layout.caption("Each orbit's pole, seen from above the solar system",
-                              font_size=22)
-        self.play(FadeIn(VGroup(ax2, labels2, rings, ring_labs)), FadeIn(cap4))
+        self.play(FadeIn(VGroup(ax2, labels2, rings, ring_labs)))
+        cap = layout.say(self, "Each orbit's pole, seen from above the solar system",
+                         hold=False)
         self.play(LaggedStart(*[FadeIn(x, scale=1.8) for x in poles], lag_ratio=0.1),
                   FadeIn(key[0]), run_time=1.2)
         self.play(FadeIn(planets), FadeIn(key[1]))
+        timing.hold_to_read(self, cap, settle=0)
+        cap = layout.say(self, "On average their planes tilt away from the planets' plane",
+                         cap, hold=False)
         self.play(Create(link), FadeIn(mean), FadeIn(key[2]))
-        timing.hold_to_read(self, cap4, key, settle=1.2)
-        self.play(FadeOut(cap4))
+        timing.hold_to_read(self, cap, settle=0)
+        self.play(FadeOut(cap))
 
         layout.show_takeaway(
             self, f"Long-lived orbits point toward ϖ = {d['mean_varpi_deg']:.0f}°, "
-                  f"their planes tilted {mp['offset_deg']:.0f}° together.")
+                  f"their planes tilted {mp['offset_deg']:.0f}° together.", settle=1.5)

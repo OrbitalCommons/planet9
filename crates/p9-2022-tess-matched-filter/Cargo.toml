@@ -1,0 +1,11 @@
+[package]
+name = "p9-2022-tess-matched-filter"
+version = "0.1.0"
+edition = "2021"
+description = "Reduced matched-filter and trajectory checks of Ganapathi (2022)"
+
+[dependencies]
+p9-core = { path = "../p9-core" }
+
+[dev-dependencies]
+approx = { workspace = true }

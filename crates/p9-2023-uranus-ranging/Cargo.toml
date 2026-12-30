@@ -1,0 +1,9 @@
+[package]
+name = "p9-2023-uranus-ranging"
+version = "0.1.0"
+edition = "2021"
+description = "Reproduction of Bucko, Soyuer & Zwick (2023) 'Prospects for localising Planet 9 with a future Uranus mission' (arXiv:2303.16830)"
+
+[dependencies]
+p9-core = { path = "../p9-core" }
+nalgebra = { workspace = true }

@@ -26,7 +26,11 @@ const SNAPSHOT_YR: f64 = 1.0e6;
 
 fn sweep(cfg: &SweepConfig) -> Value {
     let snaps = run_sweep(cfg, SNAPSHOT_YR);
+    let arcsec_per_rad = 3600.0 * 180.0 / std::f64::consts::PI;
     json!({
+        "g_initial_arcsec_yr": cfg.g_initial.abs() * arcsec_per_rad,
+        "g_final_arcsec_yr": cfg.g_final.abs() * arcsec_per_rad,
+        "span_myr": cfg.t_total / 1.0e6,
         "t_myr": snaps.iter().map(|s| s.t / 1.0e6).collect::<Vec<_>>(),
         "obliquity_deg": snaps.iter().map(|s| s.obliquity.to_degrees()).collect::<Vec<_>>(),
         "ratio": snaps.iter().map(|s| s.ratio).collect::<Vec<_>>(),
@@ -96,9 +100,15 @@ pub fn export() -> Value {
         "showcase_alpha_arcsec_yr": SHOWCASE_ALPHA_ARCSEC,
         "alpha_enhancement": SHOWCASE_ALPHA_ARCSEC / alpha_today,
         "showcase": showcase,
+        "showcase_sweep_kind": "alpha-scaled nodal-frequency sweep",
+        // resonance_capture.rs: the single Cassini-2 branch approaches a
+        // right angle. This is an equilibrium asymptote, not a hard bound
+        // on the paper's full multi-frequency integrations.
+        "cassini_asymptote_deg": std::f64::consts::FRAC_PI_2.to_degrees(),
         "showcase_peak_deg": showcase["peak_deg"],
         "cassini_state_2": {"ratio": ratio, "obliquity_deg": state2},
         "band": {
+            "sweep_kind": "fixed nodal-frequency band",
             "g_initial_arcsec_yr": band_cfg.g_initial.abs() * arcsec_per_rad,
             "g_final_arcsec_yr": band_cfg.g_final.abs() * arcsec_per_rad,
             "alpha_arcsec_yr": band.iter().map(|b| b.0).collect::<Vec<_>>(),
@@ -106,6 +116,7 @@ pub fn export() -> Value {
             "peak_deg": band.iter().map(|b| b.2).collect::<Vec<_>>(),
             "peak_today_deg": at(alpha_today),
             "peak_showcase_deg": at(SHOWCASE_ALPHA_ARCSEC),
+            "peak_at_showcase_alpha_deg": at(SHOWCASE_ALPHA_ARCSEC),
         },
         "published": {
             "alpha_today_arcsec_yr": ALPHA_PRESENT_ARCSEC_PER_YR,

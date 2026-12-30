@@ -37,7 +37,7 @@ pub struct Ps1Survey {
     /// each position ~12 times in each of five filters; only a subset
     /// reaches the search's effective depth. 17 is *calibrated*, not
     /// counted: with the per-epoch 50% point at `depth_limit`, requiring
-    /// >= 9 of 17 epochs puts the end-to-end 50%-completeness exactly at
+    /// ≥ 9 of 17 epochs puts the end-to-end 50%-completeness exactly at
     /// V = 21.5 by binomial symmetry (asserted in tests).
     pub n_epochs: u32,
     /// Minimum number of detections required to link a moving object

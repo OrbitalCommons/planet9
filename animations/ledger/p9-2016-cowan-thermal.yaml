@@ -5,9 +5,8 @@ arxiv: '1602.05963'
 date: 2016-02
 kind: forecast
 headline: A job for the CMB telescopes
-claim: A Neptune-sized Planet Nine at 40 K glows brightest in the far-infrared, so millimetre
-  CMB surveys could pick up its heat, about 30 mJy at 1 mm from 700 AU.
-adds: The first proposal to hunt Planet Nine by its own heat at millimetre wavelengths, where
+claim: 'The paper estimates about 30 mJy at 1 mm for a 40 K, Neptune-sized planet at 700 AU; our thermal model gives about 12 mJy.'
+adds: The first proposal to hunt Planet9 by its own heat at millimetre wavelengths, where
   it fades only as distance squared. It would show a 5 arcmin yearly parallax; the obstacle
   is confusion with thousands of asteroids of the same flux.
 track: none

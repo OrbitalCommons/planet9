@@ -177,7 +177,7 @@ mod tests {
         // a tiny positive number on the Wien tail.
         let nu_w1 = C_LIGHT / 3.3526e-6;
         let b = planck_bnu(40.0, nu_w1);
-        assert!(b >= 0.0 && b < 1e-40, "B_nu(40 K, W1) = {b:.3e}");
+        assert!((0.0..1e-40).contains(&b), "B_nu(40 K, W1) = {b:.3e}");
         // Hard guard: an extreme x returns exactly 0.
         assert_eq!(planck_bnu(1.0, nu_w1), 0.0);
     }

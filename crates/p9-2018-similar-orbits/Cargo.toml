@@ -1,0 +1,10 @@
+[package]
+name = "p9-2018-similar-orbits"
+version = "0.1.0"
+edition = "2021"
+description = "Reproduction of Khain et al. (2018) 'Dynamical Analysis of Three Distant Trans-Neptunian Objects with Similar Orbits' (arXiv:1810.10084)"
+
+[dependencies]
+p9-core = { path = "../p9-core" }
+rand = { workspace = true }
+rand_distr = { workspace = true }

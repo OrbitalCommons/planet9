@@ -40,8 +40,6 @@ use p9_core::analysis::thermal::{
 };
 use p9_core::units::{au, earth_masses, meters, Length, Mass};
 
-/// Earth radius (m).
-
 /// WISE W1 effective wavelength in meters (3.3526 µm; Wright et al. 2010).
 pub const W1_WAVELENGTH_M: f64 = 3.3526e-6;
 

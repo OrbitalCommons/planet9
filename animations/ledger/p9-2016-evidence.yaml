@@ -7,9 +7,7 @@ kind: evidence
 headline: Six orbits that line up
 claim: The most distant stable Kuiper belt orbits share a perihelion direction and an orbital
   plane, too closely for chance; a distant massive planet is holding them there.
-adds: 'The hypothesis itself. Six orbits aligned in perihelion and in plane, a 0.007% coincidence,
-  and a perturber that would do it: about 10 Earth masses at a = 700 AU, e = 0.6, with its
-  perihelion on the opposite side of the Sun from theirs.'
+adds: 'The paper links six distant orbits and quotes a 0.007% coincidence probability. A roughly 10 Earth-mass planet at 700 AU, with eccentricity 0.6, could confine them. Our reproduced significance is 4.0σ.'
 track: clustering
 clustering:
   sigma: '@sigma'
