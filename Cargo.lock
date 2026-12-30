@@ -1473,6 +1473,14 @@ dependencies = [
 ]
 
 [[package]]
+name = "p9-2018-cmb-optical"
+version = "0.1.0"
+dependencies = [
+ "approx",
+ "p9-core",
+]
+
+[[package]]
 name = "p9-2018-kuiper-belt"
 version = "0.1.0"
 dependencies = [
@@ -1495,6 +1503,16 @@ dependencies = [
  "serde",
  "serde_json",
  "uom 0.38.0",
+]
+
+[[package]]
+name = "p9-2018-lsst-detectability"
+version = "0.1.0"
+dependencies = [
+ "approx",
+ "p9-2023-lsst-strategy",
+ "p9-core",
+ "rand 0.8.5",
 ]
 
 [[package]]
@@ -1597,6 +1615,14 @@ dependencies = [
  "serde",
  "serde_json",
  "uom 0.38.0",
+]
+
+[[package]]
+name = "p9-2020-brute-force"
+version = "0.1.0"
+dependencies = [
+ "approx",
+ "p9-core",
 ]
 
 [[package]]
@@ -1804,6 +1830,14 @@ dependencies = [
  "serde",
  "serde_json",
  "uom 0.38.0",
+]
+
+[[package]]
+name = "p9-2022-tess-matched-filter"
+version = "0.1.0"
+dependencies = [
+ "approx",
+ "p9-core",
 ]
 
 [[package]]
