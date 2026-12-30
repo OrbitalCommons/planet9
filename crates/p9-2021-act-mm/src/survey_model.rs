@@ -91,9 +91,9 @@ mod tests {
 
     #[test]
     fn frequencies_ordered_and_in_mm_band() {
-        assert!(NU_98_GHZ < NU_150_GHZ && NU_150_GHZ < NU_229_GHZ);
+        const { assert!(NU_98_GHZ < NU_150_GHZ && NU_150_GHZ < NU_229_GHZ) };
         // mm/sub-mm band: tens to hundreds of GHz.
-        assert!(NU_98_GHZ > 50.0e9 && NU_229_GHZ < 400.0e9);
+        const { assert!(NU_98_GHZ > 50.0e9 && NU_229_GHZ < 400.0e9) };
     }
 
     #[test]

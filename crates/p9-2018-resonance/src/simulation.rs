@@ -204,7 +204,9 @@ pub fn run_planar_simulation(config: &ResonanceSimConfig, seed: u64) -> Resonanc
                   bodies: &[MassiveBody],
                   particle_series: &mut Vec<Vec<Option<AngleSample>>>,
                   p9_samples: &mut Vec<AngleSample>| {
-        p9_samples.push(sample(&bodies[0].state));
+        // The massive-body order is Neptune, then Planet Nine. Resonant
+        // angles must use Planet Nine's longitude, not Neptune's.
+        p9_samples.push(sample(&bodies[1].state));
         for (i, p) in particles.iter().enumerate() {
             particle_series[i].push(active[i].then(|| sample(p)));
         }
@@ -292,7 +294,7 @@ pub fn classify_particle(
             })
             .collect();
         let (librating, amplitude) = is_librating(&angles);
-        if librating && best.map_or(true, |(_, amp)| amplitude < amp) {
+        if librating && best.is_none_or(|(_, amp)| amplitude < amp) {
             best = Some((res, amplitude));
         }
     }
@@ -442,6 +444,23 @@ mod tests {
             "dt = {} too coarse",
             config.dt
         );
+    }
+
+    #[test]
+    fn recorded_perturber_is_planet_nine() {
+        let config = ResonanceSimConfig {
+            n_particles: 1,
+            t_total: 2500.0,
+            ..ResonanceSimConfig::quick_test(0.3)
+        };
+        let result = run_planar_simulation(&config, 42);
+        let expected = config.p9_params();
+        let first = &result.p9_samples[0];
+        assert!((first.a - expected.a).abs() < 1e-8);
+        let varpi = (expected.omega + expected.omega_big).rem_euclid(TWO_PI);
+        assert!((first.varpi - varpi).abs() < 1e-10);
+        assert!((first.lambda - (expected.mean_anomaly + varpi)).abs() < 1e-10);
+        assert!(result.p9_samples.iter().all(|s| s.a > 500.0));
     }
 
     #[test]

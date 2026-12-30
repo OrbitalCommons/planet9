@@ -799,8 +799,12 @@ mod tests {
         assert!(passes_pair_cuts(&good, &off_colour, &cuts).is_none());
 
         // End to end: the good pair is found by the paper pipeline.
-        let res =
-            search_candidates_paper(&[good.clone(), hot, plane], &[akari.clone()], &cuts, 23.5);
+        let res = search_candidates_paper(
+            &[good.clone(), hot, plane],
+            std::slice::from_ref(&akari),
+            &cuts,
+            23.5,
+        );
         assert_eq!(res.n_iras, 1, "only the good IRAS source survives");
         assert_eq!(res.candidates.len(), 1);
     }

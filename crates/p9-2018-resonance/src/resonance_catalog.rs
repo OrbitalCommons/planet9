@@ -69,11 +69,7 @@ impl Resonance {
 
     /// Order of the resonance: |p - q|.
     pub fn order(&self) -> u32 {
-        if self.p > self.q {
-            self.p - self.q
-        } else {
-            self.q - self.p
-        }
+        self.p.abs_diff(self.q)
     }
 }
 
@@ -164,10 +160,8 @@ pub fn identify_resonance(
         let a_res = (res.semimajor_axis_typed(a_p9) / au(1.0)).value;
         let delta = (a - a_res).abs() / a_res;
 
-        if delta < tolerance_frac {
-            if best.is_none() || delta < best.unwrap().1 {
-                best = Some((res, delta));
-            }
+        if delta < tolerance_frac && (best.is_none() || delta < best.unwrap().1) {
+            best = Some((res, delta));
         }
     }
 

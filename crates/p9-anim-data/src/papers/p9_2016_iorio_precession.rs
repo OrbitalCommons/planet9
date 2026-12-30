@@ -25,13 +25,13 @@ const MAS_PER_ARCSEC: f64 = 1.0e3;
 pub fn export() -> Value {
     let orbit = brown_batygin_orbit();
     let averaged = Perturber {
-        name: "Planet Nine",
+        name: "Planet9",
         mass_earth: orbit.mass_earth,
         a_au: orbit.a,
         e: orbit.e,
     };
     let parked_at = |r_au: f64| Perturber {
-        name: "Planet Nine",
+        name: "Planet9",
         mass_earth: orbit.mass_earth,
         a_au: r_au,
         e: 0.0,

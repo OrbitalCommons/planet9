@@ -16,24 +16,25 @@ from manim import (
     Arrow,
     Circle,
     Create,
-    DashedLine,
     Dot,
     FadeIn,
     FadeOut,
+    GrowArrow,
+    GrowFromEdge,
     Line,
-    Polygon,
     Rectangle,
     Scene,
     VGroup,
 )
 
 import p9_manim as P
-from p9_manim import dataio, layout, paper, timing, widgets
+from p9_manim import dataio, layout, paper, widgets
+from p9_manim.plot import Plot
 
 CRATE = "p9-2025-parallax-search"
 
 
-def rows(items, font_size=15, buff=0.16):
+def rows(items, font_size=17, buff=0.16):
     g = VGroup(*[layout.label(t, font_size=font_size, color=c) for t, c in items])
     return g.arrange(DOWN, buff=buff, aligned_edge=LEFT)
 
@@ -49,45 +50,42 @@ class ParallaxSearch2025(Scene):
 
         # 1. one night of motion against distance
         dist = np.array(d["distance_au"])
-        ax, labels = widgets.labeled_axes(
-            [300, 1000, 100], [0, 12, 2], x_label="heliocentric distance (AU)",
-            y_label="shift in one night (arcsec)", y_rotate=True, numbers=True,
-            x_length=7.4, y_length=4.2, shift_down=-0.3)
-        VGroup(ax, labels).shift(LEFT * 2.3)
-        par = widgets.curve(ax, dist, d["net_arcsec"], color=P.ORANGE)
-        orb = widgets.curve(ax, dist, d["orbital_arcsec"], color=P.BLUE)
-        band = Polygon(ax.c2p(300, lo), ax.c2p(1000, lo), ax.c2p(1000, hi), ax.c2p(300, hi),
-                       stroke_width=0).set_fill(P.PURPLE, opacity=0.2)
-        edges = VGroup(
-            DashedLine(ax.c2p(d_near, 0), ax.c2p(d_near, hi), color=P.PURPLE, stroke_width=2),
-            DashedLine(ax.c2p(d_far, 0), ax.c2p(d_far, lo), color=P.PURPLE, stroke_width=2))
+        x_lo, x_hi = 300, 1000
+        pl = Plot([x_lo, x_hi], [0, 12], [300, 500, 700, 900], [0, 3, 6, 9, 12],
+                  "distance from the Sun (AU)", "shift in one night (arcsec)", width=6.8,
+                  height=4.2, centre=(-1.9, 0.5))
+        par = pl.curve(dist, d["net_arcsec"], P.ORANGE)
+        orb = pl.curve(dist, d["orbital_arcsec"], P.BLUE)
+        band = pl.band(x_lo, x_hi, lo, hi, P.PURPLE, opacity=0.22)
+        edges = VGroup(pl.vline(d_near, P.PURPLE, y_from=0, y_to=hi, stroke_width=2),
+                       pl.vline(d_far, P.PURPLE, y_from=0, y_to=lo, stroke_width=2))
         r_lo, r_hi = pub["ratio"]
-        key = rows([
-            ("apparent shift, seen from Earth", P.ORANGE),
-            (f"{d['shift_500']:.1f}″ at 500 AU, {d['shift_700']:.1f}″ at 700 AU", P.ORANGE),
-            ("the planet's own orbital drift", P.BLUE),
-            (f"{d['ratio_500']:.0f} times smaller at 500 AU", P.BLUE),
-            (f"paper: {r_lo:.0f} to {r_hi:.0f} times", P.MUTED),
-        ])
-        key[2:].shift(DOWN * 0.25)
-        key.move_to([4.6, 1.6, 0])
-        cap = layout.caption(
-            f"In one night Earth moves {d['baseline_au']:.3f} AU: nearby things shift, "
-            "the stars do not", font_size=21)
-        self.play(Create(ax), FadeIn(labels), run_time=1.0)
-        self.play(Create(par), FadeIn(key[:2]), FadeIn(cap), run_time=1.2)
-        self.play(Create(orb), FadeIn(key[2:]), run_time=1.0)
-        timing.hold_to_read(self, cap, key, settle=0.6)
+        key_par = rows([("shift seen from Earth", P.ORANGE)])
+        key_orb = rows([
+            ("the planet's own motion:", P.BLUE),
+            (f"{d['ratio_500']:.0f} times smaller", P.BLUE),
+            (f"paper: {r_lo:.0f} to {r_hi:.0f} times", P.FG),
+        ], buff=0.1)
         note = rows([
-            (f"paper: {lo:.0f}″ to {hi:.0f}″ per night", P.PURPLE),
-            (f"here that is {d_near:.0f} to {d_far:.0f} AU", P.PURPLE),
-        ])
-        note.next_to(key, DOWN, buff=0.45, aligned_edge=LEFT)
-        cap_b = layout.caption("The search wants a source displaced that far, along the "
-                               "direction Earth moved", font_size=21)
-        self.play(FadeIn(band), Create(edges), FadeIn(note), FadeOut(cap), FadeIn(cap_b))
-        timing.hold_to_read(self, cap_b, note, settle=0.8)
-        self.play(FadeOut(VGroup(ax, labels, par, orb, band, edges, key, note, cap_b)))
+            (f"paper: window {lo:.0f}″ to {hi:.0f}″:", P.PURPLE),
+            (f"planets at {d_near:.0f} to {d_far:.0f} AU", P.PURPLE),
+        ], buff=0.1)
+        key = VGroup(key_par, key_orb, note).arrange(DOWN, buff=0.4, aligned_edge=LEFT)
+        key.move_to([4.5, 1.2, 0])
+        self.play(FadeIn(pl), run_time=0.8)
+        cap = layout.say(self, "Overnight Earth moves, so a nearby planet shifts against "
+                         "the stars", hold=False)
+        self.play(Create(par), FadeIn(key_par), run_time=1.5)
+        self.wait(1.6)
+        cap = layout.say(self, "The planet's own orbital motion is tiny by comparison", cap,
+                         hold=False)
+        self.play(Create(orb), FadeIn(key_orb), run_time=1.2)
+        self.wait(1.6)
+        cap = layout.say(self, "So the search looks for a jump of a few arcseconds", cap,
+                         hold=False)
+        self.play(GrowFromEdge(band, LEFT), run_time=1.0)
+        self.play(Create(edges), FadeIn(note), run_time=0.8)
+        self.wait(1.8)
 
         # 2. the two nights, to scale
         scale = 0.62                      # scene units per arcsec
@@ -95,45 +93,44 @@ class ParallaxSearch2025(Scene):
         field = Rectangle(width=12.4, height=4.6, color=P.MUTED, stroke_width=1.2)
         field.set_fill("#16171f", opacity=1.0).move_to([0, 0.2, 0])
         pairs = VGroup()
-        for au, shift, y in ((500, d["shift_500"], 1.2), (700, d["shift_700"], -0.8)):
-            a = np.array([-3.4, y, 0.0])
+        for au, shift, y in ((d["shift_500_distance_au"], d["shift_500"], 1.1),
+                             (d["shift_700_distance_au"], d["shift_700"], -0.9)):
+            a = np.array([-3.2, y, 0.0])
             b = a + RIGHT * shift * scale
-            first = Circle(radius=0.5 * seeing * scale, color=P.BLUE, stroke_width=2)
-            first.set_fill(P.BLUE, opacity=0.25).move_to(a)
-            second = Circle(radius=0.5 * seeing * scale, color=P.BLUE, stroke_width=2)
-            second.set_fill(P.BLUE, opacity=0.8).move_to(b)
-            hop = Arrow(a, b, buff=0.35, color=P.ORANGE, stroke_width=3,
+            ghost = Circle(radius=0.5 * seeing * scale, color=P.BLUE, stroke_width=2)
+            ghost.set_fill(P.BLUE, opacity=0.2).move_to(a)
+            planet = Circle(radius=0.5 * seeing * scale, color=P.BLUE, stroke_width=2)
+            planet.set_fill(P.BLUE, opacity=0.85).move_to(a)
+            hop = Arrow(a, b, buff=0.38, color=P.ORANGE, stroke_width=3,
                         max_tip_length_to_length_ratio=0.1)
-            tag = layout.label(f"{shift:.1f}″", font_size=16, color=P.ORANGE, weight="BOLD")
-            tag.next_to(hop, UP, buff=0.08)
-            who = layout.label(f"planet at {au} AU", font_size=15, color=P.FG)
-            who.next_to(first, LEFT, buff=0.5)
-            pairs.add(VGroup(first, second, hop, tag, who))
-        n1 = layout.label("night 1", font_size=13, color=P.MUTED)
-        n1.next_to(pairs[0][0], UP, buff=0.35)
-        n2 = layout.label("night 2", font_size=13, color=P.MUTED)
-        n2.next_to(pairs[0][1], UP, buff=0.35)
-        star = Dot([3.6, 0.2, 0], radius=0.5 * seeing * scale, color=P.FG).set_opacity(0.8)
-        star_lab = layout.label(
-            timing.wrap("a star: same place both nights, image 1″ wide in good seeing",
-                        width=26), font_size=14, color=P.FG, line_spacing=0.9)
-        star_lab.set_opacity(0.75)
-        star_lab.next_to(star, DOWN, buff=0.3)
-        bar = Line([3.6 - 2.5 * scale, -1.75, 0], [3.6 + 2.5 * scale, -1.75, 0], color=P.FG,
-                   stroke_width=2)
-        bar_lab = layout.label("5″", font_size=13, color=P.FG).next_to(bar, DOWN, buff=0.08)
-        err = d["tolerable_error_arcsec"]
-        cap2 = layout.caption(
-            f"The shift is several image widths: positions good to {err['at_700']:.1f}″ "
-            f"give {err['snr']:.0f}σ even at 700 AU", font_size=21)
-        self.play(FadeIn(field), FadeIn(star), FadeIn(star_lab), Create(bar), FadeIn(bar_lab),
+            tag = layout.label(f"{shift:.1f}″", font_size=20, color=P.ORANGE, weight="BOLD")
+            tag.next_to(hop, UP, buff=0.1)
+            who = layout.label(f"planet at {au:g} AU", font_size=17, color=P.FG)
+            who.next_to(ghost, LEFT, buff=0.4)
+            pairs.add(VGroup(ghost, planet, hop, tag, who, Dot(b).set_opacity(0)))
+        n1 = layout.label("night 1", font_size=17, color=P.SUBTLE)
+        n1.next_to(pairs[0][0], UP, buff=0.4)
+        n2 = layout.label("night 2", font_size=17, color=P.SUBTLE)
+        n2.next_to(pairs[0][5], UP, buff=0.4).set_y(n1.get_y())
+        star = Dot([4.4, 0.6, 0], radius=0.5 * seeing * scale, color=P.FG).set_opacity(0.85)
+        star_lab = layout.label("a star stays put", font_size=17, color=P.FG)
+        star_lab.next_to(star, DOWN, buff=0.25)
+        bar_arcsec = 5
+        bar = Line([4.4 - 0.5 * bar_arcsec * scale, -1.2, 0],
+                   [4.4 + 0.5 * bar_arcsec * scale, -1.2, 0], color=P.FG, stroke_width=2)
+        bar_lab = layout.label(f"{bar_arcsec}″", font_size=17, color=P.FG)
+        bar_lab.next_to(bar, DOWN, buff=0.1)
+        self.play(FadeOut(VGroup(pl, par, orb, band, edges, key)), FadeOut(cap),
+                  FadeIn(field), FadeIn(star), FadeIn(star_lab), Create(bar), FadeIn(bar_lab),
                   run_time=0.9)
-        for pair in pairs:
-            self.play(FadeIn(pair[0]), FadeIn(pair[4]), run_time=0.5)
-            self.play(Create(pair[2]), FadeIn(pair[1]), FadeIn(pair[3]), run_time=0.9)
-        self.play(FadeIn(n1), FadeIn(n2), FadeIn(cap2))
-        timing.hold_to_read(self, cap2, star_lab, settle=0.8)
-        self.play(FadeOut(VGroup(field, pairs, n1, n2, star, star_lab, bar, bar_lab, cap2)))
+        self.play(*[FadeIn(VGroup(p[0], p[1], p[4])) for p in pairs], FadeIn(n1), run_time=0.7)
+        cap = layout.say(self, "One night later the planet sits several image widths away",
+                         hold=False)
+        self.play(FadeIn(n2), run_time=0.3)
+        for p in pairs:
+            self.play(p[1].animate.move_to(p[5].get_center()), GrowArrow(p[2]), run_time=1.3)
+            self.play(FadeIn(p[3]), run_time=0.3)
+        self.wait(2.0)
 
         # 3. how deep the two nights reach
         r = np.array(d["r_mags"])
@@ -143,33 +140,34 @@ class ParallaxSearch2025(Scene):
         top = int(np.ceil(counts.max() / 100.0) * 100)
         ax3, labels3 = widgets.labeled_axes(
             [17, 26, 1], [0, top, top // 4], x_label="predicted r magnitude  (fainter →)",
-            y_label="synthetic planets", y_rotate=True, numbers=True,
-            x_length=7.4, y_length=4.0, shift_down=-0.3)
-        VGroup(ax3, labels3).shift(LEFT * 2.3)
+            y_label="predicted planets", y_rotate=True, numbers=True, font_size=26,
+            x_length=7.0, y_length=3.7, shift_down=-0.45)
+        labels3[1].scale(1.15)
+        VGroup(ax3, labels3).shift(LEFT * 2.2)
         centres = 0.5 * (edges_h[:-1] + edges_h[1:])
         seen = np.where(centres < depth, counts, 0)
         bars_seen = widgets.histogram(ax3, edges_h, seen, color=P.PURPLE, opacity=0.7)
         bars_rest = widgets.histogram(ax3, edges_h, counts - seen, color=P.TEAL, opacity=0.55)
-        mark = widgets.marker_line(ax3, depth, (0, top), f"depth reached  r = {depth:.1f}",
-                                   side=UP)
-        w, h = pub["field_deg"]
-        key3 = rows([
-            (f"{100 * d['bright_fraction']:.0f}% of the 2021 prediction", P.PURPLE),
-            ("is brighter than the limit", P.PURPLE),
-            ("fainter: out of reach", P.TEAL),
-            (f"field: {w:.1f}° by {h:.1f}°, {pub['area_deg2']:.0f} square degrees", P.FG),
-            (f"{100 * d['sky_fraction']:.2f}% of the sky", P.FG),
-        ])
-        key3[3:].shift(DOWN * 0.25)
-        key3.move_to([4.6, 1.3, 0])
-        cap3 = layout.caption(
-            f"No candidate: nothing brighter than r = {depth:.1f} in the field moves "
-            "like Planet Nine", font_size=21)
-        self.play(Create(ax3), FadeIn(labels3), run_time=0.9)
+        mark = widgets.marker_line(ax3, depth, (0, top), f"paper: depth r = {depth:.1f}",
+                                   font_size=17, side=UP)
+        key3 = VGroup(
+            rows([(f"{100 * d['bright_fraction']:.0f}% of predictions", P.PURPLE),
+                  ("are bright enough", P.PURPLE)], buff=0.1),
+            rows([("too faint for this search", P.TEAL)]),
+            rows([(f"paper: {pub['area_deg2']:.0f} square degrees,", P.FG),
+                  (f"{100 * d['sky_fraction']:.2f}% of the sky", P.FG)], buff=0.1),
+        ).arrange(DOWN, buff=0.4, aligned_edge=LEFT)
+        key3.move_to([4.5, 1.0, 0])
+        self.play(FadeOut(VGroup(field, pairs, n1, n2, star, star_lab, bar, bar_lab)),
+                  FadeOut(cap), FadeIn(ax3), FadeIn(labels3), run_time=0.9)
         self.play(FadeIn(bars_seen, lag_ratio=0.1), FadeIn(bars_rest, lag_ratio=0.1),
-                  Create(mark), FadeIn(key3), FadeIn(cap3), run_time=1.5)
-        timing.hold_to_read(self, cap3, key3, settle=1.0)
-        self.play(FadeOut(cap3))
+                  run_time=1.4)
+        cap = layout.say(self, "Nothing in the field made that jump", hold=False)
+        self.play(Create(mark), FadeIn(key3[0]), FadeIn(key3[1]), run_time=0.9)
+        self.play(FadeIn(key3[2]), run_time=0.5)
+        self.wait(2.6)
+        self.play(FadeOut(cap), run_time=0.3)
 
         layout.show_takeaway(
-            self, "Two nights suffice, but only for a bright planet in a small field.")
+            self, "Two nights are enough, but only for a bright planet in a small field.",
+            settle=1.0)

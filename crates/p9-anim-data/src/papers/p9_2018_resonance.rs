@@ -20,7 +20,7 @@ use p9_2018_resonance::resonance_catalog::{
 use p9_2018_resonance::simulation::{
     ResonanceRunResult, ResonanceSimConfig, classify_particle, run_planar_simulation,
 };
-use p9_core::constants::YEAR_DAYS;
+use p9_core::constants::{GYR_DAYS, YEAR_DAYS};
 use p9_core::units::au;
 use serde_json::{Value, json};
 
@@ -155,7 +155,8 @@ pub fn export() -> Value {
             .collect()
     };
 
-    let cmp = compare_distributions(&observed_kbo_axes());
+    let kbo_axes = observed_kbo_axes();
+    let cmp = compare_distributions(&kbo_axes);
 
     json!({
         "a_p9": a_p9,
@@ -165,12 +166,20 @@ pub fn export() -> Value {
         "n_resonant": n_resonant,
         "n_simple": n_simple,
         "p_simple": p_simple,
-        "p_all6": p_all_simple(p_simple, 6),
+        "p_all6": p_all_simple(p_simple, kbo_axes.len()),
         "resonant": resonant,
         "example_simple": example(example_simple),
         "example_high": example(example_high),
         "catalog_f5": locations(&farey_f5()),
         "catalog_full": locations(&catalog),
+        // Derive the implemented catalogue limits rather than duplicating
+        // the arguments of reproduction resonance_catalog::extended_catalog.
+        "catalog_p_max": catalog.iter().map(|r| r.p).max().unwrap(),
+        "catalog_q_max": catalog.iter().map(|r| r.q).max().unwrap(),
+        // Bailey+ (2018), Sec. 4; repository IMPLEMENTATION.md resonance tests:
+        // bound on ALL SIX being N/1 or N/2, not the single-object fraction.
+        "published_p_all6_upper_bound": 0.05,
+        "published_run_gyr": ResonanceSimConfig::for_eccentricity(E9[0]).t_total / GYR_DAYS,
         "kbo_axes": observed_kbo_axes(),
         "a9_dist": {
             "a9_au": cmp.f5_distribution.bins,
