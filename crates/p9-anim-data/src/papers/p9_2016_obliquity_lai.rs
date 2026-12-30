@@ -79,6 +79,7 @@ pub fn export() -> Value {
             json!({
                 "mass_earth": mass,
                 "inclination_deg": inc,
+                "spin_period_days": SPIN_PERIOD_DAYS,
                 "tilt_deg": tilt,
                 "a_tilde_for_observed_au": solve_a_tilde_for_obliquity(
                     mass,
@@ -149,10 +150,15 @@ pub fn export() -> Value {
         "observed_obliquity_deg": OBSERVED_OBLIQUITY_DEG,
         "age_gyr": AGE_GYR,
         "spin_period_days": SPIN_PERIOD_DAYS,
+        "curve_spin_precession_period_gyr": period_gyr(
+            (omega_spin_precession_typed(SPIN_PERIOD_DAYS) / rate).value,
+        ),
         "reference": {
             "mass_earth": REF_MASS_EARTH,
             "a_tilde_au": REF_A_TILDE_AU,
             "spin_period_days": REF_SPIN_PERIOD_DAYS,
+            "plane_precession_period_gyr": period_gyr(omega_l),
+            "spin_precession_period_gyr": period_gyr(omega_spin),
         },
         "plane_precession_period_gyr": period_gyr(omega_l),
         "spin_precession_period_gyr": period_gyr(omega_spin),

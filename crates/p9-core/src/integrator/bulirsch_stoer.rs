@@ -328,7 +328,13 @@ mod tests {
         let particle = StateVector::new(Vector3::new(0.0, a_p, 0.0), Vector3::new(-v_p, 0.0, 0.0));
 
         // One 600 d step vs 60 x 10 d steps (re-drifting Jupiter between calls)
-        let (coarse, ok) = bs_step(&particle, &[jupiter.clone()], &[0.0], 600.0, 1e-13);
+        let (coarse, ok) = bs_step(
+            &particle,
+            std::slice::from_ref(&jupiter),
+            &[0.0],
+            600.0,
+            1e-13,
+        );
         assert!(ok);
 
         let mut fine = particle;

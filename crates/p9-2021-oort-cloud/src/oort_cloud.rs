@@ -142,7 +142,7 @@ pub fn generate_ioc_population<R: Rng>(
         let q = q_dist.sample(rng);
         let e = 1.0 - q / a;
 
-        if e < 0.0 || e >= 1.0 {
+        if !(0.0..1.0).contains(&e) {
             continue;
         }
 
@@ -335,7 +335,7 @@ mod tests {
         for e in &pop {
             assert!(e.a >= 250.0 && e.a <= 550.0);
             let q = e.perihelion_typed().get::<astronomical_unit>();
-            assert!(q >= 29.9 && q <= 50.1, "q = {q}");
+            assert!((29.9..=50.1).contains(&q), "q = {q}");
             assert!(e.e > 0.0 && e.e < 1.0);
         }
     }

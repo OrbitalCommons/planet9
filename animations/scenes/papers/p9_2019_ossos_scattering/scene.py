@@ -29,7 +29,7 @@ from manim import (
 )
 
 import p9_manim as P
-from p9_manim import dataio, layout, paper, timing, widgets
+from p9_manim import dataio, layout, paper, stage, timing, widgets
 
 CRATE = "p9-2019-ossos-scattering"
 
@@ -40,50 +40,49 @@ class OssosScattering2019(Scene):
         objs = d["objects"]
         bnd = d["boundary"]
         p9 = d["p9"]
+        n_obj = d["n_objects"]
 
         self.add(paper.scene_header(CRATE))
 
         # 1. the divide between scattering and detached orbits
         q_top = 200
-        ax, labels = widgets.labeled_axes(
-            [0, 1000, 100], [0, q_top, 40], x_label="semi-major axis (AU)",
-            y_label="perihelion distance (AU)", y_rotate=True, numbers=True,
-            x_length=10.6, y_length=4.6, shift_down=-0.35)
+        ax, labels = stage.plot_axes(
+            [0, 1000, 100], [0, q_top, 40], 10.4, 4.5, (0.4, 0.55, 0),
+            [(a, f"{a}") for a in range(200, 1001, 200)],
+            [(q, f"{q}") for q in range(40, q_top + 1, 40)],
+            xlabel="semi-major axis (AU)", ylabel="perihelion distance (AU)")
         pts = [(b["a"], b["q_crit"]) for b in bnd if b["q_crit"] > 0]
         edge = widgets.curve(ax, [a for a, _ in pts], [q for _, q in pts], color=P.ORANGE)
         below = Polygon(ax.c2p(pts[0][0], 0), *[ax.c2p(a, q) for a, q in pts],
                         ax.c2p(pts[-1][0], 0), stroke_width=0)
         below.set_fill(P.ORANGE, opacity=0.12)
-        nep = DashedLine(ax.c2p(0, 30), ax.c2p(1000, 30), color=P.MUTED, stroke_width=1.6)
-        nep_lab = layout.label("Neptune's distance, 30 AU", font_size=14, color=P.MUTED)
-        nep_lab.next_to(ax.c2p(120, 30), DOWN, buff=0.08)
+        a_nep = dataio.body("Neptune")["a_au"]
+        nep = DashedLine(ax.c2p(0, a_nep), ax.c2p(1000, a_nep), color=P.MUTED, stroke_width=1.6)
+        nep_lab = layout.label(f"Neptune, {a_nep:.0f} AU", font_size=17, color=P.FG)
+        nep_lab.next_to(ax.c2p(20, a_nep), DOWN, buff=0.08, aligned_edge=LEFT)
         pub = DashedLine(ax.c2p(0, d["published_q_boundary"]),
                          ax.c2p(1000, d["published_q_boundary"]), color=P.FG, stroke_width=1.2)
         pub.set_stroke(opacity=0.5)
         pub_lab = layout.label(f"paper: detach near q ≈ {d['published_q_boundary']:.0f} AU",
-                               font_size=13, color=P.FG).set_opacity(0.7)
-        pub_lab.next_to(ax.c2p(120, d["published_q_boundary"]), UP, buff=0.06)
-        scat_lab = layout.label("scattering: Neptune kicks the orbit around", font_size=15,
+                               font_size=17, color=P.FG)
+        pub_lab.next_to(ax.c2p(20, d["published_q_boundary"]), UP, buff=0.06,
+                        aligned_edge=LEFT)
+        scat_lab = layout.label("scattering: Neptune kicks the orbit around", font_size=18,
                                 color=P.ORANGE)
-        scat_lab.move_to(ax.c2p(760, 18))
-        det_lab = layout.label("detached: out of Neptune's reach", font_size=15, color=P.FG)
+        scat_lab.move_to(ax.c2p(740, 16))
+        det_lab = layout.label("detached: out of Neptune's reach", font_size=18, color=P.FG)
         det_lab.move_to(ax.c2p(300, 140))
         dots = VGroup(*[Dot(ax.c2p(o["a"], o["q"]), radius=0.05, color=P.FG) for o in objs])
-        cap = layout.caption(
-            "Whether Neptune can still grab an orbit depends on how close its perihelion comes",
-            font_size=22)
-        self.play(Create(ax), FadeIn(labels))
-        self.play(Create(nep), FadeIn(nep_lab))
-        self.play(Create(edge), FadeIn(below), FadeIn(scat_lab), FadeIn(det_lab),
-                  FadeIn(cap), run_time=1.6)
-        self.play(Create(pub), FadeIn(pub_lab))
-        timing.hold_to_read(self, cap, settle=0.8)
-        cap2 = layout.caption(
-            f"{d['n_objects']} synthetic scattering objects, all just inside the divide",
-            font_size=22)
-        self.play(FadeOut(cap), run_time=0.4)
-        self.play(FadeIn(dots, lag_ratio=0.03), FadeIn(cap2), run_time=1.4)
-        timing.hold_to_read(self, cap2, settle=0.8)
+        self.play(Create(ax), FadeIn(labels), Create(nep), FadeIn(nep_lab), run_time=1.0)
+        cap = layout.say(self, "Neptune can grab an orbit only if its perihelion comes close "
+                               "enough", hold=False)
+        self.play(Create(edge), FadeIn(below), FadeIn(scat_lab), FadeIn(det_lab), run_time=1.4)
+        self.play(Create(pub), FadeIn(pub_lab), run_time=0.8)
+        timing.hold_to_read(self, cap, settle=0.2)
+        cap = layout.say(self, f"{n_obj} synthetic scattering objects, all just inside the divide",
+                         cap, hold=False)
+        self.play(FadeIn(dots, lag_ratio=0.03), run_time=1.4)
+        timing.hold_to_read(self, cap, settle=0.2)
 
         # 2. add a distant planet: perihelia are lifted
         lifted = VGroup(*[
@@ -96,39 +95,35 @@ class OssosScattering2019(Scene):
         n_det = sum(1 for o in objs if o["detached"])
         tag = VGroup(
             layout.label(f"with a {p9['mass']:.0f} Earth-mass planet at {p9['a']:.0f} AU",
-                         font_size=16, color=P.BLUE),
+                         font_size=19, color=P.BLUE),
             layout.label(f"after {d['sculpting_myr']:.0f} million years:  {n_det} of "
-                         f"{len(objs)} detached", font_size=16, color=P.BLUE, weight="BOLD"),
+                         f"{len(objs)} detached", font_size=19, color=P.BLUE, weight="BOLD"),
         ).arrange(DOWN, buff=0.1, aligned_edge=LEFT)
-        tag.move_to(ax.c2p(30, 175), aligned_edge=LEFT)
-        cap3 = layout.caption(
-            "The planet's slow tug raises their perihelia out of Neptune's reach",
-            font_size=22)
-        self.play(FadeOut(cap2), FadeOut(det_lab), run_time=0.4)
-        self.play(FadeIn(tag[0]), FadeIn(cap3))
+        tag.move_to(ax.c2p(30, 190), aligned_edge=LEFT + UP)
+        self.play(FadeOut(det_lab), FadeIn(tag[0]), run_time=0.5)
+        cap = layout.say(self, "The planet's slow tug lifts their perihelia out of "
+                               "Neptune's reach", cap, hold=False)
         self.play(Transform(dots, lifted), LaggedStart(*[Create(t) for t in trails],
                                                       lag_ratio=0.02), run_time=3.0)
         self.play(FadeIn(tag[1]))
-        timing.hold_to_read(self, cap3, tag, settle=1.2)
-        self.play(FadeOut(VGroup(ax, labels, edge, below, nep, nep_lab, pub, pub_lab, scat_lab,
-                                 dots, trails, tag, cap3)))
+        timing.hold_to_read(self, cap, tag, settle=0.4)
 
         # 3. how that depends on the planet's mass
         sweep = d["sweep"]
-        bx0, bw, gap = -5.0, 1.3, 0.6
-        base = -1.8
+        bx0, bw, gap = -4.9, 1.3, 0.72
+        base = -1.6
         h = 3.6
         axis = VGroup(
             DashedLine([bx0 - 0.4, base + h, 0], [bx0 + 4 * (bw + gap), base + h, 0],
                        color=P.MUTED, stroke_width=1.2),
-            layout.label("all of them", font_size=13, color=P.MUTED)
+            layout.label("all of them", font_size=17, color=P.FG)
             .next_to([bx0 - 0.4, base + h, 0], LEFT, buff=0.1),
             DashedLine([bx0 - 0.4, base, 0], [bx0 + 4 * (bw + gap), base, 0], color=P.MUTED,
                        stroke_width=1.2),
-            layout.label("none", font_size=13, color=P.MUTED)
+            layout.label("none", font_size=17, color=P.FG)
             .next_to([bx0 - 0.4, base, 0], LEFT, buff=0.1),
         )
-        bars, texts = VGroup(), VGroup()
+        bars, texts, lifts = VGroup(), VGroup(), VGroup()
         for k, s in enumerate(sweep):
             x = bx0 + k * (bw + gap) + bw / 2
             hh = max(h * s["detached"], 0.02)
@@ -136,26 +131,38 @@ class OssosScattering2019(Scene):
             r.set_fill(P.BLUE, opacity=0.75).move_to([x, base + hh / 2, 0])
             bars.add(r)
             unit = "Earth mass" if s["mass"] == 1 else "Earth masses"
-            texts.add(layout.label(f"{s['mass']:g} {unit}", font_size=15, color=P.FG)
+            texts.add(layout.label(f"{s['mass']:g} {unit}", font_size=17, color=P.FG)
                       .move_to([x, base - 0.3, 0]))
-            texts.add(layout.label(f"{100 * s['detached']:.0f}%", font_size=17, color=P.BLUE,
+            texts.add(layout.label(f"{100 * s['detached']:.0f}%", font_size=19, color=P.BLUE,
                                    weight="BOLD").next_to(r, UP, buff=0.1))
+            lifts.add(layout.label(f"lift {s['mean_lift_au']:.0f} AU", font_size=17, color=P.FG)
+                      .move_to([x, base + 0.35, 0]))
         side = VGroup(
-            layout.label("share of the scattering objects", font_size=16, color=P.FG),
-            layout.label(f"detached within {d['sculpting_myr']:.0f} Myr", font_size=16,
+            layout.label("share detached", font_size=18, color=P.FG),
+            layout.label(f"within {d['sculpting_myr']:.0f} Myr", font_size=18, color=P.FG),
+            layout.label(f"planet: a = {p9['a']:.0f} AU, e = {p9['e']:.2f}", font_size=17,
                          color=P.FG),
-            layout.label(f"planet at a = {p9['a']:.0f} AU, e = {p9['e']:.2f}", font_size=14,
-                         color=P.MUTED),
+            layout.label("in the bars: mean lift", font_size=17, color=P.FG),
         ).arrange(DOWN, buff=0.1, aligned_edge=LEFT)
-        side.move_to([bx0 + 4 * (bw + gap) + 0.4, base + h - 0.4, 0], aligned_edge=LEFT)
-        cap4 = layout.caption(
-            "Even a planet of a few Earth masses reshapes them: scattering objects are a sharp probe",
-            font_size=22)
-        self.play(FadeIn(axis), FadeIn(side))
+        side.move_to([bx0 + 4 * (bw + gap) + 0.3, base + h - 0.3, 0], aligned_edge=LEFT + UP)
+        plot1 = VGroup(ax, labels, edge, below, nep, nep_lab, pub, pub_lab, scat_lab, dots,
+                       trails, tag)
+        self.play(FadeOut(plot1), FadeIn(axis), FadeIn(side), run_time=0.8)
+        lo = sweep[0]
+        cap = layout.say(self, f"Even {lo['mass']:g} Earth mass detaches "
+                               f"{100 * lo['detached']:.0f}% of them in "
+                               f"{d['sculpting_myr']:.0f} Myr", cap, hold=False)
         self.play(LaggedStart(*[FadeIn(b, shift=UP * 0.2) for b in bars], lag_ratio=0.2),
-                  FadeIn(texts, lag_ratio=0.1), FadeIn(cap4), run_time=1.6)
-        timing.hold_to_read(self, cap4, side, settle=1.4)
-        self.play(FadeOut(cap4))
+                  FadeIn(texts, lag_ratio=0.1), run_time=1.6)
+        timing.hold_to_read(self, cap, settle=0.2)
+        k1 = round(sweep[0]["detached"] * n_obj)
+        k2 = round(sweep[1]["detached"] * n_obj)
+        cap = layout.say(self, f"The lift grows with mass; {k1} versus {k2} of {n_obj} "
+                               f"is small-number scatter", cap, hold=False)
+        self.play(LaggedStart(*[FadeIn(t) for t in lifts], lag_ratio=0.2), run_time=1.2)
+        timing.hold_to_read(self, cap, settle=0.4)
+        self.play(FadeOut(cap), run_time=0.3)
 
         layout.show_takeaway(
-            self, "Objects still scattering today limit how hard a distant planet can pull.")
+            self, "Objects still scattering today limit how hard a distant planet can pull.",
+            settle=1.5)

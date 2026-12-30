@@ -27,6 +27,11 @@ const LUMINOUS_AT_AU: f64 = 622.0;
 const PUBLISHED_SINGLE_REACH_AU: f64 = 430.0;
 const PUBLISHED_COADD_REACH_AU: f64 = 800.0;
 
+/// Completeness at which the published coadd depth `PUBLISHED_COADD_W1_DEPTH`
+/// is quoted (fraction; source: Meisner et al. 2016, abstract: W1 < 16.66 at
+/// 90% completeness). The reproduction crate models the depth, not completeness.
+const PUBLISHED_COMPLETENESS: f64 = 0.90;
+
 /// Area actually searched (square degrees; Meisner et al. 2016, Fig. 1).
 const PUBLISHED_AREA_DEG2: f64 = 1840.0;
 
@@ -59,6 +64,7 @@ pub fn export() -> Value {
         "single_depth": SINGLE_FRAME_W1_DEPTH,
         "coadd_depth": coadd,
         "published_coadd_depth": PUBLISHED_COADD_W1_DEPTH,
+        "published_completeness": PUBLISHED_COMPLETENESS,
         "frames_per_coadd": frames_per_coadd,
         "depth_vs_frames": {"frames": frames, "w1_depth": depth},
         "distance_au": distances,

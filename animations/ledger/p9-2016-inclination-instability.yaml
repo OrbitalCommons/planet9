@@ -13,6 +13,6 @@ adds: The first planet-free route to clustered arguments of perihelion. It costs
   inclined.
 track: none
 result:
-  label: 'disc mass that beats the planets at 250 AU (paper: 1-10 M⊕)'
+  label: 'disk mass that beats the planets at 250 AU (paper: 1-10 M⊕)'
   key: m_crit_fiducial_earth
   fmt: mearth

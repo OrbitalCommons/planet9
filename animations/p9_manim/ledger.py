@@ -64,10 +64,13 @@ def _month_index(date):
 
 def _resolve(crate, value):
     """Resolve an ``@key`` reference against the Rust export; pass numbers through.
-    Returns None when the key (or the export) is missing."""
+    A key the export does not carry is an error."""
     if isinstance(value, str) and value.startswith("@"):
-        papers = dataio.section("papers") or {}
-        return (papers.get(crate) or {}).get(value[1:])
+        export = dataio.paper(crate)
+        if value[1:] not in export:
+            raise KeyError(f"ledger/{crate}.yaml references {value} but the export has no such "
+                           "key; if the key is new, regenerate anim.json with `make -C animations data`")
+        return export[value[1:]]
     return value
 
 
@@ -89,7 +92,7 @@ def entries():
                 if track in e:
                     e[track] = _resolve_payload(e["crate"], e[track])
             if "result" in e:
-                r = e["result"]
+                r = e["result"] = _resolve_payload(e["crate"], e["result"])
                 r["reproduced"] = _resolve(e["crate"], "@" + r["key"]) if r.get("key") else None
             out.append(e)
         out.sort(key=lambda e: (e["t"], e["crate"]))
@@ -120,6 +123,24 @@ def earlier(crate, track=None):
     return out
 
 
+def shown_before(crate, track=None):
+    """Like :func:`earlier`, but only the entries the viewer has already seen:
+    earlier by date *and* played earlier in the film (``manifest.yaml`` order).
+    A gauge's "before" state must not quote a paper the film has not shown yet.
+    For a crate the manifest does not play, this is :func:`earlier`."""
+    from . import manifest  # manifest imports ledger
+
+    order = {}
+    for e in manifest.groups()["papers"]:
+        c = manifest.crate_of(e)
+        if c is not None:
+            order.setdefault(c, len(order))
+    prior = earlier(crate, track)
+    if crate not in order:
+        return prior
+    return [e for e in prior if order.get(e["crate"], len(order)) < order[crate]]
+
+
 def kind_label(e):
     return KINDS.get(e.get("kind"), ("PAPER", T.FG))
 
@@ -128,6 +149,47 @@ def span():
     """(first, last) fractional years covered by the ledger, padded to whole years."""
     ts = [e["t"] for e in entries()]
     return int(min(ts)), int(max(ts)) + 1
+
+
+DEFAULT_TOLERANCE = 0.05
+# A significance is compared absolutely: 3.95σ against a published 3.8σ is a match.
+SIGMA_TOLERANCE = 0.2
+PCT_FORMATS = ("pct0", "pct1", "pct2")
+
+
+def agreement(e):
+    """Return (ratio, within), or None for an uncompared result.
+
+    Exported comparisons take precedence over absolute then relative tolerance.
+    Bounds have a verdict but no ratio; context-only comparisons have neither.
+    A zero published point can be compared absolutely but has no ratio.
+
+    Without an explicit tolerance the format decides: a ``sigma`` result is
+    compared absolutely (``SIGMA_TOLERANCE``), and a percentage above 50% is
+    compared on its complement (1 - x), so that 95% against 99.9% is not called
+    a 5% match; it is a factor of 50 in what is left over.
+    """
+    r = e.get("result") or {}
+    if "comparison" in r:
+        within = r["comparison"]["within"]
+        if within is not None and not isinstance(within, bool):
+            raise ValueError("comparison.within must be a boolean or null")
+        return None if within is None else (None, within)
+    if r.get("reproduced") is None or r.get("published") is None:
+        return None
+    reproduced, published = float(r["reproduced"]), float(r["published"])
+    ratio = reproduced / published if published != 0 else None
+    if "tolerance_absolute" in r:
+        return ratio, abs(reproduced - published) <= float(r["tolerance_absolute"])
+    fmt = r.get("fmt")
+    if fmt == "sigma" and "tolerance" not in r:
+        return ratio, abs(reproduced - published) <= SIGMA_TOLERANCE
+    if ratio is None:
+        return None
+    tol = float(r.get("tolerance", DEFAULT_TOLERANCE))
+    if fmt in PCT_FORMATS and 0.5 < published < 1.0:
+        return ratio, abs((1.0 - reproduced) / (1.0 - published) - 1.0) <= tol
+    return ratio, abs(ratio - 1.0) <= tol
 
 
 def format_value(value, fmt):

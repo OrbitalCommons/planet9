@@ -196,10 +196,14 @@ pub fn compute_combined_from_population_with_earth(
     run_combined_from_population(n, seed, Some((&des_nights, &ps1_state)))
 }
 
+/// Optional real-Earth geometry: DES observing nights and the PS1
+/// mid-survey Earth state.
+type EarthGeometry<'a> = Option<(&'a [(DesBand, f64, EarthState)], &'a EarthState)>;
+
 fn run_combined_from_population(
     n: usize,
     seed: u64,
-    earth_geometry: Option<(&[(DesBand, f64, EarthState)], &EarthState)>,
+    earth_geometry: EarthGeometry<'_>,
 ) -> CombinedExclusion {
     let mut rng = rand::rngs::StdRng::seed_from_u64(seed);
     let population = generate_reference_population(n, &mut rng);

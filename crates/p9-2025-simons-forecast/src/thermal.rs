@@ -40,8 +40,6 @@ use p9_core::analysis::thermal::{
 };
 use p9_core::units::{au, earth_masses, meters, Length, Mass};
 
-/// Earth radius (m).
-
 /// Internal-luminosity effective-temperature floor (K). A several-Earth-mass
 /// ice giant retains formation/radiogenic heat; Fortney et al. (2016) and the
 /// ACT/SO discussions adopt an effective temperature of ~30–50 K essentially

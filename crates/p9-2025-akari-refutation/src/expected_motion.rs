@@ -133,8 +133,8 @@ mod tests {
             "near-edge parallax = {near:.1}', expected ~25'"
         );
         assert!(
-            far <= published::PARALLAX_6MO_MAX_ARCMIN
-                && far >= published::PARALLAX_6MO_MIN_ARCMIN - 1.0,
+            (published::PARALLAX_6MO_MIN_ARCMIN - 1.0..=published::PARALLAX_6MO_MAX_ARCMIN)
+                .contains(&far),
             "far-edge parallax = {far:.1}', expected ~10'"
         );
     }
