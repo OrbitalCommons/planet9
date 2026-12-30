@@ -7,9 +7,7 @@ kind: evidence
 headline: An orbit with error bars
 claim: The clustering survives an updated survey-bias calculation, so the distant orbits can be
   inverted for the mass and orbit of the planet that shepherds them.
-adds: 'Clustering at 99.6% confidence, and the first full posterior from fitting simulations to
-  11 objects: 6.2 Earth masses, a = 380 AU, perihelion 300 AU, inclination 16°. Closer and
-  brighter than the 2016 guess, with a sky map to search.'
+adds: 'The paper reports 99.6% clustering confidence and fits 11 objects: 6.2 Earth masses, a = 380 AU, perihelion 300 AU and inclination 16°. Our survey-bias Monte Carlo gives 98.7% confidence. The paper supplies a sky posterior to search.'
 track: orbit
 orbit:
   mass: '@mass'
@@ -24,7 +22,9 @@ sample:
   n: '@paper_n_sample'
   what: distant objects in the clustering sample
 result:
-  label: confidence that the clustering is real
-  key: confidence_mc_bias
-  fmt: pct1
-  published: 0.996
+  label: chance of this clustering under survey bias
+  key: p_mc_bias
+  fmt: pct2
+  published: 0.004
+  # Paper rounding (0.0005) plus two Monte Carlo SE (~0.00052), rounded up.
+  tolerance_absolute: 0.0011

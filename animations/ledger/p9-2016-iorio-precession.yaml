@@ -8,9 +8,7 @@ kind: indirect
 headline: Saturn's orbit as a planet detector
 claim: Saturn's perihelion and node, pinned by Cassini ranging, precess too slowly to tolerate
   a 10 M⊕ perturber unless it is far along its orbit.
-adds: The first dynamical limit on where the planet is now. Saturn's supplementary perihelion
-  precession (-0.32 ± 0.47 mas per century) admits it only at true anomaly 130°-240°, far from
-  perihelion. A proof of principle from published bounds, not a dedicated fit.
+adds: 'Using Saturn’s measured precession, the paper admits true anomaly 130°–240°. Our reduced calculation starts the allowed interval at 111°. These are model-dependent dynamical bounds, not an image search.'
 track: none
 result:
   label: allowed arc begins at true anomaly

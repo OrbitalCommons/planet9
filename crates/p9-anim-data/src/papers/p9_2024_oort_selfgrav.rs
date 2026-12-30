@@ -82,26 +82,31 @@ pub fn export() -> Value {
     .collect();
     let headline = trajectory(&cfg, 300.0, 90.0, 2.0, &nominal);
 
-    // Timescale against semi-major axis for three cloud masses.
+    // LOCAL apsidal precession timescale, not an integrated vZLK cycle period.
+    // At omega=0 the cloud and giant-planet contributions oppose each other;
+    // increasing cloud mass can therefore increase the combined timescale.
     let a_grid: Vec<f64> = (0..=25).map(|k| 500.0 + 100.0 * k as f64).collect();
+    let local_timescales = |p: &HamiltonianParams| -> Vec<f64> {
+        a_grid
+            .iter()
+            .map(|&a| {
+                evolutionary_timescale_gyr(a, 1.0 - Q_CURVE_AU / a, I_CURVE_DEG * DEG2RAD, 0.0, p)
+            })
+            .collect()
+    };
+    let giant_only = local_timescales(&params(64, 0.0));
     let masses = [1.0, 3.0, 10.0];
     let curves: Vec<Value> = masses
         .iter()
         .map(|&m| {
             let p = params(64, m);
-            let tau: Vec<f64> = a_grid
-                .iter()
-                .map(|&a| {
-                    evolutionary_timescale_gyr(
-                        a,
-                        1.0 - Q_CURVE_AU / a,
-                        I_CURVE_DEG * DEG2RAD,
-                        0.0,
-                        &p,
-                    )
-                })
-                .collect();
-            json!({"m_ioc_earth": m, "timescale_gyr": tau})
+            let tau = local_timescales(&p);
+            let cloud_only = HamiltonianParams { j2_eff: 0.0, ..p };
+            json!({
+                "m_ioc_earth": m,
+                "timescale_gyr": tau,
+                "cloud_only_timescale_gyr": local_timescales(&cloud_only),
+            })
         })
         .collect();
 
@@ -127,6 +132,7 @@ pub fn export() -> Value {
         "j_z": cfg.j_z,
         "age_gyr": AGE_GYR,
         "timescale_gyr": timescale,
+        "timescale_definition": "local 2pi / |omega-dot| at fixed vertical angular momentum; not an integrated cycle period",
         "timescale_over_age": timescale / AGE_GYR,
         "tracks": tracks,
         "headline_track": headline,
@@ -135,6 +141,10 @@ pub fn export() -> Value {
             "a_au": a_grid,
             "q_au": Q_CURVE_AU,
             "i_deg": I_CURVE_DEG,
+            "omega_deg": 0.0,
+            "includes_giant_planets": true,
+            "note": "Cloud and giant-planet precession oppose here; more cloud mass can slow the combined precession.",
+            "giant_only_timescale_gyr": giant_only,
             "curves": curves,
         },
         "j2_share": share,

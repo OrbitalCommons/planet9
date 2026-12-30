@@ -230,7 +230,7 @@ mod tests {
         // sits in the published 35–50 K band.
         let t = effective_temp(10.0, 500.0);
         assert!(
-            t >= published::TEFF_MIN_K && t <= published::TEFF_MAX_K,
+            (published::TEFF_MIN_K..=published::TEFF_MAX_K).contains(&t),
             "T_eff(10 M⊕, 500 AU) = {t:.1} K, outside {}–{} K",
             published::TEFF_MIN_K,
             published::TEFF_MAX_K
@@ -245,7 +245,7 @@ mod tests {
         for &m in &[5.0, 10.0, 15.0, 20.0] {
             let t = effective_temp(m, 500.0);
             assert!(
-                t >= published::TEFF_MIN_K - 3.0 && t <= published::TEFF_MAX_K + 3.0,
+                (published::TEFF_MIN_K - 3.0..=published::TEFF_MAX_K + 3.0).contains(&t),
                 "T_eff({m} M⊕) = {t:.1} K outside the ~35–50 K band"
             );
         }
@@ -284,8 +284,8 @@ mod tests {
             (near - far).abs()
         );
         // And both sit in the published band.
-        assert!(near >= published::TEFF_MIN_K && near <= published::TEFF_MAX_K);
-        assert!(far >= published::TEFF_MIN_K && far <= published::TEFF_MAX_K);
+        assert!((published::TEFF_MIN_K..=published::TEFF_MAX_K).contains(&near));
+        assert!((published::TEFF_MIN_K..=published::TEFF_MAX_K).contains(&far));
     }
 
     #[test]

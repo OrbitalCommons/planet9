@@ -67,6 +67,14 @@ pub fn export() -> Value {
                 "q_au": a * (1.0 - ecc),
                 "big_q_au": a * (1.0 + ecc),
                 "state": format!("{state:?}"),
+                // Becker+ (2017), as documented in reproduction tno.rs:
+                // tendencies from N-body runs, not our aphelion proxy verdict.
+                // The source documents these four objects only.
+                "published_verdict": match *name {
+                    "Sedna" | "2012 VP113" => Some("tends to stay in the same resonance"),
+                    "2007 TG422" | "2013 RF98" => Some("may migrate and change resonances"),
+                    _ => None,
+                },
             })
         })
         .collect();

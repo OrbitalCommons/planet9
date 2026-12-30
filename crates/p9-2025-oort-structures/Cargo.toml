@@ -1,0 +1,11 @@
+[package]
+name = "p9-2025-oort-structures"
+version = "0.1.0"
+edition = "2021"
+description = "Reproduction of Torres (2025) 'Implications for the formation of Oort cloud-like structures and interstellar comets in dense environments' (arXiv:2510.23653)"
+
+[dependencies]
+p9-core = { path = "../p9-core" }
+nalgebra = { workspace = true }
+rand = { workspace = true }
+rayon = { workspace = true }

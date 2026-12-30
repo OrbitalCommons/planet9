@@ -1,5 +1,6 @@
 //! Film export for `p9-2025-planet-y`: the numbers its scene and ledger entry draw.
 
+use crate::comparison::Comparison;
 use p9_2025_planet_y::laplace_plane::published::{
     A_Y_HIGH_AU, A_Y_LOW_AU, I_Y_DEG, M_Y_HIGH_EARTH, M_Y_LOW_EARTH,
 };
@@ -116,6 +117,17 @@ pub fn export() -> Value {
     json!({
         "bins": BINS.iter().map(|&(lo, hi, warped)| json!({"lo_au": lo, "hi_au": hi, "warped": warped})).collect::<Vec<_>>(),
         "published": {
+            // Siraj et al. (2025), Section 3 / Fig. 2,
+            // https://arxiv.org/html/2508.14156v1 : the prose gives an
+            // approximate 15-degree warp scale, not exact per-bin fits.
+            // Null is NOT zero tilt; those bins are consistent with the
+            // invariable plane and have no tabulated point estimate.
+            "bin_measurements": [
+                {"lo_au": 50.0, "hi_au": 80.0, "tilt_deg": null, "note": "consistent with the invariable plane"},
+                {"lo_au": 80.0, "hi_au": 200.0, "tilt_deg": PUBLISHED_WARP_DEG, "note": "approximate published warp scale, not an exact bin fit"},
+                {"lo_au": 200.0, "hi_au": 400.0, "tilt_deg": null, "note": "consistent with the invariable plane"},
+                {"lo_au": 80.0, "hi_au": 400.0, "tilt_deg": PUBLISHED_WARP_DEG, "note": "approximate published warp scale, not an exact bin fit"},
+            ],
             "warp_deg": PUBLISHED_WARP_DEG,
             "node_deg": PUBLISHED_NODE_DEG,
             "confidence": PUBLISHED_CONFIDENCE.iter().map(|&(b, c)| json!({"bin": b, "confidence": c})).collect::<Vec<_>>(),
@@ -129,6 +141,8 @@ pub fn export() -> Value {
         "a_grid_au": a_grid,
         "profiles": profiles,
         "warp_bin_tilt_earth_deg": bin_tilt(BINS[1].0, BINS[1].1, &earth),
+        "comparison": Comparison::ContextOnly.evaluate(bin_tilt(BINS[1].0, BINS[1].1, &earth),
+            "illustrative model, not the measured mean plane"),
         "inner_bin_tilt_earth_deg": bin_tilt(BINS[0].0, BINS[0].1, &earth),
         "warp_bin_tilt_mercury_deg": bin_tilt(BINS[1].0, BINS[1].1, &mercury),
         "inner_bin_tilt_mercury_deg": bin_tilt(BINS[0].0, BINS[0].1, &mercury),

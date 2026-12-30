@@ -1181,6 +1181,56 @@ dependencies = [
 ]
 
 [[package]]
+name = "p9-2009-iorio-saturn"
+version = "0.1.0"
+dependencies = [
+ "approx",
+ "nalgebra",
+ "p9-core",
+]
+
+[[package]]
+name = "p9-2009-iorio-tidal"
+version = "0.1.0"
+dependencies = [
+ "approx",
+ "nalgebra",
+ "p9-core",
+]
+
+[[package]]
+name = "p9-2013-iorio-new-horizons"
+version = "0.1.0"
+dependencies = [
+ "approx",
+ "nalgebra",
+ "p9-core",
+]
+
+[[package]]
+name = "p9-2014-iorio-vp113"
+version = "0.1.0"
+dependencies = [
+ "p9-2009-iorio-saturn",
+ "p9-2013-iorio-new-horizons",
+ "p9-core",
+]
+
+[[package]]
+name = "p9-2015-periodic-extinctions"
+version = "0.1.0"
+dependencies = [
+ "p9-core",
+]
+
+[[package]]
+name = "p9-2015-super-earths"
+version = "0.1.0"
+dependencies = [
+ "p9-core",
+]
+
+[[package]]
 name = "p9-2016-cassini-ranging"
 version = "0.1.0"
 dependencies = [
@@ -1412,6 +1462,24 @@ dependencies = [
 ]
 
 [[package]]
+name = "p9-2017-bimodal-nodes"
+version = "0.1.0"
+dependencies = [
+ "p9-core",
+ "rand 0.8.5",
+ "rand_distr",
+]
+
+[[package]]
+name = "p9-2017-binary-stripping"
+version = "0.1.0"
+dependencies = [
+ "nalgebra",
+ "p9-core",
+ "rand 0.8.5",
+]
+
+[[package]]
 name = "p9-2017-dynamics"
 version = "0.1.0"
 dependencies = [
@@ -1450,6 +1518,13 @@ dependencies = [
 ]
 
 [[package]]
+name = "p9-2017-vn112-pair"
+version = "0.1.0"
+dependencies = [
+ "p9-core",
+]
+
+[[package]]
 name = "p9-2018-bp519"
 version = "0.1.0"
 dependencies = [
@@ -1470,6 +1545,14 @@ dependencies = [
  "serde",
  "serde_json",
  "uom 0.38.0",
+]
+
+[[package]]
+name = "p9-2018-cmb-optical"
+version = "0.1.0"
+dependencies = [
+ "approx",
+ "p9-core",
 ]
 
 [[package]]
@@ -1498,6 +1581,16 @@ dependencies = [
 ]
 
 [[package]]
+name = "p9-2018-lsst-detectability"
+version = "0.1.0"
+dependencies = [
+ "approx",
+ "p9-2023-lsst-strategy",
+ "p9-core",
+ "rand 0.8.5",
+]
+
+[[package]]
 name = "p9-2018-resonance"
 version = "0.1.0"
 dependencies = [
@@ -1520,6 +1613,15 @@ dependencies = [
  "serde",
  "serde_json",
  "uom 0.38.0",
+]
+
+[[package]]
+name = "p9-2018-similar-orbits"
+version = "0.1.0"
+dependencies = [
+ "p9-core",
+ "rand 0.8.5",
+ "rand_distr",
 ]
 
 [[package]]
@@ -1600,6 +1702,14 @@ dependencies = [
 ]
 
 [[package]]
+name = "p9-2020-brute-force"
+version = "0.1.0"
+dependencies = [
+ "approx",
+ "p9-core",
+]
+
+[[package]]
 name = "p9-2020-clement-precession"
 version = "0.1.0"
 dependencies = [
@@ -1622,6 +1732,34 @@ dependencies = [
  "serde",
  "serde_json",
  "uom 0.38.0",
+]
+
+[[package]]
+name = "p9-2020-engineering-orbit"
+version = "0.1.0"
+dependencies = [
+ "p9-core",
+]
+
+[[package]]
+name = "p9-2020-hd106906-motion"
+version = "0.1.0"
+dependencies = [
+ "p9-core",
+]
+
+[[package]]
+name = "p9-2020-hierarchical-triples"
+version = "0.1.0"
+dependencies = [
+ "p9-core",
+]
+
+[[package]]
+name = "p9-2020-ism-forces"
+version = "0.1.0"
+dependencies = [
+ "p9-core",
 ]
 
 [[package]]
@@ -1650,6 +1788,13 @@ dependencies = [
 ]
 
 [[package]]
+name = "p9-2020-solar-sail-precursor"
+version = "0.1.0"
+dependencies = [
+ "p9-core",
+]
+
+[[package]]
 name = "p9-2020-tess-shiftstack"
 version = "0.1.0"
 dependencies = [
@@ -1670,6 +1815,16 @@ dependencies = [
  "serde",
  "serde_json",
  "uom 0.38.0",
+]
+
+[[package]]
+name = "p9-2021-close-encounters"
+version = "0.1.0"
+dependencies = [
+ "p9-core",
+ "rand 0.8.5",
+ "rand_distr",
+ "rayon",
 ]
 
 [[package]]
@@ -1795,6 +1950,17 @@ dependencies = [
 ]
 
 [[package]]
+name = "p9-2022-gomes-tracking"
+version = "0.1.0"
+dependencies = [
+ "approx",
+ "nalgebra",
+ "p9-2009-iorio-saturn",
+ "p9-2014-iorio-vp113",
+ "p9-core",
+]
+
+[[package]]
 name = "p9-2022-iras-candidate"
 version = "0.1.0"
 dependencies = [
@@ -1807,6 +1973,45 @@ dependencies = [
 ]
 
 [[package]]
+name = "p9-2022-low-inclination"
+version = "0.1.0"
+dependencies = [
+ "nalgebra",
+ "p9-core",
+ "rand 0.8.5",
+ "rand_distr",
+]
+
+[[package]]
+name = "p9-2022-messenger"
+version = "0.1.0"
+dependencies = [
+ "p9-core",
+]
+
+[[package]]
+name = "p9-2022-mirror-planet"
+version = "0.1.0"
+dependencies = [
+ "p9-core",
+]
+
+[[package]]
+name = "p9-2022-solar-barycentre"
+version = "0.1.0"
+dependencies = [
+ "p9-core",
+]
+
+[[package]]
+name = "p9-2022-tess-matched-filter"
+version = "0.1.0"
+dependencies = [
+ "approx",
+ "p9-core",
+]
+
+[[package]]
 name = "p9-2022-uranus-tilt"
 version = "0.1.0"
 dependencies = [
@@ -1816,6 +2021,13 @@ dependencies = [
  "serde",
  "serde_json",
  "uom 0.38.0",
+]
+
+[[package]]
+name = "p9-2023-axion-star"
+version = "0.1.0"
+dependencies = [
+ "p9-core",
 ]
 
 [[package]]
@@ -1853,6 +2065,29 @@ dependencies = [
 ]
 
 [[package]]
+name = "p9-2023-radial-distribution"
+version = "0.1.0"
+dependencies = [
+ "p9-core",
+]
+
+[[package]]
+name = "p9-2023-small-spacecraft"
+version = "0.1.0"
+dependencies = [
+ "nalgebra",
+ "p9-core",
+]
+
+[[package]]
+name = "p9-2023-uranus-ranging"
+version = "0.1.0"
+dependencies = [
+ "nalgebra",
+ "p9-core",
+]
+
+[[package]]
 name = "p9-2024-neptune-crossing"
 version = "0.1.0"
 dependencies = [
@@ -1863,6 +2098,24 @@ dependencies = [
  "serde",
  "serde_json",
  "uom 0.38.0",
+]
+
+[[package]]
+name = "p9-2024-neptune-discovery"
+version = "0.1.0"
+dependencies = [
+ "nalgebra",
+ "p9-core",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
+name = "p9-2024-occultation-network"
+version = "0.1.0"
+dependencies = [
+ "nalgebra",
+ "p9-core",
 ]
 
 [[package]]
@@ -1968,6 +2221,16 @@ dependencies = [
  "serde",
  "serde_json",
  "uom 0.38.0",
+]
+
+[[package]]
+name = "p9-2025-oort-structures"
+version = "0.1.0"
+dependencies = [
+ "nalgebra",
+ "p9-core",
+ "rand 0.8.5",
+ "rayon",
 ]
 
 [[package]]
@@ -2214,6 +2477,11 @@ dependencies = [
  "p9-2026-iorio-precession",
  "p9-2026-stellar-companions",
  "p9-core",
+ "p9-rubin-watch",
+ "p9-search-hull",
+ "p9-space-strategy",
+ "p9-survey",
+ "p9-viability",
  "rand 0.8.5",
  "serde",
  "serde_json",

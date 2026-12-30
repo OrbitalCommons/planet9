@@ -1,0 +1,11 @@
+[package]
+name = "p9-2021-close-encounters"
+version = "0.1.0"
+edition = "2021"
+description = "Reproduction of de la Fuente Marcos & de la Fuente Marcos (2021) 'Memories of past close encounters in extreme trans-Neptunian space: Finding unseen planets using pure random searches' (arXiv:2102.02220)"
+
+[dependencies]
+p9-core = { path = "../p9-core" }
+rand = { workspace = true }
+rand_distr = { workspace = true }
+rayon = { workspace = true }

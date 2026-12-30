@@ -4,12 +4,10 @@ title: Tilting Uranus via Secular Spin-Orbit Resonance with Planet 9
 arxiv: '2207.11823'
 date: 2022-07
 kind: indirect
-headline: Could Planet Nine tip Uranus over?
-claim: As Planet Nine migrates outward, Uranus' nodal precession slows through its spin precession
+headline: Could Planet9 tip Uranus over?
+claim: As Planet9 migrates outward, Uranus' nodal precession slows through its spin precession
   rate, and a secular spin-orbit resonance drags the spin axis over.
-adds: In N-body runs a migrating Planet Nine tips Uranus to 76°-106°, several past the observed
-  98°. The catch is that it needs a spin precession rate near 5″/yr, a hundred times today's
-  0.045″/yr, so the idea rests on a primordial disk or moon.
+adds: 'The paper’s N-body runs reach 76°–106°, several beyond Uranus’ observed 98°. Our reduced spin model peaks at 87°. Both require a much faster primordial spin precession, near 5″/yr versus today’s 0.045″/yr.'
 track: none
 result:
   label: peak obliquity at α = 5.3″/yr

@@ -1,0 +1,269 @@
+# Act V, the scorecard, the synthesis, the space-strategy finale and the
+# credits. Running-order indices 255 to 289.
+
+- scene: ActCard_V
+  say: >-
+    Act Five. Seven papers that try to explain the sky without hiring a new
+    planet.
+
+- scene: Claim_p9_2016_inclination_instability
+  say: >-
+    Posted months before the Planet Nine paper itself. The alternative
+    arrived before the thing it is an alternative to.
+
+- scene: InclinationInstability2016
+  say: >-
+    Take a flat disk of stretched orbits and leave it alone with its own
+    gravity. Every orbit tips the same way, and the disk opens into a cone,
+    like an umbrella in a bad wind. The catch is speed. A lighter disk tips
+    more slowly, and at the light end of the
+    paper's range each step of growth eats a fair fraction of the age of the
+    Solar System. Then the giant planets shear the disk apart, unless it is
+    heavy enough to hold together. No planet, then. Just one to ten Earth
+    masses of small bodies at hundreds of A U.
+
+- scene: Adds_p9_2016_inclination_instability
+  say: >-
+    The first way to cluster orbits with no planet at all, and it predicts
+    they should be steeply tilted too. The paper gives a mass range, not a
+    number, so there is nothing to score.
+
+- scene: Claim_p9_2019_selfgrav_disk
+  say: >-
+    Same suspect, new method. This disk does not tip over. It quietly holds
+    the orbits in place.
+
+- scene: SelfgravDisk2019
+  say: >-
+    No planet. Instead a heavy, lopsided disk beyond Neptune, every ring
+    pointing the same way. The giant planets slowly turn the long axis of
+    every orbit. Far enough out, the disk turns them faster, and our turning
+    time falls inside the paper's range. That is the good news. Now each
+    curve follows one orbit as the disk tugs on it. Small loops stay locked
+    to the disk, large ones wander. The real orbits are far more stretched
+    than anything this simple model holds. It holds
+    {papers.p9-2019-selfgrav-disk.n_etno_librating|d} of them. The paper's
+    fuller model does hold them, pointing opposite the disk.
+
+- scene: Adds_p9_2019_selfgrav_disk
+  say: >-
+    So clustering need not mean a planet. It could mean about ten Earth
+    masses of disk, which then has to survive out there. We reproduce the
+    timescale and not the shepherding. No score.
+
+- scene: Claim_p9_2023_mond_efe
+  say: >-
+    Or keep the planets you have and change gravity instead. In astronomy
+    this passes for the modest option.
+
+- scene: MondEfe2023
+  say: >-
+    In ordinary gravity the pull of the whole Galaxy cancels out near the
+    Sun. In MOND it does not. A little is left over, and it stretches orbits
+    along the line to the Galactic centre. Turn one long orbit all the way
+    round and add up that tide. Close to the line, the orbit gets swung back.
+    It is trapped. So this is a theory you can check with a protractor. Of
+    ten observed orbits, {papers.p9-2023-mond-efe.n_in_lobe|d} point inside
+    the trap. But the trap is wide. Arrows thrown at random would land
+    {papers.p9-2023-mond-efe.lobe_chance_fraction|.0%} inside anyway.
+
+- scene: Adds_p9_2023_mond_efe
+  say: >-
+    A theory that names a direction in advance deserves credit. The ten
+    orbits sit a little closer to that axis than chance would put them. With
+    ten arrows, a little is not a result.
+
+- scene: Claim_p9_2024_primordial_alignment
+  say: >-
+    Take three orbits Neptune cannot touch, and run the film backwards to the
+    very beginning.
+
+- scene: PrimordialAlignment2024
+  say: >-
+    Three sednoids, drawn as hands on a clock, each pointing at its own
+    perihelion. The giant planets turn the hands slowly, the nearer orbits
+    faster. Now wind it back. The hands drift and cross, and then, right at
+    the birth of the Solar System, all three point the same way. We land on
+    the paper's moment. We do not land on its direction: our reduced model
+    puts the meeting point tens of degrees away. Either way it is that tight
+    for only a sliver of history. A sample Neptune still stirs never manages
+    it at all.
+
+- scene: Adds_p9_2024_primordial_alignment
+  say: >-
+    Right epoch, wrong longitude, and we say so. The idea is neat: an
+    alignment made at birth could outlive a perturber that was later thrown
+    out. One still in residence has more explaining to do.
+
+- scene: Claim_p9_2025_stellar_flybys
+  say: >-
+    Perhaps a passing star did it, long ago. The awkward part: the star has
+    to be gentle as well as close.
+
+- scene: StellarFlybys2025
+  say: >-
+    Every dot is a direction a passing star could take. Only two kinds of
+    pass leave the sednoids flat and aligned: along the plane of the disk, or
+    square across it with the closest approach in the plane. That is a thin
+    slice of the map. Then the Sun's birth cluster has to send a star close
+    enough at all, and usually it would not. Multiply the chances and you
+    land well under the paper's own ceiling of five percent.
+
+- scene: Adds_p9_2025_stellar_flybys
+  say: >-
+    The paper's five percent is an upper limit, not a prediction. Our
+    estimate sits well beneath it, so this counts as agreement. One of our
+    factors is simply assumed. A long shot either way.
+
+- scene: Claim_p9_2025_planet_y
+  say: >-
+    If nothing is hiding out there, the distant belt should lie flat with the
+    planets. So somebody measured it.
+
+- scene: PlanetY2025
+  say: >-
+    Each green dot is the pole of one distant orbit, circling a common
+    centre. Left alone, that centre is the planets' own pole. Add a small
+    tilted planet and the whole swarm slides aside. The paper measures about
+    fifteen degrees of tilt beyond eighty A U, and nothing significant closer
+    in. Our Earth mass sketch manages
+    {papers.p9-2025-planet-y.warp_bin_tilt_earth_deg|.0f} degrees, and was
+    never fitted to the measurement. Note what is proposed: small and close.
+    Not Planet Nine. The outer Solar System now has a waiting list.
+
+- scene: Adds_p9_2025_planet_y
+  say: >-
+    A warp at ninety six to ninety eight percent confidence: interesting, in
+    the way that keeps statisticians employed. Our model illustrates the
+    mechanism and is not a fit, so the scorecard leaves it alone.
+
+- scene: Claim_p9_2026_flyby_evolution
+  say: >-
+    The flyby returns, with a specific star on a specific path, and a sequel:
+    four and a half billion years of what happened next.
+
+- scene: FlybyEvolution2026
+  say: >-
+    Before: a flat, tidy disk around the young Sun. Then a star somewhat
+    lighter than the Sun comes through on a steep path, and tidy is over.
+    Some orbits stay in the belt, some are flung out like Sedna, some end up
+    tilted or backwards, and a good share leaves for ever. Sorted into the
+    paper's families, our tilted and backwards orbits come out rarer than
+    theirs. Then Neptune goes to work on what sits near it. We ran five
+    million years. The paper ran the age of the Solar System, and loses sixty
+    three percent.
+
+- scene: Adds_p9_2026_flyby_evolution
+  say: >-
+    The paper loses thirteen percent of that region in its first ten million
+    years. We lose slightly less in half the time. Right neighbourhood,
+    different run length, so no score. Their cold belt mostly survives.
+
+- scene: ActRecap_V
+  say: >-
+    Seven alternatives, mostly unscored, because few of them offer one number
+    to check. Each explains part of the pattern, and none has been ruled out.
+    Neither, to be fair, has the planet.
+
+- scene: Scorecard
+  say: >-
+    Time to mark our own homework. Seventy six papers, one square each.
+    Recolour them by how our number compares with the published one, and they
+    sort into three piles: we match, we differ, or the paper never gave a
+    number we could be held to. Now put every comparable pair on one axis,
+    ours divided by theirs. A perfect reproduction sits at one, and most of
+    them crowd around it. The far misses are named, and each was confessed at
+    the time. The green band is strict on purpose. Widen it a little and most
+    of the misses come in from the cold.
+
+- scene: SynthesisReach
+  say: >-
+    Now what the papers say side by side. First: seeing far is not ruling
+    out. The blue band is where the planet is expected, and plenty of surveys
+    see clean through it. But the Dark Energy Survey sees farthest of these
+    three and excludes least. It only looked at a small patch of sky.
+
+- scene: SynthesisFourNumbers
+  say: >-
+    How much of the prediction is ruled out? It depends who you ask, and we
+    asked ourselves several times. Blend five orbit studies: one answer. Run one
+    predicted population through the surveys: more. Orient the orbits and
+    allow for crowded star fields: more again. The published searches say
+    more still. Add surveys one at a time and the bar climbs. Lean toward
+    Cassini's preferred phase and it moves again. Same sky, same telescopes.
+
+- scene: SynthesisCensus
+  say: >-
+    Each ray is one distant orbit's perihelion direction, and the orange
+    arrow is their average. Small samples need a long arrow to beat chance,
+    and the frozen paper sample has one. Now apply today's orbital cuts. A
+    different set of objects, and the arrow shrinks. Add the provisional
+    orbits and it shrinks again. Both fall below the line. This is raw
+    alignment, and the answer depends on who is on the list.
+
+- scene: SynthesisNullSearch
+  say: >-
+    We also looked ourselves. Three months of Rubin alerts, filtered down to
+    candidates. There were none. A null only counts if you could have found
+    the thing, so we planted fake planets, and most were recovered.
+    Separately, the alerts named one object already in our census.
+
+- scene: SynthesisCassiniSky
+  say: >-
+    One awkward thing, and it is ours. For one reference orbit, Cassini
+    allows the planet only along this orange arc, all of it south of Rubin's
+    nominal boundary. The space plan you are about to see spends most of its
+    hours in the north.
+
+- scene: CarvingTheSky
+  say: >-
+    The finale. Each dot is one predicted orbit, placed where its planet
+    would be tonight. Now the searches. Z T F takes the north down to its
+    limit. The Dark Energy Survey, deep but narrow, takes a nibble.
+    Pan-STARRS goes a magnitude deeper. Our tally runs a little under the
+    published one. Still glowing:
+    {preface.finale.hiding.remaining|.0%} of the prediction.
+
+- scene: WhereItHides
+  say: >-
+    The same orbits by distance and brightness. Farther means fainter. Each
+    search erased what was brighter than its limit, so the typical survivor
+    is far fainter than Pluto and
+    {preface.finale.hiding.times_neptune|.0f} times as far as Neptune. Not
+    just bad luck. An orbit crawls where it is far, so a planet spends most
+    of its time where it is hardest to see. Always the last place anyone
+    looks.
+
+- scene: WhatRubinTakes
+  say: >-
+    Enter Rubin: ten years of southern sky, deeper than the rest, stepping
+    around the Milky Way. On this baseline it finds the planet on
+    {preface.finale.rubin.of_survivors|.0%} of the surviving orbits. Then the
+    careful accounting, which splits the prediction three ways: ruled out,
+    Rubin's to search, and a last slice only space can reach.
+
+- scene: WhereToImage
+  say: >-
+    So where do you point a telescope in space? At what is left. Three
+    regions. Toward the anticentre, where the planet would linger, far and
+    faint. Toward the Galactic centre, where it would be near and bright, and
+    buried in stars. And north of where Rubin goes.
+
+- scene: WhatItBuys
+  say: >-
+    What does telescope time buy? More hours, more orbits. Racing Rubin
+    everywhere scores highest, mostly by repeating Rubin. The reference plan
+    concedes Rubin its sky and takes the rest, for a chance of a few percent.
+    Each field is visited at opposition, several times, hours apart. Stars
+    stay put. A planet creeps. Now the whole prediction. Most of it is ruled
+    out from the ground. Most of the rest is Rubin's. The last sliver needs a
+    telescope in space, and a year covers part of it.
+
+- scene: Credits
+  say: >-
+    Seventy six papers, eleven years, and one planet, proposed by Konstantin
+    Batygin and Michael Brown, that nobody has seen. The papers belong to
+    their authors. The mistakes in reproducing them are ours, and the code is
+    public so you can find them. Either the planet is out there, far, faint
+    and in no hurry, or it is not. The answer is written on the sky. Somebody
+    just has to read the whole thing.

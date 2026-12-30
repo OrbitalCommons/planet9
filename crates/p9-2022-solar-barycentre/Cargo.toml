@@ -1,0 +1,8 @@
+[package]
+name = "p9-2022-solar-barycentre"
+version = "0.1.0"
+edition = "2021"
+description = "Circular barycentre spectra from Edmonds (2022)"
+
+[dependencies]
+p9-core = { path = "../p9-core" }

@@ -6,14 +6,12 @@ arxiv: '2609.03575'
 date: 2026-09
 kind: alternative
 headline: The flyby, 4.5 billion years on
-claim: A 0.8 M☉ star passing at 110 AU, inclined 70°, reproduces the TNO families. Does the match
-  survive 4.5 Gyr of the giant planets?
-adds: It improves. Neptune clears 63% of the 30-40 AU tracers (13% in the first 10 Myr) and 80% of
-  the cold belt, while detached, Sedna-like and retrograde orbits stay put. No present-day planet
-  is needed.
+claim: 'The paper follows a 0.8 M☉ star’s flyby at 110 AU and 70° inclination, then asks whether the resulting TNO families survive 4.5 Gyr of the giant planets.'
+adds: 'The paper reports 63% loss from the 30–40 AU region over the long evolution, 13% in the first 10 Myr, and survival of about 80% of the cold belt. Our 5 Myr run loses 11%; the unequal run lengths are not a point-value comparison.'
 track: none
 result:
   label: 30-40 AU tracers displaced (5 Myr here, 10 Myr in paper)
   key: near_neptune_loss
   fmt: pct0
   published: 0.13
+  comparison: '@comparison'
