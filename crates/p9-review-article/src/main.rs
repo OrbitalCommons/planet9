@@ -181,12 +181,13 @@ fn write_abstract(html: &mut String) {
     html.push_str(
         r#"
 <h1>Planet Nine: A Computational Review of the Hypothesis</h1>
-<p class="subtitle">Synthesis of Numerical Models from Batygin, Brown et al. (__YEAR_LO__–__YEAR_HI__)</p>
+<p class="subtitle">Synthesis of Numerical Models from the Planet Nine and Planet X Literature (__YEAR_LO__–__YEAR_HI__)</p>
 
 <div class="abstract">
 <strong>Abstract.</strong> We present a computational re-implementation and synthesis of all major
-numerical models from the Planet Nine literature spanning __YEAR_LO__–__YEAR_HI__. Through
-faithful reproduction of __N_PAPERS__ peer-reviewed studies and analyses in a unified Rust
+numerical models from the Planet Nine literature, and the Planet X work that preceded it,
+spanning __YEAR_LO__–__YEAR_HI__. Through
+reproduction of __N_PAPERS__ studies and analyses, some at reduced scale, in a unified Rust
 codebase, we trace the evolution
 of the Planet Nine hypothesis from its initial proposal (m&#8776;10 M<sub>&#8853;</sub>,
 a&#8776;700 AU) through successive refinements to current best estimates
@@ -714,7 +715,8 @@ mod tests {
     fn scope_claims_track_the_workspace() {
         let (n, lo, hi) = paper_crate_stats();
         assert!(n >= 74, "paper crates = {n}");
-        assert_eq!(lo, 2016);
+        // The earliest crate is Iorio (2009), a Planet X bound that predates the hypothesis.
+        assert_eq!(lo, 2009);
         assert!(hi >= 2026);
         let html = generate_review_article();
         // Placeholders resolved, stale literals gone.
@@ -722,7 +724,7 @@ mod tests {
         assert!(!html.contains("15 peer-reviewed studies"));
         assert!(!html.contains("2016–2024"));
         assert!(!html.contains("First light is expected in 2025"));
-        assert!(html.contains(&format!("{n} peer-reviewed studies")));
+        assert!(html.contains(&format!("{n} studies and analyses")));
         assert!(html.contains(&format!("({lo}–{hi})")));
     }
 
