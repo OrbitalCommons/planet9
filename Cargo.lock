@@ -2484,6 +2484,8 @@ version = "0.1.0"
 dependencies = [
  "nalgebra",
  "p9-core",
+ "serde",
+ "serde_json",
 ]
 
 [[package]]
