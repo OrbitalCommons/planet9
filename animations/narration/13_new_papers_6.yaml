@@ -30,13 +30,13 @@
 - scene: Claim_p9_2026_variable_galactic_tides
   say: The Solar System’s Galactic environment changes along its orbit.
 - scene: VariableGalacticTides2026
-  say: The full potential includes structure omitted by a simple local approximation.
-    We rotate its archived fields along the nominal orbit to recover the changing
-    tidal tensor. The paper’s approximate variation describes an ensemble, so the
-    nominal curve is not scored against that one number.
+  say: We integrate the Sun back a billion years through the bar and the spiral arms.
+    The authors published their own table of the same orbit, and it sits on our
+    curve the whole way. The order of magnitude in the abstract belongs to a million
+    other possible orbits, not to this one.
 - scene: Adds_p9_2026_variable_galactic_tides
-  say: The archived full fields support the changing tide. Nominal and ensemble variation
-    are not like-for-like quantities.
+  say: Our curve and the authors' table agree. An earlier version of ours missed,
+    because it built the spiral arms differently from the paper.
 - scene: Claim_p9_2026_pulsar_orbit
   say: Pulsar timing can encode more than a single acceleration.
 - scene: PulsarOrbit2026

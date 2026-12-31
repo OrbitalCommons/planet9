@@ -4,13 +4,15 @@ title: The Secular Dynamics of TNOs and Planet Nine Interactions
 arxiv: '1806.06867'
 date: 2018-06
 kind: dynamics
-headline: Past ~250 AU, Planet9 steers the apse
+headline: Wide enough, and Planet9 steers the apse
 claim: Orbit-averaged (secular) torques alone, with no resonances, can hold distant perihelia
-  anti-aligned with an eccentric Planet9 once the orbit is wide enough.
-adds: 'The paper places the onset of confinement near 250 AU for perihelia of 30–80 AU. Our secular calculation puts it at 219 AU. The proposed planet has about 10 Earth masses, a = 400–800 AU and e > 0.4.'
+  anti-aligned with an eccentric Planet9 once the orbit is wide enough, and can flip orbits.
+adds: 'The paper marks where the anti-aligned libration region appears: 180 AU for its nominal planet (10 Earth masses, a = 500 AU, e = 0.6), read from its Fig. 17 on a 10 AU grid. Our search of the same Hamiltonian, with all four giants, finds 182 AU, and lands within a grid step of all eight published circles. The abstract rounds this to a ≳ 250 AU. In three dimensions our 500-orbit run turns 77 retrograde in 4 Gyr; the paper has 105, a 3σ miss.'
 track: none
 result:
-  label: libration sets in above
+  label: libration region appears at
   key: a_crit_au
   fmt: au
-  published: 250
+  published: 180
+  # Fig. 17's circles sit on a 10 AU scan grid: the transition lies within one step.
+  tolerance_absolute: 10

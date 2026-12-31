@@ -142,13 +142,15 @@ fn galactic_centre_ecliptic_coordinates() {
     assert!((lon - core_lon).abs() < 0.02 && (lat - core_lat).abs() < 0.02);
 }
 
-/// Eqs (19)-(34): DOES NOT REPRODUCE at the Galactic Centre.
+/// Eqs (19)-(34) do not hold at the Galactic Centre.
 ///
 /// At the Galactic Centre's direction the model gives K = -1.44e-26 s^-2 for
 /// the Pitjeva rate against a published +2.1e-26 (ratio -0.69): X would be
 /// within 6 deg of Saturn's apsidal line and drive the perihelion forward.
-/// The published value and its distances are what the model gives for
-/// n_X = -x (lambda = 180 deg), the substitution of eq. (11).
+/// n_X = -x (lambda = 180 deg), the substitution of eq. (11), gives the
+/// published value to 0.5%; the direction the paper printed before v6 gives
+/// it more closely still (see
+/// `published_k_belongs_to_the_direction_printed_before_v6`).
 #[test]
 fn galactic_centre_k_has_the_wrong_sign() {
     let gc = galactic_centre_ecliptic_deg();
@@ -172,6 +174,70 @@ fn galactic_centre_k_has_the_wrong_sign() {
     let k_x_f = tidal_parameter(rate_f, f_at((180.0, 0.0)));
     assert!((k_x_f / K_GC[1].0 - 1.0).abs() < 0.03);
     assert_distances(k_x_f, sigma_f / rate_f.abs(), &R_GC_FIENGA_AU, "n_X = -x");
+}
+
+/// Eqs (19)-(34) belong to the direction the paper printed before v6.
+///
+/// arXiv v1-v5 and the journal print the Galactic Centre as lambda = 183.15,
+/// beta = -5.61 deg; v6 corrects that to 266.744, -5.407 and leaves K and
+/// every distance as they were. Our F at the two directions:
+///
+/// * (183.15, -5.61): K = +2.10e-26 and +3.50e-26 s^-2, the published 2.1
+///   and 3.5, and all ten distances of eqs (25)-(34) within 1.1%, the
+///   Jupiter, brown-dwarf and Sun rows within 0.05%.
+/// * (266.744, -5.407): K = -1.44e-26 s^-2, the opposite sign.
+///
+/// n_X = -x (lambda = 180, beta = 0) gives nearly the same K (2.09e-26).
+/// The brown-dwarf and Sun rows, printed to four or five figures, sit
+/// 0.01-0.02% from the pre-v6 direction and 0.07-0.08% from n_X = -x. Saturn's
+/// elements are not stated in the paper, so that preference is weak; what
+/// the test establishes is the sign and the two-figure K.
+#[test]
+fn published_k_belongs_to_the_direction_printed_before_v6() {
+    let f_before = f_at(GC_ECLIPTIC_BEFORE_V6_DEG);
+    let f_v6 = f_at(GC_ECLIPTIC_DEG);
+    assert!(
+        f_before < 0.0 && f_v6 > 0.0,
+        "the correction flips the sign of F"
+    );
+
+    for (i, ((rate, sigma), dist)) in [
+        (DVARPI_PITJEVA_MAS_CY, &R_GC_PITJEVA_AU),
+        (DVARPI_FIENGA_MAS_CY, &R_GC_FIENGA_AU),
+    ]
+    .into_iter()
+    .enumerate()
+    {
+        let k_before = tidal_parameter(rate, f_before);
+        let k_v6 = tidal_parameter(rate, f_v6);
+        eprintln!(
+            "K: at (183.15, -5.61) {k_before:.4e}, at (266.744, -5.407) {k_v6:.4e}, published {:.1e}",
+            K_GC[i].0
+        );
+        // Published to two figures: 2.1 and 3.5.
+        assert!((k_before / K_GC[i].0 - 1.0).abs() < 0.01);
+        assert!((k_v6 / K_GC[i].0 + 0.685).abs() < 0.01);
+        assert_distances(k_before, sigma / rate.abs(), dist, "pre-v6 direction");
+
+        // The brown-dwarf and Sun rows, printed to four or five figures.
+        let gms = candidate_gms();
+        for row in 3..5 {
+            let r_before = distance_au(gms[row].1, k_before);
+            let r_minus_x = distance_au(gms[row].1, tidal_parameter(rate, f_at((180.0, 0.0))));
+            let off_before = (r_before / dist[row].0 - 1.0).abs();
+            let off_minus_x = (r_minus_x / dist[row].0 - 1.0).abs();
+            eprintln!(
+                "  {}: pre-v6 {r_before:.1}, n_X = -x {r_minus_x:.1}, published {}",
+                gms[row].0, dist[row].0
+            );
+            assert!(off_before < 3.0e-4, "{off_before}");
+            assert!(off_minus_x > 2.0 * off_before);
+        }
+    }
+
+    // The MOND -q of eqs (21)-(22) follows K.
+    let q = mond_minus_q(tidal_parameter(DVARPI_PITJEVA_MAS_CY.0, f_before));
+    assert!((q - MINUS_Q[0].0).abs() < 0.005, "-q = {q}");
 }
 
 /// Eqs (10), (21), (22): the MOND transition radius and, for n_X = -x, the

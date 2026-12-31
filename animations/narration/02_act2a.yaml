@@ -177,16 +177,19 @@
     right. The arrow's length is how stretched it is, its direction which way
     it points. Close in, the giant planets win, and the orbit swings all the
     way round like a clock hand. Twice as far out, Planet Nine wins, and the
-    orbit only rocks, pinned opposite the planet. Why the switch? Farther out,
-    the giants turn an orbit ever more slowly. Where one turn would outlast
-    the Solar System, Planet Nine takes over.
+    orbit only rocks, pinned opposite the planet. Where does the switch
+    happen? Each line marks where a pinned orbit sits, and starts where
+    Planet Nine takes over. The rounder Planet Nine's own orbit, the farther
+    out that is. The paper's circles land on our points.
 
 - scene: Adds_p9_2018_secular_dynamics
   say: >-
-    Here we differ. Our boundary sits at
-    {papers.p9-2018-secular-dynamics.a_crit_au|.0f} A U, the paper's near two
-    hundred and fifty. Same mechanism, different number. It goes down as a
-    miss, because it is one.
+    Our boundary sits at
+    {papers.p9-2018-secular-dynamics.a_crit_au|.0f} A U, the paper's one
+    hundred and eighty, once all four giant planets are in the sum. The
+    abstract rounds it to two hundred and fifty. In three dimensions the
+    paper also flips orbits: a hundred and five of five hundred. We get
+    seventy-seven, and that stays a miss.
 
 - scene: Claim_p9_2018_low_perihelion
   say: >-

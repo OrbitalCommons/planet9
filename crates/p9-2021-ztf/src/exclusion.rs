@@ -24,7 +24,7 @@ use crate::survey_model::ZtfSurvey;
 /// Result of the exclusion analysis.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct ExclusionResult {
-    /// Expected fraction of the prior parameter space excluded (paper: 56.4%)
+    /// Expected fraction of the prior parameter space excluded (paper: 56.173%)
     pub fraction_excluded: f64,
     /// Total number of prior draws evaluated
     pub n_total: u32,
@@ -62,17 +62,16 @@ pub fn compute_exclusion(
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::depth_map::PUBLISHED_LINKED_FRACTION;
     use p9_core::analysis::surveys::{combined_unique_exclusion, EXCLUSION_FRACTIONS};
     use p9_core::constants::DEG2RAD;
     use p9_core::data::reference_population::generate_reference_population;
     use rand::SeedableRng;
 
-    /// H3 regression against the published number: a seeded reference
-    /// population from the p9-2021-orbit posterior emulator, piped through
-    /// the per-orbit survey model, must reproduce the ZTF exclusion fraction
-    /// (0.564, shared table) to within a few points.
+    /// Loose regression for the legacy calibrated model, not evidence of a
+    /// completed reproduction. The nightly probability cube is unavailable.
     #[test]
-    fn paper_exclusion_fraction_from_reference_population() {
+    fn legacy_exclusion_remains_near_but_below_paper() {
         let mut rng = rand::rngs::StdRng::seed_from_u64(2021);
         let population: Vec<(OrbitalElements, f64)> = generate_reference_population(4000, &mut rng)
             .into_iter()
@@ -94,14 +93,9 @@ mod tests {
         let survey = ZtfSurvey::default();
         let result = compute_exclusion(&survey, &population);
 
-        let published = EXCLUSION_FRACTIONS[0].unique_fraction; // ZTF: 0.564
-                                                                // Computed 0.528 with the BB21-faithful reference population
-                                                                // ((m/3)R⊕ radius, U(0.2, 0.75) per-object albedo) and the
-                                                                // object-level P(>= 7 detections) completeness whose 95% point is
-                                                                // pinned at V = 20.5 as BB21 define it (was 0.477 when 20.5 was
-                                                                // misread as a 50% logistic midpoint). The remaining -0.036 is the
-                                                                // documented residual: per-field cadence/weather structure we don't
-                                                                // model.
+        let published = PUBLISHED_LINKED_FRACTION;
+        // This existing five-percentage-point bound is a coarse regression;
+        // the stricter ledger comparison correctly reports a miss.
         assert!(
             (result.fraction_excluded - published).abs() < 0.05,
             "exclusion {:.3} vs published {published}",

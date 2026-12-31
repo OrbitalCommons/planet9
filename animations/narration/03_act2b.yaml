@@ -23,26 +23,23 @@
 
 - scene: Claim_p9_2020_secular_octupole
   say: >-
-    Jupiter has a companion going round the wrong way. Supposedly it
-    began far beyond Neptune, and Planet Nine sent it.
+    Jupiter has a companion going round the wrong way. Run it backwards,
+    and where did it come from?
 
 - scene: SecularOctupole2020
   say: >-
     This asteroid shares Jupiter's orbit and goes round it backwards, which is
-    a bold way to share anything. Its orbit is
-    tipped almost upside down. The paper ran copies of it back a hundred
-    million years and found them far beyond Neptune, steeply tilted, where
-    Planet Nine is predicted to put such orbits. We did not rerun
-    those. We computed the mechanism. A steady pull leaves an orbit's
-    shape alone. But Planet Nine's orbit is lopsided, and that bends the paths
-    into loops. An orbit on a loop stays lined up with the planet and dives
-    toward the Sun.
+    a bold way to share anything. The paper runs copies of it back in time
+    with the four giant planets and nothing else. With its hundred-day step,
+    ours tilt over towards polar orbits within a million years, as in the
+    paper's figure. With a step four times shorter, every copy is still
+    sitting next to Jupiter. The spreading comes from the step.
 
 - scene: Adds_p9_2020_secular_octupole
   say: >-
-    A wrong-way asteroid at Jupiter and tilted orbits past Neptune become one
-    story with one culprit. The clone integrations are the paper's. Ours is the
-    theory underneath, so there is no number to compare.
+    The one-million-year picture reproduces at the paper's step and vanishes
+    at a finer one. Our hundred-million-year run lands below the paper's
+    figure.
 
 - scene: Claim_p9_2020_resonance_hopping
   say: >-

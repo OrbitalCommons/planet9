@@ -8,13 +8,14 @@ kind: dynamics
 headline: The Galactic tide varies with the Sun
 claim: How does the Milky Way's non-axisymmetric gravitational field change the tide
   acting on the Solar System?
-adds: The full archived potential reproduces the local density. Its nominal orbit
-  does not reach the abstract's ensemble-scale tidal variation; the two are kept distinct,
-  with all tensor cross terms retained.
+adds: Our integration through the bar and spiral arms follows the authors' tabulated
+  orbit for a billion years. The vertical tide swings about threefold along it; the
+  abstract's order of magnitude is the spread over an ensemble of possible orbits.
 track: none
 result:
-  label: nominal-orbit vertical-tide variation
+  label: vertical-tide variation, nominal orbit
   key: variation
   fmt: '{:.2f}'
+  # The authors' tabulated nominal series (Zenodo 10.5281/zenodo.20933813), not
+  # the abstract's ensemble-scale "order of magnitude". Default 5% tolerance.
   published: '@published'
-  comparison: '@comparison'

@@ -5,6 +5,7 @@ edition = "2021"
 
 [dependencies]
 p9-core = { path = "../p9-core" }
+p9-2019-clustering = { path = "../p9-2019-clustering" }
 rand = { workspace = true }
 rand_distr = { workspace = true }
 serde = { workspace = true }
