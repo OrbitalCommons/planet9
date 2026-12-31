@@ -36,6 +36,9 @@ pub struct Posterior {
     pub rank: usize,
     pub sources: usize,
     pub grid_points: usize,
+    pub posterior_draws: usize,
+    /// One row per posterior draw, in the order of `data/mcmillan-draws.csv`.
+    #[serde(skip)]
     pub coefficients: Vec<Vec<f64>>,
     pub max_compression_error: f64,
 }
@@ -77,10 +80,16 @@ pub fn inputs() -> Inputs {
         });
     posterior.mean = fields.next().unwrap();
     posterior.basis = fields.collect();
-    assert!(posterior
-        .coefficients
-        .iter()
-        .all(|row| row.len() == posterior.rank));
+    let bytes = include_bytes!("../data/mcmillan-coefficients.f64");
+    assert_eq!(bytes.len(), posterior.posterior_draws * posterior.rank * 8);
+    posterior.coefficients = bytes
+        .chunks_exact(posterior.rank * 8)
+        .map(|row| {
+            row.chunks_exact(8)
+                .map(|b| f64::from_le_bytes(b.try_into().unwrap()))
+                .collect()
+        })
+        .collect();
     Inputs {
         sources: fixed.sources,
         distances_kpc: fixed.distances_kpc,

@@ -58,13 +58,14 @@ else:
     with tempfile.TemporaryDirectory(prefix="wang-galpot-") as tmp:
         path = Path(tmp) / "draw.Tpot"
         for i, row in enumerate(rows):
-            p = {k: float(v) for k, v in row.items()}
+            # Chain text, already in GalPot units; fixed values as checked
+            # against every chain line by draw_chain.py.
             path.write_text(
-                f"4\n{p['thin']*1e6} {p['rd_thin']} .3 0 0\n"
-                f"{p['thick']*1e6} {p['rd_thick']} .9 0 0\n"
+                f"4\n{row['DiskPar00']} {row['DiskPar01']} .3 0 0\n"
+                f"{row['DiskPar10']} {row['DiskPar11']} .9 0 0\n"
                 "53131900 7 -.085 4 0\n2179950000 1.5 -.045 12 0\n2\n"
-                f"{p['bulge']*1e9} .5 0 1.8 .075 2.1\n"
-                f"{p['halo']*1e9} 1 1 3 {p['rh']} 0\n"
+                f"{row['SphrPar00']} .5 0 1.8 .075 2.1\n"
+                f"{row['SphrPar10']} 1 1 3 {row['SphrPar14']} 0\n"
             )
             pot = GalaxyPotential(str(path))
             fr, fz = pot.ForceRz(radius, flat[:, 2])
@@ -78,10 +79,24 @@ else:
             ).ravel() * angular
             if i % 32 == 0:
                 print("posterior potential", i, "/", len(rows), flush=True)
-    np.save(cache, fields)
+    np.save(cache, fields)  # about 1.7 MB per draw; delete it afterwards
 assert np.isfinite(fields).all()
 mean = fields.mean(axis=0)
-centered = fields - mean
+# The grids for all draws take several GB: centre in place and check in blocks.
+fields -= mean
+centered = fields
+
+
+def worst(offset, basis):
+    """Largest |centred field + offset - coefficients @ basis| over all draws."""
+    return max(
+        np.max(
+            np.abs(centered[i : i + 256] + offset - coefficients[i : i + 256] @ basis)
+        )
+        for i in range(0, len(rows), 256)
+    )
+
+
 # Gram eigendecomposition avoids a much larger right-singular matrix.
 eigenvalues, vectors = np.linalg.eigh(centered @ centered.T)
 order = np.argsort(eigenvalues)[::-1]
@@ -90,7 +105,7 @@ errors = []
 for rank in (8, 12, 16, 24, 32, 48, 64):
     coefficients = vectors[:, :rank]
     basis = coefficients.T @ centered
-    error = np.max(np.abs(centered - coefficients @ basis))
+    error = worst(0.0, basis)
     errors.append([rank, float(error)])
     print("rank/max absolute field error (microarcsec/yr)", rank, error, flush=True)
     if error < 1e-5:
@@ -99,15 +114,16 @@ assert error < 1e-5, "Increase rank; do not relax precision to fit the headline.
 # Store f32 fields, f64 posterior coefficients; verify the combined numerical
 # error against every original draw/grid point, not only the SVD truncation.
 stored = np.vstack((mean[None, :], basis)).astype("<f4")
-error = np.max(
-    np.abs(fields - stored[0].astype(float) - coefficients @ stored[1:].astype(float))
-)
+error = worst(mean - stored[0].astype(float), stored[1:].astype(float))
 assert error < 1e-5
 field_file = base / "mcmillan-fields.f32"
 field_file.write_bytes(stored.tobytes())
+coefficient_file = base / "mcmillan-coefficients.f64"
+coefficient_file.write_bytes(np.ascontiguousarray(coefficients, dtype="<f8").tobytes())
 output = dict(
     name="McMillan2017",
-    coefficients=coefficients.tolist(),
+    coefficients_sha256=hashlib.sha256(coefficient_file.read_bytes()).hexdigest(),
+    coefficients_format="little-endian f64; [posterior draw][basis field], draws in the order of mcmillan-draws.csv",
     rank=rank,
     sources=len(directions),
     grid_points=len(distances),
