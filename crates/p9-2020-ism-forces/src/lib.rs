@@ -44,6 +44,7 @@
 
 use p9_core::analysis::thermal::C_LIGHT;
 use p9_core::constants::{AU_M, DAY_S, EARTH_MASS_SOLAR, GM_SUN};
+use p9_core::constants::{ELECTRON_MASS_G, ELEMENTARY_CHARGE_ESU, PROTON_MASS_G};
 
 /// Speed of light (cm/s).
 pub const C_CGS: f64 = C_LIGHT * 100.0;
@@ -51,12 +52,6 @@ pub const C_CGS: f64 = C_LIGHT * 100.0;
 pub const AU_CM: f64 = AU_M * 100.0;
 /// GM of the Earth (cm^3/s^2), from p9-core's solar GM and mass ratio.
 pub const GM_EARTH_CGS: f64 = GM_SUN * EARTH_MASS_SOLAR * (AU_CM * AU_CM * AU_CM) / (DAY_S * DAY_S);
-/// Mass of a hydrogen nucleus (g), CODATA 2018 proton mass.
-pub const M_H_G: f64 = 1.672_621_923_69e-24;
-/// Electron mass (g), CODATA 2018.
-pub const M_E_G: f64 = 9.109_383_701_5e-28;
-/// Elementary charge (esu), CODATA 2018.
-pub const E_ESU: f64 = 4.803_204_712_6e-10;
 /// Mean mass per hydrogen nucleus of the gas, in units of m_H: the paper's
 /// factor 1.4 for 10% helium by number.
 pub const MU_GAS: f64 = 1.4;
@@ -141,7 +136,7 @@ impl Scenario {
 
     /// Drag force 1.4 n_H m_H v^2 A (dyn), with `n` the density to use.
     fn drag_force(&self, n: f64) -> f64 {
-        MU_GAS * n * M_H_G * self.speed().powi(2) * self.area_cm2()
+        MU_GAS * n * PROTON_MASS_G * self.speed().powi(2) * self.area_cm2()
     }
 
     /// F_drag / F_grav, Eq. (1).
@@ -157,20 +152,21 @@ impl Scenario {
     /// Mass at which gravity is `ratio` times the drag from a gas of density
     /// `n`. F_drag/F_grav scales as M^(-1/3), so the mass is the cube.
     fn mass_for_drag_ratio(&self, n: f64, ratio: f64) -> f64 {
-        let per_area = MU_GAS * n * M_H_G * self.speed().powi(2);
+        let per_area = MU_GAS * n * PROTON_MASS_G * self.speed().powi(2);
         (ratio * per_area / (self.gravity_per_mass() * self.density_g_cm3.powf(2.0 / 3.0))).powi(3)
     }
 
     /// Saturation charge number, Eq. (3): the surface potential stops rising
     /// at e U = 2 m_e v^2 (impinging protons), and Z = U (W/2) / e.
     pub fn max_charge(&self) -> f64 {
-        M_E_G * self.speed().powi(2) * self.width_cm() / (E_ESU * E_ESU)
+        ELECTRON_MASS_G * self.speed().powi(2) * self.width_cm()
+            / (ELEMENTARY_CHARGE_ESU * ELEMENTARY_CHARGE_ESU)
     }
 
     /// Lorentz force e Z v B / c (dyn) on the saturated spacecraft in a field
     /// `b_gauss`.
     fn magnetic_force(&self, b_gauss: f64) -> f64 {
-        E_ESU * self.max_charge() * self.speed() * b_gauss / C_CGS
+        ELEMENTARY_CHARGE_ESU * self.max_charge() * self.speed() * b_gauss / C_CGS
     }
 
     /// F_mag / F_grav, Eq. (4).
@@ -187,14 +183,16 @@ impl Scenario {
     /// `b_gauss`. F_mag/F_grav scales as M^(-2/3), so the mass is the 3/2
     /// power.
     fn mass_for_magnetic_ratio(&self, b_gauss: f64, ratio: f64) -> f64 {
-        let x = M_E_G * self.speed().powi(3) * b_gauss
-            / (E_ESU * C_CGS * self.density_g_cm3.cbrt() * self.gravity_per_mass());
+        let x = ELECTRON_MASS_G * self.speed().powi(3) * b_gauss
+            / (ELEMENTARY_CHARGE_ESU * C_CGS * self.density_g_cm3.cbrt() * self.gravity_per_mass());
         (ratio * x).powf(1.5)
     }
 
     /// Gyroradius M v c / (e Z B) for a given charge number (AU), Eq. (7).
     pub fn gyroradius_au(&self, charge_number: f64) -> f64 {
-        self.mass_g * self.speed() * C_CGS / (E_ESU * charge_number * self.b_perp_gauss) / AU_CM
+        self.mass_g * self.speed() * C_CGS
+            / (ELEMENTARY_CHARGE_ESU * charge_number * self.b_perp_gauss)
+            / AU_CM
     }
 
     /// Shift of the impact parameter after a path `distance_au` through the
