@@ -1,5 +1,6 @@
 //! Reproduction of Batygin & Brown (2016)
 //! "Evidence for a Distant Giant Planet in the Solar System"
+//! arXiv:1601.05438
 //!
 //! This crate reproduces the five main computational results from the paper:
 //! 1. KBO stability analysis (Section 2)

@@ -1,0 +1,17 @@
+crate: p9-2009-iorio-saturn
+cite: Iorio (2009)
+title: The perihelion precession of Saturn, planet X/Nemesis and MOND
+arxiv: '0907.4514'
+date: 2009-07
+kind: indirect
+headline: A direction changes the sign
+claim: Could a distant mass explain Saturn's reported anomalous perihelion precession?
+adds: The published Galactic Centre direction gives the wrong sign in our calculation.
+  Other directions reproduce the distance estimates; the claimed maximum tidal strength
+  is not a global bound.
+track: none
+result:
+  label: Galactic Centre tidal strength
+  key: k_gc
+  fmt: '{:.2e} s^-2'
+  published: '@published'

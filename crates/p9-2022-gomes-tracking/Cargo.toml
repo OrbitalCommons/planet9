@@ -6,8 +6,6 @@ description = "Reproduction of Gomes, Murray, Gomes, Holman & Bernstein (2023) '
 
 [dependencies]
 p9-core = { path = "../p9-core" }
-p9-2009-iorio-saturn = { path = "../p9-2009-iorio-saturn" }
-p9-2014-iorio-vp113 = { path = "../p9-2014-iorio-vp113" }
 nalgebra = { workspace = true }
 
 [dev-dependencies]

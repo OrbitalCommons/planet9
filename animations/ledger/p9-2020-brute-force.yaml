@@ -1,0 +1,19 @@
+crate: p9-2020-brute-force
+cite: Lawrence & Rogoszinski (2020)
+title: The Brute-Force Search for Planet Nine
+arxiv: '2004.14980'
+date: 2020-04
+kind: forecast
+headline: A flyby bends a probe trajectory
+claim: Could a fleet of small probes reveal Planet9 through the angular deflection
+  of their trajectories?
+adds: The gravitational deflection and its time dependence reproduce. This is a signal
+  calculation, not a spacecraft design or a simulation of astrometric noise.
+track: none
+result:
+  label: asymptotic angular deflection
+  key: angle_rad
+  fmt: '{:.2e} rad'
+  published: '@published'
+  # Half a unit in the last printed digit of the Eq 5 angular deflection.
+  tolerance_absolute: 5.0e-10

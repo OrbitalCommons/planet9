@@ -1,0 +1,19 @@
+crate: p9-2017-binary-stripping
+cite: de la Fuente Marcos et al. (2017)
+title: Binary stripping as a plausible origin of correlated pairs of extreme trans-Neptunian
+  objects
+arxiv: '1709.06813'
+date: 2017-09
+kind: dynamics
+headline: Aligned pairs are not independent
+claim: Could disruption of a wide binary explain two distant objects with closely
+  aligned orbits?
+adds: The pair geometry reproduces, but the computed joint alignment probability exceeds
+  the paper's upper limit. The binary-disruption ensemble itself is not reproduced.
+track: none
+result:
+  label: joint alignment probability
+  key: joint_probability
+  fmt: pct2
+  published: '@published'
+  comparison: '@comparison'

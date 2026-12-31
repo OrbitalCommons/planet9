@@ -1,0 +1,18 @@
+crate: p9-2018-cmb-optical
+cite: Baxter et al. (2018)
+title: Planet X in CMB and Optical Galaxy Surveys
+arxiv: '1812.08701'
+date: 2018-12
+kind: forecast
+headline: Heat reaches farther than reflected light
+claim: How far could microwave surveys detect a cold planet through its thermal emission?
+adds: The thermal model reaches thousands of AU for a Neptune-like planet, but falls
+  short of the paper's plotted horizons. Survey depths are inputs; no sky-map completeness
+  is simulated.
+track: none
+result:
+  label: CMB-S4 Neptune-like reach
+  key: s4_neptune_au
+  fmt: au
+  published: '@published'
+  tolerance: 0.15

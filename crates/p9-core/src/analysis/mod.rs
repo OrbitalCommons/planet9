@@ -10,6 +10,7 @@ pub mod stacking;
 pub mod stats;
 pub mod surveys;
 pub mod thermal;
+pub mod tidal;
 
 /// Snapshot of orbital elements for all active particles at a given time.
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
