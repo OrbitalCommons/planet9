@@ -1,5 +1,6 @@
 //! Reproduction of Phan, Goto, Yamamura et al. (2025)
 //! "A Search for Planet Nine with IRAS and AKARI Data"
+//! arXiv:2504.17288
 //!
 //! Searches for Planet Nine candidates by cross-matching far-infrared
 //! sources from the IRAS Faint Source Catalogue (~1983) and the AKARI

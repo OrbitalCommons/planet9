@@ -12,7 +12,9 @@
 //! AstroGrav collision setup: archived Horizons DE441 heliocentric J2000
 //! states at 1992-12-21 TDB, interpret Table 2 in that same frame, integrate
 //! 20 Julian years using core Wisdom-Holman with/without the perturber.
-//! Paper-specific GUI orientation/epoch and the exact pre-collision stopping
+//! This earlier baseline used the WRONG epoch: page 7 specifies August 28.
+//! The new `reconstruct` corrects this and extends through closest approach.
+//! Paper-specific GUI orientation and the exact pre-collision stopping
 //! event are not fully specified. Consequently Table 3 need not agree; every
 //! difference is printed, never fitted by rotating the added planet.
 //! Earth-Moon barycentre replaces Earth; no lunar/relativistic terms.
@@ -47,7 +49,7 @@ struct Row {
     body: usize,
     state: [f64; 6],
 }
-fn planets() -> Vec<MassiveBody> {
+fn planets_from(data: &str) -> Vec<MassiveBody> {
     let gm = [
         GM_MERCURY,
         GM_VENUS,
@@ -58,7 +60,7 @@ fn planets() -> Vec<MassiveBody> {
         GM_URANUS,
         GM_NEPTUNE,
     ];
-    let rows: Vec<Row> = serde_json::from_str(include_str!("../data/states-1992.json")).unwrap();
+    let rows: Vec<Row> = serde_json::from_str(data).unwrap();
     rows.into_iter()
         .map(|r| MassiveBody {
             name: format!("planet {}", r.body),
@@ -85,7 +87,7 @@ pub struct Encounter {
 }
 pub fn experiment(step_days: f64) -> Encounter {
     assert!(step_days > 0.0 && step_days <= 1.0);
-    let mut without = planets();
+    let mut without = planets_from(include_str!("../data/states-1992.json"));
     let mut with = without.clone();
     with.push(MassiveBody {
         name: "Table 2 Planet X".into(),
@@ -113,4 +115,149 @@ pub fn experiment(step_days: f64) -> Encounter {
         closest_earth_au: closest,
         minimum_planet_x_radius_au: q,
     }
+}
+
+/// Days from the explicitly stated 1992-08-28 to 2012-12-21, midnight.
+pub const PAPER_SPAN_DAYS: f64 = 7420.0;
+#[derive(Clone, Copy, Debug)]
+pub enum Frame {
+    Ecliptic,
+    Equatorial,
+}
+#[derive(Clone, Copy, Debug)]
+pub enum Method {
+    WisdomHolman,
+    Verlet,
+}
+/// Pairwise direct Newtonian heliocentric accelerations, including solar recoil.
+fn accelerations(bodies: &[MassiveBody]) -> Vec<Vector3<f64>> {
+    bodies
+        .iter()
+        .enumerate()
+        .map(|(i, b)| {
+            let mut a = -(GM_SUN + b.gm) * b.state.pos / b.state.pos.norm().powi(3);
+            for (j, c) in bodies.iter().enumerate() {
+                if i != j {
+                    let d = c.state.pos - b.state.pos;
+                    a += c.gm * (d / d.norm().powi(3) - c.state.pos / c.state.pos.norm().powi(3));
+                }
+            }
+            a
+        })
+        .collect()
+}
+fn verlet_step(bodies: &mut [MassiveBody], dt: f64) {
+    let a = accelerations(bodies);
+    for (b, a) in bodies.iter_mut().zip(a) {
+        b.state.vel += 0.5 * dt * a;
+        b.state.pos += dt * b.state.vel;
+    }
+    let a = accelerations(bodies);
+    for (b, a) in bodies.iter_mut().zip(a) {
+        b.state.vel += 0.5 * dt * a;
+    }
+}
+#[derive(Debug)]
+pub struct Reconstruction {
+    /// Osculating-period differences at the paper's calendar endpoint.
+    pub endpoint_changes_days: [f64; 4],
+    /// Same differences at the minimum Earth separation in the extended run.
+    pub closest_changes_days: [f64; 4],
+    pub closest_earth_au: f64,
+    pub closest_day_from_start: f64,
+    pub perihelion_au: f64,
+    pub perihelion_day_from_start: f64,
+    pub endpoint_separation_au: f64,
+}
+/// Start at the paper's exact date, with its unmodified rounded state.
+/// Continue 365 days beyond the named encounter to locate the actual approach.
+/// No angles, speeds or stopping times are fitted to Table 3.
+pub fn reconstruct(step_days: f64, frame: Frame, method: Method) -> Reconstruction {
+    use p9_core::coords::sky::equatorial_to_ecliptic_matrix;
+    assert!(step_days > 0.0 && step_days <= 10.0);
+    let mut without = planets_from(include_str!("../data/august-1992/states.json"));
+    let mut with = without.clone();
+    let mut state = table_state();
+    if matches!(frame, Frame::Equatorial) {
+        let rotation = equatorial_to_ecliptic_matrix();
+        state = StateVector::new(rotation * state.pos, rotation * state.vel);
+    }
+    with.push(MassiveBody {
+        name: "Table 2 Planet X".into(),
+        gm: GM_JUPITER,
+        mass: GM_JUPITER / GM_SUN,
+        radius_au: 0.0,
+        state,
+    });
+    let integrator = WhmIntegrator::new();
+    let config = SimConfig::standard_4gyr();
+    let mut out = Reconstruction {
+        endpoint_changes_days: [0.0; 4],
+        closest_changes_days: [0.0; 4],
+        closest_earth_au: f64::INFINITY,
+        closest_day_from_start: 0.0,
+        perihelion_au: f64::INFINITY,
+        perihelion_day_from_start: 0.0,
+        endpoint_separation_au: 0.0,
+    };
+    let mut time = 0.0;
+    for end in [PAPER_SPAN_DAYS, PAPER_SPAN_DAYS + 365.0] {
+        while time < end - 1e-9 {
+            let dt = step_days.min(end - time);
+            match method {
+                Method::WisdomHolman => {
+                    integrator.step(&mut with, &mut [], &mut [], dt, &config);
+                    integrator.step(&mut without, &mut [], &mut [], dt, &config);
+                }
+                Method::Verlet => {
+                    verlet_step(&mut with, dt);
+                    verlet_step(&mut without, dt);
+                }
+            }
+            time += dt;
+            let distance = (with[8].state.pos - with[2].state.pos).norm();
+            if distance < out.closest_earth_au {
+                out.closest_earth_au = distance;
+                out.closest_day_from_start = time;
+                out.closest_changes_days = std::array::from_fn(|i| {
+                    osculating_period_days(&with[i]) - osculating_period_days(&without[i])
+                });
+            }
+            let r = with[8].state.pos.norm();
+            if r < out.perihelion_au {
+                out.perihelion_au = r;
+                out.perihelion_day_from_start = time;
+            }
+        }
+        if end == PAPER_SPAN_DAYS {
+            out.endpoint_changes_days = std::array::from_fn(|i| {
+                osculating_period_days(&with[i]) - osculating_period_days(&without[i])
+            });
+            out.endpoint_separation_au = (with[8].state.pos - with[2].state.pos).norm();
+        }
+    }
+    out
+}
+
+/// Two-body range allowed by half a last printed digit in Table 2. This is
+/// a precision audit, not a posterior or a search for a successful collision.
+pub fn table_precision_envelope() -> ([f64; 2], [f64; 2]) {
+    let mut arrival = [f64::INFINITY, f64::NEG_INFINITY];
+    let mut perihelion = arrival;
+    for bits in 0..16 {
+        let sign = |j| if bits & (1 << j) == 0 { -1.0 } else { 1.0 };
+        let s = StateVector::new(
+            Vector3::new(4.60 + sign(0) * 0.005, -39.9 + sign(1) * 0.05, 0.0),
+            Vector3::new(0.30 + sign(2) * 0.005, 6.35 + sign(3) * 0.005, 0.0) * KMS_TO_AUDAY,
+        );
+        let el = cartesian_to_elements(&s, GM_SUN + GM_JUPITER);
+        assert!(el.e < 1.0);
+        let t = (TAU - el.mean_anomaly) / el.mean_motion(GM_SUN + GM_JUPITER);
+        let q = el.a * (1.0 - el.e);
+        arrival[0] = arrival[0].min(t);
+        arrival[1] = arrival[1].max(t);
+        perihelion[0] = perihelion[0].min(q);
+        perihelion[1] = perihelion[1].max(q);
+    }
+    (arrival, perihelion)
 }

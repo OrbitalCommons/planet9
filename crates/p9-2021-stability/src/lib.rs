@@ -1,5 +1,6 @@
 //! Reproduction of Batygin, Mardling & Nesvorny (2021)
 //! "The Stability Boundary of the Distant Scattered Disk"
+//! arXiv:2111.00305
 //!
 //! Derives an analytical model for the dynamics of distant TNOs showing the
 //! scattered disk architecture is shaped by an infinite chain of 2:j resonances

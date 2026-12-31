@@ -1,5 +1,6 @@
 //! Reproduction of Batygin, Adams, Brown & Becker (2019)
 //! "The Planet Nine Hypothesis"
+//! arXiv:1902.10103
 //!
 //! Comprehensive review consolidating evidence from all prior papers.
 //! Key new contribution: revised parameter estimates from a 1,794-simulation

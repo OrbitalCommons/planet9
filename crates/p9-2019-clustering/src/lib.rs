@@ -1,5 +1,6 @@
 //! Reproduction of Brown & Batygin (2019)
 //! "Orbital Clustering in the Distant Solar System"
+//! arXiv:1901.07115
 //!
 //! Extends the 2017 bias analysis to 14 KBOs with a > 230 AU, analyzing
 //! clustering in both longitude of perihelion AND orbital pole position

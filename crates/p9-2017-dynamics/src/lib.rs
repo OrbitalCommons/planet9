@@ -1,5 +1,6 @@
 //! Reproduction of Batygin & Morbidelli (2017)
 //! "Dynamical Evolution Induced by Planet Nine"
+//! arXiv:1710.01804
 //!
 //! Characterizes dynamical mechanisms by which Planet Nine reproduces observed
 //! orbital clustering, facilitates perihelion detachment from Neptune, and excites

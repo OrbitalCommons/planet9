@@ -2,18 +2,23 @@
 //! and Unknown-Source Probe, arXiv:2609.29162v1,
 //! https://arxiv.org/abs/2609.29162.
 //!
-//! Implements GLS vector reconstruction (Eq.4), directional profiling (Eq.5),
-//! and a Gaussian boundary-aware version of Eq.6. Table I supplies three
-//! mean vectors and marginal standard deviations in microarcsec/year.
-//! The full correlated 26-source residual ensemble / component covariance is
-//! not tabulated. We explicitly approximate each covariance as diagonal;
-//! this is NOT a rerun of the published non-Gaussian million-draw analysis.
-//! A uniform Fibonacci sphere computes the conservative envelope's 50/75/100%
-//! directional limits against published 0.198/0.262/0.693 microarcsec/year.
-//! This approximation MISSES those values; covariance information matters.
-//! Newtonian observer-only mass horizons are additionally compared with
-//! Table II's 10 Msun 0.391/0.338/0.209 pc; distant pulsar endpoint forces
-//! are omitted, so these are local-source limits, not the full 12-kpc map.
+//! [`ensemble`] propagates 26 published binary timing/astrometry measurements
+//! through the Shklovskii and three Galactic-potential corrections (Eqs.1–2),
+//! builds the source covariance, performs GLS (Eq.4), and computes empirical
+//! directional lower tails and the conservative envelope (Eqs.5–6).
+//! McMillan posterior parameters are shared across sources in each realization.
+//! No Table-I fitted vector or desired sky limit enters that calculation.
+//!
+//! The headline targets are 0.198/0.262/0.693 microarcsec/year (50/75/100% sky,
+//! abstract/Fig.1), and 0.391/0.338/0.209 pc for 10 solar masses (Table II).
+//! README documents the remaining discrepancies, adopted source columns,
+//! posterior-subset limitation and numerical convergence. Local mass horizons
+//! neglect the tiny distant pulsar endpoint term, not a full 12-kpc source map.
+//!
+//! The functions below retain the earlier Table-I **diagonal Gaussian** audit
+//! for before/after comparison. They are not used by the source-level ensemble.
+pub mod ensemble;
+
 use nalgebra::{Matrix3, Vector3};
 use p9_core::analysis::thermal::C_LIGHT;
 use p9_core::constants::{AU_M, DAY_S, GM_SUN, PC_AU, YEAR_DAYS};
