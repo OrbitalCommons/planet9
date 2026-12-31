@@ -10,5 +10,5 @@ pub fn export() -> Value {
             json!({"frequency_ghz":nu/1e9,"flux_jy":SATELLITE.flux_jy(&PLANET_NINE,nu)})
         })
         .collect();
-    json!({"flux_jy":SATELLITE.flux_jy(&PLANET_NINE,300e9),"published":FLUX_300GHZ_JY,"temperature_k":SATELLITE.temperature(&PLANET_NINE),"spectrum":curve,"detection_threshold_hz":detection_threshold_hz(&SATELLITE,&PLANET_NINE,ALMA_LIMIT_JY,100e9,300e9),"scope":"fiducial conditional satellite, not a sky search"})
+    json!({"published_alma_limit_jy":ALMA_LIMIT_JY,"flux_jy":SATELLITE.flux_jy(&PLANET_NINE,300e9),"published":FLUX_300GHZ_JY,"temperature_k":SATELLITE.temperature(&PLANET_NINE),"spectrum":curve,"detection_threshold_hz":detection_threshold_hz(&SATELLITE,&PLANET_NINE,ALMA_LIMIT_JY,100e9,300e9),"scope":"fiducial conditional satellite, not a sky search"})
 }
