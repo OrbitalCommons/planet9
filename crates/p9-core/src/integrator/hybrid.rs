@@ -132,6 +132,8 @@ fn kick_particles_changeover(
 ///
 /// Returns the number of particles whose Bulirsch-Stoer step failed to
 /// converge even after the maximum number of halvings (0 = all clean).
+/// Failed particles are deactivated before the second kick; their unresolved
+/// trajectories are not accepted or repeatedly retried on later steps.
 pub fn hybrid_step(
     bodies: &mut [MassiveBody],
     particles: &mut [StateVector],
@@ -219,6 +221,8 @@ pub fn hybrid_step_with_forces(
                 bulirsch_stoer::bs_step(particle, &bodies_at_start, &r_crit, dt, config.bs_epsilon);
             if !converged {
                 failed += 1;
+                active[i] = false;
+                continue;
             }
             *particle = new_state;
         } else {
@@ -353,6 +357,79 @@ mod tests {
         assert!(active[0], "particle should survive");
         let r = particles[0].pos.norm();
         assert!(r.is_finite() && r > 0.1 && r < 1e4, "r = {r}");
+    }
+
+    #[test]
+    fn failed_encounter_is_deactivated_before_the_next_step() {
+        use crate::initial_conditions::planets::giant_planets_j2000;
+        // First failed encounter captured from radial-distribution's 144-body
+        // disk, seed 1, Galaxy run (182.625 d, 3 Hill radii, epsilon 1e-10).
+        // One particle and the four planet states suffice to reproduce it.
+        let mut bodies = giant_planets_j2000();
+        let states = [
+            (
+                [-4.208764732362579, -3.509335691715049, 0.16344311366589936],
+                [
+                    0.00446023982753158,
+                    -0.00558965639129621,
+                    -4.403666926235852e-5,
+                ],
+            ),
+            (
+                [-8.718846753950158, -3.9506814424073617, 0.20929394386416633],
+                [
+                    0.0024068508452707604,
+                    -0.005012310727545046,
+                    -0.00010789159288821961,
+                ],
+            ),
+            (
+                [5.13474440961492, 16.20935705009683, -0.12812556752733165],
+                [
+                    -0.003973137428723322,
+                    0.0012385167547290105,
+                    3.340511829159014e-5,
+                ],
+            ),
+            (
+                [21.957785202948823, 9.43261545984119, -0.7477722352413685],
+                [
+                    -0.0013942545345984343,
+                    0.003228548401036176,
+                    -3.070827530595797e-5,
+                ],
+            ),
+        ];
+        for (body, (pos, vel)) in bodies.iter_mut().zip(states) {
+            body.state = StateVector::new(Vector3::from(pos), Vector3::from(vel));
+        }
+        let p = StateVector::new(
+            Vector3::new(-4.240470482410701, -3.487783591837897, 0.1634460071617082),
+            Vector3::new(
+                0.007362653028476767,
+                -0.007700514854632221,
+                -0.0008036524932379855,
+            ),
+        );
+        let mut particles = vec![p];
+        let mut active = vec![true];
+        let mut config = test_config(182.625);
+        config.bs_epsilon = 1e-10;
+        assert_eq!(
+            hybrid_step(&mut bodies, &mut particles, &mut active, config.dt, &config),
+            1
+        );
+        assert!(
+            !active[0],
+            "an unconverged trajectory must not remain active"
+        );
+        let rejected = particles[0];
+        assert_eq!(
+            hybrid_step(&mut bodies, &mut particles, &mut active, config.dt, &config),
+            0
+        );
+        assert_eq!(particles[0].pos, rejected.pos);
+        assert_eq!(particles[0].vel, rejected.vel);
     }
 
     #[test]
