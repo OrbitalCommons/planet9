@@ -100,6 +100,8 @@ says which.
 
 **Use:** add a test evaluating the crate's F at (183.15, -5.61) and reclassify the row as "published K belongs to the pre-correction direction". Under an hour.
 
+**Outcome:** confirmed from v1, v5, v6 and the journal PDF (v2-v4 not re-opened). The crate's orbit-averaged F gives K = 2.098e-26 and 3.496e-26 at (183.15, -5.61) and -1.435e-26 at (266.744, -5.407); the solar-mass distances at the first direction are 12,363 and 10,428 AU against the printed 12,366 and 10,430. The ledger now compares K at the direction the paper computed it for (match, 2.5% tolerance), and the film says that this direction is not the Galactic Centre and that the sign is opposite there. `n_X = -x` (2.09e-26) is not excluded as the direction actually used.
+
 ## p9-2009-iorio-tidal (Iorio, 0904.1562)
 
 **Missing:** why Table 2 (Earth 147 AU) implies a 0.34 mas/cy Mars allowance when the text states 0.4/0.5/0.6.

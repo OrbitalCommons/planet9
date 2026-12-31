@@ -4,14 +4,18 @@ title: The perihelion precession of Saturn, planet X/Nemesis and MOND
 arxiv: '0907.4514'
 date: 2009-07
 kind: indirect
-headline: A direction changes the sign
+headline: A corrected direction, an old result
 claim: Could a distant mass explain Saturn's reported anomalous perihelion precession?
-adds: The published Galactic Centre direction gives the wrong sign in our calculation.
-  Other directions reproduce the distance estimates; the claimed maximum tidal strength
-  is not a global bound.
+adds: The published tidal strength reproduces at the direction the paper first printed
+  for the Galactic Centre. A later version corrected that direction and kept the strength;
+  at the corrected direction our sign is opposite, so no positive mass fits there.
 track: none
 result:
-  label: Galactic Centre tidal strength
-  key: k_gc
+  # K at (183.15, -5.61) deg, the direction printed in arXiv v1-v5 and the journal,
+  # which is the one the published K was computed at. The paper prints K to two
+  # figures (2.1e-26), so the tolerance is half a unit in the last place.
+  label: tidal strength, direction first printed
+  key: k_before_v6
   fmt: '{:.2e} s^-2'
   published: '@published'
+  tolerance: 0.025

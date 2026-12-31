@@ -18,7 +18,7 @@
 //!
 //! | quantity | published | where |
 //! |---|---|---|
-//! | Galactic Centre, ecliptic | lambda 266.744 deg, beta -5.407 deg | eqs 17-18 |
+//! | Galactic Centre, ecliptic | lambda 266.744 deg, beta -5.407 deg (v6); 183.15, -5.61 (v1-v5 and the journal) | eqs 17-18 |
 //! | K, X toward the Galactic Centre | (2.1 +/- 0.6)e-26 s^-2 (Pitjeva), (3.5 +/- 2.8)e-26 (Fienga) | eqs 19-20 |
 //! | MOND quadrupole -q | 0.34 +/- 0.10, 0.6 +/- 0.4 | eqs 21-22 |
 //! | MOND transition radius | 6.833 kau | eq. 10 |
@@ -37,17 +37,40 @@
 //!   as do the transition radius, the Sgr A* tidal parameter, the Galactic
 //!   Centre's ecliptic coordinates and the 300 M_sun figure. The node formula
 //!   eq. (64) agrees with a quadrature of eq. (7) to 1e-9.
-//! * **The Galactic Centre row does not reproduce.** At the direction the
-//!   paper derives in eqs (17)-(18), lambda = 266.7 deg, the perturber lies
-//!   within 6 degrees of Saturn's apsidal line (perihelion at 92.6 deg), where
-//!   a tidal stretch drives the perihelion *forward*: F > 0, so a retrograde
-//!   correction needs K < 0 and no positive mass (and no MOND `-q > 0`)
-//!   produces it. The published 2.1e-26 s^-2 is what the model gives for
-//!   `n_X = -x` (lambda = 180 deg), the substitution written in eq. (11) and
-//!   justified in the text by "GC is approximately directed in the opposite
-//!   direction of the ICRF x axis". By eqs (15)-(16) it is not: its x
-//!   component is -0.054 and its y component -0.99. The distances of eqs
-//!   (25)-(34) and the `-q` of eqs (21)-(22) inherit this.
+//! * **The Galactic Centre row was computed for a direction that is not the
+//!   Galactic Centre.** arXiv v1-v5 and the journal print eqs (17)-(18) as
+//!   `lambda_GC = 183.15 deg, beta_GC = -5.61 deg` and continue "The GC
+//!   longitude and latitude yield for the tidal parameter K ... K_Pit = (2.1
+//!   +/- 0.6)e-26 s^-2". arXiv v6 (12 Jan 2011, comment "Typos in eq. (17)
+//!   and eq. (18) corrected") replaces the direction with 266.744, -5.407 deg
+//!   and changes nothing else: K, `-q` and the ten distances of eqs (19)-(34)
+//!   are identical in every version. Our orbit-averaged F gives
+//!
+//!   | direction | K, Pitjeva | K, Fienga | published |
+//!   |---|---|---|---|
+//!   | 183.15, -5.61 (v1-v5, journal) | +2.098e-26 | +3.496e-26 | 2.1e-26, 3.5e-26 |
+//!   | 266.744, -5.407 (v6) | -1.435e-26 | -2.391e-26 | 2.1e-26, 3.5e-26 |
+//!
+//!   and at the first direction the solar-mass distances are 12363 and 10428
+//!   au against the published 12366 and 10430. So the published K, `-q` and
+//!   distances belong to the direction printed before v6, and v6 corrected
+//!   the coordinates without recomputing what depends on them. At the
+//!   corrected direction (and at the 266.85, -5.62 deg that eqs (12)-(16)
+//!   give) the perturber lies within 6 degrees of Saturn's apsidal line
+//!   (perihelion at 92.6 deg), where a tidal stretch drives the perihelion
+//!   *forward*: F > 0, so a retrograde correction needs K < 0 and no
+//!   positive mass (and no MOND `-q > 0`) produces it. The text's "GC is
+//!   approximately directed in the opposite direction of the ICRF x axis"
+//!   and the substitution `n_X -> -x` of eq. (11) survive in v6 although
+//!   they are true only of the first direction: by eqs (15)-(16) the Galactic
+//!   Centre's x component is -0.054 and its y component -0.99. `n_X = -x`
+//!   (lambda = 180 deg, beta = 0) gives K = 2.09e-26, also 2.1 to two
+//!   figures; the four-figure distances sit 0.02% from the pre-v6 direction
+//!   and 0.07% from `n_X = -x`, a weak preference because the paper does not
+//!   state Saturn's elements. We do not know how 183.15 deg arose.
+//!   Sources read: arXiv:0907.4514 v1, v5, v6 and the journal PDF
+//!   (<https://benthamopenarchives.com/contents/pdf/TOAAJ/TOAAJ-3-1.pdf>);
+//!   v2-v4 were not opened here.
 //! * **"Maximum" and "minimum" are not the extrema of K over the sky.** F
 //!   changes sign (it is `-(3 eta / 2n)(2 - 5 cos^2 phi)` for an in-plane
 //!   perturber at angle phi from the perihelion), so K = rate / F is unbounded
@@ -147,6 +170,7 @@ pub fn mass_solar_at(k_si: f64, r_au: f64) -> f64 {
 }
 
 /// Numbers printed in arXiv:0907.4514v6, with the equation each comes from.
+/// Only eqs (17)-(18) differ between versions; both readings are here.
 pub mod published {
     /// Eq. (1): Pitjeva's correction to Saturn's perihelion rate, mas/cy
     /// (value, 1-sigma).
@@ -162,6 +186,12 @@ pub mod published {
     pub const OBLIQUITY_DEG: f64 = 23.43;
     /// Eqs (17)-(18): the Galactic Centre in ecliptic coordinates, degrees.
     pub const GC_ECLIPTIC_DEG: (f64, f64) = (266.744, -5.407);
+    /// Eqs (17)-(18) as printed in arXiv v1-v5 (eqs 15-16 in v1) and in the
+    /// journal (The Open Astronomy Journal 3, 1): "lambda_GC = 183.15 deg,
+    /// beta_GC = -5.61 deg". v6 (12 Jan 2011, "Typos in eq. (17) and eq. (18)
+    /// corrected") replaced them with [`GC_ECLIPTIC_DEG`] and changed no
+    /// other number.
+    pub const GC_ECLIPTIC_BEFORE_V6_DEG: (f64, f64) = (183.15, -5.61);
 
     /// Eq. (10): MOND acceleration scale, m/s^2.
     pub const MOND_A0_M_S2: f64 = 1.27e-10;
