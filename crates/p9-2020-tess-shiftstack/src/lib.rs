@@ -1,40 +1,26 @@
-//! Reproduction of Rice & Laughlin (2020), "Exploring Trans-Neptunian Space
-//! with TESS: A Targeted Shift-Stacking Search for Planet Nine and distant
-//! TNOs" (arXiv:2010.13791).
+//! Rice & Laughlin (2020), arXiv:2010.13791: TESS shift stacking.
 //!
-//! TESS records a 30-minute-cadence full-frame image (FFI) over the whole field
-//! for 27.4 days per sector. Any single frame is shallow — the 21-arcsec pixels
-//! and small aperture give a limiting magnitude of only T ≈ 15 — but **shift-
-//! and-stacking** (digital tracking) co-adds the thousands of FFIs along a
-//! trial orbital track, deepening the search by the matched-filter √N law.
-//! Rice & Laughlin use this to search Sectors 18–19 for Planet Nine and recover
-//! three known distant TNOs (Sedna, 2015 BP519, 2007 TG422) as validation,
-//! reaching V < 21 for objects at d ≲ 150 au.
+//! [`search`] executes the paper's integer-pixel coaddition and best-ever
+//! maximum image on baseline-subtracted frames. Its Sector 18 grid follows
+//! the inclusive endpoint limits in §4.4; §3.2.1 prints inconsistent strict
+//! inequalities but quotes 748 operations. The controlled continuous-PSF
+//! injection executes all 748 paths and recovers the injected displacement.
+//! This replaces the legacy metric estimate 886.6686 as the ledger comparison.
+//! A grid count is an implementation check, NOT an independent measurement
+//! of survey depth, completeness, or recovery of the paper's candidates.
 //!
-//! The depth and trial-grid machinery is the same matched-filter / orbit-metric
-//! used in `p9-2025-stacking`; this crate **reuses it directly** and supplies
-//! only the TESS-specific geometry and the P9/TNO photometry comparison:
-//!
-//! - [`tess`] — TESS FFI cadence and survey geometry: 30-min cadence, 27.4-day
-//!   sectors, 13 sectors/year, 21-arcsec pixels → the *frame counts* that drive
-//!   the stack (≈10³ FFIs per sector, ≈10⁴ per year).
-//! - [`depth`] — feeds those frame counts into p9-2025-stacking's √N law to get
-//!   the stacked TESS depth (≈T 19 after one sector, ≈T 20–21 over a year), and
-//!   compares it to a nominal Planet Nine (p9-core photometry) — whose reach is
-//!   **marginal and distance-dependent**: within the year-long depth near its
-//!   semi-major axis, but beyond it near aphelion (consistent with the paper's
-//!   V<21, d≲150 au sensitivity being far closer than P9 typically sits).
-//! - [`tracks`] — feeds the TESS PSF/baseline into p9-2025-stacking's orbit
-//!   metric for the *number of trial tracks* over the real ±50″/day parallax
-//!   rate box (~10³ over one sector — the order of Rice & Laughlin's 748
-//!   shift vectors — growing as the baseline squared) — modest because TESS's
-//!   pixels are coarse, unlike the billions a fine-PSF survey needs.
-//!
-//! Every quantity used in tests is computed; the TESS single-frame depth, the
-//! published ~T 19–21 stacked reach, and the recovered-TNO magnitudes are kept
-//! as labelled reference constants for honest residual checks.
+//! No real TESS frames, polynomial/PCA baseline subtraction, source vetting,
+//! or real-data completeness are reproduced. Two TNOs were recovered blindly;
+//! TG422 was recovered only on its known path (§4.2.3 / Table 1).
+//! [`tracks`] retains a generic continuous orbit-metric estimate using a
+//! symmetric ±50 arcsec/day box; this is not the paper's rectangular grid.
+//! [`depth`] retains an ideal sqrt(N) forecast. Its effective single-frame
+//! depth is back-calibrated from the paper's V=21 sensitivity, not a prediction.
+//! Nominal 27.4-day sector counts are not the masked exposure counts used in
+//! the real search. These legacy forecasts cannot validate the survey depth.
 
 pub mod depth;
+pub mod search;
 pub mod tess;
 pub mod tracks;
 
