@@ -46,6 +46,7 @@
 //!   "185 yr" for the same sail are the unrounded values, and so are the
 //!   Fig. 1 travel times. Both are tested.
 
+use p9_core::analysis::thermal::SIGMA_SB;
 use p9_core::analysis::thermal::{C_LIGHT, L_SUN_W};
 use p9_core::constants::{AU_M, DAY_S, EARTH_MASS_SOLAR, EARTH_RADIUS_KM, GM_SUN, YEAR_DAYS};
 use std::f64::consts::PI;
@@ -56,8 +57,6 @@ pub const GM_SUN_SI: f64 = GM_SUN * (AU_M * AU_M * AU_M) / (DAY_S * DAY_S);
 pub const GM_EARTH_SI: f64 = GM_SUN_SI * EARTH_MASS_SOLAR;
 /// Earth equatorial radius (m).
 pub const R_EARTH_M: f64 = EARTH_RADIUS_KM * 1.0e3;
-/// Stefan-Boltzmann constant (W m⁻² K⁻⁴), CODATA 2018.
-pub const SIGMA_SB: f64 = 5.670_374_419e-8;
 /// Standard gravity (m/s²).
 pub const G0: f64 = 9.806_65;
 /// Light-year (m).
