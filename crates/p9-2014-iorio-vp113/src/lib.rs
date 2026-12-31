@@ -52,7 +52,7 @@
 //! is the direct, not the tidal, pull of X.
 
 use p9_2009_iorio_saturn::saturn_mean_elements;
-use p9_2009_iorio_saturn::tidal::{direction, distance_au, tidal_parameter, OrbitSamples};
+use p9_core::analysis::tidal::{direction, distance_au, tidal_parameter, OrbitSamples};
 use p9_core::constants::{DEG2RAD, EARTH_MASS_SOLAR, GM_SUN};
 use p9_core::types::OrbitalElements;
 
