@@ -1,75 +1,129 @@
-use nalgebra::Vector3;
-use p9_2026_variable_galactic_tides::*;
-#[test]
-fn hessian_step_converges() {
-    let p = Vector3::new(8.275, 0.7, 0.02);
-    let a = hessian(p, 0.0, true, 1e-4);
-    let b = hessian(p, 0.0, true, 5e-5);
-    assert!((a - b).norm() / a.norm() < 1e-4);
+use p9_2026_variable_galactic_tides::full_model::{archived, rotate, summarize, FullRun};
+use std::f64::consts::PI;
+fn nominal() -> [f64; 6] {
+    let r = archived();
+    let s = summarize(&r.nominal, r.time_unit_myr);
+    [
+        s.variation,
+        s.ratios[0],
+        s.ratios[1],
+        s.ratios[2],
+        s.ratios[3],
+        s.ratios[4],
+    ]
 }
 #[test]
-fn plane_symmetry_removes_vertical_cross_terms() {
-    let g = tidal_components(Vector3::new(8.275, 0.0, 0.0), 0.0, true);
-    assert!(g[4].abs() < 1e-10 && g[5].abs() < 1e-10);
+fn solar_density_matches_at_the_actual_solar_height() {
+    let r = archived();
+    let density = r.density_solar.unwrap();
+    // Fig.1: .108 at the Sun, including its quoted height, 5% tolerance.
+    assert!((density / 0.108 - 1.0).abs() < 0.05);
+    assert!((density / 0.10848104145 - 1.0).abs() < 0.001);
+    let h = r.nominal.hessian[0];
+    let poisson = (h[0] + h[1] + h[2]) / (4.0 * PI * r.agama_g) / 1e9;
+    assert!((poisson / density - 1.0).abs() < 1e-8);
+}
+// Keep the original 20% comparison band for the approximate abstract scales.
+// They summarize an ensemble, not six exact nominal-orbit predictions. The
+// regression assertion separately checks our computed nominal result (0.1%).
+macro_rules! scale {
+    ($name:ident,$i:expr,$expected:expr,$paper:expr,$agrees:expr) => {
+        #[test]
+        fn $name() {
+            let ours = nominal()[$i];
+            assert!((ours / $expected - 1.0).abs() < 0.001);
+            assert_eq!((ours / $paper - 1.0).abs() <= 0.20, $agrees);
+        }
+    };
+}
+scale!(
+    g3_nominal_is_not_the_ensemble_order_of_magnitude,
+    0,
+    4.0631491,
+    10.0,
+    false
+);
+scale!(g1_scale_agrees, 1, 0.46125326, 0.5, true);
+scale!(
+    g2_nominal_above_approximate_scale,
+    2,
+    0.33113383,
+    0.25,
+    false
+);
+scale!(
+    g4_below_collective_cross_term_scale,
+    3,
+    0.02834687,
+    0.1,
+    false
+);
+scale!(
+    g5_agrees_with_collective_cross_term_scale,
+    4,
+    0.08923227,
+    0.1,
+    true
+);
+scale!(
+    g6_below_collective_cross_term_scale,
+    5,
+    0.01140735,
+    0.1,
+    false
+);
+#[test]
+fn tensor_rotation_preserves_trace() {
+    let r = archived();
+    for (&p, &h) in r.nominal.positions_kpc.iter().zip(&r.nominal.hessian) {
+        let t = rotate(p, h);
+        assert!((t.trace() - (h[0] + h[1] + h[2])).abs() < 1e-8);
+    }
+    let a = summarize(&r.axisymmetric, r.time_unit_myr);
+    assert!(a.ratios[2] < 1e-12 && a.ratios[4] < 1e-12);
 }
 #[test]
-fn axisymmetric_plane_has_no_cross_terms() {
-    let g = tidal_components(Vector3::new(8.275, 0.0, 0.0), 0.0, false);
-    assert!(g[3..].iter().all(|x| x.abs() < 1e-10));
-    assert!((g[0] + g[1]).abs() < 1e-6);
+fn full_field_grid_and_orbit_tolerance_converge() {
+    let coarse: FullRun = serde_json::from_str(include_str!("../data/full-model.json")).unwrap();
+    let fine = archived();
+    let a = summarize(&coarse.nominal, coarse.time_unit_myr);
+    let b = summarize(&fine.nominal, fine.time_unit_myr);
+    for (x, y) in std::iter::once(a.variation)
+        .chain(a.ratios)
+        .zip(std::iter::once(b.variation).chain(b.ratios))
+    {
+        assert!((x / y - 1.0).abs() < 0.03);
+    }
+    assert_eq!(fine.nominal.times_myr.len(), 1001);
+    assert!((fine.nominal.times_myr[1000] + 1000.0).abs() < 1e-8);
 }
 #[test]
-fn trajectory_timestep_converges() {
-    let a = integrate(1000.0, 0.1, true);
-    let b = integrate(1000.0, 0.05, true);
-    assert!((a.g3_max / b.g3_max - 1.0).abs() < 0.03);
-    assert!((a.g3_min / b.g3_min - 1.0).abs() < 0.03);
-}
-
-// Numerical regressions are distinct from paper agreement: 5% for the Fig.1
-// density, 20% for approximate abstract amplitudes. These tolerances are not
-// fitted to turn misses into matches. Regression tolerance is 0.2%.
-fn trajectory() -> &'static Tides {
-    static RUN: std::sync::OnceLock<Tides> = std::sync::OnceLock::new();
-    RUN.get_or_init(|| integrate(1000.0, 0.05, true))
-}
-fn compare(ours: f64, regression: f64, paper: f64, tolerance: f64, matches: bool) {
-    assert!((ours / regression - 1.0).abs() < 0.002);
-    assert_eq!((ours / paper - 1.0).abs() <= tolerance, matches);
-}
-#[test]
-fn local_density_misses_full_model() {
-    // Ratio 1.10763: local slabs and untruncated spiral potential differ.
-    compare(local_density_msun_pc3(), 0.119624, 0.108, 0.05, false);
-}
-#[test]
-fn normal_tide_variation_misses_full_model() {
-    // Ratio 0.27735: reduced migration, no bar or global density solver.
-    let t = trajectory();
-    compare(t.g3_max / t.g3_min, 2.77347, 10.0, 0.20, false);
-}
-#[test]
-fn radial_tide_ratio_misses_full_model() {
-    // Ratio 0.75716.
-    compare(trajectory().ratio_max[0], 0.378580, 0.5, 0.20, false);
-}
-#[test]
-fn azimuthal_tide_ratio_matches_approximate_scale() {
-    // Ratio 0.99484; agreement of this one scale does not validate the model.
-    compare(trajectory().ratio_max[1], 0.248711, 0.25, 0.20, true);
-}
-#[test]
-fn cross_tide_g4_misses_full_model_scale() {
-    // Ratio 0.17237 against the abstract's collective ~0.1 cross-term scale.
-    compare(trajectory().ratio_max[2], 0.0172371, 0.1, 0.20, false);
-}
-#[test]
-fn cross_tide_g5_misses_full_model_scale() {
-    // Ratio 0.47644 (largest cross term).
-    compare(trajectory().ratio_max[3], 0.0476442, 0.1, 0.20, false);
-}
-#[test]
-fn cross_tide_g6_misses_full_model_scale() {
-    // Ratio 0.06612; not three separate exact predictions in the paper.
-    compare(trajectory().ratio_max[4], 0.00661229, 0.1, 0.20, false);
+#[ignore = "regenerates full 1 Gyr AGAMA fields; requires pinned AGAMA on PYTHONPATH"]
+fn regenerate_full_potential() {
+    use std::process::Command;
+    let path = std::env::temp_dir().join(format!("p9-full-tides-{}.json", std::process::id()));
+    let status = Command::new("python3")
+        .arg(concat!(env!("CARGO_MANIFEST_DIR"), "/tools/full_model.py"))
+        .args([
+            "--refine",
+            "2",
+            "--accuracy",
+            "1e-12",
+            "--samples",
+            "32",
+            "--out",
+        ])
+        .arg(&path)
+        .env("OMP_NUM_THREADS", "6")
+        .env("OPENBLAS_NUM_THREADS", "1")
+        .status()
+        .unwrap();
+    assert!(status.success());
+    let r: FullRun = serde_json::from_str(&std::fs::read_to_string(&path).unwrap()).unwrap();
+    std::fs::remove_file(path).unwrap();
+    let s = summarize(&r.nominal, r.time_unit_myr);
+    println!("Regenerated solar density {:?}, {s:?}", r.density_solar);
+    assert!((r.density_solar.unwrap() / 0.108 - 1.0).abs() < 0.05);
+    assert!((s.variation / 4.0631491 - 1.0).abs() < 0.002);
+    assert_eq!(r.ensemble.len(), 32);
 }

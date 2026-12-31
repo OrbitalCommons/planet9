@@ -79,6 +79,7 @@
 //!   anomalous perihelion precession (`SATURN_PRECESSION_BOUND_ARCSEC_PER_CY`);
 //!   see its docstring for provenance.
 
+use p9_core::analysis::elements::mean_motion;
 use serde::{Deserialize, Serialize};
 
 use p9_core::analysis::secular::{coplanar_quadrupole, perturber_perihelion_precession};
@@ -203,7 +204,7 @@ pub fn saturn_precession_bound() -> AngularVelocity {
 
 /// Saturn's Keplerian mean motion n = sqrt(GM_sun / a^3) in radians/day.
 pub fn saturn_mean_motion_rad_per_day() -> f64 {
-    (GM_SUN / A_SATURN_AU.powi(3)).sqrt()
+    mean_motion(A_SATURN_AU)
 }
 
 /// [`saturn_mean_motion_rad_per_day`] as a dimension-checked

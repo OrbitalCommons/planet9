@@ -7,6 +7,8 @@ the tally but do not imply a point prediction on that axis.
 Every value is ``ledger.agreement`` of a ledger entry: the same comparison each
 paper's Adds beat already showed.
 """
+from collections import Counter
+
 import numpy as np
 from manim import (
     DOWN,
@@ -33,7 +35,7 @@ PER_ROW = 19
 SIDE, GAP = 0.42, 0.14
 
 # The ratio axis: log scale, wide enough for the worst miss in the ledger.
-AXIS_TICKS = (0.05, 0.1, 0.2, 0.5, 1.0, 2.0, 4.0)
+AXIS_TICKS = (0.01, 0.02, 0.05, 0.1, 0.2, 0.5, 1.0, 2.0, 5.0, 10.0)
 AXIS_LEFT, AXIS_W, AXIS_Y = -6.0, 12.0, -1.1
 BIN = 0.035     # dex per column of stacked dots
 DOT_R = 0.062
@@ -140,6 +142,12 @@ class Scorecard(Scene):
         band_lab = layout.label(f"±{100 * ledger.DEFAULT_TOLERANCE:.0f}% guide", font_size=17,
                                 color=P.GREEN)
         band_lab.next_to(band.get_corner(UP + RIGHT), RIGHT, buff=0.15, aligned_edge=UP)
+        columns = Counter(round(np.log10(ledger.agreement(e)[0]) / BIN)
+                          for e in ratio_papers)
+        tallest = max(columns.values(), default=1)
+        # Fit even a crowded agreement column below the header. Text and
+        # ratio positions keep their sizes; only the plotted dots adapt.
+        dot_radius = min(DOT_R, (2.9 - AXIS_Y - 0.14) / (2.2 * (tallest - 1) + 1))
         gone, moves, dots, heights = [], [], {}, {}
         for sq, e in zip(squares, papers):
             agree = ledger.agreement(e)
@@ -149,8 +157,8 @@ class Scorecard(Scene):
             column = round(np.log10(agree[0]) / BIN)
             level = heights.get(column, 0)
             heights[column] = level + 1
-            dot = Dot([_x(10 ** (column * BIN)), AXIS_Y + 0.14 + 2.2 * DOT_R * level, 0],
-                      radius=DOT_R, color=acts.MARKS[acts.status(e)][1])
+            dot = Dot([_x(10 ** (column * BIN)), AXIS_Y + 0.14 + 2.2 * dot_radius * level, 0],
+                      radius=dot_radius, color=acts.MARKS[acts.status(e)][1])
             dots[e["crate"]] = dot
             moves.append(ReplacementTransform(sq, dot))
         self.play(*gone, FadeOut(heads), run_time=0.6)
@@ -162,11 +170,21 @@ class Scorecard(Scene):
         self.play(LaggedStart(*moves, lag_ratio=0.03), run_time=2.6)
         self.play(FadeIn(band), FadeIn(band_lab), run_time=0.6)
         timing.hold_to_read(self, cap, settle=0.3)
-        bounds = compared - len(ratio_papers)
+        # A point comparison whose sign disagrees with the paper has a ratio but
+        # no place on a logarithmic axis. It is a miss, not a limit.
+        wrong_sign = sum(1 for e in papers if ledger.agreement(e) is not None
+                         and ledger.agreement(e)[0] is not None
+                         and ledger.agreement(e)[0] <= 0)
+        if wrong_sign:
+            which = ("One more comparison has" if wrong_sign == 1
+                     else f"{wrong_sign} more comparisons have")
+            cap = layout.say(self, f"{which} the opposite sign to the paper, "
+                                   "so no place on this axis.", cap)
+        bounds = compared - len(ratio_papers) - wrong_sign
         if bounds:
-            which = ("One more result is a limit" if bounds == 1
-                     else f"{bounds} more results are limits")
-            cap = layout.say(self, f"{which}, judged by its bound and kept off this axis.", cap)
+            which = ("One more result is a limit, judged by its bound" if bounds == 1
+                     else f"{bounds} more results are limits, judged by their bounds")
+            cap = layout.say(self, f"{which} and kept off this axis.", cap)
 
         misses = sorted((e for e in ratio_papers if acts.status(e) == acts.OUTSIDE),
                         key=lambda e: -abs(np.log10(ledger.agreement(e)[0])))

@@ -2,6 +2,16 @@
 //! Object dynamics even better explained by a stellar flyby after 4.5 Gyr of
 //! evolution" (arXiv:2609.03575).
 //!
+//! # Numerical outcomes
+//!
+//! Unresolved encounters are a separate category, never physical ejections.
+//! The reported regional loss has two bounds: known physical loss excluding
+//! unresolved trajectories, and that loss plus their weight. The comparison
+//! with the paper is bracketed by these two values; equal bounds mean that
+//! no selected trajectory remains numerically unresolved. Retirement records
+//! preserve the last accepted state and epoch, rather than inventing an end
+//! orbit. Core allows deeper encounter subdivision at the same error tolerance.
+//!
 //! # The claim
 //!
 //! Pfalzner et al. (2024) found that a single stellar flyby — 0.8 M☉,

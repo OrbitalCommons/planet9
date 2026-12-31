@@ -2,7 +2,10 @@
 //! non-axisymmetric Milky Way model adjusted to Gaia data, arXiv:2609.02693v1,
 //! https://arxiv.org/abs/2609.02693.
 //!
-//! REDUCED MODEL, not the full AGAMA reconstruction. Section 4's logarithmic
+//! The default binary and `full_model` module now use the full AGAMA field.
+//! See RECONSTRUCTION.md and tools/full_model.py for regeneration.
+//! The functions below retain the OLD REDUCED MODEL as a before comparison.
+//! Section 4's logarithmic
 //! in-plane toy potential is extended with local exponential-disc slabs, using
 //! section 2 footnote 1 masses/scales (4.32e10 Msun,2.4/.3 kpc; 1.01e10,
 //! 4.8/.13 kpc), and a constant local halo density .013 Msun/pc^3.
@@ -27,6 +30,8 @@
 //! https://github.com/GalacticDynamics-Oxford/Agama/blob/f302756b8af2b763db58e278e30478517dc8eea3/py/example_mw_potential_khalil25.py
 //! Reflect the paper's x axis: its (-8.275,0,.020), (-11.1,250.2,7.25)
 //! become (+8.275,0,.020), (+11.1,250.2,7.25) in the source's convention.
+pub mod full_model;
+
 use nalgebra::{Matrix3, Vector3};
 use p9_core::constants::{GM_SUN, KMS_TO_AUDAY, PC_AU, YEAR_DAYS};
 use std::f64::consts::PI;

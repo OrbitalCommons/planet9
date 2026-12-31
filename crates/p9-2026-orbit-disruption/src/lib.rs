@@ -23,48 +23,91 @@
 //!
 //! # What this crate computes
 //!
-//! Model outputs (Monte Carlo, not the paper's arithmetic):
+//! * [`population`] — the three stellar tables. G01 is García-Sánchez et
+//!   al. (2001) Table 8 as printed (13 types: dispersion, solar motion,
+//!   density) with the masses of Rickman et al. (2008). H87 and R02 are the
+//!   mass functions of the paper's Fig. E.9, read from its vector graphics
+//!   (0.036 M☉ pc⁻³ in main-sequence stars each), plus white dwarfs. Stars
+//!   are drawn as in Zeebe & Hernandez (2025), Section 3: type by n·σ,
+//!   velocity from the type's dispersion, rescaled to the encounter speed
+//!   with the solar motion; rates of 18.5 Myr⁻¹ (G01) and 20.6 Myr⁻¹
+//!   (H87, R02) within 1 pc.
+//! * [`system`] — Sun, Jupiter, Saturn, Uranus, Neptune and a massive P9
+//!   (5 or 10 M⊕) on the paper's two initial orbits, stepped with p9-core's
+//!   Wisdom–Holman map at the paper's 192 days while a star passes, and
+//!   P9's secular precession under the planets between stars.
+//! * [`ensemble`] — the Table 2 experiment: 4.4 Gyr of stars per run, the
+//!   δ counting rule, f, f*, ejections, discarded runs and Δa9 extremes.
+//! * [`table1`] — the six example encounters, with their unpublished
+//!   angles scanned.
+//! * [`hd7977`] — Appendix C with the Gaia DR3 astrometry of HD 7977.
+//! * [`encounter`] — flyby geometry, and a star-only adaptive integrator
+//!   kept as an independent reference for the map.
 //!
-//! * [`population`] — field stars: the R02 mass function of Eq. (E2)
-//!   (α = 1.3, 2.8, 4.8; breaks 0.7 and 1.1 M☉; m ≥ 0.08 M☉) normalised to
-//!   0.036 M☉ pc⁻³ (Section 3.3), one Maxwellian σ set by the
-//!   standard-model rate 13 Myr⁻¹ through Eq. (D1), encounters injected at
-//!   the paper's 20.6 Myr⁻¹ within 1 pc with flux-weighted speeds.
-//! * [`encounter`] — one flyby: exact Sun–star hyperbola, P9 as a test
-//!   particle under Sun + star + indirect term, adaptive Dormand–Prince 5(4)
-//!   from the star at distance D inbound to D outbound.
-//! * [`ensemble`] — the Table 2 experiment: Poisson sequences of encounters
-//!   with b < 10⁴ AU over 4.4 Gyr, P9 carrying its altered orbit forward,
-//!   counting CEs with δ > 0.1 a9i, f, f*, ejections and the Δa9 extremes.
-//! * [`hd7977`] — Appendix C with isotropic stellar directions (the Gaia
-//!   direction relative to P9 is not printed), 12 P9 mean anomalies each.
+//! # The giant planets: integrated during passages, averaged between
 //!
-//! Bookkeeping checks (the paper's own one-line formulas on its printed
-//! inputs): the Table 1 impulses and the Eq. (D1) r² scalings.
+//! The paper integrates the planets directly for all 4.4 Gyr (8 × 10⁹ steps
+//! per run, 480 runs). Here they are integrated directly only while a star
+//! with b below a cut is passing; in between, P9 (q ≥ 280 AU) precesses at
+//! the planets' orbit-averaged quadrupole rates and keeps a and e. A 2 Myr
+//! direct integration (100 Myr in the ignored suite) confirms the rates to
+//! 5% and that a9 and e9 do not move. At 1.65 µs per map step a full
+//! 4.4 Gyr direct run would take 3.8 hours and the 480 runs 77 CPU-days;
+//! the hybrid takes about 0.4 CPU-seconds per run with b < 2,500 AU.
 //!
-//! # Simplifications
+//! # What does not reproduce, and why
 //!
-//! * No giant planets, Pluto, GR or Galactic tide: P9 at a ≥ 500 AU and
-//!   q ≥ 280 AU feels the planets only secularly, and that precession does not
-//!   change the CE statistics for isotropic stars. Between encounters only
-//!   P9's mean anomaly is redrawn.
-//! * One stellar population (R02) with one σ in place of the per-type H87,
-//!   G01 and R02 tables, which the paper cites but does not print. The
-//!   a9 = 500 AU set is therefore compared with G01-500 using R02 stars.
-//! * Encounters beyond b = 10⁴ AU are not simulated (all above-threshold CEs
-//!   for P9 near its initial orbit have b ≲ 1,500 AU; only runs already
-//!   kicked to a9 ≳ 5,000 AU find CEs near the cutoff).
-//! * 1,190 runs per set (10 × the paper) to beat down our own Poisson noise;
-//!   the paper's 119-run counts carry σ ≈ √n_CE / 119, which sets the
-//!   tolerances.
+//! Table 2: with δ formed from P9's Jacobi elements the model gives
+//! f = 0.28, 0.47, 0.36, 0.27 (1,200 runs per set) against the published
+//! 0.37, 0.75, 0.49, 0.52. The tests assert the model's values and the
+//! size of the miss. Blocking it:
+//!
+//! * The evaluation of δ. Fig. 4 shows the paper's a9 is a heliocentric
+//!   osculating element, oscillating by ±15 AU or more with Jupiter's
+//!   period; the paper does not say at which instants or after what
+//!   averaging the shift "across the CE" is read. Read from heliocentric
+//!   elements at the ends of each passage, the fractions rise to 0.31,
+//!   0.57, 0.45, 0.34 for the 12 passages per run inside 2,500 AU, and to
+//!   0.40, 0.99, 0.98, 1.66 for the 190 inside 10⁴ AU, because the wobble
+//!   alone sometimes exceeds the threshold
+//!   ([`ensemble::EnsembleResult::n_ce_heliocentric`]). The published count
+//!   therefore depends on the unstated procedure by as much as the miss.
+//! * The H87 table (Heisler et al. 1987, Table I), whose dispersions were
+//!   not found in any open source; the G01 dispersion of the nearest mass
+//!   is used. The white-dwarf share of the published H87 and G01 samples
+//!   (Zeebe & Hernandez 2025, Fig. 2) also differs from the one obtained
+//!   here.
+//! * The mass given to a star of a spectral type. The published sample
+//!   masses are continuous; the rule is not printed. Spreading each type
+//!   up to the next reproduces the published low-mass histogram and is
+//!   the default; fixed type masses give f lower by 14–24%.
+//!
+//! Table 1: the stellar directions and P9's phase are not printed, so the
+//! rows are matched by scanning them; the two wide encounters are
+//! recovered to 10 AU in δ, the four that pass P9 inside 140 AU only in
+//! range.
+//!
+//! # Other simplifications
+//!
+//! * Pluto and general relativity are left out (neither moves P9).
+//! * Only stars with b < 2,500 AU are integrated in the default suite and
+//!   b < 10⁴ AU in the ignored paper-scale run; see [`ensemble`].
+//! * Arrival times are Poisson at the stated mean rates, and P9's mean
+//!   anomaly is redrawn at each passage.
+//! * The 500 AU set's node and perihelion are not printed; the Fig. 1
+//!   angles of the 700 AU orbit are reused.
 
 pub mod encounter;
 pub mod ensemble;
 pub mod hd7977;
 pub mod population;
+pub mod system;
+pub mod table1;
 
 /// Published numbers, with their location in arXiv:2612.02363.
 pub mod reference {
+    use crate::table1::Table1Row;
+
     /// Runs per ensemble set after discarding R107 (Section 3.3, Table 2).
     pub const N_RUNS: usize = 119;
     /// Table 2 n_CE for G01-500, G01-700, H87-700, R02-700.
@@ -96,13 +139,59 @@ pub mod reference {
     pub const P_1000AU_500MYR: f64 = 0.25;
     pub const GAMMA_100AU_PER_GYR: f64 = 0.0047;
     pub const N_100AU_ENSEMBLE: f64 = 2.5;
-    /// Table 1 rows: (m [M☉], b [AU], v [km/s], J [m/s]).
-    pub const TABLE1: [(f64, f64, f64, f64); 6] = [
-        (0.47, 740.0, 18.2, 62.6),
-        (0.65, 589.0, 96.1, 20.4),
-        (0.11, 500.0, 15.0, 27.2),
-        (0.26, 498.0, 14.6, 63.4),
-        (0.63, 1016.0, 27.4, 39.8),
-        (0.46, 317.0, 20.1, 127.9),
+    /// Standard-model rate within 1 pc for the H87 table (Myr⁻¹): Eq. (5) of
+    /// Zeebe & Hernandez (2025); Section 3.3 rounds it to 13.
+    pub const GAMMA_1PC_H87_STANDARD_PER_MYR: f64 = 13.15;
+    /// Flybys within 100 AU in the paper's 120 × 4.4 Gyr, and how many of
+    /// them disrupted the planets and were discarded (Section 3.3).
+    pub const N_100AU_FOUND: usize = 2;
+    pub const N_RUNS_DISCARDED: usize = 1;
+    /// Table 1 (initial a9 = 700 AU).
+    pub const TABLE1: [Table1Row; 6] = [
+        row(
+            "H87 R006", 0.47, 873.0, 740.0, 18.2, 62.6, 39.8, 37.0, -0.04, -0.1,
+        ),
+        row(
+            "H87 R046", 0.65, 106.0, 589.0, 96.1, 20.4, -57.1, 148.0, -0.05, -0.1,
+        ),
+        row(
+            "H87 R048", 0.11, 98.0, 500.0, 15.0, 27.2, 29.3, 74.0, -0.01, -0.3,
+        ),
+        row(
+            "G01 R048", 0.26, 63.0, 498.0, 14.6, 63.4, 34.6, 1343.0, 0.07, -6.0,
+        ),
+        row(
+            "G01 R049", 0.63, 137.0, 1016.0, 27.4, 39.8, 36.9, 194.0, -0.22, 2.6,
+        ),
+        row(
+            "G01 R110", 0.46, 575.0, 317.0, 20.1, 127.9, 74.0, 181.0, 0.04, -1.7,
+        ),
     ];
+
+    #[allow(clippy::too_many_arguments)]
+    const fn row(
+        run: &'static str,
+        mass_solar: f64,
+        d9_au: f64,
+        b_au: f64,
+        v_kms: f64,
+        impulse_ms: f64,
+        theta_deg: f64,
+        da_au: f64,
+        de: f64,
+        di_deg: f64,
+    ) -> Table1Row {
+        Table1Row {
+            run,
+            mass_solar,
+            d9_au,
+            b_au,
+            v_kms,
+            impulse_ms,
+            theta_deg,
+            da_au,
+            de,
+            di_deg,
+        }
+    }
 }

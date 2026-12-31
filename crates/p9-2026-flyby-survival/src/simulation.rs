@@ -1,31 +1,31 @@
-//! The flyby experiment of Sect. 2.2, as a restricted problem.
+//! The flyby experiment of Sect. 2.2.
 //!
 //! The Sun–star relative motion is the exact two-body hyperbola, advanced
-//! with [`kepler_drift`] under μ = GM☉(1 + M⋆). Planet 9 and the known
-//! planets are massless tracers in the heliocentric frame, integrated with a
-//! drift–kick–drift splitting: an exact Kepler drift about the Sun, and a
-//! kick from the star's direct pull plus the indirect term (the star's pull
-//! on the Sun), [`perturbation_acceleration`]. The step is adaptive, a
-//! fraction [`STEP_ETA`] of the shortest of the tracer–star and Sun–star
-//! crossing and free-fall times and of the tracer's orbital period.
+//! with [`kepler_drift`] under μ = GM☉(1 + M⋆). Planet 9 is a massless
+//! tracer in the heliocentric frame, integrated with a drift–kick–drift
+//! splitting: an exact Kepler drift about the Sun, and a kick from the
+//! star's direct pull plus the indirect term (the star's pull on the Sun),
+//! [`perturbation_acceleration`]. The step is adaptive, a fraction
+//! [`STEP_ETA`] of the shortest of the tracer–star and Sun–star crossing
+//! and free-fall times and of the tracer's orbital period.
 //!
 //! The known planets only decide whether an ejection is clean or messy, so
-//! they are integrated only in runs where Planet 9 is ejected.
+//! they are integrated only in runs where Planet 9 is ejected: as massive
+//! bodies with their mutual gravity ([`planets_through_flyby`], as the
+//! paper's rebound runs do), and, for comparison with the reduced model,
+//! as Sun-only tracers.
 
-use nalgebra::Vector3;
 use p9_core::constants::{AU_KM, DAY_S, GM_SUN, TWO_PI, YEAR_DAYS};
-use p9_core::initial_conditions::planets::giant_planets_j2000;
 use p9_core::integrator::kepler_step::kepler_drift;
 use p9_core::integrator::kick::perturbation_acceleration;
-use p9_core::types::{cartesian_to_elements, elements_to_cartesian, OrbitalElements, StateVector};
+use p9_core::types::{cartesian_to_elements, elements_to_cartesian, StateVector};
 use rand::rngs::StdRng;
 use rand::SeedableRng;
 use rayon::prelude::*;
 
-use crate::sampling::{sample_flyby, sample_p9, FlybyDraw, P9Draw};
-use crate::{
-    DE_MESSY, FLYBY_DURATION_YR, P9_SETTLE_YR, PLUTO_J2000, ROOT_TWO_MINUS_ONE, SUN_KICK_MS,
-};
+use crate::planets::{known_planets_j2000, planets_through_flyby};
+use crate::sampling::{sample_flyby, sample_p9, FlybyDraw, P9Draw, Population};
+use crate::{DE_MESSY, FLYBY_DURATION_YR, P9_SETTLE_YR, ROOT_TWO_MINUS_ONE, SUN_KICK_MS};
 
 /// Step-size fraction of the local crossing / free-fall times and of the
 /// tracer's orbital period. The ensemble statistics are unchanged between
@@ -76,7 +76,7 @@ pub fn integrate_tracer(init: StateVector, flyby: &FlybyDraw, t_end: f64, eta: f
 
         x = kepler_drift(&x, 0.5 * dt, GM_SUN);
         let star_mid = star_at(t + 0.5 * dt);
-        let acc: Vector3<f64> = perturbation_acceleration(&x.pos, &star_mid.pos, gm_star);
+        let acc = perturbation_acceleration(&x.pos, &star_mid.pos, gm_star);
         x.vel += acc * dt;
         x = kepler_drift(&x, 0.5 * dt, GM_SUN);
         t += dt;
@@ -101,7 +101,11 @@ pub enum Outcome {
     SolarEjection,
     /// Clean, missed the cross section, Sun's final velocity < 200 m/s.
     HybridEjection,
-    /// Some known planet changed eccentricity by ≥ 0.05.
+    /// Some known planet changed eccentricity by ≥ 0.05. The paper also
+    /// counts a broken Pluto–Neptune resonance as messy but found that it
+    /// never added a case (Sect. 3.1); we find that it does, so resonance
+    /// breaking is recorded separately ([`RunRecord::resonance_broken`]) to
+    /// keep the class comparable with the published counts.
     Messy,
 }
 
@@ -119,8 +123,14 @@ pub struct RunRecord {
     pub min_dist_sun_au: f64,
     /// The Sun's speed at the end, in the frame where it started at rest (m/s).
     pub sun_final_speed_ms: f64,
-    /// Largest |Δe| among Jupiter … Pluto (only computed when P9 is ejected).
+    /// Largest |Δe| among Jupiter … Pluto at 60 kyr relative to the
+    /// unperturbed run, with mutual planetary gravity (only computed when
+    /// P9 is ejected).
     pub max_planet_de: f64,
+    /// The same with the planets as Sun-only tracers (the reduced model).
+    pub max_planet_de_sun_only: f64,
+    /// Whether the Pluto–Neptune 3:2 resonant argument circulated.
+    pub resonance_broken: bool,
 }
 
 /// Closest approach of the Sun–star hyperbola within [0, t_end] (AU).
@@ -132,8 +142,20 @@ fn sun_closest_approach(flyby: &FlybyDraw, t_end: f64) -> f64 {
     let e = e_vec.norm();
     let p = h.norm_squared() / mu;
     let q = p / (1.0 + e);
-    // If the pericentre passage is reached within the window, it is q;
-    // otherwise it is the end-point distance (the star is still inbound).
+    // If the first pericentre passage is reached within the window, it is
+    // q; otherwise it is the end-point distance (the star is still
+    // inbound). A very slow, heavy star can be bound to the Sun; then the
+    // first passage is at (2π − M₀)/n, M₀ the (inbound) mean anomaly.
+    if e < 1.0 {
+        let el = cartesian_to_elements(s, mu);
+        let n = (mu / el.a.powi(3)).sqrt();
+        let t_peri = (TWO_PI - el.mean_anomaly).rem_euclid(TWO_PI) / n;
+        return if t_peri <= t_end {
+            q
+        } else {
+            kepler_drift(s, t_end, mu).pos.norm()
+        };
+    }
     let end = kepler_drift(s, t_end, mu);
     if end.pos.dot(&end.vel) > 0.0 {
         q
@@ -149,27 +171,11 @@ pub fn ejection_impact_parameter_au(mass_solar: f64, a_au: f64, v_inf_au_day: f6
     2.0 * GM_SUN * mass_solar / (ROOT_TWO_MINUS_ONE * v_orb * v_inf_au_day)
 }
 
-/// The known bodies checked for a messy outcome: Jupiter, Saturn, Uranus,
-/// Neptune (DE440 J2000 states) and Pluto (J2000 mean elements).
-pub fn known_bodies() -> Vec<StateVector> {
-    let mut v: Vec<StateVector> = giant_planets_j2000().iter().map(|b| b.state).collect();
-    let pluto = OrbitalElements {
-        a: PLUTO_J2000[0],
-        e: PLUTO_J2000[1],
-        i: PLUTO_J2000[2].to_radians(),
-        omega_big: PLUTO_J2000[3].to_radians(),
-        omega: PLUTO_J2000[4].to_radians(),
-        mean_anomaly: PLUTO_J2000[5].to_radians(),
-    };
-    v.push(elements_to_cartesian(&pluto, GM_SUN));
-    v
-}
-
 /// Simulate one random flyby (steps 1–5 of Sect. 2.2).
-pub fn run_one(seed: u64, index: u64) -> RunRecord {
+pub fn run_one(seed: u64, index: u64, pop: &Population) -> RunRecord {
     let mut rng = StdRng::seed_from_u64(seed ^ index.wrapping_mul(0x9E37_79B9_7F4A_7C15));
     let p9 = sample_p9(&mut rng);
-    let flyby = sample_flyby(&mut rng);
+    let flyby = sample_flyby(&mut rng, pop);
     let t_end = FLYBY_DURATION_YR * YEAR_DAYS;
 
     // Planet 9 coasts for the 15 kyr before the star is generated.
@@ -193,14 +199,19 @@ pub fn run_one(seed: u64, index: u64) -> RunRecord {
         frac * (star_end.vel - flyby.initial.vel).norm() * AU_KM * 1000.0 / DAY_S;
 
     let mut max_planet_de = 0.0_f64;
+    let mut max_planet_de_sun_only = 0.0_f64;
+    let mut resonance_broken = false;
     let outcome = if !ejected {
         Outcome::NoEjection
     } else {
-        for body in known_bodies() {
-            let e0 = cartesian_to_elements(&body, GM_SUN).e;
-            let end = integrate_tracer(body, &flyby, t_end, STEP_ETA);
+        let planets = planets_through_flyby(&flyby);
+        max_planet_de = planets.max_de;
+        resonance_broken = planets.resonance_broken();
+        for body in known_planets_j2000() {
+            let e0 = cartesian_to_elements(&body.state, GM_SUN).e;
+            let end = integrate_tracer(body.state, &flyby, t_end, STEP_ETA);
             let e1 = cartesian_to_elements(&end.final_state, GM_SUN).e;
-            max_planet_de = max_planet_de.max((e1 - e0).abs());
+            max_planet_de_sun_only = max_planet_de_sun_only.max((e1 - e0).abs());
         }
         if max_planet_de >= DE_MESSY {
             Outcome::Messy
@@ -222,11 +233,18 @@ pub fn run_one(seed: u64, index: u64) -> RunRecord {
         min_dist_sun_au: sun_closest_approach(&flyby, t_end),
         sun_final_speed_ms,
         max_planet_de,
+        max_planet_de_sun_only,
+        resonance_broken,
     }
 }
 
-/// Counts over an ensemble of runs (Sect. 3, Tables 2 and 3).
-#[derive(Debug, Clone, Copy, Default)]
+/// Width of the closest-approach-to-Planet-9 bins of Fig. 3 (AU).
+pub const FIG3_BIN_AU: f64 = 5.0;
+/// Number of Fig. 3 bins (0–1000 AU).
+pub const FIG3_BINS: usize = 200;
+
+/// Counts over an ensemble of runs (Sect. 3, Tables 2 and 3, Figs. 3 and 5).
+#[derive(Debug, Clone)]
 pub struct EnsembleSummary {
     pub n_runs: usize,
     pub n_clean: usize,
@@ -236,12 +254,56 @@ pub struct EnsembleSummary {
     pub n_hybrid: usize,
     /// Non-messy runs inside the cross section that did not eject P9.
     pub n_cross_no_impact: usize,
+    /// Messy runs inside the cross section.
+    pub n_messy_in_cross: usize,
     /// Messy runs where the star came closer to the Sun than to Planet 9.
     pub n_messy_closer_to_sun: usize,
     /// Messy runs where the star never came within 200 AU of Planet 9.
     pub n_messy_beyond_200: usize,
     /// Clean runs with both of the above.
     pub n_clean_sunward_and_beyond_200: usize,
+    /// Clean ejections (|Δe| < 0.05 everywhere) after which the
+    /// Pluto–Neptune resonant argument circulates; the paper's resonance
+    /// criterion would make these messy, but it reports none (Sect. 3.1).
+    pub n_clean_resonance_broken: usize,
+    /// Ejections the reduced model (Sun-only planet tracers, |Δe| ≥ 0.05
+    /// from the initial orbit) would call messy.
+    pub n_messy_sun_only: usize,
+    /// Ejections whose clean/messy label differs between the two models.
+    pub n_label_changed: usize,
+    /// Runs per closest-approach-to-P9 bin (Fig. 3).
+    pub fig3_runs: [u32; FIG3_BINS],
+    /// Ejections (any) per bin.
+    pub fig3_ejected: [u32; FIG3_BINS],
+    /// Clean ejections per bin.
+    pub fig3_clean: [u32; FIG3_BINS],
+    /// Every run that ejected Planet 9 (Fig. 5's coloured points).
+    pub ejections: Vec<RunRecord>,
+}
+
+impl Default for EnsembleSummary {
+    fn default() -> Self {
+        Self {
+            n_runs: 0,
+            n_clean: 0,
+            n_messy: 0,
+            n_p9: 0,
+            n_solar: 0,
+            n_hybrid: 0,
+            n_cross_no_impact: 0,
+            n_messy_in_cross: 0,
+            n_messy_closer_to_sun: 0,
+            n_messy_beyond_200: 0,
+            n_clean_sunward_and_beyond_200: 0,
+            n_clean_resonance_broken: 0,
+            n_messy_sun_only: 0,
+            n_label_changed: 0,
+            fig3_runs: [0; FIG3_BINS],
+            fig3_ejected: [0; FIG3_BINS],
+            fig3_clean: [0; FIG3_BINS],
+            ejections: Vec::new(),
+        }
+    }
 }
 
 impl EnsembleSummary {
@@ -275,36 +337,115 @@ impl EnsembleSummary {
     pub fn cross_section_success(&self) -> f64 {
         self.n_p9 as f64 / (self.n_p9 + self.n_cross_no_impact) as f64
     }
+    /// Fraction of all flybys that are non-messy and pass through the
+    /// cross section (paper: (3830 + 1097)/1,050,040 = 0.469%, Table 2).
+    pub fn clean_cross_fraction(&self) -> f64 {
+        (self.n_p9 + self.n_cross_no_impact) as f64 / self.n_runs as f64
+    }
+    /// Fig. 3: (bin centre AU, any-ejection %, clean %) for bins with runs,
+    /// merging `merge` adjacent 5 AU bins.
+    pub fn fig3_curve(&self, merge: usize) -> Vec<(f64, f64, f64)> {
+        let mut out = Vec::new();
+        for k in (0..FIG3_BINS).step_by(merge) {
+            let hi = (k + merge).min(FIG3_BINS);
+            let runs: u32 = self.fig3_runs[k..hi].iter().sum();
+            if runs == 0 {
+                continue;
+            }
+            let ej: u32 = self.fig3_ejected[k..hi].iter().sum();
+            let cl: u32 = self.fig3_clean[k..hi].iter().sum();
+            let centre = FIG3_BIN_AU * 0.5 * (k + hi) as f64;
+            out.push((
+                centre,
+                100.0 * ej as f64 / runs as f64,
+                100.0 * cl as f64 / runs as f64,
+            ));
+        }
+        out
+    }
+
+    fn merge(mut self, b: Self) -> Self {
+        self.n_runs += b.n_runs;
+        self.n_clean += b.n_clean;
+        self.n_messy += b.n_messy;
+        self.n_p9 += b.n_p9;
+        self.n_solar += b.n_solar;
+        self.n_hybrid += b.n_hybrid;
+        self.n_cross_no_impact += b.n_cross_no_impact;
+        self.n_messy_in_cross += b.n_messy_in_cross;
+        self.n_messy_closer_to_sun += b.n_messy_closer_to_sun;
+        self.n_messy_beyond_200 += b.n_messy_beyond_200;
+        self.n_clean_sunward_and_beyond_200 += b.n_clean_sunward_and_beyond_200;
+        self.n_clean_resonance_broken += b.n_clean_resonance_broken;
+        self.n_messy_sun_only += b.n_messy_sun_only;
+        self.n_label_changed += b.n_label_changed;
+        for k in 0..FIG3_BINS {
+            self.fig3_runs[k] += b.fig3_runs[k];
+            self.fig3_ejected[k] += b.fig3_ejected[k];
+            self.fig3_clean[k] += b.fig3_clean[k];
+        }
+        self.ejections.extend(b.ejections);
+        self
+    }
+
+    /// Fig. 5 summary for one outcome class: the given quantile of the
+    /// star's closest approach to the Sun and to Planet 9 (AU), and of the
+    /// star's mass (M☉) and speed (km/s). `None` if the class is empty.
+    pub fn class_quantiles(&self, class: Outcome, q: f64) -> Option<[f64; 4]> {
+        let runs: Vec<&RunRecord> = self
+            .ejections
+            .iter()
+            .filter(|r| r.outcome == class)
+            .collect();
+        if runs.is_empty() {
+            return None;
+        }
+        let quantile = |f: &dyn Fn(&RunRecord) -> f64| {
+            let mut v: Vec<f64> = runs.iter().map(|r| f(r)).collect();
+            v.sort_by(f64::total_cmp);
+            v[((v.len() - 1) as f64 * q).round() as usize]
+        };
+        Some([
+            quantile(&|r| r.min_dist_sun_au),
+            quantile(&|r| r.min_dist_p9_au),
+            quantile(&|r| r.flyby.mass_solar),
+            quantile(&|r| r.flyby.speed_kms),
+        ])
+    }
 }
 
-/// Run `n` flybys in parallel and tally them.
-pub fn run_ensemble(n: usize, seed: u64) -> EnsembleSummary {
+/// Run `n` flybys of population `pop` in parallel and tally them.
+pub fn run_ensemble(n: usize, seed: u64, pop: &Population) -> EnsembleSummary {
     (0..n as u64)
         .into_par_iter()
-        .map(|i| run_one(seed, i))
+        .map(|i| run_one(seed, i, pop))
         .fold(EnsembleSummary::default, |mut s, r| {
             tally(&mut s, &r);
             s
         })
-        .reduce(EnsembleSummary::default, |a, b| EnsembleSummary {
-            n_runs: a.n_runs + b.n_runs,
-            n_clean: a.n_clean + b.n_clean,
-            n_messy: a.n_messy + b.n_messy,
-            n_p9: a.n_p9 + b.n_p9,
-            n_solar: a.n_solar + b.n_solar,
-            n_hybrid: a.n_hybrid + b.n_hybrid,
-            n_cross_no_impact: a.n_cross_no_impact + b.n_cross_no_impact,
-            n_messy_closer_to_sun: a.n_messy_closer_to_sun + b.n_messy_closer_to_sun,
-            n_messy_beyond_200: a.n_messy_beyond_200 + b.n_messy_beyond_200,
-            n_clean_sunward_and_beyond_200: a.n_clean_sunward_and_beyond_200
-                + b.n_clean_sunward_and_beyond_200,
-        })
+        .reduce(EnsembleSummary::default, EnsembleSummary::merge)
 }
 
 fn tally(s: &mut EnsembleSummary, r: &RunRecord) {
     s.n_runs += 1;
     let sunward = r.min_dist_sun_au < r.min_dist_p9_au;
     let beyond = r.min_dist_p9_au > 200.0;
+    let bin = (r.min_dist_p9_au / FIG3_BIN_AU) as usize;
+    if bin < FIG3_BINS {
+        s.fig3_runs[bin] += 1;
+        if r.outcome != Outcome::NoEjection {
+            s.fig3_ejected[bin] += 1;
+        }
+        if !matches!(r.outcome, Outcome::NoEjection | Outcome::Messy) {
+            s.fig3_clean[bin] += 1;
+        }
+    }
+    if r.outcome != Outcome::NoEjection {
+        s.ejections.push(*r);
+        let sun_only_messy = r.max_planet_de_sun_only >= DE_MESSY;
+        s.n_messy_sun_only += sun_only_messy as usize;
+        s.n_label_changed += (sun_only_messy != (r.outcome == Outcome::Messy)) as usize;
+    }
     match r.outcome {
         Outcome::NoEjection => {
             if r.in_cross_section {
@@ -313,11 +454,13 @@ fn tally(s: &mut EnsembleSummary, r: &RunRecord) {
         }
         Outcome::Messy => {
             s.n_messy += 1;
+            s.n_messy_in_cross += r.in_cross_section as usize;
             s.n_messy_closer_to_sun += sunward as usize;
             s.n_messy_beyond_200 += beyond as usize;
         }
         clean => {
             s.n_clean += 1;
+            s.n_clean_resonance_broken += r.resonance_broken as usize;
             s.n_clean_sunward_and_beyond_200 += (sunward && beyond) as usize;
             match clean {
                 Outcome::P9Ejection => s.n_p9 += 1,
@@ -331,7 +474,9 @@ fn tally(s: &mut EnsembleSummary, r: &RunRecord) {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use nalgebra::Vector3;
     use p9_core::constants::KMS_TO_AUDAY;
+    use p9_core::types::OrbitalElements;
 
     fn flyby(mass_solar: f64, speed_kms: f64, b_au: f64) -> FlybyDraw {
         let along = (5000.0_f64.powi(2) - b_au * b_au).sqrt();
@@ -394,5 +539,14 @@ mod tests {
         let f = flyby(0.1, 40.0, 600.0);
         let q = sun_closest_approach(&f, 45_000.0 * YEAR_DAYS);
         assert!((q - 600.0).abs() < 1.0, "q = {q}");
+    }
+
+    #[test]
+    fn sun_closest_approach_of_a_bound_star_is_its_pericentre() {
+        // 8 M☉ at 0.3 km/s from 5000 AU is bound to the Sun and falls in
+        // nearly radially; by 45 kyr it is past pericentre and inbound again.
+        let f = flyby(8.0, 0.3, 500.0);
+        let q = sun_closest_approach(&f, 45_000.0 * YEAR_DAYS);
+        assert!(q < 100.0, "q = {q}");
     }
 }

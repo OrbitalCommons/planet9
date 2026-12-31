@@ -1,0 +1,19 @@
+crate: p9-2018-lsst-detectability
+cite: Trilling, Bellm & Malhotra (2018)
+title: On the detectability of Planet X with LSST
+arxiv: '1804.07713'
+date: 2018-04
+kind: forecast
+headline: A footprint is not a population
+claim: Which proposed Planet X orbits would be bright enough and inside the survey
+  footprint?
+adds: Brightness selection is computed on a reference population. Its later orbit
+  model and footprint differ from the paper's sky-coverage statistic, so the two percentages
+  are not a reproduction comparison.
+track: none
+result:
+  label: BB21 population detected in workspace footprint
+  key: detected_fraction
+  fmt: pct1
+  published: '@published'
+  comparison: '@comparison'

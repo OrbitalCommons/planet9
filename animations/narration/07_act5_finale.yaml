@@ -3,8 +3,7 @@
 
 - scene: ActCard_V
   say: >-
-    Act Five. Seven papers that try to explain the sky without hiring a new
-    planet.
+    Act Five. Other bodies, other mechanisms, and unconventional hypotheses get their own checks.
 
 - scene: Claim_p9_2016_inclination_instability
   say: >-
@@ -156,25 +155,17 @@
 - scene: Adds_p9_2026_flyby_evolution
   say: >-
     The paper loses thirteen percent of that region in its first ten million
-    years. We lose slightly less in half the time. Right neighbourhood,
-    different run length, so no score. Their cold belt mostly survives.
+    years. Our shorter run separates numerical failures from known losses.
+    The loss bracket excludes or includes those unresolved paths. Different
+    run lengths mean no score.
 
 - scene: ActRecap_V
   say: >-
-    Seven alternatives, mostly unscored, because few of them offer one number
-    to check. Each explains part of the pattern, and none has been ruled out.
-    Neither, to be fair, has the planet.
+    Some alternatives offer a comparable calculation, others do not. Matching an orbital clock or a partial pattern does not establish that its proposed source exists.
 
 - scene: Scorecard
   say: >-
-    Time to mark our own homework. Seventy six papers, one square each.
-    Recolour them by how our number compares with the published one, and they
-    sort into three piles: we match, we differ, or the paper never gave a
-    number we could be held to. Now put every comparable pair on one axis,
-    ours divided by theirs. A perfect reproduction sits at one, and most of
-    them crowd around it. The far misses are named, and each was confessed at
-    the time. The green band is strict on purpose. Widen it a little and most
-    of the misses come in from the cold.
+    Time to mark our own homework. Each square is one paper in the ledger. We match, we differ, or we lack a like-for-like comparison. Positive point comparisons share this axis; bounds and wrong-sign results stay separate. The green band marks closeness, while each colour follows its own comparison rule. The misses remain part of the result.
 
 - scene: SynthesisReach
   say: >-
@@ -261,7 +252,7 @@
 
 - scene: Credits
   say: >-
-    Seventy six papers, eleven years, and one planet, proposed by Konstantin
+    A growing literature, and one planet, proposed by Konstantin
     Batygin and Michael Brown, that nobody has seen. The papers belong to
     their authors. The mistakes in reproducing them are ours, and the code is
     public so you can find them. Either the planet is out there, far, faint

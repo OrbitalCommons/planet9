@@ -1,0 +1,59 @@
+- scene: Claim_p9_2020_engineering_orbit
+  say: An unusual proposed orbit is tested against elementary geometry.
+- scene: EngineeringOrbit2020
+  say: Brightness is not enough to establish an orbit. The assumed viewing phase must
+    also be geometrically possible. Here it is not. Even granting that phase, the
+    brightness formula misses the printed value. These checks expose problems with
+    the construction rather than validating its proposed planet.
+- scene: Adds_p9_2020_engineering_orbit
+  say: The proposed viewing geometry fails independently of the brightness mismatch.
+- scene: Claim_p9_2020_brute_force
+  say: A probe might register a planet through a tiny change in direction.
+- scene: BruteForce2020
+  say: 'The bending builds over the encounter rather than appearing instantaneously.
+    Our curve reproduces that signal calculation at the printed precision. A measurable
+    gravitational deflection is only one requirement: the probe must also be tracked,
+    and other forces must not masquerade as the signal.'
+- scene: Adds_p9_2020_brute_force
+  say: The deflection formula passes. Tracking noise and spacecraft design are not
+    tested here.
+- scene: Claim_p9_2020_ism_forces
+  say: Interstellar space is not empty enough to ignore its forces.
+- scene: IsmForces2020
+  say: The same small mass that makes a probe easy to accelerate makes it sensitive
+    to gas and magnetic fields. The printed force formulas imply a much heavier probe
+    than the paper quotes for the drag signal threshold. That discrepancy survives
+    independently of the mission concept.
+- scene: Adds_p9_2020_ism_forces
+  say: The drag threshold misses by a large factor. Small nongravitational forces
+    become large problems for small probes.
+- scene: Claim_p9_2020_solar_sail_precursor
+  say: A thin shell could use sunlight for an outward journey.
+- scene: SolarSailPrecursor2020
+  say: This is a radial trajectory from rest, not a launch plan. Radiation pressure
+    accelerates the assumed shell and brings its travel time close to the paper’s
+    estimate. The calculation does not supply a steering system, a launch method or
+    a working instrument payload.
+- scene: Adds_p9_2020_solar_sail_precursor
+  say: The radial travel time agrees; the mission engineering remains outside the
+    calculation.
+- scene: Claim_p9_2020_hierarchical_triples
+  say: A distant companion can drive a tilted orbit toward larger eccentricity.
+- scene: HierarchicalTriples2020
+  say: Averaging over both orbital motions removes their fast phases and isolates
+    a slow gravitational interaction. The resulting maximum eccentricities follow
+    the published curve. That agreement tests the averaged model; the separate threshold
+    from direct orbital integrations remains a different calculation.
+- scene: Adds_p9_2020_hierarchical_triples
+  say: The averaged eccentricity curve agrees. The direct-integration resonance threshold
+    is not reproduced.
+- scene: Claim_p9_2020_hd106906_motion
+  say: An imaged planet in another system provides an external comparison.
+- scene: Hd106906Motion2020
+  say: A short arc of measured motion constrains the speed projected on the sky. The
+    simple fit agrees with the paper’s orbital estimate. But radial motion is missing,
+    and the true separation can exceed the projected one. A slow projected speed alone
+    cannot establish a bound orbit.
+- scene: Adds_p9_2020_hd106906_motion
+  say: The projected speed agrees. This is an external analogue, not an observation
+    of Planet Nine.

@@ -1,0 +1,21 @@
+crate: p9-2022-tess-matched-filter
+cite: Ganapathi (2022)
+title: Maximum Likelihood Systematic Effect Modeling and Matched Filtering to Detect
+  Trans-Neptunian Objects with TESS
+arxiv: '2209.09848'
+date: 2022-09
+kind: search
+headline: A displacement rule is approximate
+claim: Can matched filtering separate moving distant objects from TESS systematic
+  noise?
+adds: The approximate displacement rule matches some examples but misses TG422. Synthetic
+  filter tests validate an algorithm; they do not reproduce real-image significances
+  or survey completeness.
+track: none
+result:
+  label: TG422 approximate displacement
+  key: tg422_pixels
+  fmt: '{:.1f} px'
+  published: '@published'
+  # The headline TG422 comparison allows two pixels for the approximate shift law.
+  tolerance_absolute: 2.0

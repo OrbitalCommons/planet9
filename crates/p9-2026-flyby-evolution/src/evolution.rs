@@ -70,11 +70,21 @@ impl EvolutionConfig {
     }
 }
 
-/// Elements of every followed tracer at one epoch (`None` once lost).
+/// Last accepted state before an encounter could not be resolved numerically.
+/// Its fate after this epoch is unknown, not an ejection or a collision.
+#[derive(Debug, Clone, Copy, serde::Serialize, serde::Deserialize)]
+pub struct UnresolvedOrbit {
+    pub t_days: f64,
+    pub state: StateVector,
+}
+
+/// Elements at one epoch (`None` after physical removal or unresolved retirement).
+/// The separate unresolved slots distinguish those two reasons.
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 pub struct EvolutionSnapshot {
     pub t_days: f64,
     pub elements: Vec<Option<OrbitalElements>>,
+    pub unresolved: Vec<Option<UnresolvedOrbit>>,
 }
 
 impl EvolutionSnapshot {
@@ -129,7 +139,8 @@ impl EvolutionResult {
     }
 
     /// Table 1 "N_x / N_init": weight of `group` at `snap` over its weight
-    /// at the start (inflow included).
+    /// at the start (inflow included). This is a lower bound if unresolved
+    /// particles remain, since only known survivors enter the numerator.
     pub fn retention(&self, snap: &EvolutionSnapshot, group: DynamicalGroup) -> f64 {
         let w0 = self.census(self.initial()).weight(group);
         if w0 <= 0.0 {
@@ -140,8 +151,8 @@ impl EvolutionResult {
     }
 
     /// Fraction of the tracers initially satisfying `region` that are, at
-    /// `snap`, lost or no longer inside it (the paper's "loss from a
-    /// region").
+    /// `snap`, physically lost or known to be outside it. Unresolved
+    /// trajectories do not count as physics: this is the lower loss bound.
     pub fn region_loss(
         &self,
         snap: &EvolutionSnapshot,
@@ -149,18 +160,19 @@ impl EvolutionResult {
     ) -> f64 {
         let mut w0 = 0.0;
         let mut still = 0.0;
-        for ((e0, e1), &r0) in self
+        for (k, ((e0, e1), &r0)) in self
             .initial()
             .elements
             .iter()
             .zip(&snap.elements)
             .zip(&self.initial_radii)
+            .enumerate()
         {
             if let Some(e0) = e0 {
                 if region(e0) {
                     let w = surface_density_weight(r0);
                     w0 += w;
-                    if e1.map(|e| region(&e)).unwrap_or(false) {
+                    if snap.unresolved[k].is_some() || e1.map(|e| region(&e)).unwrap_or(false) {
                         still += w;
                     }
                 }
@@ -173,6 +185,45 @@ impl EvolutionResult {
         }
     }
 
+    /// Weight of unresolved trajectories relative to the initially selected region.
+    pub fn unresolved_fraction(
+        &self,
+        snap: &EvolutionSnapshot,
+        region: impl Fn(&OrbitalElements) -> bool,
+    ) -> f64 {
+        let mut total = 0.0;
+        let mut unknown = 0.0;
+        for (k, (initial, &r)) in self
+            .initial()
+            .elements
+            .iter()
+            .zip(&self.initial_radii)
+            .enumerate()
+        {
+            if initial.as_ref().is_some_and(&region) {
+                let w = surface_density_weight(r);
+                total += w;
+                if snap.unresolved[k].is_some() {
+                    unknown += w;
+                }
+            }
+        }
+        if total > 0.0 {
+            unknown / total
+        } else {
+            f64::NAN
+        }
+    }
+
+    /// Upper loss bound, if every unresolved particle is outside the region at this epoch.
+    pub fn region_loss_upper(
+        &self,
+        snap: &EvolutionSnapshot,
+        region: impl Fn(&OrbitalElements) -> bool,
+    ) -> f64 {
+        self.region_loss(snap, &region) + self.unresolved_fraction(snap, &region)
+    }
+
     /// Fraction of the initially-`region` tracers that are gone (unbound or
     /// inside the removal radius) at `snap`.
     pub fn ejected_fraction(
@@ -182,18 +233,19 @@ impl EvolutionResult {
     ) -> f64 {
         let mut w0 = 0.0;
         let mut gone = 0.0;
-        for ((e0, e1), &r0) in self
+        for (k, ((e0, e1), &r0)) in self
             .initial()
             .elements
             .iter()
             .zip(&snap.elements)
             .zip(&self.initial_radii)
+            .enumerate()
         {
             if let Some(e0) = e0 {
                 if region(e0) {
                     let w = surface_density_weight(r0);
                     w0 += w;
-                    if e1.is_none() {
+                    if e1.is_none() && snap.unresolved[k].is_none() {
                         gone += w;
                     }
                 }
@@ -248,7 +300,7 @@ pub fn evolve(bound: &[(f64, OrbitalElements)], config: &EvolutionConfig) -> Evo
     let n_snaps = n_steps / snap_every + 1;
     let chunk = (states.len() / (2 * rayon::current_num_threads())).max(4);
 
-    let per_chunk: Vec<Vec<Vec<Option<OrbitalElements>>>> = states
+    let per_chunk: Vec<Vec<EvolutionSnapshot>> = states
         .par_chunks(chunk)
         .map(|part| integrate_chunk(part, &sim, n_steps, snap_every, n_snaps))
         .collect();
@@ -257,11 +309,13 @@ pub fn evolve(bound: &[(f64, OrbitalElements)], config: &EvolutionConfig) -> Evo
         .map(|k| EvolutionSnapshot {
             t_days: (k * snap_every) as f64 * config.dt_days,
             elements: Vec::with_capacity(states.len()),
+            unresolved: Vec::with_capacity(states.len()),
         })
         .collect();
     for chunk_snaps in per_chunk {
         for (k, els) in chunk_snaps.into_iter().enumerate() {
-            snapshots[k].elements.extend(els);
+            snapshots[k].elements.extend(els.elements);
+            snapshots[k].unresolved.extend(els.unresolved);
         }
     }
     EvolutionResult {
@@ -277,11 +331,12 @@ fn integrate_chunk(
     n_steps: usize,
     snap_every: usize,
     n_snaps: usize,
-) -> Vec<Vec<Option<OrbitalElements>>> {
+) -> Vec<EvolutionSnapshot> {
     let mut bodies = vec![neptune_j2000()];
     let extra = [ExtraForce::J2Jsu];
     let mut particles = initial.to_vec();
     let mut active = vec![true; particles.len()];
+    let mut unresolved = vec![None; particles.len()];
     let record = |particles: &[StateVector], active: &mut [bool]| -> Vec<Option<OrbitalElements>> {
         particles
             .iter()
@@ -301,9 +356,13 @@ fn integrate_chunk(
             .collect()
     };
     let mut out = Vec::with_capacity(n_snaps);
-    out.push(record(&particles, &mut active));
+    out.push(EvolutionSnapshot {
+        t_days: 0.0,
+        elements: record(&particles, &mut active),
+        unresolved: unresolved.clone(),
+    });
     for step in 1..=n_steps {
-        hybrid_step_with_forces(
+        let report = hybrid_step_with_forces(
             &mut bodies,
             &mut particles,
             &mut active,
@@ -311,8 +370,18 @@ fn integrate_chunk(
             sim,
             &extra,
         );
+        for retired in report.unresolved {
+            unresolved[retired.particle_index] = Some(UnresolvedOrbit {
+                t_days: (step - 1) as f64 * sim.dt,
+                state: retired.last_state,
+            });
+        }
         if step % snap_every == 0 {
-            out.push(record(&particles, &mut active));
+            out.push(EvolutionSnapshot {
+                t_days: step as f64 * sim.dt,
+                elements: record(&particles, &mut active),
+                unresolved: unresolved.clone(),
+            });
         }
     }
     out
@@ -327,4 +396,50 @@ pub fn near_neptune(el: &OrbitalElements) -> bool {
 /// Group membership predicate.
 pub fn in_group(group: DynamicalGroup) -> impl Fn(&OrbitalElements) -> bool {
     move |el| classify(el) == Some(group)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn unresolved_weight_brackets_loss_but_is_not_ejection() {
+        let inside = OrbitalElements {
+            a: 40.0,
+            e: 0.125,
+            i: 0.0,
+            omega: 0.0,
+            omega_big: 0.0,
+            mean_anomaly: 0.0,
+        };
+        let outside = OrbitalElements { e: 0.5, ..inside };
+        let state = elements_to_cartesian(&inside, GM_SUN);
+        let result = EvolutionResult {
+            config: EvolutionConfig::reduced_scale(),
+            initial_radii: vec![50.0; 4],
+            snapshots: vec![
+                EvolutionSnapshot {
+                    t_days: 0.0,
+                    elements: vec![Some(inside); 4],
+                    unresolved: vec![None; 4],
+                },
+                EvolutionSnapshot {
+                    t_days: 1.0,
+                    elements: vec![Some(inside), Some(outside), None, None],
+                    unresolved: vec![
+                        None,
+                        None,
+                        None,
+                        Some(UnresolvedOrbit { t_days: 0.5, state }),
+                    ],
+                },
+            ],
+        };
+        let last = result.final_snapshot();
+        assert_eq!(result.region_loss(last, near_neptune), 0.5);
+        assert_eq!(result.region_loss_upper(last, near_neptune), 0.75);
+        assert_eq!(result.ejected_fraction(last, near_neptune), 0.25);
+        assert_eq!(result.unresolved_fraction(last, near_neptune), 0.25);
+        assert_eq!(last.unresolved[3].unwrap().t_days, 0.5);
+    }
 }

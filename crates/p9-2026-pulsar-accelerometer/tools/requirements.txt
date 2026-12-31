@@ -1,0 +1,7 @@
+# Python 3.12; force-grid preparation only. Rust runs/tests use checked-in grids.
+numpy==2.6.0
+scipy==1.18.1
+astropy==8.0.3
+gala==1.13.0
+galpy==1.12.2
+matplotlib==3.11.2

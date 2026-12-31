@@ -17,6 +17,7 @@
 //! Uranus' present precession is so slow (Tα ≈ 1.7×10² Myr). The paper quotes
 //! α ≈ 0.045 arcsec/yr; this module computes it from first principles.
 
+use p9_core::constants::{AU_KM, G_SI};
 use std::f64::consts::PI;
 
 use p9_core::constants::{J2_URANUS, RAD2DEG, RADIUS_URANUS_AU};
@@ -109,10 +110,9 @@ pub fn satellite_l(
     // GM of the planet in km^3 / yr^2, from the outermost moon as a calibrator
     // is unnecessary — we get nᵢ directly from each moon's own GM via Kepler.
     // GMₚ (km^3/yr^2): use G·Mₚ with G in SI then convert.
-    let g_si = 6.674_30e-11; // m^3 kg^-1 s^-2
     let sec_per_yr = 365.25 * 86_400.0;
     // GMₚ in km^3/yr^2: (m^3/s^2) -> (km^3/yr^2): /1e9 * sec_per_yr^2
-    let gm_planet = g_si * m_planet_kg / 1.0e9 * sec_per_yr * sec_per_yr;
+    let gm_planet = G_SI * m_planet_kg / 1.0e9 * sec_per_yr * sec_per_yr;
     let denom = m_planet_kg * r_planet_km * r_planet_km * omega_rad_per_yr;
     moons
         .iter()
@@ -146,8 +146,7 @@ pub fn precession_period_myr(theta_rad: f64) -> f64 {
 
 /// Convenience: a sanity check that `RADIUS_URANUS_AU` and the km radius agree.
 pub fn radius_consistency_ratio() -> f64 {
-    let au_km = 1.495_978_707e8;
-    (RADIUS_URANUS_AU * au_km) / URANUS_RADIUS_KM
+    (RADIUS_URANUS_AU * AU_KM) / URANUS_RADIUS_KM
 }
 
 #[cfg(test)]

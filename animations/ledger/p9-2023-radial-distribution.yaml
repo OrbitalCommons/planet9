@@ -1,0 +1,16 @@
+crate: p9-2023-radial-distribution
+cite: Nesvorný et al. (2023)
+title: Radial Distribution of Distant Trans-Neptunian Objects Points to Sun's Formation in a Stellar Cluster
+arxiv: '2308.11059'
+date: 2023-08
+kind: dynamics
+headline: A passing star spreads the distant disk
+claim: The paper links the extended distribution of detached objects to a close stellar encounter in the Sun's birth cluster.
+adds: A recomputed encounter detaches bodies and extends the disk, but the short run and simplified survey bias do not reproduce the paper's full evolution. The two goodness-of-fit probabilities are context, not a scored match.
+track: none
+result:
+  label: short-run K–S probability
+  key: ks_p
+  fmt: pct1
+  published: '@published_ks_p'
+  comparison: '@comparison'

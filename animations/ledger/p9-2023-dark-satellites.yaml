@@ -1,0 +1,18 @@
+crate: p9-2023-dark-satellites
+cite: Chan (2023)
+title: What if planet 9 has satellites?
+arxiv: '2301.13471'
+date: 2023-01
+kind: alternative
+headline: A dark planet might have warm satellites
+claim: Could tidal heating make satellites of a dark Planet9 detectable at radio frequencies?
+adds: The fiducial thermal flux reproduces, but two plotted radius curves do not.
+  The satellite model is detectable only over part of the stated frequency range and
+  depends on uncertain capture assumptions.
+track: none
+result:
+  label: fiducial flux at 300 GHz
+  key: flux_jy
+  fmt: '{:.2e} Jy'
+  published: '@published'
+  tolerance: 0.1

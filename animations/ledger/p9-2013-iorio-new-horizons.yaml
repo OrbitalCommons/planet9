@@ -1,0 +1,20 @@
+crate: p9-2013-iorio-new-horizons
+cite: Iorio (2013)
+title: 'Perspectives on effectively constraining the location of a massive trans-Plutonian
+  object with the New Horizons spacecraft: a sensitivity analysis'
+arxiv: '1301.3831'
+date: 2013-01
+kind: forecast
+headline: Letting the Sun fall changes the signal
+claim: Could New Horizons ranging reveal a distant planet through its gravitational
+  pull?
+adds: The published range curves reproduce with a pinned Sun. Letting the Sun fall
+  with the spacecraft leaves a much smaller tidal signal; the paper does not state
+  its equations of motion.
+track: none
+result:
+  label: free-falling range amplitude
+  key: free_amplitude_m
+  fmt: '{:.2f} m'
+  published: '@published'
+  tolerance: 0.2
