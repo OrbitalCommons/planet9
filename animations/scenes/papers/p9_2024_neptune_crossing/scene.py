@@ -188,5 +188,5 @@ class NeptuneCrossing2024(Scene):
         self.play(FadeOut(cap), run_time=0.3)
 
         layout.show_takeaway(
-            self, f"Neptune crossers reject a solar system without Planet9 at "
+            self, f"The paper's score rejects a solar system without Planet9 at "
                   f"about {sig:.0f} sigma.", settle=1.0)

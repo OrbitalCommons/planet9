@@ -82,7 +82,10 @@ impl SphericalPolygon {
         Self::new(&corners)
     }
 
-    fn contains_vector(&self, point: &Vector3<f64>) -> bool {
+    /// Test a direction in the polygon coordinate frame; any positive vector
+    /// length is valid. This permits rotating a sky direction into a detector
+    /// frame without converting it back to longitude/latitude.
+    pub fn contains_vector(&self, point: &Vector3<f64>) -> bool {
         self.normals.iter().all(|n| n.dot(point) >= -1e-14)
     }
 

@@ -7,13 +7,14 @@ kind: search
 headline: Deep, but narrow
 claim: Six years of the Dark Energy Survey reach r = 23.8 over 5,000 deg². Would it have
   linked the predicted Planet9s that ZTF was too shallow to see?
-adds: 'The paper recovers 87% of footprint-crossing planets and excludes another 5% beyond ZTF. Our model recovers 84%; only 8% cross the footprint, so the new exclusion is 3.2%. Depth helps only where DES observed.'
+adds: 'Real exposure dates, depths and linking cuts recover 87.09% of field-crossing planets (paper: 87.0%). They add 5.043% beyond the published ZTF prior (paper: 5.032%). CCD shapes are averaged; the original seed is unavailable.'
 track: excluded
 excluded:
-  label: DES
+  label: ZTF prior + DES
   cumulative: '@cumulative'
 result:
   label: newly ruled out by DES
   key: des_unique
   fmt: pct1
-  published: 0.05
+  # Paper section 3: 5032 additional recoveries among 100,000 inputs.
+  published: 0.05032

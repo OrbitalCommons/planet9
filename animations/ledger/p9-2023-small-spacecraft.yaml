@@ -8,14 +8,17 @@ kind: forecast
 headline: Probe deflections need a force budget
 claim: Which gravitational and non-gravitational effects compete with a distant planet's
   deflection of a small probe?
-adds: The nominal gravitational signal reproduces. Gas drag and radiation pressure
-  require separate treatment; the stated drag trend does not reproduce under the crate's
-  measurement-window definition.
+adds: The paper's two-body formula gives a nominal deflection 23% above its one-digit
+  estimate. Gas drag and radiation pressure require separate treatment; the stated drag
+  trend does not reproduce under the crate's measurement-window definition.
 track: none
 result:
   label: nominal two-body deflection
   key: deflection_rad
   fmt: '{:.2e} rad'
   published: '@published'
-  # Eq. 15 is a one-significant-figure estimate; use the headline test allowance.
-  tolerance: 0.25
+  # Eq. 15 is a one-significant-figure estimate of the same two-body formula.
+  comparison:
+    kind: context_only
+    within: null
+    note: the paper's formula at its own fiducial values

@@ -15,4 +15,9 @@ result:
   label: separation of the candidate pair
   key: candidate_separation
   fmt: '{:.1f} arcmin'
+  # Table 2 prints the separation as 47.4586′.
   published: 47.4586
+  comparison:
+    kind: context_only
+    within: null
+    note: separation of the paper's two printed positions

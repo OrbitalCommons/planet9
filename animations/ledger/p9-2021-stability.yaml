@@ -15,4 +15,9 @@ result:
   label: critical perihelion at a = 500 AU
   key: q_crit_headline_au
   fmt: '{:.1f} AU'
-  published: 41.4
+  # The paper prints the formula (Eq. 15) and plots the boundary, but no value
+  # at 500 AU; the 41.4 once listed here was our own evaluation of Eq. 15.
+  comparison:
+    kind: context_only
+    within: null
+    note: our evaluation of the paper's Eq. 15

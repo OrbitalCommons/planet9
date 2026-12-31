@@ -1,3 +1,6 @@
+//! LEGACY CALIBRATED FORECAST: retained for downstream forecast compatibility.
+//! The independent paper reproduction is in `crate::observed`.
+//!
 //! Recovery analysis for Planet Nine in the Dark Energy Survey.
 //!
 //! Injects a seeded reference population of synthetic Planet Nine orbits
@@ -196,7 +199,7 @@ mod tests {
     /// synthetic Planet Nines must reproduce the paper's 87.0% (the old
     /// stellar distance law saturated completeness at ~95%).
     #[test]
-    fn computed_recovery_matches_paper() {
+    fn legacy_calibrated_recovery_regression() {
         let result = compute_recovery(6000, 2022);
         assert!(
             result.n_crossing > 200,
@@ -216,7 +219,7 @@ mod tests {
     /// < 0.1 deg at P9 distances, so recovery moves well inside the
     /// shared 0.04 tolerance. Kernel-gated: skips without the cache file.
     #[test]
-    fn computed_recovery_matches_paper_with_ephemeris_earth() {
+    fn legacy_calibrated_recovery_regression_with_ephemeris_earth() {
         let mut earth = match p9_core::coords::observer::EphemerisEarth::try_new() {
             Ok(e) => e,
             Err(_) => {
@@ -279,7 +282,7 @@ mod tests {
     }
 
     #[test]
-    fn computed_recoveries_near_table1() {
+    fn legacy_calibrated_surface_regression() {
         // Coarse per-model regression against Table 1 (the single
         // calibrated night-usability parameter is shared across models, so
         // inter-model differences are genuinely computed from colors).

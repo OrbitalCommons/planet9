@@ -127,8 +127,8 @@ class TessYield2019(Scene):
                         UP + RIGHT, buff=0.08)
         self.play(FadeIn(pub), FadeIn(pub_lab), run_time=0.6)
         cap = layout.say(
-            self, f"One sector of {d['frames_per_sector']:,.0f} images reaches "
-            f"I = {d['stacked_depth']:.1f}", cap)
+            self, f"From the paper's single-image depth, {d['frames_per_sector']:,.0f} images "
+            f"stack to I = {d['stacked_depth']:.1f}", cap)
         self.play(FadeOut(VGroup(plot, curve, pub, pub_lab, rider, tag, cap)), run_time=0.4)
 
         # 3. is that deep enough for Planet Nine?

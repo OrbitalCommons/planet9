@@ -17,3 +17,7 @@ result:
   key: so_deep_reach_5
   fmt: au
   published: 900
+  comparison:
+    kind: context_only
+    within: null
+    note: flux limit calibrated to the paper's reach
