@@ -2407,6 +2407,7 @@ dependencies = [
  "nalgebra",
  "p9-core",
  "rand 0.8.5",
+ "rand_distr",
  "rayon",
 ]
 
