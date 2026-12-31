@@ -14,5 +14,5 @@ pub fn export() -> Value {
         .conservative_envelope
         .map(|a| local_mass_reach_pc(10.0, a));
     // Table II 50/75/100% sky, 10 solar masses.
-    json!({"reach_pc":reaches[0],"published":0.391,"reaches_pc":reaches,"published_reaches_pc":[0.391,0.338,0.209],"acceleration_limits_uas_year":r.conservative_envelope,"published_limits_uas_year":[0.198,0.262,0.693],"archived":{"rerun":false,"draws":r.draws,"sky_points":r.sky_points,"posterior_draws":r.posterior_draws},"scope":"archived source-level ensemble; local observer-only reach recomputed by crate API"})
+    json!({"sky_fractions":[0.5,0.75,1.0],"reference_mass_solar":10.0,"reach_pc":reaches[0],"published":0.391,"reaches_pc":reaches,"published_reaches_pc":[0.391,0.338,0.209],"acceleration_limits_uas_year":r.conservative_envelope,"published_limits_uas_year":[0.198,0.262,0.693],"archived":{"rerun":false,"draws":r.draws,"sky_points":r.sky_points,"posterior_draws":r.posterior_draws},"scope":"archived source-level ensemble; local observer-only reach recomputed by crate API"})
 }
