@@ -24,7 +24,7 @@ use nalgebra::Vector3;
 use p9_core::constants::{DEG2RAD, GM_JUPITER, GM_SATURN, GM_SUN, GM_URANUS, TWO_PI, YEAR_DAYS};
 use p9_core::forces::ExtraForce;
 use p9_core::initial_conditions::planets::{giant_planets_j2000, neptune_j2000};
-use p9_core::integrator::hybrid::hybrid_step_with_forces;
+use p9_core::integrator::hybrid::{hybrid_step_with_forces, RemovalBoundary};
 use p9_core::types::{
     cartesian_to_elements, MassiveBody, OrbitalElements, P9Params, SimConfig, StateVector,
 };
@@ -153,8 +153,32 @@ pub struct NbodyConfig {
     pub seed: u64,
 }
 
-/// Final barycentric (a, q, i°) of a particle, `None` if it was removed.
+/// Final barycentric (a, q, i°) of a particle, `None` if it was removed or
+/// retired unresolved.
 pub type FinalOrbit = Option<(f64, f64, f64)>;
+
+/// How a particle's integration ended.
+///
+/// Following `reports/numerics/hybrid-unresolved.md`, a Bulirsch-Stoer
+/// encounter that does not converge (p9-core's `HybridStepReport`) is a
+/// numerical retirement, not a physical loss: it is counted separately,
+/// kept with its last accepted orbit and epoch, and left out of the final
+/// population (its endpoint is unknown), never assigned a destination.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub enum Fate {
+    /// Integrated to the end.
+    Survived,
+    /// Physically removed inside the inner boundary.
+    RemovedInner,
+    /// Physically removed beyond the outer boundary.
+    RemovedOuter,
+    /// Retired after an unresolved encounter at `t_years`, last accepted
+    /// barycentric (a, q, i°).
+    Unresolved {
+        t_years: f64,
+        last_orbit: (f64, f64, f64),
+    },
+}
 
 /// Outcome of a run.
 #[derive(Debug, Clone)]
@@ -166,11 +190,27 @@ pub struct NbodyResult {
     /// Neptune resonance p:q librating in all three libration windows
     /// ([`RES_WINDOW_ENDS`]), for survivors; `None` otherwise.
     pub resonances: Vec<Option<(u32, u32)>>,
-    /// Bulirsch-Stoer steps that did not converge (summed over particles).
-    pub bs_failures: usize,
+    /// How each particle's integration ended.
+    pub fates: Vec<Fate>,
 }
 
 impl NbodyResult {
+    /// Particles retired after an unresolved encounter.
+    pub fn n_unresolved(&self) -> usize {
+        self.fates
+            .iter()
+            .filter(|f| matches!(f, Fate::Unresolved { .. }))
+            .count()
+    }
+
+    /// Particles physically removed (inner plus outer boundary).
+    pub fn n_removed(&self) -> usize {
+        self.fates
+            .iter()
+            .filter(|f| matches!(f, Fate::RemovedInner | Fate::RemovedOuter))
+            .count()
+    }
+
     /// Surviving particles' (a, q, i°).
     pub fn survivors(&self) -> Vec<(f64, f64, f64)> {
         self.final_orbits.iter().flatten().copied().collect()
@@ -327,9 +367,8 @@ fn barycentric_elements(
     cartesian_to_elements(&StateVector::new(s.pos - b.pos, s.vel - b.vel), gm_tot)
 }
 
-/// Per-chunk outcome: final orbits, resonance found in every window, BS
-/// failures.
-type ChunkOutcome = (Vec<FinalOrbit>, Vec<Option<(u32, u32)>>, usize);
+/// Per-chunk outcome: final orbits, resonance found in every window, fates.
+type ChunkOutcome = (Vec<FinalOrbit>, Vec<Option<(u32, u32)>>, Vec<Fate>);
 
 /// Integrate one chunk of particles of a model to the end, tracking the
 /// resonant angles in the libration windows.
@@ -338,7 +377,7 @@ fn integrate_chunk(m: &Prepared, states: &[StateVector]) -> ChunkOutcome {
     let mut particles = states.to_vec();
     let n = particles.len();
     let mut active = vec![true; n];
-    let mut failed = 0;
+    let mut fates = vec![Fate::Survived; n];
     let giants = m.n_giants;
     // Neptune is the last of the giant planets in both representations.
     let neptune = giants - 1;
@@ -356,7 +395,7 @@ fn integrate_chunk(m: &Prepared, states: &[StateVector]) -> ChunkOutcome {
     let mut persistent: Vec<Option<Vec<(u32, u32)>>> = vec![None; n];
 
     for step in 1..=m.n_steps {
-        failed += hybrid_step_with_forces(
+        let report = hybrid_step_with_forces(
             &mut bodies,
             &mut particles,
             &mut active,
@@ -364,6 +403,18 @@ fn integrate_chunk(m: &Prepared, states: &[StateVector]) -> ChunkOutcome {
             &m.sim,
             &m.extra,
         );
+        for u in &report.unresolved {
+            fates[u.particle_index] = Fate::Unresolved {
+                t_years: step as f64 * m.sim.dt / YEAR_DAYS,
+                last_orbit: barycentric_orbit(&u.last_state, &bodies[..giants], m.central_gm),
+            };
+        }
+        for r in &report.boundary_removals {
+            fates[r.particle_index] = match r.boundary {
+                RemovalBoundary::Inner => Fate::RemovedInner,
+                RemovalBoundary::Outer => Fate::RemovedOuter,
+            };
+        }
         if !active.iter().any(|&a| a) {
             break;
         }
@@ -409,7 +460,7 @@ fn integrate_chunk(m: &Prepared, states: &[StateVector]) -> ChunkOutcome {
         .zip(&active)
         .map(|(r, &on)| r.filter(|_| on).and_then(|v| v.first().copied()))
         .collect();
-    (orbits, resonances, failed)
+    (orbits, resonances, fates)
 }
 
 /// Integrate several models at once: the giant planets, the optional
@@ -435,14 +486,14 @@ pub fn run_models(cfgs: &[NbodyConfig]) -> Vec<NbodyResult> {
             initial: m.initial,
             final_orbits: Vec::new(),
             resonances: Vec::new(),
-            bs_failures: 0,
+            fates: Vec::new(),
         })
         .collect();
     // `done` keeps job order, so chunks append in particle order.
-    for (k, (orbits, resonances, failed)) in done {
+    for (k, (orbits, resonances, fates)) in done {
         results[k].final_orbits.extend(orbits);
         results[k].resonances.extend(resonances);
-        results[k].bs_failures += failed;
+        results[k].fates.extend(fates);
     }
     results
 }

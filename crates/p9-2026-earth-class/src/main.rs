@@ -4,7 +4,7 @@
 //!
 //! Usage: `cargo run --release -p p9-2026-earth-class [n_particles] [t_myr]`
 //! (default `N_PAPER` = 56 particles per model for 4500 Myr: ~11
-//! CPU-hours, 2.5 h at 6 threads; set RAYON_NUM_THREADS to cap the
+//! CPU-hours, 2.2 h at 6 threads; set RAYON_NUM_THREADS to cap the
 //! threads).
 
 use p9_2026_earth_class::model::DistantStats;
@@ -71,6 +71,18 @@ fn main() {
             s.a_i25,
             s.a_i25_ci.0,
             s.a_i25_ci.1,
+        );
+    }
+    // Unresolved Bulirsch-Stoer encounters are numerical retirements, kept
+    // apart from physical removals and out of the statistics above.
+    println!("\nmodel       survived removed unresolved");
+    for (row, res) in ROWS.iter().zip(&results) {
+        println!(
+            "{:<11} {:>8} {:>7} {:>10}",
+            row.label,
+            res.survivors().len(),
+            res.n_removed(),
+            res.n_unresolved()
         );
     }
 }

@@ -43,6 +43,11 @@
 //!   set to 0), present from t = 0;
 //! - removal at r > 2400 au with Planet X2 and r > 1000 au in the control
 //!   (Section 2.3); no galactic tide or passing stars (Section 2.3);
+//! - an encounter that Bulirsch-Stoer cannot resolve (p9-core's
+//!   `HybridStepReport`) retires the particle as numerically unresolved,
+//!   counted apart from physical removals and left out of the final
+//!   population, as `reports/numerics/hybrid-unresolved.md` recommends
+//!   ([`nbody::Fate`]); `cargo run` prints the count per model;
 //! - final classes of Section 2.3 over a > 50 au, q > 25 au (Table 2
 //!   notes), with stable resonant objects (class 1) kept out of the
 //!   scattered and detached classes. RESTICK is not available; [`resonance`]
@@ -76,8 +81,9 @@
 //!   is not a valid force inside Uranus's orbit).
 //! - **Scale.** The paper co-adds 6-10 runs of ~138,500 particles per
 //!   model; here 56 particles per model (the same disk, seed 2026, in every
-//!   model) took 4.2 h at 3 threads on a loaded machine (~11 CPU-hours),
-//!   leaving only 10-19 objects per model in the Table 2 domain at 4.5 Gyr.
+//!   model) take ~11 CPU-hours (4.2 h at 3 threads, 2.2 h at 6 threads on
+//!   a loaded machine), leaving only 10-19 objects per model in the Table 2
+//!   domain at 4.5 Gyr; no particle is retired as an unresolved encounter.
 //!   Statistical errors are therefore large: ±10-12 pp (1σ) on F_hi and
 //!   F_ext, ±20-35 pp on F_Si30 (2-6 Sednoids), and a factor ~1.5-2 on
 //!   r_sca/det.
@@ -151,7 +157,7 @@ use published::ROWS;
 
 /// Particles per model in the paper-scale N-body run (`cargo run`, the
 /// ignored `paper_scale_table2` test): chosen to fit about 2 hours at
-/// 3 threads from a 500 Myr pilot; it took ~11 CPU-hours (2.5 h at
+/// 3 threads from a 500 Myr pilot; it took ~11 CPU-hours (2.2 h at
 /// 6 threads) because more particles survived than the pilot suggested.
 pub const N_PAPER: usize = 56;
 
