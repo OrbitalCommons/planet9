@@ -25,7 +25,7 @@ No row is assigned STATISTICAL: the small integer discrepancies here are determi
 | OURS-REDUCED | `p9-2015-super-earths` | 24.59324 → 3 | Coarse mass bins and the replacement stirring prescription change the first runaway: small bodies are insufficiently heated; the δ=2 timing is explicitly not converged in bin spacing, with Orchestra’s singly tracked stirring rule unavailable. [crates/p9-2015-super-earths/src/lib.rs:55](../crates/p9-2015-super-earths/src/lib.rs#L55) |
 | OURS-REDUCED | `p9-2016-cassini-ranging` | 135.5 → 117.8 | A line-of-sight displacement with polynomial nuisance subtraction replaces the full INPOP ephemeris refit; its preferred anomaly is a proxy optimum. [crates/p9-2016-cassini-ranging/src/perturbation.rs:147](../crates/p9-2016-cassini-ranging/src/perturbation.rs#L147) |
 | OURS-REDUCED | `p9-2016-constraints` | 0.689 → 0.667 | Counts brightness-selected, uniformly sampled true anomalies at one approximate wide-survey depth; actual sky coverage is explicitly unimplemented. This is an angular-orbit proxy for the paper’s approximate searched share. [crates/p9-2016-constraints/src/detection_limits.rs:93](../crates/p9-2016-constraints/src/detection_limits.rs#L93) |
-| OURS-REDUCED | `p9-2016-iorio-precession` | 110.5321 → 130 | The export substitutes a direction-averaged circular ring at instantaneous r(f) for the paper’s fixed, direction-dependent external tide. [crates/p9-anim-data/src/papers/p9_2016_iorio_precession.rs:3](../crates/p9-anim-data/src/papers/p9_2016_iorio_precession.rs#L3) |
+| UNPUBLISHED | `p9-2016-iorio-precession` | 117 → ~130 (was 110.5321) | The fixed-direction tide and both INPOP10a bounds replace the ring proxy. Exact Saturn elements for Fig. 1 are unprinted; DE440 J2000 gives an envelope close to its drawn ~120-degree extension but wider than the approximate abstract summary. The missing input is not claimed to explain the entire residual. [Scope and method](../crates/p9-2016-iorio-precession/src/lib.rs) |
 | OURS-REDUCED | `p9-2017-bias` | 0.0379175 → 0.012 | Analytic latitude/brightness selection replaces the paper’s discovery-pointing and depth catalogue; the bias-null distribution therefore differs. [crates/p9-2017-bias/src/lib.rs:9](../crates/p9-2017-bias/src/lib.rs#L9) |
 | OURS-REDUCED | `p9-2018-secular-dynamics` | 218.5986 → 250 | Coplanar Gauss-ring Hamiltonian plus the J/S/U quadrupole omits the inclination sector and direct giant-planet dynamics of the paper’s threshold. [crates/p9-2018-secular-dynamics/src/secular_model.rs:378](../crates/p9-2018-secular-dynamics/src/secular_model.rs#L378) |
 | OURS-REDUCED | `p9-2018-wise-search` | 0.8263518 → 0.76 | A representative |b|<10-degree mask gives exactly 1−sin(10°)=0.82635; it is not the actual WISE search mask behind 76%. [crates/p9-2018-wise-search/src/survey_model.rs:23](../crates/p9-2018-wise-search/src/survey_model.rs#L23) |
@@ -98,3 +98,17 @@ The ACT result row changes from differs to match, with the existing default
 **45 match / 34 differ / 35 uncompared**; 20 of the original 21 OURS-REDUCED
 result rows remain. The baseline counts above are historical. This resolves
 only the 150-GHz result row, not the full ACT moving-source search.
+
+## Round 11: Iorio's fixed-direction tide
+
+The 2016 precession entry remains a ledger miss against the abstract's approximate
+130-degree lower edge: 117 degrees replaces 110.5321. Both INPOP10a signed
+rate intervals are now applied in the equatorial frame, using the shared core
+Gauss quadrature. Figure 1's full allowed region is exported, including holes;
+its visibly wider range is distinguished from the prose summary. Exact Saturn
+elements for that figure are unavailable, so the row is now UNPUBLISHED rather
+than the removed ring-model substitution. No tolerance or target was adjusted.
+
+The combined Round 11 ledger stays at **45 match / 34 differ / 35 uncompared**;
+the remaining differs comprise 19 OURS-REDUCED, 7 PAPER-INTERNAL,
+6 UNPUBLISHED and 2 UNTRACED.
