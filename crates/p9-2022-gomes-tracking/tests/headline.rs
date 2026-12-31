@@ -1,13 +1,26 @@
 //! Headline reproduction of Gomes et al. (2023), arXiv:2212.09594.
+//!
+//! The default suite runs the paper's model (412 parameters, every
+//! observation of Table 3) at a two-day integration step. The `#[ignore]`d
+//! test repeats it at the half-day step of `ForecastConfig::PAPER`:
+//! `cargo test -p p9-2022-gomes-tracking --release -- --ignored --nocapture`.
 
+use nalgebra::{SMatrix, Vector3};
+use p9_2022_gomes_tracking::bodies::{SolarSystem, KUIPER_RING_PRIOR_EARTH};
 use p9_2022_gomes_tracking::envelope::{
     detection_distance_au, sigma_at_distance, sigma_needed_at_400, Setup,
 };
 use p9_2022_gomes_tracking::fisher::{
-    juno_cassini, mars_ranging, Nuisance, RangeSet, SkySummary, TidalFisher,
+    table_4, Forecast, ForecastConfig, Scenario, SkySummary, TidalFisher, SKY_POINTS,
 };
+use p9_2022_gomes_tracking::kuiper::{
+    kuiper_covariance, l7_model, neptune_longitude, paper_samples, stochastic_covariance,
+    variation_in_paper_units, MassLaw, Reading,
+};
+use p9_2022_gomes_tracking::nbody::{Layout, D_X_AU, KUIPER_RING_RADII_AU};
 use p9_2022_gomes_tracking::published::*;
 use p9_core::constants::{EARTH_MASS_SOLAR, GM_MARS, GM_SUN};
+use std::sync::OnceLock;
 
 fn assert_ratio(label: &str, ours: f64, published: f64, tol: f64) {
     let ratio = ours / published;
@@ -15,8 +28,24 @@ fn assert_ratio(label: &str, ours: f64, published: f64, tol: f64) {
     assert!((ratio - 1.0).abs() < tol, "{label}: ratio {ratio}");
 }
 
-fn summary(sets: &[RangeSet], nuisance: Nuisance) -> SkySummary {
-    SkySummary::of(&TidalFisher::from_ranging(sets, 1.0, nuisance).sky_map(3000))
+/// The forecast at the default suite's step, and the Kuiper-belt covariance
+/// of the adopted reading, built once.
+fn shared() -> &'static (Forecast, SMatrix<f64, 5, 5>) {
+    static SHARED: OnceLock<(Forecast, SMatrix<f64, 5, 5>)> = OnceLock::new();
+    SHARED.get_or_init(|| {
+        let system = SolarSystem::archived();
+        let kuiper = kuiper_covariance(&system, &l7_model(), Reading::ADOPTED, paper_samples());
+        (Forecast::build(&system, ForecastConfig::REDUCED), kuiper)
+    })
+}
+
+/// A scenario's summary with the Kuiper-belt covariance added.
+fn summary(scenario: &Scenario) -> SkySummary {
+    let (forecast, kuiper) = shared();
+    forecast
+        .tidal(scenario)
+        .with_added_covariance(kuiper)
+        .summary(SKY_POINTS)
 }
 
 /// Section 2, eqs (2)-(10). The paper prints these as "approximately" to
@@ -136,79 +165,280 @@ fn table_4_is_consistent_with_its_thresholds() {
     }
 }
 
-/// Table 4, "Old + Juno/Cassini": sigma_M = 0.16 / 0.35 / 2.87 M_earth
-/// (min / median / max) and sky fractions 87.3% and 0.0%.
-///
-/// DOES NOT REPRODUCE, except for the maximum. The reduced forecast (two-body
-/// orbits of Earth, Jupiter and Saturn; ranging only; nuisance parameters:
-/// 18 state components, the Sun's mass, two Kuiper-belt rings) gives
-/// 0.026 / 0.048 / 3.5 and 98% / 85%: ratios 0.16, 0.14 and 1.22. It is
-/// missing the planetary masses, the 343 asteroids, J2, the outer planets
-/// and the stochastic Kuiper-belt covariance, all of which can only raise
-/// sigma_M. The asserted values are the model's, not the paper's.
-#[test]
-fn reduced_juno_cassini_forecast_is_too_optimistic() {
-    let (_, [min_pub, median_pub, max_pub], _) = TABLE_4[ROW_OLD_JUNO_CASSINI];
-    let s = summary(&juno_cassini(), Nuisance::WITH_RINGS);
-    eprintln!("{s:?}");
-    eprintln!(
-        "ratios to Table 4: min {:.2}, median {:.2}, max {:.2}",
-        s.min / min_pub,
-        s.median / median_pub,
-        s.max / max_pub
-    );
-    assert!((s.min / min_pub - 0.16).abs() < 0.02);
-    assert!((s.median / median_pub - 0.14).abs() < 0.02);
-    assert!((s.max / max_pub - 1.22).abs() < 0.1);
-    assert!((s.f400 - 0.984).abs() < 0.01);
-    assert!((s.f800 - 0.853).abs() < 0.02);
+/// Tolerance on the minimum and median of a row of Table 4. The forecast
+/// rests on inputs the paper does not print (the epochs and weights of
+/// every observation, the nominal asteroid masses, the Kuiper-belt mass
+/// law), so a row counts as reproduced when both are within 40%.
+const TABLE_4_TOLERANCE: f64 = 0.40;
+
+/// What the model gives for the maximum of each row, as a ratio to the
+/// published one, and for the two sky fractions (per cent). The maxima sit
+/// at the ecliptic poles and do not reproduce: see
+/// `pole_is_limited_by_the_kuiper_ring_prior`.
+const TABLE_4_OURS: [(usize, f64, [f64; 2]); 7] = [
+    (0, 3.45, [93.9, 0.0]),
+    (1, 3.06, [93.2, 0.0]),
+    (2, 4.45, [94.5, 21.1]),
+    (3, 3.01, [0.0, 0.0]),
+    (4, 1.38, [91.9, 0.0]),
+    (5, 9.52, [18.4, 0.0]),
+    (13, 1.445, [100.0, 100.0]),
+];
+
+fn check_table_4(rows: &[(usize, SkySummary)]) {
+    for ((index, ours), (expected_index, max_ratio, fractions)) in rows.iter().zip(TABLE_4_OURS) {
+        assert_eq!(*index, expected_index);
+        let (name, [min, median, max], published_fractions) = TABLE_4[*index];
+        eprintln!(
+            "{name}: ours {:.3} / {:.3} / {:.2}, {:.1}% / {:.1}%; published {min} / {median} / {max}, \
+             {}% / {}%; ratios {:.2} / {:.2} / {:.2}",
+            ours.min,
+            ours.median,
+            ours.max,
+            100.0 * ours.f400,
+            100.0 * ours.f800,
+            published_fractions[0],
+            published_fractions[1],
+            ours.min / min,
+            ours.median / median,
+            ours.max / max
+        );
+        assert!(
+            (ours.min / min - 1.0).abs() < TABLE_4_TOLERANCE,
+            "{name}: minimum"
+        );
+        assert!(
+            (ours.median / median - 1.0).abs() < TABLE_4_TOLERANCE,
+            "{name}: median"
+        );
+        assert!(
+            (ours.max / max / max_ratio - 1.0).abs() < 0.05,
+            "{name}: maximum ratio {}",
+            ours.max / max
+        );
+        assert!(
+            (100.0 * ours.f400 - fractions[0]).abs() < 2.0,
+            "{name}: f400"
+        );
+        assert!(
+            (100.0 * ours.f800 - fractions[1]).abs() < 4.0,
+            "{name}: f800"
+        );
+    }
 }
 
-/// Section 5.4 remarks that in every case but the Kuiper-belt floor "the
-/// pole is the weak spot". The reduced forecast has its worst direction
-/// within 5 degrees of an ecliptic pole once the ring masses are free, and
-/// freeing them is what raises the polar sigma_M from 0.8 to 3.5 M_earth: a
-/// polar Planet X and an ecliptic ring raise the same quadrupole.
+/// Table 4, the seven rows that use no Trojan data: minimum / median /
+/// maximum of sigma_M over the sky and the sky fractions with a 5-sigma
+/// detection of 5 M_earth at 400 and 800 AU.
+///
+/// | row | published | ours |
+/// |---|---|---|
+/// | Nominal | 0.12 / 0.22 / 1.07, 99.2% / 4.8% | 0.126 / 0.169 / 3.69, 93.9% / 0.0% |
+/// | ...published ranging | 0.12 / 0.24 / 1.27, 94.0% / 1.3% | 0.136 / 0.185 / 3.89, 93.2% / 0.0% |
+/// | ...ranging through 2034 | 0.11 / 0.20 / 0.80, 100% / 8.1% | 0.118 / 0.159 / 3.56, 94.5% / 21.1% |
+/// | Old only | 9.11 / 12.38 / 43.41, 0% / 0% | 5.94 / 8.48 / 130.6, 0% / 0% |
+/// | ...+Juno/Cassini | 0.16 / 0.35 / 2.87, 87.3% / 0% | 0.153 / 0.216 / 3.96, 91.9% / 0% |
+/// | ...+Mars | 1.16 / 1.54 / 4.23, 0% / 0% | 0.910 / 1.237 / 40.3, 18.4% / 0% |
+/// | KBO floor | 0.053 / 0.066 / 0.071, 100% / 100% | 0.036 / 0.069 / 0.103, 100% / 100% |
+///
+/// REPRODUCES: every minimum and median, within 40% (ratios 0.62 to 1.13).
+///
+/// DOES NOT REPRODUCE: the maxima, which are at the ecliptic poles (3 to 10
+/// times too large except for Old + Juno/Cassini, 1.38), and with them the
+/// sky fractions that hang on the tail of the map: f400 of the nominal case
+/// is 93.9% against 99.2%, and f800 is 0.0% against 4.8% because our
+/// minimum, 0.126, is a hair above the 0.125 threshold that the paper's
+/// 0.12 is a hair below. The asserted maxima and fractions are the model's.
 #[test]
-fn ecliptic_pole_is_the_weak_spot_because_of_the_rings() {
-    let jc = juno_cassini();
-    let states_only = summary(&jc, Nuisance::STATES_ONLY);
-    let with_rings = summary(&jc, Nuisance::WITH_RINGS);
-    eprintln!("states only: {states_only:?}");
-    eprintln!("with rings:  {with_rings:?}");
-    assert!(with_rings.max_latitude_deg.abs() > 85.0);
-    assert!(with_rings.max > 4.0 * states_only.max);
-    // Away from the pole the rings cost a factor of about two.
-    assert!((with_rings.median / states_only.median - 2.16).abs() < 0.2);
+fn table_4_major_planet_rows() {
+    let (forecast, kuiper) = shared();
+    check_table_4(&table_4(forecast, kuiper));
 }
 
-/// Table 4, "Nominal": 0.12 / 0.22 / 1.07 M_earth, 99.2% and 4.8%.
-///
-/// DOES NOT REPRODUCE. Adding the Mars ranging of Table 3 to the reduced
-/// forecast gives 0.010 / 0.015 / 2.7 (ratios 0.09, 0.07, 2.5) and 99.5% /
-/// 95%. Millimetre-level Mars ranging with no asteroid masses to
-/// marginalise over is far more informative here than in the paper, where
-/// "Old + Mars" alone reaches only 1.16 / 1.54 / 4.23; the paper's finding
-/// that Juno/Cassini outweigh Mars is not reproduced either (our Mars-only
-/// median, 0.031, is below our Juno/Cassini-only 0.048).
+/// Abstract: "we forecast a median uncertainty (over all sky positions) of
+/// sigma_M = 0.22 M_earth", and Section 8: "sigma_M < 0.7 M_earth for a
+/// single mass at 400 AU over 90% of the sky". Ours: 0.169 (ratio 0.77)
+/// and 0.646 (ratio 0.92).
 #[test]
-fn reduced_nominal_forecast_is_too_optimistic() {
-    let (_, [min_pub, median_pub, max_pub], _) = TABLE_4[ROW_NOMINAL];
-    let mut all = juno_cassini();
-    all.extend(mars_ranging());
-    let s = summary(&all, Nuisance::WITH_RINGS);
-    eprintln!("{s:?}");
-    eprintln!(
-        "ratios to Table 4: min {:.3}, median {:.3}, max {:.2}",
-        s.min / min_pub,
-        s.median / median_pub,
-        s.max / max_pub
+fn nominal_median_and_ninety_percent_level() {
+    let s = summary(&Scenario::nominal());
+    assert_ratio(
+        "nominal median",
+        s.median,
+        TABLE_4[ROW_NOMINAL].1[1],
+        TABLE_4_TOLERANCE,
     );
-    assert!((s.min / min_pub - 0.086).abs() < 0.01);
-    assert!((s.median / median_pub - 0.067).abs() < 0.01);
-    assert!((s.max / max_pub - 2.5).abs() < 0.2);
+    assert_ratio("nominal 90% level", s.p90, SIGMA_90_PERCENT, 0.15);
+}
 
-    let mars_only = summary(&mars_ranging(), Nuisance::WITH_RINGS);
-    let jc_only = summary(&juno_cassini(), Nuisance::WITH_RINGS);
-    assert!(mars_only.median < jc_only.median);
+/// Section 5.3: "the J/C data are significantly more useful than the Mars
+/// data, however their combination is needed", and Section 5.2.2 (Fig. 3):
+/// the constraints are "only very weakly dependent on the accuracy of the
+/// Mars ranging, but are more sensitive to the Juno/Cassini uncertainties".
+///
+/// The published medians are 12.38 (old), 1.54 (+Mars), 0.35 (+J/C), 0.22
+/// (both): ratios 8.0, 4.4 and 1.6 from one to the next. Ours are 8.48,
+/// 1.24, 0.216, 0.169: ratios 6.9, 5.7 and 1.3. The reduced forecast this
+/// replaces had Mars ranging ahead of Juno/Cassini.
+#[test]
+fn juno_cassini_outweigh_mars() {
+    let old = summary(&Scenario::old_only()).median;
+    let mars = summary(&Scenario::old_mars()).median;
+    let jc = summary(&Scenario::old_juno_cassini()).median;
+    let both = summary(&Scenario::nominal()).median;
+    eprintln!("medians: old {old:.2}, +Mars {mars:.3}, +J/C {jc:.3}, both {both:.3}");
+    assert!(old > 5.0 * mars && mars > 4.0 * jc && jc > 1.2 * both);
+
+    // Fig. 3: errors of one or the other multiplied by 100.
+    let jc_degraded = summary(&Scenario::degraded(100.0, 1.0)).median;
+    let mars_degraded = summary(&Scenario::degraded(1.0, 100.0)).median;
+    eprintln!("nominal {both:.3}; J/C x100 {jc_degraded:.3}; Mars x100 {mars_degraded:.3}");
+    assert!((mars_degraded / both - 1.15).abs() < 0.1);
+    assert!((jc_degraded / both - 4.2).abs() < 0.4);
+}
+
+/// Mars ranging is held back by the asteroid masses: with the 343 masses
+/// fixed, Old + Mars improves eightfold, from a median of 1.24 to 0.15
+/// M_earth, while Old + Juno/Cassini gains a factor 1.4 (0.216 to 0.15).
+#[test]
+fn asteroid_masses_hold_back_mars_ranging() {
+    let (forecast, kuiper) = shared();
+    let tide = forecast.layout().tide();
+    let fixed = |scenario: &Scenario| {
+        forecast
+            .tidal_with(scenario, |c| !(Layout::ASTEROID..=tide).contains(&c))
+            .with_added_covariance(kuiper)
+            .summary(SKY_POINTS)
+            .median
+    };
+    let mars = (
+        summary(&Scenario::old_mars()).median,
+        fixed(&Scenario::old_mars()),
+    );
+    let jc = (
+        summary(&Scenario::old_juno_cassini()).median,
+        fixed(&Scenario::old_juno_cassini()),
+    );
+    eprintln!(
+        "Old + Mars: {:.3} -> {:.3} with asteroid masses fixed",
+        mars.0, mars.1
+    );
+    eprintln!("Old + J/C:  {:.3} -> {:.3}", jc.0, jc.1);
+    assert!((mars.0 / mars.1 - 8.1).abs() < 0.8);
+    assert!((jc.0 / jc.1 - 1.42).abs() < 0.15);
+}
+
+/// Section 5.4: in every case but the KBO floor "the pole is the weak
+/// spot". Ours too, and for a stated reason: well inside it, a ring of mass
+/// m and radius R is a polar Planet X with `M / d^3 = -m / (2 R^3)`, so the
+/// 0.5e-2 M_earth priors on the rings at 39.5 and 43 AU are worth 2.6 and
+/// 2.0 M_earth at 400 AU, 3.3 together, and the data do not tell ring from
+/// planet any better. The nominal maximum, 3.69, is that number.
+///
+/// This is where Table 4 is not reproduced: the paper's nominal maximum is
+/// 1.07, below what its own ring priors allow unless ranging separates a
+/// ring from a tide through the ring's (r/R)^4 term, 7% of the signal at
+/// Saturn. With the ring masses held fixed our polar value is 0.98.
+#[test]
+fn pole_is_limited_by_the_kuiper_ring_prior() {
+    let (forecast, kuiper) = shared();
+    let nominal = Scenario::nominal();
+    let s = summary(&nominal);
+    assert!(s.max_latitude_deg.abs() > 85.0, "{}", s.max_latitude_deg);
+
+    let from_prior = KUIPER_RING_RADII_AU
+        .iter()
+        .map(|r| (0.5 * KUIPER_RING_PRIOR_EARTH * (D_X_AU / r).powi(3)).powi(2))
+        .sum::<f64>()
+        .sqrt();
+    eprintln!(
+        "polar sigma_M {:.2}; ring priors alone {from_prior:.2}",
+        s.max
+    );
+    assert!((from_prior - 3.3).abs() < 0.05);
+    assert!((s.max / from_prior - 1.12).abs() < 0.05);
+
+    let rings_fixed = forecast
+        .tidal_with(&nominal, |c| {
+            !(Layout::KUIPER_RING..Layout::ASTEROID).contains(&c)
+        })
+        .with_added_covariance(kuiper);
+    let pole = rings_fixed.sigma_m(&Vector3::z());
+    eprintln!("with the ring masses fixed: {pole:.2} (published maximum 1.07)");
+    assert!((pole - 0.98).abs() < 0.06);
+}
+
+/// Table 4, "KBO floor": 0.053 / 0.066 / 0.071 M_earth. Ours is
+/// 0.036 / 0.069 / 0.103 (ratios 0.68, 1.05, 1.45: the minimum and median
+/// are within the 40% of the other rows, the maximum is not), and as in
+/// Section 5.4
+/// "a polar Planet X is better constrained in this case than one in the
+/// ecliptic plane".
+///
+/// The floor rests on a reading of Section 3.3 (see the `kuiper` module).
+/// The paper's one check, variations "of the order of 1e-3 M_CFEPS /
+/// (40 AU)^3", is not met by the adopted reading: 1.0e-2 in the plane.
+/// Sharing the mass equally instead gives 3.8e-3, a floor of 0.020 / 0.040
+/// / 0.070 and a nominal median of 0.112 instead of 0.169.
+#[test]
+fn kbo_floor() {
+    let (_, kuiper) = shared();
+    let floor = TidalFisher::from_covariance(kuiper);
+    let s = floor.summary(SKY_POINTS);
+    let (_, [min, median, max], _) = TABLE_4[13];
+    assert_ratio("KBO floor minimum", s.min, min, TABLE_4_TOLERANCE);
+    assert_ratio("KBO floor median", s.median, median, TABLE_4_TOLERANCE);
+    eprintln!("KBO floor maximum: ratio {:.3}", s.max / max);
+    assert!((s.max / max / 1.445 - 1.0).abs() < 0.05);
+    assert!(floor.sigma_m(&Vector3::z()) < floor.sigma_m(&Vector3::x()));
+
+    let system = SolarSystem::archived();
+    let longitude = neptune_longitude(&system);
+    let model = l7_model();
+    let variation = |masses: MassLaw| {
+        let reading = Reading {
+            masses,
+            ..Reading::ADOPTED
+        };
+        let (tensor, _) = stochastic_covariance(&model, reading, longitude, 101);
+        variation_in_paper_units(&tensor).0
+    };
+    let (adopted, equal) = (variation(MassLaw::FixedAlbedo), variation(MassLaw::Equal));
+    eprintln!("in-plane variations: {adopted:.1e} (10^-0.6H), {equal:.1e} (equal masses)");
+    assert!((0.7e-2..1.5e-2).contains(&adopted));
+    assert!((2.5e-3..5.0e-3).contains(&equal));
+}
+
+/// Section 3.2 gives the prior on the solar J2 as "sigma_J2 = 0.05" with no
+/// exponent. It does not matter which reading is taken: with J2 held fixed
+/// altogether the nominal median changes by less than 5%.
+#[test]
+fn j2_prior_reading_does_not_matter() {
+    let (forecast, kuiper) = shared();
+    let nominal = Scenario::nominal();
+    let fixed = forecast
+        .tidal_with(&nominal, |c| c != Layout::J2)
+        .with_added_covariance(kuiper)
+        .summary(SKY_POINTS)
+        .median;
+    let free = summary(&nominal).median;
+    eprintln!("nominal median: {free:.4}; with J2 fixed {fixed:.4}");
+    assert!((fixed / free - 1.0).abs() < 0.05);
+}
+
+/// The paper-scale run: the same forecast at the half-day step. It must
+/// give the table of the default suite.
+#[test]
+#[ignore = "about 3 minutes: the forecast at a half-day step"]
+fn table_4_at_the_paper_step() {
+    let system = SolarSystem::archived();
+    let (coarse, kuiper) = shared();
+    let fine = Forecast::build(&system, ForecastConfig::PAPER);
+    let rows = table_4(&fine, kuiper);
+    check_table_4(&rows);
+    for ((_, a), (_, b)) in rows.iter().zip(table_4(coarse, kuiper)) {
+        assert!((a.median / b.median - 1.0).abs() < 0.02);
+        assert!((a.min / b.min - 1.0).abs() < 0.06);
+        assert!((a.max / b.max - 1.0).abs() < 0.02);
+    }
 }
