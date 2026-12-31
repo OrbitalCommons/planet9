@@ -262,11 +262,11 @@
 
 - scene: Orbit2021
   say: >-
-    First the null. Random orbits, found by surveys that avoid the galactic
-    plane, rarely line up as well as the real ones. Our confidence in the
-    clustering comes out a little below the paper's, from ten vetted objects
-    against their eleven. Then the inversion. Each dot is a draw from the
-    published posterior: a mass and a distance, with honest uncertainty in
+    First the null. Random orbits, placed only where real surveys could have
+    seen them, rarely line up as well as the real ones. Same eleven objects as
+    the paper, bias rebuilt from every discovery on the books in August 2021.
+    Then the inversion. Each dot is a draw from the paper's emulator, rerun on
+    its own simulation table: a mass and a distance, with honest uncertainty in
     both. Finally, from above. The planet's orbit points the opposite way from
     the ones it shepherds. Smaller and closer than the 2016 version. Brighter,
     too. Still unseen.
@@ -274,9 +274,10 @@
 - scene: Adds_p9_2021_orbit
   say: >-
     The paper reports ninety nine point six percent confidence in the
-    clustering. Our survey bias Monte Carlo gets
-    {papers.p9-2021-orbit.confidence_mc_bias|.1%}. Close in spirit, outside our
-    tolerance, so we score it a miss. What lasts is the map of sky to search.
+    clustering. Rebuilding its bias, we get
+    {papers.p9-2021-orbit.confidence_bias|.1%}: about twice the paper's chance
+    of a fluke, so we score it a miss. The orbit itself comes back within half
+    a sigma. What lasts is the map of sky to search.
 
 - scene: Claim_p9_2021_des_catalog
   say: >-

@@ -10,12 +10,11 @@
 //!
 //! Documented deviations from the paper (scale reductions, repo convention):
 //!
-//! - **Grid geometry.** The paper's exact 121-point manual grid is not
-//!   published. We use a *regular* grid spanning the same extent
-//!   (a9 in 300-800 AU, e9 in 0.1-0.5, i9 in 5-25 deg, the paper's 8 masses),
-//!   sized by the [`GridScale`] knob: `Paper` builds a 121-point surrogate
-//!   (8 masses x 15 (a9, e9, i9) combinations + 1 central point), `Reduced`
-//!   and `Smoke` are coarse sub-grids that run in test time.
+//! - **Grid geometry.** `Paper` uses the paper's 121 simulation points
+//!   (Table 2, m9 3-20, a9 230-2000 AU, i9 5-80 deg, e9 0.10-0.79);
+//!   `Reduced` and `Smoke` are coarse regular sub-grids over a9 300-800 AU,
+//!   e9 0.1-0.5, i9 5-25 deg that run in test time. The MCMC prior box of
+//!   this from-scratch path is that smaller extent.
 //! - **Perturber treatment.** The paper integrates all four giant planets
 //!   directly with a 300 d timestep. We use the workspace-standard reduced
 //!   configuration: Jupiter+Saturn+Uranus absorbed into the orbit-averaged
@@ -39,6 +38,8 @@
 //!   (estimated ~3,000 CPU-days, see REPRODUCTION_NOTES.md).
 
 use rand::{Rng, SeedableRng};
+
+use crate::published_grid::bb21_simulations;
 use rayon::prelude::*;
 use serde::{Deserialize, Serialize};
 
@@ -76,7 +77,7 @@ pub enum GridScale {
     /// CPU-min (release, 64 cores), behind `#[ignore]`. Secular clustering
     /// is only partially developed.
     Reduced,
-    /// 121-point surrogate of the paper grid x 16,800 particles x 4 Gyr.
+    /// The paper's 121 Table 2 points x 16,800 particles x 4 Gyr.
     /// Estimated ~3,000 CPU-days at the measured reduced-scale throughput
     /// (~265 ns per particle-step); `#[ignore]`d entry point only.
     Paper,
@@ -197,7 +198,7 @@ impl SimGridConfig {
         Self::base(GridScale::Reduced, 200, 0.01, 1.0)
     }
 
-    /// Paper-scale surrogate: 121 points x 16,800 particles x 4 Gyr.
+    /// Paper scale: the 121 Table 2 points x 16,800 particles x 4 Gyr.
     /// `#[ignore]`d entry point only — estimated CPU-days.
     pub fn paper() -> Self {
         Self::base(GridScale::Paper, 16_800, 4.0, 10.0)
@@ -236,12 +237,8 @@ impl SimGridConfig {
     /// - `Reduced`: m9 {5, 10} x a9 {350, 550, 750} x (e9, i9) in
     ///   {(0.2, 10), (0.4, 20)} — e9 and i9 co-vary so all four GP input
     ///   dimensions have spread at 12 points (documented confounding).
-    /// - `Paper`: the 8 paper masses x 15 (a9, e9, i9) combinations
-    ///   (a9 {300, 425, 550, 675, 800} x e9 {0.1, 0.3, 0.5}, i9 cycling
-    ///   {5, 15, 25} over combinations) + 1 central point
-    ///   (6 M_E, 550 AU, 0.3, 15 deg) = 121 points, matching the paper's
-    ///   count over the same extent. The paper's actual manual grid is not
-    ///   published.
+    /// - `Paper`: the paper's own 121 simulations (Table 2,
+    ///   [`bb21_simulations`]).
     pub fn grid_points(&self) -> Vec<GridPoint> {
         match self.scale {
             GridScale::Smoke => {
@@ -269,38 +266,15 @@ impl SimGridConfig {
                 }
                 pts
             }
-            GridScale::Paper => {
-                let a9_values = [300.0, 425.0, 550.0, 675.0, 800.0];
-                let e9_values = [0.1, 0.3, 0.5];
-                let i9_values = [5.0, 15.0, 25.0];
-                let mut pts = Vec::new();
-                for &m9 in P9_MASSES_PAPER.iter() {
-                    for (j, &a9) in a9_values.iter().enumerate() {
-                        for (k, &e9) in e9_values.iter().enumerate() {
-                            // Latin-square assignment (j + k) mod 3: every
-                            // (e9, i9) pair occurs (5x per mass), so i9 is NOT
-                            // aliased with e9. The previous combo % 3 indexing
-                            // locked i9 to e9 in all 121 points, leaving the
-                            // GP/MCMC with zero data to separate the two
-                            // dimensions.
-                            pts.push(GridPoint {
-                                m9,
-                                a9,
-                                e9,
-                                i9_deg: i9_values[(j + k) % i9_values.len()],
-                            });
-                        }
-                    }
-                }
-                // Central point to reach the paper's 121-point count.
-                pts.push(GridPoint {
-                    m9: 6.0,
-                    a9: 550.0,
-                    e9: 0.3,
-                    i9_deg: 15.0,
-                });
-                pts
-            }
+            GridScale::Paper => bb21_simulations()
+                .iter()
+                .map(|s| GridPoint {
+                    m9: s.m9,
+                    a9: s.a9,
+                    e9: s.e9,
+                    i9_deg: s.i9_deg,
+                })
+                .collect(),
         }
     }
 }
@@ -568,7 +542,7 @@ mod tests {
     fn test_grid_point_counts() {
         assert_eq!(SimGridConfig::smoke().grid_points().len(), 4);
         assert_eq!(SimGridConfig::reduced().grid_points().len(), 12);
-        // The paper-scale surrogate matches the paper's 121-point count.
+        // The paper scale uses the paper's 121 points.
         assert_eq!(SimGridConfig::paper().grid_points().len(), 121);
     }
 
@@ -578,12 +552,9 @@ mod tests {
         for &m in P9_MASSES_PAPER.iter() {
             assert!(pts.iter().any(|p| p.m9 == m), "mass {m} missing");
         }
-        for p in &pts {
-            assert!(p.a9 >= A9_RANGE.0 && p.a9 <= A9_RANGE.1);
-            assert!(p.e9 >= E9_RANGE.0 && p.e9 <= E9_RANGE.1);
-            assert!(p.i9_deg >= I9_RANGE_DEG.0 && p.i9_deg <= I9_RANGE_DEG.1);
-            let n = p.normalized();
-            assert!(n.iter().all(|&x| (0.0..=1.0).contains(&x)));
+        // The paper's own points, which reach beyond the reduced extent.
+        for (p, s) in pts.iter().zip(bb21_simulations()) {
+            assert_eq!((p.m9, p.a9, p.e9, p.i9_deg), (s.m9, s.a9, s.e9, s.i9_deg));
         }
     }
 
@@ -663,7 +634,7 @@ mod tests {
     fn paper_grid_i9_not_aliased_with_e9() {
         use std::collections::HashSet;
         let pts = SimGridConfig::paper().grid_points();
-        // The 121-point surrogate must exercise every (e9, i9) combination;
+        // The 121-point grid must exercise many (e9, i9) combinations;
         // the old indexing produced only the 3 diagonal pairs.
         let pairs: HashSet<(u64, u64)> = pts
             .iter()
