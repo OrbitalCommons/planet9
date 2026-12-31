@@ -44,6 +44,9 @@ pub const WIEN_B_M_K: f64 = 2.897_771_955e-3;
 /// the B_λ peak b / T ≈ 72 µm.
 pub const WIEN_X_NU: f64 = 2.821_439_372;
 
+/// Stefan–Boltzmann constant (W m⁻² K⁻⁴), CODATA 2018.
+pub const SIGMA_SB: f64 = 5.670_374_419e-8;
+
 /// Planck function B_ν(T) in W/m²/Hz/sr at frequency `nu_hz`.
 ///
 /// The dimensionless argument x = hν/kT is guarded: for x > 700 (deep on the

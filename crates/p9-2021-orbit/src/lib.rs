@@ -1,5 +1,6 @@
 //! Reproduction of Brown & Batygin (2021)
 //! "The Orbit of Planet Nine"
+//! arXiv:2108.09868
 //!
 //! The paper derives the Planet Nine posterior by MCMC over a likelihood
 //! built from N-body simulations: key results m = 6.2 (+2.2/-1.3) Earth

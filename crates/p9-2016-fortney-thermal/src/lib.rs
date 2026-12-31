@@ -48,6 +48,7 @@
 //! band and the WISE/Spitzer detectability conclusions are kept as labelled
 //! [`published`] constants and checked as residuals.
 
+use p9_core::analysis::thermal::SIGMA_SB;
 use std::f64::consts::PI;
 
 use p9_core::analysis::photometry::{mass_radius_neptunian, ALBEDO_NEPTUNE};
@@ -58,8 +59,6 @@ use p9_core::units::{au, earth_masses, meters, Length, Mass};
 
 pub mod published;
 
-/// Stefan-Boltzmann constant (W / m² / K⁴), 2018 CODATA.
-pub const SIGMA_SB: f64 = 5.670_374_419e-8;
 /// WISE W2 effective wavelength (4.6 µm); the redder of the two short WISE
 /// bands and the one the Meisner et al. (2018) shift-and-stack search uses.
 pub const W2_WAVELENGTH_M: f64 = 4.6028e-6;

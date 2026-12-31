@@ -1,5 +1,6 @@
 //! Reproduction of Batygin, Morbidelli, Brown & Nesvorny (2024)
 //! "Generation of Low-Inclination, Neptune-Crossing Trans-Neptunian Objects by Planet Nine"
+//! arXiv:2404.11594
 //!
 //! Examines 17 well-characterized multi-opposition TNOs with a > 100 AU,
 //! i < 40 deg, and q < 30 AU (Neptune-crossing). The P9-inclusive model

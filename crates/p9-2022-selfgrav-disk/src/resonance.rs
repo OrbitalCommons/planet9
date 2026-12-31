@@ -33,8 +33,9 @@
 //! fixed; no Neptune scattering (the secular model is blind to close
 //! encounters at q ≈ 35 au); no galactic tide.
 
+use p9_core::analysis::elements::mean_motion;
 use p9_core::analysis::secular::numerical_secular_hamiltonian;
-use p9_core::constants::{EARTH_MASS_SOLAR, GM_SUN, G_AU3_MSUN_DAY2, YEAR_DAYS};
+use p9_core::constants::{EARTH_MASS_SOLAR, G_AU3_MSUN_DAY2, YEAR_DAYS};
 use p9_core::forces::j2_secular::effective_j2;
 use p9_core::initial_conditions::giant_planets::GIANT_PLANETS;
 
@@ -49,7 +50,7 @@ pub fn planets_j2r2() -> f64 {
 /// Apsidal precession rate (rad/day) of an orbit (a, e) driven by the
 /// orbit-averaged giant planets: g = (3/2) n J2R² / (a² (1 − e²)²).
 pub fn planet_precession_rate(a: f64, e: f64) -> f64 {
-    let n = (GM_SUN / a.powi(3)).sqrt();
+    let n = mean_motion(a);
     let one_minus_e2 = 1.0 - e * e;
     1.5 * n * planets_j2r2() / (a * a * one_minus_e2 * one_minus_e2)
 }
@@ -158,7 +159,7 @@ impl ResonanceConfig {
         let dr_dw = (self.disturbing_function(e, dvarpi + hw)
             - self.disturbing_function(e, dvarpi - hw))
             / (2.0 * hw);
-        let n = (GM_SUN / self.a.powi(3)).sqrt();
+        let n = mean_motion(self.a);
         let pref = (1.0 - e * e).sqrt() / (n * self.a * self.a * e);
         let g_p = planet_precession_rate(self.a_p, self.e_p());
         let de = -pref * dr_dw;

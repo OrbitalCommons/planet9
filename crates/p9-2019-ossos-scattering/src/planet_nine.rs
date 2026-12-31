@@ -31,6 +31,7 @@
 //! in a, nor the Kozai inclination coupling. Documented as such (see
 //! `REPRODUCTION_NOTES.md`).
 
+use p9_core::analysis::elements::mean_motion;
 use p9_core::analysis::secular::numerical_secular_hamiltonian;
 use p9_core::constants::{EARTH_MASS_SOLAR, GM_SUN, TWO_PI};
 use p9_core::forces::j2_secular::combined_j2_jsu;
@@ -173,7 +174,7 @@ pub fn forcing_rate(p9: &PlanetNine, a_au: f64, q0_au: f64) -> f64 {
     }
     let gm = (p9.gm_typed() / gm_from_au3_day2(1.0)).value;
     let soft = 0.01 * p9.a_au;
-    let n = (GM_SUN / a_au.powi(3)).sqrt(); // mean motion (rad/day)
+    let n = mean_motion(a_au); // mean motion (rad/day)
     let dphi = 1e-3;
     // Maximum |∂H/∂ϖ| over apsidal phase (the strongest-torque phase).
     let mut max_dh = 0.0_f64;

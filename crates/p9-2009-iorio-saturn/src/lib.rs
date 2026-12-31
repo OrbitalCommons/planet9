@@ -66,8 +66,7 @@
 //! come out 0.3-1.2% above the published integers, the Jupiter, brown-dwarf
 //! and Sun rows within 0.1%.
 
-pub mod tidal;
-
+use p9_core::analysis::tidal::tidal_parameter_of;
 use p9_core::constants::{
     AU_M, DAY_S, DEG2RAD, EARTH_MASS_SOLAR, GM_MARS, GM_SUN, MASS_JUPITER_SOLAR, PC_AU, RAD2DEG,
 };
@@ -135,7 +134,7 @@ pub fn mond_minus_q(k_si: f64) -> f64 {
 /// Tidal parameter (s^-2) of Sgr A* at the Sun, eq. (35): 4e6 M_sun at
 /// 8.5 kpc.
 pub fn sgr_a_tidal_parameter() -> f64 {
-    tidal::tidal_parameter_of(
+    tidal_parameter_of(
         GM_SUN * published::SGR_A_MASS_SOLAR,
         published::SGR_A_DISTANCE_KPC * 1.0e3 * PC_AU,
     )

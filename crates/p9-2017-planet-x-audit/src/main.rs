@@ -2,6 +2,33 @@ use p9_2017_planet_x_audit::*;
 use p9_core::constants::{GM_JUPITER, GM_SUN, YEAR_DAYS};
 use std::f64::consts::TAU;
 fn main() {
+    if std::env::args().all(|a| a != "--baseline") {
+        println!(
+            "Table2 rounding envelope (arrival days, q AU): {:?}",
+            table_precision_envelope()
+        );
+        for frame in [Frame::Ecliptic, Frame::Equatorial] {
+            for (method, dt) in [
+                (Method::WisdomHolman, 0.25),
+                (Method::WisdomHolman, 0.125),
+                (Method::WisdomHolman, 0.03125),
+                (Method::Verlet, 0.03125),
+                (Method::Verlet, 0.125),
+                (Method::Verlet, 10.0),
+            ] {
+                let result = reconstruct(dt, frame, method);
+                println!("{frame:?} {method:?} dt={dt}: {result:?}");
+                for (ours, paper) in result
+                    .endpoint_changes_days
+                    .into_iter()
+                    .zip([0.11, 0.30, 31.7, -3.10])
+                {
+                    println!("Period change: published {paper}, ours {ours:.8}, ratio {:.6}, within 5% {}",ours/paper,(ours/paper-1.0).abs()<=0.05);
+                }
+            }
+        }
+        return;
+    }
     let (a, e, v) = inferred_orbit();
     println!("Derived a/e/vp: paper 234.9/.996/42.1; ours {a:.6}/{e:.8}/{v:.6}");
     let s = table_elements();

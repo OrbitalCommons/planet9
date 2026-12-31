@@ -14,6 +14,34 @@
 //! * A body that barely moves in the survey (a trans-Neptunian object)
 //!   simply accelerates: at most 2 k r T² / 2.
 //!
+//! # The two numbers of the paper that differ from these
+//!
+//! **"≈ ±10 cm on each orbit" (Section 3.4).** Gomes et al. (2023) Eq. (9)
+//! estimates the oscillation as a_tidal / (4 Ω²) = ε d_T / 4, "≈ 6 m" for
+//! 5 Earth masses at 400 AU and 5.2 AU, and say along-track epicycles are
+//! twice the radial ones. Moved to 800 AU and 2.6 AU with the d_T⁴ scaling
+//! this is 4.7 cm radially and 9.4 cm along the track, i.e. ε a / 2 =
+//! 10.0 cm: the published number. That estimate treats the body as a free
+//! particle driven by an acceleration k r. The stated tide on a circular
+//! orbit has a twice-per-orbit term (3/2) k r, and the orbit responds as
+//! Hill's variation does, which gives ε a = 20 cm radially and
+//! (11/8) ε a = 28 cm along the track for a planet in the orbital plane
+//! (two thirds of each averaged over directions). So the published value
+//! is the earlier paper's order-of-magnitude estimate; the exact response
+//! to the tide the paper states is 2 to 2.8 times larger, and that is what
+//! [`integrate`] and the variational equations of [`crate::dynamics`] give.
+//!
+//! **"≈ 180 km over 10 years" (Section 3.6).** The paper describes a
+//! trans-Neptunian object as "essentially in inertial motion" with a
+//! deflection that grows "quadratically in time". Gomes et al. (2023)
+//! Eq. (3) is exactly that, k r T² / 2 ≈ 500 m for 5 Earth masses at
+//! 400 AU, 5.2 AU and 12 years, and it scales as d_T. At 800 AU, 42 AU and
+//! 10 years it is 0.35 km (0.73 km on the axis toward the planet, where
+//! the tide is 2 k r). Scaling the same 500 m as d_T⁴, the rule Section 3
+//! gives for "a fixed number of orbits", gives 185 km. The published value
+//! therefore follows from applying the fixed-number-of-orbits scaling to a
+//! fixed-time drift; the paper's own description gives 0.35 to 0.73 km.
+//!
 //! [`TideRun`] integrates the deviation from the Kepler orbit directly
 //! (Encke's method with the solar tidal tensor, RK4) to check the first
 //! two.
@@ -80,11 +108,60 @@ impl PlanetX {
         2.0 * self.tidal_constant() * r_au * AU_M / (DAY_S * DAY_S)
     }
 
+    /// Gomes et al. (2023) Eq. (3) evaluated, not rescaled: k r T² / 2 (m),
+    /// half of the on-axis drift.
+    pub fn envelope_drift_m(&self, r_au: f64, years: f64) -> f64 {
+        0.5 * drift_m(self.tidal_acceleration_m_s2(r_au), years)
+    }
+
+    /// Gomes et al. (2023) Eq. (9) evaluated: ε a / 4 (m).
+    pub fn envelope_quadrupole_m(&self, a_au: f64) -> f64 {
+        0.25 * self.quadrupole_radial_m(a_au)
+    }
+
     /// The planet's whole pull at the Sun, G M_X / d² (m/s²). Not
     /// observable from inside the solar system: everything falls together.
     pub fn direct_acceleration_m_s2(&self) -> f64 {
         self.gm() / self.distance_au.powi(2) * AU_M / (DAY_S * DAY_S)
     }
+}
+
+/// The order-of-magnitude estimates of Gomes et al. (2023), Section 2, for
+/// 5 Earth masses at 400 AU acting on a body at 5.2 AU for 12 years. The
+/// occultation paper's "≈ 180 km" and "≈ ±10 cm" are these numbers
+/// rescaled (see [`rescaled`]).
+pub mod envelope {
+    /// Their Eq. (3): drift under a constant tidal acceleration,
+    /// ε a_sun t² / 2 = k r t² / 2 (m). It grows as d_T at fixed time.
+    pub const DRIFT_M: f64 = 500.0;
+    /// Their Eq. (9): quadrupole oscillation, ε d_T / 4 (m): a free
+    /// particle pushed at twice the orbital frequency by an acceleration
+    /// k r. It grows as d_T⁴.
+    pub const QUADRUPOLE_M: f64 = 6.0;
+    /// Their Section 2.1.2: along-track epicycles are "typically twice as
+    /// large (in meters) as the radial oscillations".
+    pub const ALONG_OVER_RADIAL: f64 = 2.0;
+    pub const MASS_EARTH: f64 = 5.0;
+    pub const DISTANCE_AU: f64 = 400.0;
+    pub const TARGET_AU: f64 = 5.2;
+    pub const YEARS: f64 = 12.0;
+}
+
+/// An [`envelope`] number moved to another planet, target and duration:
+/// `value × (M / 5)(400 / d)³ (a / 5.2)^a_power (T / 12)^t_power`.
+pub fn rescaled(
+    value_m: f64,
+    planet: &PlanetX,
+    a_au: f64,
+    a_power: i32,
+    years: f64,
+    t_power: i32,
+) -> f64 {
+    value_m
+        * (planet.mass_earth / envelope::MASS_EARTH)
+        * (envelope::DISTANCE_AU / planet.distance_au).powi(3)
+        * (a_au / envelope::TARGET_AU).powi(a_power)
+        * (years / envelope::YEARS).powi(t_power)
 }
 
 /// Displacement a T² / 2 of a body under constant acceleration (m).
