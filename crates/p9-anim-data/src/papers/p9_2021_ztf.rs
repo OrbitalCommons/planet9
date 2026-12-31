@@ -1,9 +1,9 @@
 //! Film export for `p9-2021-ztf`: the numbers its scene and ledger entry draw.
 
+use p9_2021_ztf::depth_map::{PUBLISHED_LINKED_FRACTION, coverage, evaluate_population};
 use p9_2021_ztf::detection_efficiency::detection_probability_for_orbit;
 use p9_2021_ztf::survey_model::ZtfSurvey;
 use p9_2024_panstarrs::combined_exclusion::compute_combined_from_population;
-use p9_core::analysis::surveys::EXCLUSION_FRACTIONS;
 use p9_core::constants::GM_SUN;
 use p9_core::coords::sky::ecliptic_vec_to_equatorial_deg;
 use p9_core::data::reference_population::generate_reference_population;
@@ -17,12 +17,10 @@ const N_SKY: usize = 700;
 pub fn export() -> Value {
     let ex = compute_combined_from_population(3000, 2024);
     let ztf = ZtfSurvey::default();
-    // Same canonical published baseline used by reproduction exclusion.rs.
-    let published_ztf = EXCLUSION_FRACTIONS
-        .iter()
-        .find(|s| s.survey == "ZTF")
-        .expect("ZTF published exclusion in shared survey table")
-        .unique_fraction;
+    let published_ztf = PUBLISHED_LINKED_FRACTION;
+    let mapped = evaluate_population();
+    let map_coverage = coverage(&mapped);
+    let map_sample: Vec<_> = mapped.iter().step_by(143).collect();
 
     // The Brown & Batygin (2021) reference population, each member scored by
     // the ZTF survey model: where it is, how bright, how likely ZTF caught it.
@@ -56,6 +54,11 @@ pub fn export() -> Value {
 
     json!({
         "ztf": ex.ztf_frac,
+        "depth_map": {
+            "coverage": map_coverage,
+            "sample": map_sample,
+            "scope": "static published-depth diagnostic, not linked recovery",
+        },
         "published_ztf": published_ztf,
         "cumulative": ex.ztf_frac,
         "dec_limit_deg": ztf.dec_limit_deg,
