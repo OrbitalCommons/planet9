@@ -15,3 +15,7 @@ result:
   key: trial_tracks
   fmt: '{:.0f}'
   published: 748
+  comparison:
+    kind: context_only
+    within: null
+    note: algorithm check, not a real-data result

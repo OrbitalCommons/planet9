@@ -29,7 +29,7 @@ No row is assigned STATISTICAL: the small integer discrepancies here are determi
 | OURS-REDUCED | `p9-2017-bias` | 0.0379175 → 0.012 | Analytic latitude/brightness selection replaces the paper’s discovery-pointing and depth catalogue; the bias-null distribution therefore differs. [crates/p9-2017-bias/src/lib.rs:9](../crates/p9-2017-bias/src/lib.rs#L9) |
 | OURS-REDUCED | `p9-2018-secular-dynamics` | 218.5986 → 250 | Coplanar Gauss-ring Hamiltonian plus the J/S/U quadrupole omits the inclination sector and direct giant-planet dynamics of the paper’s threshold. [crates/p9-2018-secular-dynamics/src/secular_model.rs:378](../crates/p9-2018-secular-dynamics/src/secular_model.rs#L378) |
 | OURS-REDUCED | `p9-2018-wise-search` | 0.8263518 → 0.76 | A representative |b|<10-degree mask gives exactly 1−sin(10°)=0.82635; it is not the actual WISE search mask behind 76%. [crates/p9-2018-wise-search/src/survey_model.rs:23](../crates/p9-2018-wise-search/src/survey_model.rs#L23) |
-| RESOLVED (Round 11, grid only) | `p9-2020-tess-shiftstack` | 748 → 748 (was 886.6686) | Executes the paper's inclusive Sector 18 integer-shift grid and best-ever maximum on an injected continuous-PSF source; the count is an implementation check, not independent depth/completeness validation. Real-frame subtraction and candidate vetting remain unreproduced. [Method and scope](../crates/p9-2020-tess-shiftstack/src/search.rs) |
+| UNCOMPARED (Round 11) | `p9-2020-tess-shiftstack` | 748 → 748 (was 886.6686) | Executes the paper's inclusive Sector 18 integer-shift grid and best-ever maximum on an injected continuous-PSF source; the count is an implementation check, not independent depth/completeness validation. Real-frame subtraction and candidate vetting remain unreproduced. [Method and scope](../crates/p9-2020-tess-shiftstack/src/search.rs) |
 | RESOLVED (Round 11) | `p9-2021-act-mm` | 5.270676 → 5.3 (was 4.416757) | Exact Planck flux from Table 1 nominal radius/temperature now matches the ledger at 150 GHz; 229-GHz flux and the full spatial-search envelope remain unreproduced. [Model and scope](../crates/p9-2021-act-mm/src/fortney.rs) |
 | OURS-REDUCED | `p9-2021-oort-cloud` | 0.3191489 → 0.67 | Shortened, mass-boosted softened-ring evolution omits the paper’s full giant-planet/IOC ensemble; the published confinement fraction is explicitly not asserted. [crates/p9-2021-oort-cloud/src/lib.rs:15](../crates/p9-2021-oort-cloud/src/lib.rs#L15) |
 | OURS-REDUCED | `p9-2021-orbit` | 0.013385 → 0.004 | The vetted 10-object sample and analytic crossing-dip bias null replace the paper’s sample/full discovery-bias treatment. [crates/p9-2021-orbit/src/statistical_measures.rs:157](../crates/p9-2021-orbit/src/statistical_measures.rs#L157) |
@@ -140,12 +140,15 @@ maxima rather than sums across trials, and full exposure coverage at the peak.
 The inclusive endpoints follow §4.4; §3.2.1 prints inconsistent strict
 inequalities, and Sector 19 endpoints are inconsistent between §4.3/§4.4.
 
-This resolves only the grid implementation/count comparison (748 vs 748;
-previously 886.6686). It is not an independent reproduction of the search's
-headline sensitivity. Real TESS frames, polynomial/PCA subtraction, source
+The grid count is not an independent paper result: 748 is 44 × 17 from the
+printed endpoint limits. This entry is therefore context-only (uncompared),
+with the executed grid and injection recovery retained as algorithm checks. Real TESS frames, polynomial/PCA subtraction, source
 vetting and completeness remain unreproduced. The legacy depth's 17.15-mag
 single-frame anchor is calibrated from the published V=21 sensitivity, not a
 prediction. The scene now states that limitation and removes the circular
 claim that the survey is independently predicted to be deep enough.
-The combined ledger is **47 match / 32 differ / 35 uncompared**; this small
-algorithmic match must not be read as full-paper validation.
+A real comparison needs Sector 18/19 FFI cutouts with the temporal/spatial
+masks, polynomial and PCA baseline subtraction, then injection/recovery
+completeness or a comparison against the published candidate list on those
+frames. The combined ledger is **46 match / 32 differ / 36 uncompared**.
+No match is credited for arithmetic on printed grid endpoints.
