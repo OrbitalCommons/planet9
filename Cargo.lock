@@ -1621,6 +1621,8 @@ dependencies = [
  "approx",
  "nalgebra",
  "p9-core",
+ "rand 0.8.5",
+ "rayon",
  "serde",
  "serde_json",
  "uom 0.38.0",

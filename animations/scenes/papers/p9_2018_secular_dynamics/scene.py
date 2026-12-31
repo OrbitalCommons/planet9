@@ -6,13 +6,16 @@ torques, so the TNO's state is a point in the eccentricity-vector plane
 secular Hamiltonian. Two TNOs with the same 60 AU perihelion are followed:
 at 150 AU the giant planets' precession wins and the apse circulates; at 300 AU
 Planet Nine's torque wins and the apse librates about anti-alignment. The
-switch-over sits where the giants' free precession period grows longer than the
-age of the Solar System. Reproduced in p9-2018-secular-dynamics; the Hamiltonian
-maps, traced trajectories, precession periods and a_crit shown here are the
-crate's own (anim.json -> papers -> p9-2018-secular-dynamics).
+switch-over is the paper's Fig. 17: for three Planet Nine eccentricities, the
+pericentre of the anti-aligned libration centre against semi-major axis, each
+line starting at the critical semi-major axis, with the paper's circles on top.
+Reproduced in p9-2018-secular-dynamics; the Hamiltonian maps, traced
+trajectories, Fig. 17 curves and a_crit shown here are the crate's own
+(anim.json -> papers -> p9-2018-secular-dynamics).
 """
 import numpy as np
 from manim import (
+    DL,
     DOWN,
     LEFT,
     RIGHT,
@@ -31,7 +34,6 @@ from manim import (
     VMobject,
     always_redraw,
     linear,
-    rate_functions,
 )
 
 import p9_manim as P
@@ -183,7 +185,6 @@ class SecularDynamics2018(Scene):
         d = (dataio.section("papers") or {})[CRATE]
         p9 = d["p9"]
         inner, outer = d["portraits"]
-        age_myr = d["solar_system_age_gyr"] * 1000
         self.add(paper.scene_header(CRATE))
 
         # 1. the plane: one point is one orbit
@@ -230,62 +231,54 @@ class SecularDynamics2018(Scene):
         self.play(FadeOut(VGroup(frame, view, cmap2, live2, trail2, rays, lab_b, swing)),
                   FadeOut(cap), run_time=0.5)
 
-        # 4. why the switch: the giants' precession clock runs out
-        pre = d["precession"]
-        a_arr = np.array(pre["a_au"])
-        lg = np.log10(np.array(pre["period_myr"]) / 1000.0) + 2.0  # 0 = 10 Myr
-        lg_age = np.log10(age_myr / 1000.0) + 2.0
+        # 4. where the switch happens, for three Planet9 orbits (the paper's Fig. 17)
         ax2, labels = widgets.labeled_axes(
-            [75, 475, 50], [0, 4, 1], x_label="average distance of the orbit from the Sun (AU)",
-            numbers=False, x_length=9.0, y_length=4.0, shift_down=-0.4, font_size=22)
-        ax2.x_axis.add_numbers(range(100, 475, 50), font_size=22)
+            [150, 1000, 50], [40, 120, 20],
+            x_label="average distance of the orbit from the Sun (AU)",
+            numbers=False, x_length=8.6, y_length=4.0, shift_down=-0.3, font_size=22)
+        ax2.x_axis.add_numbers(range(200, 1001, 200), font_size=22)
+        ax2.y_axis.add_numbers(range(40, 121, 20), font_size=22)
         labels[0].next_to(ax2, DOWN, buff=0.12)
-        VGroup(ax2, labels).shift(RIGHT * 0.9)
-        yticks = VGroup(*[layout.label(t, font_size=16, color=P.FG)
-                          .next_to(ax2.c2p(75, v), LEFT, buff=0.12)
-                          for v, t in zip(range(0, 5), ["10 million yr", "100 million yr",
-                                                           "1 billion yr", "10 billion yr",
-                                                           "100 billion yr"])])
-        labels.add(layout.label("time for one full turn of the orbit", font_size=16, color=P.FG)
-                   .rotate(np.pi / 2).next_to(yticks, LEFT, buff=0.12))
-        curve = widgets.curve(ax2, a_arr, lg, color=P.ORANGE)
-        age = DashedLine(ax2.c2p(75, lg_age), ax2.c2p(475, lg_age), color=P.FG, stroke_width=2)
-        age_lab = layout.label("age of the Solar System", font_size=16, color=P.FG)
-        age_lab.next_to(age, DOWN, buff=0.08).align_to(age, RIGHT)
-        self.play(Create(ax2), FadeIn(labels), FadeIn(yticks), run_time=0.6)
-        cap = layout.say(self, "Farther out, the giant planets turn an orbit ever more slowly.",
+        labels.add(layout.label("closest approach of the pinned orbit (AU)", font_size=16,
+                                color=P.FG).rotate(np.pi / 2).next_to(ax2, LEFT, buff=0.55))
+        VGroup(ax2, labels).shift(RIGHT * 0.3)
+        self.play(Create(ax2), FadeIn(labels), run_time=0.6)
+        cap = layout.say(self, "Each line: where an orbit sits pinned opposite Planet9.",
                          hold=False)
-        self.play(Create(curve), run_time=2.0)
-        self.play(Create(age), FadeIn(age_lab), run_time=0.8)
 
-        # a probe rides the curve up to where one turn takes the Solar System's age
-        a_cross = float(np.interp(lg_age, lg, a_arr))
-        probe_a = ValueTracker(float(a_arr[0]))
-        probe = always_redraw(lambda: Dot(
-            ax2.c2p(probe_a.get_value(), float(np.interp(probe_a.get_value(), a_arr, lg))),
-            radius=0.09, color=P.ORANGE).set_z_index(5))
-        self.play(FadeIn(probe), run_time=0.3)
-        self.play(probe_a.animate.set_value(a_cross), run_time=2.0,
-                  rate_func=rate_functions.smooth)
-        probe.clear_updaters()
-
-        a_crit = d["a_crit_au"]
-        a_pub = d["published_a_threshold_au"]
-        m_crit = widgets.marker_line(ax2, a_crit, (0, 4), f"switch here: {a_crit:.0f} AU",
-                                     color=P.GREEN, font_size=16, side=LEFT)
-        m_pub = widgets.marker_line(ax2, a_pub, (0, 3.5), f"paper: about {a_pub:.0f} AU",
-                                    color=P.FG, font_size=16, side=RIGHT)
-        zone = layout.label("Planet9\nin control", font_size=18, color=P.BLUE)
-        zone.move_to(ax2.c2p(410, 1.0))
-        spin = layout.label("giant planets\nin control", font_size=18, color=P.FG)
-        spin.move_to(ax2.c2p(125, 3.1))
-        cap = layout.say(self, "Planet9 takes over near where one turn outlasts the "
-                         "Solar System.", cap, hold=False)
-        self.play(Create(m_crit), Create(m_pub), run_time=1.0)
-        self.play(FadeIn(zone), FadeIn(spin), run_time=0.8)
+        colors = [P.BLUE, P.ORANGE, P.PURPLE]
+        lines, ours, theirs, names = VGroup(), VGroup(), VGroup(), VGroup()
+        for f, col in zip(d["fig17"], colors):
+            c = f["curve"]
+            lines.add(widgets.curve(ax2, np.array(c["a_au"]), np.array(c["rp_au"]), color=col))
+            ours.add(Dot(ax2.c2p(f["a_crit_au"], f["rp_crit_au"]), radius=0.08, color=col)
+                     .set_z_index(5))
+            pp = f["paper"]
+            theirs.add(Circle(radius=0.13, color=P.FG, stroke_width=2.5)
+                       .move_to(ax2.c2p(pp["a_au"], pp["rp_au"])).set_z_index(6))
+            names.add(layout.label(f"Planet9 eccentricity {f['e9']:.1f}", font_size=16, color=col)
+                      .next_to(ax2.c2p(c["a_au"][-1], c["rp_au"][-1]), UP, buff=0.1)
+                      .align_to(ax2.c2p(1000, 0), RIGHT))
+        names.arrange(DOWN, buff=0.08, aligned_edge=RIGHT).next_to(ax2.c2p(1000, 120), DL,
+                                                                   buff=0.15)
+        self.play(*[Create(m) for m in lines], FadeIn(names), run_time=2.0)
+        cap = layout.say(self, "Each line starts where Planet9 takes over. "
+                         "A rounder Planet9 starts farther out.", cap, hold=False)
+        self.play(FadeIn(ours), run_time=0.6)
+        self.wait(0.6)
+        key = VGroup(
+            VGroup(Dot(radius=0.07, color=P.FG), layout.label("our switch-on points",
+                   font_size=16, color=P.FG)).arrange(RIGHT, buff=0.15),
+            VGroup(Circle(radius=0.11, color=P.FG, stroke_width=2.5),
+                   layout.label("the paper's", font_size=16, color=P.FG)).arrange(RIGHT, buff=0.15),
+        ).arrange(DOWN, buff=0.1, aligned_edge=LEFT)
+        key.next_to(names, DOWN, buff=0.25).align_to(names, RIGHT)
+        cap = layout.say(self, "The paper's circles sit on our points.", cap, hold=False)
+        self.play(Create(theirs), FadeIn(key), run_time=1.0)
         self.wait(2.2)
         self.play(FadeOut(cap), run_time=0.3)
 
+        a_crit = d["a_crit_au"]
         layout.show_takeaway(
             self, f"Past about {a_crit:.0f} AU, Planet9's steady pull alone "
             "holds orbits opposite it.", settle=1.0)
