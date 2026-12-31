@@ -1,8 +1,12 @@
-//! Prints the parametric numbers of Gomes & Bernstein (2025) next to ours.
+//! Prints the numbers of Gomes & Bernstein (2025) next to ours.
 
 use p9_2024_occultation_network::array::*;
+use p9_2024_occultation_network::fisher::{KboFloor, Nuisance, SkySummary};
+use p9_2024_occultation_network::parametric::Scenario;
+use p9_2024_occultation_network::population::Population;
 use p9_2024_occultation_network::reference::*;
-use p9_2024_occultation_network::tides::{drift_m, integrate, PlanetX};
+use p9_2024_occultation_network::survey::{Array, Survey};
+use p9_2024_occultation_network::tides::{drift_m, envelope, integrate, rescaled, PlanetX};
 use p9_core::constants::{AU_M, YEAR_DAYS};
 
 fn row(label: &str, published: f64, ours: f64) {
@@ -167,5 +171,98 @@ fn main() {
             x.precession_rate(A_MBA_AU, 0.15, delta_deg.to_radians()) * YEAR_DAYS
         );
     }
-    println!("\nNot reproduced: sigma_tot (4.4 cm, 23 cm, 1.3 km) and the Fisher sigma_M maps.");
+
+    println!("\nWhere the two discrepant numbers of Section 3 come from:");
+    row(
+        "2023 Eq 9 oscillation x 2, rescaled as a^4 (m)",
+        QUADRUPOLE_AMPLITUDE_M,
+        envelope::ALONG_OVER_RADIAL
+            * rescaled(envelope::QUADRUPOLE_M, &x, A_MBA_AU, 4, SURVEY_YEARS, 0),
+    );
+    row(
+        "2023 Eq 3 drift, rescaled as a^4 (m)",
+        TNO_DEFLECTION_M,
+        rescaled(envelope::DRIFT_M, &x, A_TNO_AU, 4, SURVEY_YEARS, 2),
+    );
+    row(
+        "2023 Eq 3 drift, rescaled as a (m)",
+        TNO_DEFLECTION_M,
+        rescaled(envelope::DRIFT_M, &x, A_TNO_AU, 1, SURVEY_YEARS, 2),
+    );
+
+    println!("\nFigure of merit, Eq 2:");
+    let main_belt = Scenario::main_belt(5.0).evaluate();
+    row(
+        "sigma_tot, main belt, D = 2 km (m)",
+        SIGMA_TOT_MBA_M,
+        Scenario::main_belt(2.0).evaluate().sigma_tot_m,
+    );
+    row(
+        "sigma_tot, main belt, D = 5 km (m)",
+        SIGMA_TOT_MBA_M,
+        main_belt.sigma_tot_m,
+    );
+    row(
+        "sigma_tot, Trojans (m)",
+        SIGMA_TOT_TROJAN_M,
+        Scenario::trojan().evaluate().sigma_tot_m,
+    );
+    row(
+        "sigma_tot, TNO array (m)",
+        SIGMA_TOT_TNO_M,
+        Scenario::tno().evaluate().sigma_tot_m,
+    );
+    row(
+        "usable main-belt asteroids",
+        MBA_USABLE,
+        Population::MainBelt.usable(),
+    );
+
+    println!("\nSurvey simulation and Fisher forecast, 200 x 0.4 m at 5 km, 10 yr:");
+    let survey = Survey::full(Array::HEADLINE);
+    let mba = survey.run(Population::MainBelt);
+    let trojan = survey.run(Population::Trojan);
+    let tno = survey.run(Population::Tno);
+    let tidal = (mba.fisher + trojan.fisher).tidal(Nuisance::ALL);
+    let bare = SkySummary::of(&tidal.sky_map(3000, None));
+    let floored = SkySummary::of(&tidal.sky_map(3000, Some(&KboFloor::published())));
+    row(
+        "sigma_M over 90% of sky, KBO floor (Earth masses)",
+        SIGMA_M_P90_FLOOR,
+        floored.p90,
+    );
+    row(
+        "sigma_M over 90% of sky, no floor",
+        SIGMA_M_P90_NO_FLOOR,
+        bare.p90,
+    );
+    row(
+        "smallest sigma_M, KBO floor",
+        SIGMA_M_MIN_FLOOR,
+        floored.min,
+    );
+    row("smallest sigma_M, no floor", SIGMA_M_MIN_NO_FLOOR, bare.min);
+    row(
+        "sky fraction with 5 sigma on 5 Earth masses at 800 AU",
+        SKY_FRACTION_DETECTED,
+        floored.fraction_detected,
+    );
+    row(
+        "events per clear hour (median)",
+        0.5 * (HOURLY_RATE.0 + HOURLY_RATE.1),
+        mba.hourly_rate[1] + trojan.hourly_rate[1],
+    );
+    row(
+        "fraction of TNOs occulted at least once",
+        TNO_FRACTION,
+        tno.bodies_seen / tno.bodies,
+    );
+    println!(
+        "  main belt: {:.3e} events on {:.3e} bodies with four or more; Trojans: {:.3e} on {:.3e}",
+        mba.events, mba.bodies_tracked, trojan.events, trojan.bodies_tracked
+    );
+    println!(
+        "  observable fraction of the main-belt arc beyond 50 deg elongation: {:.3} (Eq 4 assumes {DUTY_CYCLE})",
+        mba.arc_deg_per_year[2] / mba.arc_deg_per_year[1]
+    );
 }
