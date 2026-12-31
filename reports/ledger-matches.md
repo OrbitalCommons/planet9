@@ -133,7 +133,7 @@ These stay COMPUTED. The first two are not like-for-like comparisons and I would
 
 ## Actions taken
 
-The recommendations above were applied to the ledger on 2026-12-31, on a base (origin/main at `06c0df5`) where the tally stood at 48 match / 30 differ / 36 uncompared: two matches more and two differing results fewer than the audit baseline, from the later `p9-2020-tess-shiftstack` and `p9-2018-wise-search` work. Nineteen matches became context-only, none became a differing result, and the tally is now **29 match / 30 differ / 55 uncompared**. No model, crate physics or test expectation changed. The one export change is a bisection of the `p9-2019-review` onset.
+The recommendations above were applied to the ledger on 2026-12-31, on a base (origin/main at `f4d11b3`) where the tally stood at 48 match / 30 differ / 36 uncompared: two matches more and two differing results fewer than the audit baseline, from the later `p9-2020-tess-shiftstack` and `p9-2018-wise-search` work. Nineteen matches became context-only, none became a differing result, and the tally is now **29 match / 30 differ / 55 uncompared**. No model, crate physics or test expectation changed. The one export change is a bisection of the `p9-2019-review` onset.
 
 A context-only entry still shows both numbers in its Adds beat, in neutral colour with no tick, under a short note saying what the number is.
 
