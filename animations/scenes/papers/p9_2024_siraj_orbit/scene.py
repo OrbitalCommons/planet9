@@ -106,8 +106,10 @@ class SirajOrbit2024(Scene):
             num_dashes=40)
         pub = error_cross(ax, d["a"], d["a_sigma"], d["mass"], d["mass_sigma"], P.BLUE)
         old = error_cross(ax, bb["a"], bb["a_sigma"], bb["mass"], bb["mass_sigma"], P.FG)
+        ps = d["paper_sample"]
         pub_lab = layout.label(
-            f"paper, stable sample (dashed ridge)\n{d['mass']:.1f} M⊕ "
+            f"paper: {ps['n']} stable objects beyond {ps['a_min']:.0f} AU,\n"
+            f"R = {ps['r_bar']:.2f} (dashed ridge)\n{d['mass']:.1f} ± {d['mass_sigma']:.1f} M⊕ "
             f"at {d['a']:.0f} ± {d['a_sigma']:.0f} AU", font_size=17, color=P.BLUE,
             weight="BOLD", line_spacing=0.9)
         pub_lab.next_to(here_lab, DOWN, buff=0.4, aligned_edge=LEFT)

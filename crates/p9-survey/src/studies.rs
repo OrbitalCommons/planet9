@@ -83,11 +83,12 @@ pub fn catalog() -> Vec<OrbitSolution> {
         ),
     ];
 
-    // Independent inference: Siraj, Chyba & Tremaine (2024). Mass, a, i and
-    // their 1σ are read from the reproduction crate's published constants;
-    // e and the apsidal/node angles are not inferred by that paper, so they
-    // are taken anti-aligned with the ETNO cluster (same ω, Ω as the Caltech
-    // solutions) with a moderate eccentricity — documented assumption.
+    // Independent inference: Siraj, Chyba & Tremaine (2024). Mass, a, e, i
+    // and their 1σ are the paper's published values (abstract, Sect. 4). The
+    // apsidal/node angles are not given as a posterior (the paper samples
+    // ϖ_p uniformly in 238-254° and Ω_p uniformly), so they are taken
+    // anti-aligned with the ETNO cluster (same ω, Ω as the Caltech solutions)
+    // — documented assumption.
     use p9_core::data::ephemeris_constraint as siraj;
     v.push(OrbitSolution {
         name: "2024 Siraj, Chyba & Tremaine (independent)".to_string(),
@@ -97,17 +98,17 @@ pub fn catalog() -> Vec<OrbitSolution> {
         albedo: ALBEDO_NEPTUNE,
         a_au: siraj::SIRAJ_2024_A_AU,
         a_sigma_au: siraj::SIRAJ_2024_A_SIGMA_AU,
-        e: 0.30,
-        e_sigma: 0.10,
+        e: siraj::SIRAJ_2024_E,
+        e_sigma: siraj::SIRAJ_2024_E_SIGMA,
         i_deg: siraj::SIRAJ_2024_I_DEG,
         i_sigma_deg: siraj::SIRAJ_2024_I_SIGMA_DEG,
         omega_deg: 150.0,
         omega_sigma_deg: 25.0,
         omega_big_deg: 100.0,
         omega_big_sigma_deg: 25.0,
-        note: "Mass/a/i and 1σ from p9-core::data::ephemeris_constraint \
-               (4.4 M⊕, 290 AU, i=6.8°); markedly closer and lower-inclination \
-               than Brown & Batygin 2021. e and ω/Ω assumed (anti-aligned)."
+        note: "Mass/a/e/i and 1σ from p9-core::data::ephemeris_constraint \
+               (4.4 M⊕, 290 AU, e=0.29, i=6.8°); markedly closer and lower-inclination \
+               than Brown & Batygin 2021. ω/Ω assumed (anti-aligned)."
             .to_string(),
     });
     v
