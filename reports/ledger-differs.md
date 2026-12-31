@@ -1,19 +1,27 @@
 # Causes of the ledger’s differing results
 
-Audit baseline: `b443a49` (after #430 and #431), 2026-12-31. The resolved film ledger has **42 match / 39 differ / 33 uncompared**. This report covers every differing entry, using the reproduction code, tests, documentation and the export selected by its ledger key. It changes no model, comparison, or tolerance.
+Audit baseline: `b443a49` (after #430 and #431), 2026-12-31. At that baseline, the resolved film ledger had **42 match / 39 differ / 33 uncompared**. This report tracks those 39 entries using the reproduction code, tests, documentation and the export selected by each ledger key. Later updates and outcomes are recorded below; these are not current whole-ledger totals.
 
 Classification applies to the **specific result row**, not every claim in a paper. OURS-REDUCED identifies a documented model/input substitution; it does not claim that substitution quantitatively explains every residual. UNPUBLISHED identifies a specific unavailable input to the implemented method, not proof that supplying it would close the gap. PAPER-INTERNAL means inconsistent printed inputs/results, not misconduct. Plausible explanations without an established trace remain UNTRACED.
 
 The in-flight earth-class, oort-structures, uranus-ranging and secular-octupole crates are excluded from follow-up work; none is among these 39 rows. No new long simulation was run for this classification.
 
+The summary counts the class labels in the 39-row table below, including its
+recorded follow-up statuses. Round qualifiers are grouped under RESOLVED or
+UNCOMPARED. It is not a tally of the current film verdicts; outcome notes may
+supersede classifications retained from the baseline.
+
 | Class | Count |
 |---|---:|
 | OURS-ERROR | 3 |
-| OURS-REDUCED | 21 |
+| OURS-REDUCED | 13 |
 | PAPER-INTERNAL | 6 |
 | STATISTICAL | 0 |
-| UNPUBLISHED | 5 |
+| UNPUBLISHED | 7 |
 | UNTRACED | 4 |
+| RESOLVED | 5 |
+| UNCOMPARED | 1 |
+| **Total** | **39** |
 
 No row is assigned STATISTICAL: the small integer discrepancies here are deterministic catalogue cuts, and the identified Monte Carlo residuals exceed their stated counting errors. This does not imply all simulation results are seed-stable.
 
@@ -33,7 +41,7 @@ No row is assigned STATISTICAL: the small integer discrepancies here are determi
 | RESOLVED (Round 11) | `p9-2021-act-mm` | 5.270676 → 5.3 (was 4.416757) | Exact Planck flux from Table 1 nominal radius/temperature now matches the ledger at 150 GHz; 229-GHz flux and the full spatial-search envelope remain unreproduced. [Model and scope](../crates/p9-2021-act-mm/src/fortney.rs) |
 | OURS-REDUCED | `p9-2021-oort-cloud` | 0.3191489 → 0.67 | Shortened, mass-boosted softened-ring evolution omits the paper’s full giant-planet/IOC ensemble; the published confinement fraction is explicitly not asserted. [crates/p9-2021-oort-cloud/src/lib.rs:15](../crates/p9-2021-oort-cloud/src/lib.rs#L15) |
 | UNPUBLISHED | `p9-2021-orbit` | 0.009425 → 0.004 (was 0.013385) | The paper's 11-object sample and its BB19 detection-ensemble bias, rebuilt from the MPC TNO list archived 2021-08-28, replace the vetted 10-object table and crossing-dip null. The documented readings of the bias keep the chance at 0.007–0.013; the authors' per-object bias maps (built from MPC observation records rather than orbit-propagated positions and H-based magnitudes) are not published. The orbit, rerun from the paper's published Table 2 likelihoods, lands within half a sigma (loose). [crates/p9-2021-orbit/tests/headline.rs](../crates/p9-2021-orbit/tests/headline.rs) |
-| OURS-REDUCED | `p9-2021-ztf` | 0.5212431 → 0.564 | Declination cut, logistic depth and aggregate linking replace per-field cadence/weather on a resampled posterior; the exclusion test documents that residual. [crates/p9-2021-ztf/src/exclusion.rs:103](../crates/p9-2021-ztf/src/exclusion.rs#L103) |
+| OURS-REDUCED | `p9-2021-ztf` | 0.5212431 → 0.56173 | Round 11: original 100k orbits + actual ZTF-only HEALPix thresholds give 50.916% brighter than the local threshold, not full recovery. Held-out mapped TP/FP/FN/TN 50636/280/4835/40021; 4228 unclassified, including 702 author recoveries. Nightly asteroid probabilities and injection/linking stream remain unavailable; legacy forecast retained as a miss. Exact paper target is 56173 linked, not 56373 with sufficient sightings. [Data and audit](../crates/p9-2021-ztf/data/README.md) |
 | RESOLVED (Round 11) | `p9-2022-des` | 0.05043 → 0.05032 (was 0.0321478) | Original correlated orbit inputs, measured per-exposure depth/cadence and the public simulator's operational cuts replace the calibrated nightly factor. Earlier ZTF outcomes are an explicit prior. Recovery is 87.0874% vs 87.0%; geometry and seed differences remain. [Source and method](../crates/p9-2022-des/data/README.md) |
 | RESOLVED (Round 11) | `p9-2022-tess-matched-filter` | 94.15080 → 94 (was 108.6957) | Public Sector 5 WCS/timing and JPL TESS-centred directions, projected independently in Rust, agree with all three nominal two-component tracks within one pixel. Exact mask unprinted; flux recovery/completeness still unreproduced. [Geometry and provenance](../crates/p9-2022-tess-matched-filter/data/README.md) |
 | OURS-REDUCED | `p9-2022-uranus-tilt` | 87.1824 → 103.49 | A smooth prescribed Colombo-top sweep replaces the full migrating N-body orbital forcing that overshoots 90 degrees. [crates/p9-2022-uranus-tilt/src/resonance_capture.rs:24](../crates/p9-2022-uranus-tilt/src/resonance_capture.rs#L24) |
@@ -73,7 +81,8 @@ Open a separate PR per OURS-ERROR correction and per UNTRACED investigation, sta
 
 ## Round 10 follow-up outcomes
 
-The 39-row table above records the initial audit, not the remaining tally.
+The 39-row table above tracks the initial audit cohort with later row updates,
+not the remaining ledger tally. The counts in this section are historical.
 Each follow-up preserves an explicit miss where the source cannot settle it:
 
 | Entry | Outcome | Evidence |
