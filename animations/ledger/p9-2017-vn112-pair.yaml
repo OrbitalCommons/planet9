@@ -1,0 +1,22 @@
+crate: p9-2017-vn112-pair
+cite: de León et al. (2017)
+title: 'Visible spectra of (474640) 2004 VN112–2013 RF98 with OSIRIS at the 10.4 m
+  GTC: evidence for binary dissociation near aphelion among the extreme trans-Neptunian
+  objects'
+arxiv: '1701.02534'
+date: 2017-01
+kind: evidence
+headline: Similar orbits, different epochs
+claim: Do the colours and orbital geometry of two distant objects support a common
+  binary origin?
+adds: The perihelion directions reproduce, but the pole separation misses the quoted
+  formal error. The printed elements have different epochs; the spectra and backward
+  integrations are not rerun.
+track: none
+result:
+  label: pole separation, new orbit
+  key: pole_deg
+  fmt: deg
+  published: '@published'
+  # Use the published formal 1-sigma angular uncertainty, as audited in headline tests.
+  tolerance_absolute: '@published_sigma_deg'

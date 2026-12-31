@@ -4,6 +4,16 @@
 use std::collections::BTreeMap;
 
 use serde_json::Value;
+pub mod p9_2009_iorio_saturn;
+pub mod p9_2009_iorio_tidal;
+pub mod p9_2013_iorio_new_horizons;
+pub mod p9_2014_iorio_vp113;
+pub mod p9_2015_periodic_extinctions;
+pub mod p9_2017_bimodal_nodes;
+pub mod p9_2017_binary_stripping;
+pub mod p9_2017_planet_x_audit;
+pub mod p9_2017_vn112_pair;
+pub mod p9_2018_cmb_optical;
 
 pub mod p9_2016_cassini_ranging;
 pub mod p9_2016_commensurabilities;
@@ -85,6 +95,25 @@ pub mod p9_2026_stellar_companions;
 /// Every paper's export, keyed by crate name.
 pub fn all() -> BTreeMap<&'static str, Value> {
     BTreeMap::from([
+        ("p9-2009-iorio-saturn", p9_2009_iorio_saturn::export()),
+        ("p9-2009-iorio-tidal", p9_2009_iorio_tidal::export()),
+        (
+            "p9-2013-iorio-new-horizons",
+            p9_2013_iorio_new_horizons::export(),
+        ),
+        ("p9-2014-iorio-vp113", p9_2014_iorio_vp113::export()),
+        (
+            "p9-2015-periodic-extinctions",
+            p9_2015_periodic_extinctions::export(),
+        ),
+        ("p9-2017-bimodal-nodes", p9_2017_bimodal_nodes::export()),
+        (
+            "p9-2017-binary-stripping",
+            p9_2017_binary_stripping::export(),
+        ),
+        ("p9-2017-planet-x-audit", p9_2017_planet_x_audit::export()),
+        ("p9-2017-vn112-pair", p9_2017_vn112_pair::export()),
+        ("p9-2018-cmb-optical", p9_2018_cmb_optical::export()),
         ("p9-2016-cassini-ranging", p9_2016_cassini_ranging::export()),
         (
             "p9-2016-commensurabilities",
