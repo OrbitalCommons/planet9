@@ -2,10 +2,11 @@
 
 Two results: the clustering of the distant orbits survives an updated survey-bias
 null, and inverting it through a grid of simulations gives a posterior for the
-planet's mass and orbit. Reproduced in p9-2021-orbit: the clustering confidence
-is recomputed from the vetted 10-object table, and the published posterior is
-resampled by the workspace's emulator. Everything drawn is the crate's own
-(anim.json -> papers -> p9-2021-orbit).
+planet's mass and orbit. Reproduced in p9-2021-orbit: the clustering test is
+rerun on the paper's 11 objects with their detection-ensemble biases rebuilt
+from the August 2021 MPC list, and the posterior comes from rerunning the
+paper's emulator and MCMC on its published simulation likelihoods. Everything
+drawn is the crate's own (anim.json -> papers -> p9-2021-orbit).
 """
 import numpy as np
 from manim import (
@@ -65,34 +66,37 @@ def interval_text(name, v, unit, digits=0):
 class Orbit2021(Scene):
     def construct(self):
         d = (dataio.section("papers") or {})[CRATE]
-        nul = d["null_r_bar"]
+        nul = d["null_distance"]
         post = d["posterior"]
         n = d["n_sample"]
 
         self.add(paper.scene_header(CRATE))
 
         # 1. the clustering, against a null that knows where surveys look
-        top = 3.5
+        top = float(np.ceil(max(nul["density"])))
         ax, labels = stage.plot_axes(
-            [0, 1, 0.2], [0, top, 1], 8.0, 4.1, (-2.2, 0.45, 0),
-            [(v / 10, f"{v / 10:.1f}") for v in range(2, 11, 2)],
-            [(v, f"{v}") for v in range(1, int(top) + 1)],
-            xlabel=f"alignment strength R of {n} longitudes", ylabel="probability density")
-        hist = widgets.histogram(ax, nul["edges"], nul["biased"], color=P.MUTED, opacity=0.6)
-        obs = widgets.marker_line(ax, d["r_bar"], (0, top), f"observed  R = {d['r_bar']:.2f}",
+            [0, 0.8, 0.2], [0, top, 2], 8.0, 4.1, (-2.2, 0.45, 0),
+            [(v / 10, f"{v / 10:.1f}") for v in range(2, 9, 2)],
+            [(v, f"{v}") for v in range(2, int(top) + 1, 2)],
+            xlabel=f"how far the average of {n} orbits leans (Poincaré units)",
+            ylabel="probability density")
+        hist = widgets.histogram(ax, nul["edges"], nul["density"], color=P.MUTED, opacity=0.6)
+        obs = widgets.marker_line(ax, d["observed_distance"], (0, top),
+                                  f"observed  {d['observed_distance']:.2f}",
                                   color=P.GREEN, font_size=19, side=UP)
         self.play(Create(ax), FadeIn(labels), run_time=0.8)
-        cap = layout.say(self, "Random orbits, found by surveys that avoid the galactic plane, "
-                               "rarely align", hold=False)
+        cap = layout.say(self, "Random orbits, seen only where real surveys could have "
+                               "seen them, rarely align", hold=False)
         self.play(FadeIn(hist, lag_ratio=0.05), run_time=1.2)
         self.play(Create(obs))
         conf = paper.result_readout("confidence the clustering is real",
-                                    f"{100 * d['confidence_mc_bias']:.1f}%", color=P.GREEN)
+                                    f"{100 * d['confidence_bias']:.1f}%", color=P.GREEN)
         conf[1][0].set_color(P.FG)
         conf.move_to([4.5, 1.2, 0])
         ref = layout.label(
-            f"paper: {100 * d['paper_confidence']:.1f}% from {d['paper_n_sample']} objects\n"
-            f"here: the {n} in the vetted table", font_size=19, color=P.FG, line_spacing=0.9)
+            f"paper: {100 * d['paper_confidence']:.1f}%, same {d['paper_n_sample']} objects\n"
+            f"bias rebuilt from {d['n_ensemble']} discoveries", font_size=19, color=P.FG,
+            line_spacing=0.9)
         ref.next_to(conf, DOWN, buff=0.3)
         self.play(FadeIn(conf), FadeIn(ref))
         timing.hold_to_read(self, cap, ref, settle=0.3)
@@ -125,8 +129,9 @@ class Orbit2021(Scene):
                          color=P.BLUE, weight="BOLD"),
         ).arrange(DOWN, buff=0.3, aligned_edge=LEFT)
         rows.move_to([1.9, 0.9, 0], aligned_edge=LEFT)
-        draws = layout.label(f"each dot: one of {len(samples)} draws\nfrom the published "
-                             f"posterior", font_size=19, color=P.FG, line_spacing=0.9)
+        draws = layout.label(f"each dot: one of {len(samples)} draws, the paper's\n"
+                             f"emulator rerun on its simulation table", font_size=19,
+                             color=P.FG, line_spacing=0.9)
         draws.next_to(rows, DOWN, buff=0.4, aligned_edge=LEFT)
         self.play(FadeOut(VGroup(ax, labels, hist, obs, conf, ref)), run_time=0.5)
         self.play(Create(ax2), FadeIn(labels2), FadeIn(cloud, lag_ratio=0.002), FadeIn(draws),
