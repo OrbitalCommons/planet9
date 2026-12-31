@@ -32,3 +32,5 @@ pub struct Snapshot {
     /// Particle IDs
     pub ids: Vec<u64>,
 }
+
+pub mod survey_footprint;

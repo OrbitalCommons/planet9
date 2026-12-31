@@ -1,23 +1,16 @@
-//! Parameter-space exclusion from the coadd non-detection.
+//! Reduced parameter-space forecast for coadded WISE images.
 //!
-//! Meisner et al. (2016) detect no moving Planet Nine in their deep W1 coadds.
-//! As in the sibling 3π-search crate, the fraction of a reference P9 population
-//! the coadd *would* have detected is the fraction the non-detection excludes.
-//! The per-object detection probability is the product of
-//!   * a logistic magnitude-efficiency centered on the **coadd** depth (the
-//!     `coadd` √N-deepened limit), evaluated at the object's band magnitude
-//!     (`band`), and
-//!   * the galactic-plane footprint mask, reused verbatim from
-//!     `p9-2018-wise-search` (`WiseSurvey`).
-//!
-//! We reuse the sibling's [`WiseSurvey`] by constructing it with the coadd
-//! depth as its `w1_depth`; its logistic `detection_efficiency` and
-//! `in_footprint`/`sky_coverage_fraction` then apply unchanged.
+//! The sibling survey supplies a uniform logistic magnitude response, with
+//! depth replaced by this crate's coadd model. Geometry remains the legacy
+//! ten-degree Galactic band, not the actual 2016 search patch. It is kept
+//! separate so the later 3pi survey's real tile mask cannot silently change
+//! this earlier paper's forecast.
 
 use serde::{Deserialize, Serialize};
 
-use p9_2018_wise_search::sky::galactic_latitude_deg;
+use p9_2018_wise_search::sky::{declination_deg, galactic_latitude_deg};
 use p9_2018_wise_search::survey_model::WiseSurvey;
+use p9_core::analysis::surveys::Footprint;
 use p9_core::types::OrbitalElements;
 use p9_core::units::{au, earth_masses, Length, Mass};
 
@@ -81,12 +74,23 @@ pub fn compute_exclusion(
     band: WiseBand,
     population: &[ReferenceP9],
 ) -> ExclusionResult {
+    // Preserve this unreproduced legacy forecast when the later survey's
+    // footprint changes. The 2016 observed patch needs its own future model.
+    let legacy_footprint = Footprint {
+        dec_min_deg: -90.0,
+        dec_max_deg: 90.0,
+        galactic_lat_min_deg: 10.0,
+        coverage_fraction: 1.0,
+    };
     let n_total = population.len() as u32;
     let expected_excluded: f64 = population
         .iter()
         .map(|p| {
             let mag = band_magnitude(p.mass_earth, p.distance_au, band);
-            let footprint = if survey.in_footprint(galactic_latitude_deg(&p.elements)) {
+            let footprint = if legacy_footprint.accepts(
+                declination_deg(&p.elements),
+                galactic_latitude_deg(&p.elements),
+            ) {
                 1.0
             } else {
                 0.0
