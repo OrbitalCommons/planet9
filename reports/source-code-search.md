@@ -115,6 +115,8 @@ says which.
 
 **Use:** the v2 table is a second fixed point for the normalization trace (v2 = 0.5 mas/cy exactly; v3 = v2 rescaled by ~1.45 with no change to Table 1). It narrows the question to "what changed between v2 and v3" but does not answer it. An hour to add as a documented check.
 
+**Outcome:** all four versions re-read. v2's eight distances reproduce from its eq. (12) and 0.5 mas/cy within 1.3 AU (Earth 129.8 against 130, Sun 8,996 against 8,995). v3/v4 are v2 times 1.1364 on the Sun and half-Sun rows, i.e. K tighter by 1.4677, an allowance of 0.341 mas/cy under the Hooke term. What v3 changed in the text: the directed term and its z-axis form eq. (37), which moves the coefficient by 0.06%, and the caption's allowance, from "the value of Table 1 for Mars" to "the maximum value of the extra-precession", which read as 0.6 gives 122 AU and as the signed 0.4 gives 140 AU for the Earth, not 147. No stated change gives the factor, so the row stays a miss classified PAPER-INTERNAL with the cause unknown. Tests and the version table are in the crate; details in `reports/numerics/iorio-tidal-polar-normalization.md`.
+
 ## p9-2013-iorio-new-horizons (Iorio, 1301.3831)
 
 **Missing:** the equations of motion actually integrated (pinned vs free Sun), the geometry behind "1.5-7 km", the 150 km Fig. D panels, "60,000 au".
