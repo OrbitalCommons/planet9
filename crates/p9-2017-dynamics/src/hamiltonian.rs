@@ -164,8 +164,15 @@ pub fn secular_hamiltonian(
 ) -> f64 {
     let eta = (1.0 - e * e).sqrt();
 
-    // Term 1: Giant-planet J2 precession
-    let h_j2 = -1.5 * GM_SUN * params.j2_eff / (a * a * a * eta * eta * eta);
+    // Term 1: Giant-planet J2 precession — the doubly-averaged interior-ring
+    // quadrupole ⟨δΦ⟩ = −(GM J2_eff / 4 a³η³)(3cos²i − 1). Its ∂/∂G at i = 0
+    // along the coplanar family is `precession_rate_j2`; the previous
+    // −(3/2)/(a³η³) form (no inclination factor) overweighted the giants'
+    // term 3× and missed the (3cos²i − 1) sign flip above i ≈ 54.7° that the
+    // θ-portraits scan across.
+    let cos_i = i.cos();
+    let h_j2 = -0.25 * GM_SUN * params.j2_eff * (3.0 * cos_i * cos_i - 1.0)
+        / (a * a * a * eta * eta * eta);
 
     // Term 2: Rotating frame contribution (linear in the action √(GMa)·η)
     let h_frame = -params.precession_rate_9 * (GM_SUN * a).sqrt() * eta;
@@ -330,5 +337,98 @@ mod tests {
     fn test_high_inclination_action_positive() {
         let theta = high_inclination_action(0.5, 30.0 * DEG2RAD);
         assert!(theta > 0.0, "action should be positive at i=30deg");
+    }
+
+    #[test]
+    fn h_j2_derivative_matches_precession_rate() {
+        // dH_j2/dG at i = 0 must equal the closed-form precession_rate_j2.
+        // G = L·η with L = √(GM a): finite-difference in η at fixed a.
+        let (a, e) = (300.0, 0.5);
+        let j2_eff = compute_j2_effective();
+        let eta0 = (1.0f64 - e * e).sqrt();
+        let l = (GM_SUN * a).sqrt();
+        let mut params = SecularHamiltonianParams::default_paper();
+        params.m9_solar = 0.0;
+        params.precession_rate_9 = 0.0;
+        let h_of_eta =
+            |eta: f64| secular_hamiltonian(a, (1.0 - eta * eta).sqrt(), 0.0, 0.0, 0.0, &params);
+        let d_eta = 1e-6;
+        let dh_dg = (h_of_eta(eta0 + d_eta) - h_of_eta(eta0 - d_eta)) / (2.0 * d_eta) / l;
+        let rate = precession_rate_j2(a, e, j2_eff);
+        assert!(
+            (dh_dg - rate).abs() / rate < 1e-6,
+            "dH/dG = {dh_dg:.3e} vs precession_rate_j2 = {rate:.3e}"
+        );
+    }
+
+    #[test]
+    fn h_j2_inclination_factor_flips_sign_at_energy_zero() {
+        // (3cos²i − 1) crosses zero at i = 54.7°: the giants' averaged
+        // quadrupole reverses sign for high-inclination orbits — essential
+        // to the θ-portrait scan up to 180°.
+        let params = SecularHamiltonianParams::default_paper();
+        let h_low = secular_hamiltonian(300.0, 0.3, 0.0, 0.0, 0.0, &params);
+        let h_crit =
+            secular_hamiltonian(300.0, 0.3, (1.0 / 3.0_f64.sqrt()).acos(), 0.0, 0.0, &params);
+        let h_high = secular_hamiltonian(300.0, 0.3, 90.0f64.to_radians(), 0.0, 0.0, &params);
+        // Isolate the J2 term by differencing against a zero-J2 params clone.
+        let mut no_j2 = params.clone();
+        no_j2.j2_eff = 0.0;
+        let j2_low = h_low - secular_hamiltonian(300.0, 0.3, 0.0, 0.0, 0.0, &no_j2);
+        let j2_crit = h_crit
+            - secular_hamiltonian(300.0, 0.3, (1.0 / 3.0_f64.sqrt()).acos(), 0.0, 0.0, &no_j2);
+        let j2_high =
+            h_high - secular_hamiltonian(300.0, 0.3, 90.0f64.to_radians(), 0.0, 0.0, &no_j2);
+        assert!(j2_low < 0.0, "prograde J2 term negative: {j2_low:.3e}");
+        assert!(
+            j2_crit.abs() < j2_low.abs() * 0.01,
+            "J2 term ~0 at 54.7°: {j2_crit:.3e}"
+        );
+        assert!(j2_high > 0.0, "polar J2 term positive: {j2_high:.3e}");
+    }
+}
+
+#[cfg(test)]
+mod orbit_average_tests {
+    use super::*;
+
+    #[test]
+    fn implementation_matches_time_average_of_j2_potential() {
+        // Standard exterior potential δΦ = GM J2_eff P2(z/r)/r³.
+        // Integrate in true anomaly with dM/df = η³/(1+e cos f)²;
+        // this oracle does not repeat the averaged Hamiltonian coefficient.
+        let mut params = SecularHamiltonianParams::default_paper();
+        params.m9_solar = 0.0;
+        let a: f64 = 300.0;
+        let omega: f64 = 0.8;
+        for e in [0.2_f64, 0.7] {
+            let eta = (1.0 - e * e).sqrt();
+            let scale = GM_SUN * params.j2_eff / (a.powi(3) * eta.powi(3));
+            for i in [
+                0.0_f64,
+                0.4,
+                (1.0 / 3.0_f64.sqrt()).acos(),
+                TWO_PI / 4.0,
+                2.5,
+            ] {
+                let n = 4096;
+                let numeric = (0..n)
+                    .map(|k| {
+                        let f = TWO_PI * (k as f64 + 0.5) / n as f64;
+                        let u = 1.0 + e * f.cos();
+                        let r = a * eta * eta / u;
+                        let z_over_r = i.sin() * (omega + f).sin();
+                        let p2 = 0.5 * (3.0 * z_over_r * z_over_r - 1.0);
+                        GM_SUN * params.j2_eff * p2 / r.powi(3) * eta.powi(3) / u.powi(2)
+                    })
+                    .sum::<f64>()
+                    / n as f64;
+                let actual = secular_hamiltonian(a, e, i, omega, 0.0, &params);
+                assert!(
+                    (actual - numeric).abs() < 1e-12 * scale,
+                    "e={e}, i={i}: H={actual}, orbit average={numeric}"
+                );
+            }
+        }
     }
 }
