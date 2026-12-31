@@ -16,7 +16,7 @@ track: none
 result:
   label: pole separation, new orbit
   key: pole_deg
-  fmt: deg
+  fmt: '{:.4f}°'
   published: '@published'
   # Use the published formal 1-sigma angular uncertainty, as audited in headline tests.
   tolerance_absolute: '@published_sigma_deg'
