@@ -6,3 +6,4 @@ description = "Reproduction of de León, de la Fuente Marcos & de la Fuente Marc
 
 [dependencies]
 p9-core = { path = "../p9-core" }
+p9-2017-binary-stripping = { path = "../p9-2017-binary-stripping" }
