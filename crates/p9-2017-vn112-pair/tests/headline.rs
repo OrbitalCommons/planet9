@@ -1,11 +1,20 @@
 //! Headline numbers of de León et al. (2017), arXiv:1701.02534.
 
-use p9_2017_vn112_pair::{
-    aphelion, mean_and_sd, separations, PUBLISHED_2016_AUG, PUBLISHED_FOLLOW_UP, PUBLISHED_NEW,
-    PUBLISHED_NEW_SIGMA, PUBLISHED_Q, PUBLISHED_SLOPE_RF98, PUBLISHED_SLOPE_VN112, RF98_2016_AUG,
-    RF98_NEW, RF98_NEW_BARYCENTRIC, SLOPES_RF98, SLOPES_VN112, VN112, VN112_COMMON_EPOCH,
-    VN112_COMMON_EPOCH_BARYCENTRIC,
+use p9_2017_binary_stripping::pair::{
+    RF98_BARYCENTRIC, RF98_HELIOCENTRIC, VN112_BARYCENTRIC, VN112_HELIOCENTRIC,
 };
+use p9_2017_vn112_pair::{
+    aphelion, mean_and_sd, published_follow_up, separations, Orbit, PUBLISHED_2016_AUG,
+    PUBLISHED_NEW, PUBLISHED_NEW_SIGMA, PUBLISHED_Q, PUBLISHED_SLOPE_RF98, PUBLISHED_SLOPE_VN112,
+    RF98_2016_AUG, RF98_NEW, SLOPES_RF98, SLOPES_VN112, VN112,
+};
+
+/// The improved 2013 RF98 orbit this paper prints in §3.3 is the 2013 RF98
+/// heliocentric column of the follow-up's Table 1, digit for digit.
+#[test]
+fn new_rf98_orbit_is_the_follow_up_heliocentric_column() {
+    assert_eq!(RF98_NEW, Orbit::from(RF98_HELIOCENTRIC));
+}
 
 /// §3.3 with both orbits at epoch 2457800.5 JD, heliocentric (474640 from
 /// Table 1 of arXiv:1709.06813): perihelia 14.2°, poles 4.056°, velocities
@@ -13,7 +22,7 @@ use p9_2017_vn112_pair::{
 /// last printed digit, i.e. each value rounds to the published one.
 #[test]
 fn new_orbit_separations_at_common_epoch() {
-    let ours = separations(&VN112_COMMON_EPOCH, &RF98_NEW);
+    let ours = separations(&VN112_HELIOCENTRIC.into(), &RF98_NEW);
     eprintln!("common epoch, heliocentric: {ours:.4?}; published {PUBLISHED_NEW:?}");
     for (k, half_digit) in [(0, 0.05), (1, 0.0005), (2, 0.05)] {
         assert!(
@@ -32,15 +41,16 @@ fn new_orbit_separations_at_common_epoch() {
 /// 0.11° by either column (ours 14.19°/14.06° and 14.21°/14.08°).
 #[test]
 fn barycentric_elements_give_the_follow_up_pole_separation() {
-    let bary = separations(&VN112_COMMON_EPOCH_BARYCENTRIC, &RF98_NEW_BARYCENTRIC);
-    eprintln!("common epoch, barycentric: {bary:.4?}; follow-up {PUBLISHED_FOLLOW_UP:?}");
-    assert!((bary[1] - PUBLISHED_FOLLOW_UP[1]).abs() < 0.0005);
+    let bary = separations(&VN112_BARYCENTRIC.into(), &RF98_BARYCENTRIC.into());
+    let follow_up = published_follow_up();
+    eprintln!("common epoch, barycentric: {bary:.4?}; follow-up {follow_up:?}");
+    assert!((bary[1] - follow_up[1]).abs() < 0.0005);
     assert!((bary[1] - PUBLISHED_NEW[1]).abs() > 0.0005);
-    let helio = separations(&VN112_COMMON_EPOCH, &RF98_NEW);
-    assert!((helio[1] - PUBLISHED_FOLLOW_UP[1]).abs() > 0.0005);
+    let helio = separations(&VN112_HELIOCENTRIC.into(), &RF98_NEW);
+    assert!((helio[1] - follow_up[1]).abs() > 0.0005);
     for k in [0, 2] {
-        assert!((bary[k] - PUBLISHED_FOLLOW_UP[k]).abs() < 0.12);
-        assert!((helio[k] - PUBLISHED_FOLLOW_UP[k]).abs() < 0.12);
+        assert!((bary[k] - follow_up[k]).abs() < 0.12);
+        assert!((helio[k] - follow_up[k]).abs() < 0.12);
     }
 }
 

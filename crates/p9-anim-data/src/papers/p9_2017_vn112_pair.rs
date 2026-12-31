@@ -5,15 +5,13 @@
 //! follow-up (arXiv:1709.06813). `mixed_epoch_separations_deg` is what the
 //! paper's own printed 474640 elements (200 days earlier) give.
 
-use p9_2017_vn112_pair::{
-    PUBLISHED_NEW, PUBLISHED_NEW_SIGMA, RF98_NEW, RF98_NEW_BARYCENTRIC, VN112, VN112_COMMON_EPOCH,
-    VN112_COMMON_EPOCH_BARYCENTRIC, separations,
-};
+use p9_2017_binary_stripping::pair::{RF98_BARYCENTRIC, VN112_BARYCENTRIC, VN112_HELIOCENTRIC};
+use p9_2017_vn112_pair::{PUBLISHED_NEW, PUBLISHED_NEW_SIGMA, RF98_NEW, VN112, separations};
 use serde_json::{Value, json};
 
 pub fn export() -> Value {
-    let common = separations(&VN112_COMMON_EPOCH, &RF98_NEW);
-    let barycentric = separations(&VN112_COMMON_EPOCH_BARYCENTRIC, &RF98_NEW_BARYCENTRIC);
+    let common = separations(&VN112_HELIOCENTRIC.into(), &RF98_NEW);
+    let barycentric = separations(&VN112_BARYCENTRIC.into(), &RF98_BARYCENTRIC.into());
     let mixed = separations(&VN112, &RF98_NEW);
     json!({
         "pole_deg": common[1],
