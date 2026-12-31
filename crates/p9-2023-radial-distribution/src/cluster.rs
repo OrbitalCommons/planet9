@@ -35,3 +35,15 @@ pub fn n_stars_for_chi_ratio(chi_ratio: f64) -> f64 {
 pub fn plummer_radius_for_chi_ratio(chi_ratio: f64) -> f64 {
     PLUMMER_RADIUS_PC / chi_ratio.cbrt()
 }
+
+/// Stellar number density of a Plummer sphere of `n_stars` stars at radius
+/// `r_pc`: `3 N / (4 pi r_P^3) (1 + r^2 / r_P^2)^(-5/2)`.
+pub fn plummer_density_pc3(n_stars: f64, r_plummer_pc: f64, r_pc: f64) -> f64 {
+    3.0 * n_stars / (4.0 * PI * r_plummer_pc.powi(3))
+        * (1.0 + (r_pc / r_plummer_pc).powi(2)).powf(-2.5)
+}
+
+/// Radius of the Sun's cluster orbit, pc: `sqrt(2/3) r_P` (Sect. 2).
+pub fn sun_orbit_radius_pc() -> f64 {
+    (2.0f64 / 3.0).sqrt() * PLUMMER_RADIUS_PC
+}
