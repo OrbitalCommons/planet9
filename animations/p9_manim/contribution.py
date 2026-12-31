@@ -129,7 +129,9 @@ def _miss(r, ratio):
             return f"{abs(d):.1f}σ {side}"
     if ratio is None:
         return "outside tolerance"
-    return f"{100 * abs(ratio - 1):.0f}% {'high' if ratio > 1 else 'low'}"
+    percent = 100 * abs(ratio - 1)
+    amount = f"{percent:.2g}" if percent < 0.5 else f"{percent:.0f}"
+    return f"{amount}% {'high' if ratio > 1 else 'low'}"
 
 
 def result_row(entry):
