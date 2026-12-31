@@ -8,7 +8,9 @@
 //! [`kepler_drift`] from its pericentre state. Each massless particle feels
 //! the Sun, the star's direct pull and the indirect term from the Sun's
 //! acceleration towards the star, and is integrated with an adaptive
-//! Dormand–Prince 5(4) step. Giant planets are not included.
+//! Dormand–Prince 5(4) step. Giant planets are not included here; the run
+//! with them is [`crate::planet_flyby::run_with_planets`], which shares this
+//! module's [`Disk`], [`Encounter`] and [`Outcome`].
 //!
 //! Geometry: the disk lies in the `xy` plane and rotates prograde about `+z`.
 //! The star's orbit has inclination `i` to the disk, node along `+x` and
@@ -18,6 +20,8 @@
 //! (Sect. 2.1), and "unbound" means positive heliocentric two-body energy at
 //! the end, the definition of Sect. 4.
 
+use std::sync::OnceLock;
+
 use nalgebra::Vector3;
 use rand::rngs::StdRng;
 use rand::{Rng, SeedableRng};
@@ -25,7 +29,7 @@ use rayon::prelude::*;
 
 use p9_core::constants::{DEG2RAD, GM_SUN, KMS_TO_AUDAY, YEAR_DAYS};
 use p9_core::integrator::kepler_step::kepler_drift;
-use p9_core::types::StateVector;
+use p9_core::types::{cartesian_to_elements, MassiveBody, OrbitalElements, StateVector};
 
 /// Total integration time of each single-encounter run (Sect. 2.1) [yr].
 pub const DURATION_YR: f64 = 20_000.0;
@@ -68,6 +72,38 @@ pub struct Disk {
     pub seed: u64,
 }
 
+impl Disk {
+    /// `(semimajor axis [au], orbital phase [rad])` of every particle. The
+    /// planet-free and the with-planets runs draw the same particles.
+    pub fn sample(&self) -> Vec<(f64, f64)> {
+        let mut rng = StdRng::seed_from_u64(self.seed);
+        (0..self.n)
+            .map(|_| {
+                (
+                    rng.gen_range(self.a_in..self.a_out),
+                    rng.gen_range(0.0..std::f64::consts::TAU),
+                )
+            })
+            .collect()
+    }
+}
+
+/// Worker threads used by every parallel run of this crate (the machine the
+/// tests run on is shared).
+pub const MAX_THREADS: usize = 6;
+
+/// The crate's rayon pool of [`MAX_THREADS`] threads, shared by every run in
+/// the process so that tests running side by side stay within the cap.
+pub fn worker_pool() -> &'static rayon::ThreadPool {
+    static POOL: OnceLock<rayon::ThreadPool> = OnceLock::new();
+    POOL.get_or_init(|| {
+        rayon::ThreadPoolBuilder::new()
+            .num_threads(MAX_THREADS)
+            .build()
+            .expect("thread pool")
+    })
+}
+
 /// End state of one particle, heliocentric.
 #[derive(Debug, Clone, Copy)]
 pub struct FinalOrbit {
@@ -75,8 +111,15 @@ pub struct FinalOrbit {
     pub a0: f64,
     /// Two-body specific energy with respect to the Sun [au² day⁻²].
     pub energy: f64,
+    /// Heliocentric state at the end of the run (au, au/day).
+    pub state: StateVector,
     /// Removed by passing within [`COLLISION_RADIUS_AU`] of the Sun or star.
     pub collided: bool,
+    /// Left in orbit around the perturbing star (only set by
+    /// [`crate::planet_flyby::run_with_planets`], which stops integrating
+    /// such a particle and carries it to the end on its Kepler orbit about
+    /// the star).
+    pub captured: bool,
 }
 
 impl FinalOrbit {
@@ -95,6 +138,11 @@ impl FinalOrbit {
         -GM_SUN / (2.0 * self.energy)
     }
 
+    /// Heliocentric osculating elements at the end of the run.
+    pub fn elements(&self) -> OrbitalElements {
+        cartesian_to_elements(&self.state, GM_SUN)
+    }
+
     /// Hyperbolic excess speed `v∞ = √(2E)` [km/s]; 0 if bound.
     pub fn v_inf_kms(&self) -> f64 {
         if self.unbound() {
@@ -109,6 +157,18 @@ impl FinalOrbit {
 #[derive(Debug, Clone)]
 pub struct Outcome {
     pub orbits: Vec<FinalOrbit>,
+    /// The planets at the end of the run (empty for the planet-free
+    /// [`Encounter::run`]).
+    pub planets: Vec<MassiveBody>,
+    /// Integration chunks of [`crate::planet_flyby::run_with_planets`] that
+    /// stopped before 20 kyr because two massive bodies collided as point
+    /// masses (their particles are reported as they were at that moment).
+    pub halted_chunks: usize,
+    /// Smallest Sun–star distance reached at an integration step of
+    /// [`crate::planet_flyby::run_with_planets`] [au] (within a few
+    /// thousandths of an au of the true pericentre); the nominal `q⋆` for
+    /// [`Encounter::run`].
+    pub star_closest_au: f64,
 }
 
 impl Outcome {
@@ -128,6 +188,43 @@ impl Outcome {
         n as f64 / self.orbits.len() as f64
     }
 
+    /// Fraction of particles that end in orbit around the perturbing star
+    /// (a subset of the unbound ones).
+    pub fn captured_fraction(&self) -> f64 {
+        let n = self.orbits.iter().filter(|o| o.captured).count();
+        n as f64 / self.orbits.len() as f64
+    }
+
+    /// Fraction of particles removed by a collision.
+    pub fn collided_fraction(&self) -> f64 {
+        let n = self.orbits.iter().filter(|o| o.collided).count();
+        n as f64 / self.orbits.len() as f64
+    }
+
+    /// The three families of Sect. 3.2.1 by Tisserand parameter with respect
+    /// to a planet at `a_planet_au`,
+    /// `T = a_p/a + 2 √((a/a_p)(1 − e²)) cos i`: fractions of the bound
+    /// particles with `T < 2.5` ("scattered population"), `2.5 ≤ T < 3`
+    /// ("scattered tail") and `T ≥ 3` ("lower tail"). (The paper's three
+    /// fractions sum to 100%, so they are taken to be of the bound ones.)
+    pub fn tisserand_families(&self, a_planet_au: f64) -> [f64; 3] {
+        let mut counts = [0usize; 3];
+        for o in self.orbits.iter().filter(|o| o.bound()) {
+            let el = o.elements();
+            let t = a_planet_au / el.a
+                + 2.0 * (el.a / a_planet_au * (1.0 - el.e * el.e)).sqrt() * el.i.cos();
+            counts[if t < 2.5 {
+                0
+            } else if t < 3.0 {
+                1
+            } else {
+                2
+            }] += 1;
+        }
+        let bound = counts.iter().sum::<usize>().max(1);
+        counts.map(|c| c as f64 / bound as f64)
+    }
+
     /// Median `v∞` of the unbound particles [km/s], `None` if there are none.
     pub fn median_v_inf_kms(&self) -> Option<f64> {
         let mut v: Vec<f64> = self
@@ -145,39 +242,49 @@ impl Outcome {
 }
 
 impl Encounter {
-    fn gm_star(&self) -> f64 {
+    pub(crate) fn gm_star(&self) -> f64 {
         self.mass_msun * GM_SUN
     }
 
-    /// Heliocentric state of the star at its pericentre.
-    fn pericentre_state(&self) -> StateVector {
-        let mu = GM_SUN + self.gm_star();
+    /// State of the star at its pericentre relative to the body (or
+    /// barycentre) it orbits, for a two-body orbit of gravitational parameter
+    /// `mu` with node along `+x` and argument of pericentre `arg_peri_deg`.
+    pub fn pericentre_state_with(&self, arg_peri_deg: f64, mu: f64) -> StateVector {
         let v_inf = self.v_inf_kms * KMS_TO_AUDAY;
         let v_peri = (v_inf * v_inf + 2.0 * mu / self.q_au).sqrt();
-        let inc = self.inc_deg * DEG2RAD;
+        let (si, ci) = (self.inc_deg * DEG2RAD).sin_cos();
+        let (sw, cw) = (arg_peri_deg * DEG2RAD).sin_cos();
         StateVector::new(
-            Vector3::new(self.q_au, 0.0, 0.0),
-            Vector3::new(0.0, v_peri * inc.cos(), v_peri * inc.sin()),
+            Vector3::new(cw, sw * ci, sw * si) * self.q_au,
+            Vector3::new(-sw, cw * ci, cw * si) * v_peri,
         )
     }
 
-    /// Run the encounter on every particle of `disk` (parallel over particles).
+    /// Heliocentric state of the star at its pericentre (`ω = 0`).
+    fn pericentre_state(&self) -> StateVector {
+        self.pericentre_state_with(0.0, GM_SUN + self.gm_star())
+    }
+
+    /// Run the encounter on every particle of `disk` (parallel over
+    /// particles), without planets and with the star on its exact two-body
+    /// hyperbola. This is the reduced model the crate started with; the
+    /// paper's set-up, with the giant planets, is
+    /// [`crate::planet_flyby::run_with_planets`].
     pub fn run(&self, disk: &Disk) -> Outcome {
-        let mut rng = StdRng::seed_from_u64(disk.seed);
-        let starts: Vec<(f64, f64)> = (0..disk.n)
-            .map(|_| {
-                (
-                    rng.gen_range(disk.a_in..disk.a_out),
-                    rng.gen_range(0.0..std::f64::consts::TAU),
-                )
-            })
-            .collect();
+        let starts = disk.sample();
         let peri = self.pericentre_state();
-        let orbits = starts
-            .par_iter()
-            .map(|&(a0, phase)| self.integrate_particle(&peri, a0, phase))
-            .collect();
-        Outcome { orbits }
+        let orbits = worker_pool().install(|| {
+            starts
+                .par_iter()
+                .map(|&(a0, phase)| self.integrate_particle(&peri, a0, phase))
+                .collect()
+        });
+        Outcome {
+            orbits,
+            planets: Vec::new(),
+            halted_chunks: 0,
+            star_closest_au: self.q_au,
+        }
     }
 
     fn integrate_particle(&self, peri: &StateVector, a0: f64, phase: f64) -> FinalOrbit {
@@ -222,7 +329,9 @@ impl Encounter {
                     return FinalOrbit {
                         a0,
                         energy: f64::NAN,
+                        state: StateVector::new(r, Vector3::new(y[3], y[4], y[5])),
                         collided: true,
+                        captured: false,
                     };
                 }
             }
@@ -230,12 +339,16 @@ impl Encounter {
             h *= factor.clamp(0.2, 5.0);
         }
 
-        let r = Vector3::new(y[0], y[1], y[2]).norm();
-        let v2 = y[3] * y[3] + y[4] * y[4] + y[5] * y[5];
+        let state = StateVector::new(
+            Vector3::new(y[0], y[1], y[2]),
+            Vector3::new(y[3], y[4], y[5]),
+        );
         FinalOrbit {
             a0,
-            energy: 0.5 * v2 - GM_SUN / r,
+            energy: 0.5 * state.vel.norm_squared() - GM_SUN / state.pos.norm(),
+            state,
             collided: false,
+            captured: false,
         }
     }
 }
