@@ -36,8 +36,8 @@ const BS_SEQUENCE: [usize; 12] = [2, 4, 6, 8, 12, 16, 24, 32, 48, 64, 96, 128];
 /// Maximum number of columns in the extrapolation tableau.
 const MAX_COLUMNS: usize = 12;
 
-/// Maximum recursive halvings before giving up (dt reduction of 2^8 = 256x).
-const MAX_HALVINGS: u32 = 8;
+/// Maximum recursive halvings before giving up (dt reduction of 2^20 = 1048576x).
+const MAX_HALVINGS: u32 = 20;
 
 /// Chambers (1999) changeover function K(d).
 ///
@@ -202,18 +202,30 @@ fn bs_recurse(
     t0: f64,
     dt: f64,
     epsilon: f64,
-    depth: u32,
+    halvings_left: u32,
 ) -> (StateVector, bool) {
     let (result, converged) = bs_attempt(state, bodies, r_crit, t0, dt, epsilon);
     if converged {
         return (result, true);
     }
-    if depth >= MAX_HALVINGS {
+    if halvings_left == 0 {
         return (result, false);
     }
     let half = 0.5 * dt;
-    let (mid, ok1) = bs_recurse(state, bodies, r_crit, t0, half, epsilon, depth + 1);
-    let (end, ok2) = bs_recurse(&mid, bodies, r_crit, t0 + half, half, epsilon, depth + 1);
+    let (mid, ok1) = bs_recurse(state, bodies, r_crit, t0, half, epsilon, halvings_left - 1);
+    if !ok1 {
+        // Never propagate an unconverged first half into the second half.
+        return (mid, false);
+    }
+    let (end, ok2) = bs_recurse(
+        &mid,
+        bodies,
+        r_crit,
+        t0 + half,
+        half,
+        epsilon,
+        halvings_left - 1,
+    );
     (end, ok1 && ok2)
 }
 
@@ -223,7 +235,7 @@ fn bs_recurse(
 /// each substep epoch. `r_crit` gives the Chambers changeover radius per body
 /// (use 0.0, or an empty slice, for full direct force).
 ///
-/// On convergence failure the step is recursively halved up to 2^8 times;
+/// On convergence failure the step is recursively halved up to 20 levels (1048576 substeps);
 /// the returned flag is `false` only if even the smallest substep failed.
 ///
 /// Returns `(new_state, converged)`.
@@ -234,13 +246,48 @@ pub fn bs_step(
     dt: f64,
     epsilon: f64,
 ) -> (StateVector, bool) {
-    bs_recurse(state, bodies, r_crit, 0.0, dt, epsilon, 0)
+    bs_recurse(state, bodies, r_crit, 0.0, dt, epsilon, MAX_HALVINGS)
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
     use approx::assert_relative_eq;
+
+    #[test]
+    fn captured_neptune_encounters_resolve_with_more_subdivisions() {
+        // Three failures captured from the film's 1500-particle flyby followed
+        // by a 96-tracer, 5 Myr Neptune run; epsilon is unchanged at 1e-11.
+        #[derive(serde::Deserialize)]
+        struct Case {
+            particle: StateVector,
+            bodies: Vec<MassiveBody>,
+            r_crit: Vec<f64>,
+            dt: f64,
+            epsilon: f64,
+        }
+        let cases: Vec<Case> =
+            serde_json::from_str(include_str!("../../tests/fixtures/neptune_unresolved.json"))
+                .unwrap();
+        for c in cases {
+            let (_, old_ok) =
+                bs_recurse(&c.particle, &c.bodies, &c.r_crit, 0.0, c.dt, c.epsilon, 8);
+            assert!(!old_ok);
+            let (resolved, ok) = bs_step(&c.particle, &c.bodies, &c.r_crit, c.dt, c.epsilon);
+            let (deeper, deeper_ok) = bs_recurse(
+                &c.particle,
+                &c.bodies,
+                &c.r_crit,
+                0.0,
+                c.dt,
+                c.epsilon,
+                MAX_HALVINGS + 4,
+            );
+            assert!(ok && deeper_ok);
+            assert_eq!(resolved.pos, deeper.pos);
+            assert_eq!(resolved.vel, deeper.vel);
+        }
+    }
 
     #[test]
     fn test_bs_circular_orbit() {

@@ -22,6 +22,7 @@
 
 use nalgebra::{Matrix3, Vector3};
 use p9_core::constants::{EARTH_MASS_SOLAR, GM_SUN};
+use p9_core::forces::tidal_basis::canonical_directions;
 use p9_core::initial_conditions::planets::giant_planets_j2000;
 use p9_core::types::{cartesian_to_elements, elements_to_cartesian, OrbitalElements, StateVector};
 
@@ -47,19 +48,6 @@ pub const TIDE_DISTANCE_AU: f64 = 400.0;
 /// (AU) and the prior on each mass, 50% of 1e-2 Earth masses.
 pub const KUIPER_RING_RADII_AU: [f64; N_RINGS] = [39.5, 43.0];
 pub const KUIPER_RING_PRIOR_EARTH: f64 = 0.5e-2;
-
-/// Gomes et al. (2023), Table 1: unit vectors (ecliptic) toward the five
-/// canonical Planet X's.
-pub fn canonical_directions() -> [Vector3<f64>; N_TIDES] {
-    let s = 1.0 / 3.0_f64.sqrt();
-    [
-        Vector3::new(1.0, 0.0, 0.0),
-        Vector3::new(0.0, 1.0, 0.0),
-        Vector3::new(s, s, -s),
-        Vector3::new(s, -s, s),
-        Vector3::new(-s, s, s),
-    ]
-}
 
 /// Tidal acceleration of one Earth mass at [`TIDE_DISTANCE_AU`] toward `n`
 /// on a body at `r` (AU/day²).

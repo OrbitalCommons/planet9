@@ -11,8 +11,9 @@
 //! matrix of the tidal masses ([`TidalFisher`]), from which the
 //! uncertainty of a Planet X in any direction follows.
 
-use crate::dynamics::{canonical_directions, KUIPER_RING_PRIOR_EARTH, N_TIDES};
+use crate::dynamics::{KUIPER_RING_PRIOR_EARTH, N_TIDES};
 use nalgebra::{SMatrix, SVector, Vector3};
+use p9_core::forces::tidal_basis::canonical_directions;
 
 /// Parameters private to one occulter.
 pub const N_LOCAL: usize = 7;

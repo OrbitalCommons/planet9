@@ -51,7 +51,7 @@
 //! at 4–30 au, the four giant planets, Neptune migrating from 24 au
 //! (tau = 10 Myr), the Plummer tide, the Galactic tide, and stars drawn from
 //! the Sect. 2 encounter recipe as hyperbolae about the Sun. The step is a
-//! hybrid symplectic one assembled from `p9-core` (Kepler drift, planet
+//! shared hybrid symplectic step from `p9-core` (Kepler drift, planet
 //! kicks, changeover, Bulirsch–Stoer close encounters).
 //!
 //! The full run is behind `#[ignore]` (`tests/paper_scale.rs`, 47 min on 6
