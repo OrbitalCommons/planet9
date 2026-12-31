@@ -18,7 +18,7 @@ scenes, five finale scenes, and three framing clips (`HowWeReproduce`,
 `Scorecard`, `Credits`). The 21 preface entries include opening/framing
 material placed in that manifest group; they are not 21 physics lessons.
 
-The resolved ledger tally is **42 match / 39 differ / 33 uncompared**.
+The resolved ledger tally is **43 match / 38 differ / 33 uncompared**.
 The Cowan flux trace moved one former miss to context-only: it compared a
 smaller blackbody with measured Neptune emission scaled to Planet Nine.
 A crate's presence is not a successful reproduction: context-only comparisons
