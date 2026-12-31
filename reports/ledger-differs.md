@@ -70,3 +70,23 @@ Open a separate PR per OURS-ERROR correction and per UNTRACED investigation, sta
 5. Iorio tidal polar bound: trace the 0.34 versus 0.4 mas/cy allowance.
 6. VP113: trace the directional summary and uncertainty convention.
 7. CMB/optical: trace Fig. 4 radii/flux/depth normalization.
+
+## Round 10 follow-up outcomes
+
+The 39-row table above records the initial audit, not the remaining tally.
+Each follow-up preserves an explicit miss where the source cannot settle it:
+
+| Entry | Outcome | Evidence |
+|---|---|---|
+| Stellar companions | Correct Eq. 29 normalization; now matches the rounded mass limit | [trace](numerics/stellar-envelope-normalization.md) |
+| IRAS candidate | Thermal distance versus motion-fit distance is context-only | [trace](numerics/iras-distance-comparison.md) |
+| New Horizons | Free-fall countermodel versus pinned-Sun reconstruction is context-only | [trace](numerics/new-horizons-comparison.md) |
+| AKARI endpoint | Our comparator was wrong: §4 prints 22.9 arcmin, which matches | [trace](numerics/akari-parallax-endpoint.md) |
+| Iorio tidal | PAPER-INTERNAL normalization mismatch with the printed equations/allowance; historical cause unknown; miss retained | [trace](numerics/iorio-tidal-polar-normalization.md) |
+| VP113 | UNTRACED retained; source inputs verified, updated directional summary unspecified | [trace](numerics/vp113-directional-summary.md) |
+| CMB/optical | UNTRACED retained; plotted brightness normalization localized, its origin unconfirmed | [trace](numerics/cmb-optical-normalization.md) |
+
+After these changes, the regenerated ledger has **44 match / 35 differ /
+35 uncompared**. The remaining 35 differing entries comprise 21 OURS-REDUCED,
+7 PAPER-INTERNAL, 5 UNPUBLISHED, and 2 UNTRACED. This is not a claim that
+remaining matches independently validate each paper's complete model.

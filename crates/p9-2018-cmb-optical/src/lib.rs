@@ -15,6 +15,21 @@
 //! Figure 4 graph-read crossings are separately compared in the executable;
 //! neither its plotted curves nor the input radius are used to normalize flux.
 //! No CMB map search, foreground confusion, or completeness is reproduced.
+//!
+//! # Figure-normalization trace
+//!
+//! Vector paths in the arXiv v1 source show Figure 3 uses about 10 mJy at
+//! 700 AU, versus 5.582 mJy for our 50 K Neptune-radius Planck model at
+//! 150 GHz. Figure 4’s 5-sigma crossings agree with that brighter Figure 3
+//! curve. The source contains no plotting code or explicit thermal flux
+//! normalization. Cowan’s rounded 8 mJy at 40 K would scale to 10 at 50 K,
+//! but that empirical normalization is only a possible explanation, not a
+//! stated Baxter input. Keep the Planck result and the miss. The trace also
+//! finds Figure 4 thermal SNR proportional to r^-1, unlike Figure 3’s r^-2
+//! flux; this does not change where the curves cross the threshold.
+//! See `reports/numerics/cmb-optical-normalization.md` and run the
+//! `flux_normalization` example. The report includes a reproducible vector
+//! extraction with source-file hashes; plotted values remain approximate.
 use p9_core::analysis::thermal::{solar_equilibrium_temp, thermal_flux_jy};
 use p9_core::coords::parallax::annual_parallax_arcsec;
 
@@ -55,3 +70,11 @@ pub fn detection_horizons() -> Vec<(&'static str, Vec<f64>)> {
         })
         .collect()
 }
+
+/// Figure 4 source-vector crossings, rounded to graph precision; Neptune/Earth
+/// AU, in SURVEYS order. SPT is a narrow band (~1194–1228 / 262–270 AU).
+/// Source arXiv:1812.08701v1; see reports/numerics/cmb-optical-normalization.md.
+pub const GRAPH_HORIZONS_AU: [(f64, f64); 3] = [(1200.0, 270.0), (1700.0, 375.0), (3500.0, 770.0)];
+/// Figure 3 red thermal curve, read from its AB magnitude axis, not printed
+/// in the paper text. This is a comparison target, NEVER a model normalizer.
+pub const GRAPH_NEPTUNE_FLUX_700_MJY: f64 = 10.0;
