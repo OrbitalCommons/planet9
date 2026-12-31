@@ -2,11 +2,13 @@
 //! (arXiv:2611.41595) next to the published ones.
 //!
 //! `cargo run --release -p p9-2026-flyby-survival [n_runs [sigma dof m_min m_max]]`;
-//! the default is the paper's 1,050,040 flybys of `Population::PAPER`
-//! (Rayleigh σ = 21 km/s, Salpeter 0.1–1 M☉). The optional population
-//! arguments run the same ensemble for another chi speed law (σ, degrees
-//! of freedom) and Salpeter range: `21 2 0.1 10` is `Population::STATED`,
-//! `40.37 2 0.1 10` is `Population::TABLE1_SPEED`.
+//! the default is the paper's 1,050,040 flybys of the stated population,
+//! `Population::STATED` (Rayleigh σ = 21 km/s, Salpeter 0.1–10 M☉), which
+//! is the headline result. The optional population arguments run the same
+//! ensemble for another chi speed law (σ, degrees of freedom) and Salpeter
+//! range, e.g. the inferred (not stated) `21 2 0.1 1`
+//! (`Population::CAPPED_1MSUN`) or `40.37 2 0.1 10`
+//! (`Population::TABLE1_SPEED`).
 
 use std::time::Instant;
 
@@ -21,14 +23,21 @@ fn main() {
     let args: Vec<String> = std::env::args().collect();
     let arg = |k: usize| args.get(k).and_then(|s| s.parse::<f64>().ok());
     let n = arg(1).map(|x| x as usize).unwrap_or(PAPER_N_RUNS);
+    let stated = Population::STATED;
     let pop = Population {
-        sigma_kms: arg(2).unwrap_or(Population::PAPER.sigma_kms),
-        speed_dof: arg(3)
-            .map(|x| x as u32)
-            .unwrap_or(Population::PAPER.speed_dof),
-        m_min: arg(4).unwrap_or(Population::PAPER.m_min),
-        m_max: arg(5).unwrap_or(Population::PAPER.m_max),
+        sigma_kms: arg(2).unwrap_or(stated.sigma_kms),
+        speed_dof: arg(3).map(|x| x as u32).unwrap_or(stated.speed_dof),
+        m_min: arg(4).unwrap_or(stated.m_min),
+        m_max: arg(5).unwrap_or(stated.m_max),
     };
+    let label = if pop == stated {
+        "the paper's stated population (headline result)"
+    } else if pop == Population::CAPPED_1MSUN {
+        "INFERRED, not stated: Salpeter cut at 1 M☉"
+    } else {
+        "an alternative population, not stated by the paper"
+    };
+    println!("Running {label}");
     println!(
         "Population: σ = {} km/s, ν = {} (⟨v⟩ = {:.2} km/s, 1/⟨1/v⟩ = {:.2} km/s), Salpeter {}–{} M☉ (⟨M⟩ = {:.3}, ⟨M²⟩ = {:.3})",
         pop.sigma_kms,

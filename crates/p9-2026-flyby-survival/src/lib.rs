@@ -14,75 +14,78 @@
 //! 4.5 Gyr (Table 1, from Γ = n⋆⟨σv⟩, Eqs. 1–2, n⋆ = 1.12e-17 AU⁻³) and
 //! compare with an analytic ejection cross section (Eqs. 5–10).
 //!
-//! # Which stellar population the paper simulated
+//! # Headline numbers: the stated population
 //!
-//! The paper gives the speed law (Rayleigh, σ = 21 km/s, Eq. 3, "modeled
-//! after" Skuljan et al. 1999, which itself gives no speed distribution)
-//! and "the Salpeter IMF", with no mass limits. Its cited density source
-//! (Mamajek's star-density memo, 0.0984 pc⁻³ = 1.12e-17 AU⁻³) gives no
-//! speeds or masses. What its numbers imply:
-//!
-//! - Rayleigh σ = 21 km/s with Salpeter 0.1–10 M☉ ([`sampling::Population::STATED`],
-//!   the reduced model) is excluded: the ejection rate is 2.8× published,
-//!   and two statistics that do not depend on the dynamics — the fraction
-//!   of flybys through the Eq. 6 cross section (Table 2: 1.39% against
-//!   0.47%) and every 100 AU bin of Fig. 3 — are 2.5–3× high as well. The
-//!   population carries too much M⋆/v; full N-body planets change nothing
-//!   here.
-//! - Speed: Table 1's column scales exactly as d² and implies one speed,
-//!   50.6 km/s, not the 26.3 km/s mean of Eq. 3. Rescaling the Rayleigh to
-//!   that mean ([`sampling::Population::TABLE1_SPEED`]) gives an ejection
-//!   rate of 0.278% (200,000 flybys), but a messy share of 28% and 45% of
-//!   clean ejections sunward-and-far (published 32.9%, 31.9%), and it
-//!   contradicts the stated σ. Maxwellian (ν = 3) or flux-weighted speeds
-//!   from σ = 21 give 1.4× and three-component Rayleigh 0.4× the rate.
-//! - Mass: keeping everything stated and capping the Salpeter IMF at
-//!   1 M☉ ([`sampling::Population::PAPER`], used for the headline numbers)
-//!   brings the rate to 1.2× and reproduces the three published ratios
-//!   that do not depend on the overall normalisation (messy share, Table
-//!   2's cross-section success, clean sunward-and-far) and Fig. 5's range
-//!   of messy closest approaches (95% within ~110 AU of the Sun here and,
-//!   read off the figure, ≲ 140 AU there; 200 AU with Salpeter to 10 M☉).
-//!   With a 0.08 M☉ floor instead of 0.1 the rate is 0.8×; we do not tune
-//!   between the two.
-//!
-//! So: the paper's simulation used a population with about a third of the
-//! stated one's ⟨M⋆²/v²⟩-weighted tail, most simply a Salpeter IMF that
-//! stops near 1 M☉; its Table 1 and Eq. 10 were evaluated at a single
-//! speed of about 50 km/s. Neither choice is in the text.
-//!
-//! # Headline numbers (published → ours with [`sampling::Population::PAPER`])
-//!
-//! Simulation, 1,050,040 flybys (our seed), 3σ counting tolerance:
-//! - Ejection rate 0.262% (Sect. 3.1) → 0.317%, ratio 1.21 (±7.7%). Miss.
-//!   (Stated 0.1–10 M☉ population: 0.722%, ratio 2.75; clean 0.527%, 3.00.)
-//! - Clean ejection rate 0.176% → 0.207%, ratio 1.17 (±9.5%). Miss.
-//! - Messy share 32.9% (abstract) → 34.7% (±3.7 points). Reproduced.
-//! - Messy closer to the Sun than to P9 98.5% → 98.3%. Reproduced.
-//!   Messy beyond 200 AU of P9 91.5% → 86.3% (±4.1 points). Miss.
-//! - Clean, both sunward and beyond 200 AU 31.9% → 32.2%. Reproduced.
-//! - Table 2: cross-section flybys ending in clean ejection 22.3% → 22.9%.
-//!   Reproduced. Flybys through the cross section 0.47% → 0.69%. Miss.
-//! - Table 3: P9 / Solar / Hybrid 59.4 / 32.3 / 8.4% → 76.3 / 21.1 / 2.6%.
-//!   Miss: the split hangs on which speeds enter Eq. 6 (not stated).
+//! Published → ours with [`sampling::Population::STATED`] (Rayleigh
+//! σ = 21 km/s as stated; Salpeter, whose limits the paper does not give,
+//! on 0.1–10 M☉). Simulation, 1,050,040 flybys (our seed); "miss" means
+//! outside the 3σ counting tolerance of the two samples.
+//! - Ejection rate 0.262% (Sect. 3.1) → 0.722%, ratio 2.75. Miss.
+//! - Clean ejection rate 0.176% (Sect. 3.1) → 0.527%, ratio 3.00. Miss.
+//! - Messy share 32.9% (abstract) → 27.0%, ratio 0.82. Miss.
+//! - Messy closer to the Sun than to P9 98.5% → 96.4%; beyond 200 AU of P9
+//!   91.5% → 87.4% (Sect. 3.2). Both miss narrowly.
+//! - Clean, both sunward and beyond 200 AU 31.9% → 43.1% (Sect. 3.2). Miss.
+//! - Table 2: cross-section flybys ending in clean ejection 22.3% → 30.9%;
+//!   flybys through the cross section 0.47% → 1.39% of all. Miss.
+//! - Table 3: P9 / Solar / Hybrid 59.4 / 32.3 / 8.4% → 81.8 / 17.3 / 1.0%.
+//!   Miss; the split also hangs on which speeds enter Eq. 6 (not stated).
 //! - Resonance: the paper found no ejection whose only damage was a broken
-//!   Pluto–Neptune 3:2 resonance; we find 223 (10% of clean ejections).
-//! - Eq. 4: 0.297% / 0.444% → 0.349% / 0.535% with the paper's
-//!   N(<1 kAU) = 1.69, 0.183% / 0.280% with ours (0.88).
+//!   Pluto–Neptune 3:2 resonance; we find 655 (11.8% of clean ejections).
+//! - Eq. 4: 0.297% / 0.444% → 0.891% / 1.220% with the paper's
+//!   N(<1 kAU) = 1.69; 0.466% / 0.638% with ours (0.88).
 //!
 //! Closed form:
 //! - Table 1, N within 50 / 500 / 1000 / 5000 AU: 0.00423 / 0.423 / 1.69 /
-//!   42.3 → 0.0024 / 0.222 / 0.883 / 22.0 (ratio 0.52–0.57). Miss; the
+//!   42.3 → 0.0024 / 0.222 / 0.884 / 22.0 (ratio 0.52–0.57). Miss; the
 //!   column is reproduced to 0.3% by N = n⋆ π d² v t at v = 50.6 km/s.
-//! - Γ = 6.12e-13 yr⁻¹, P = 0.275% (Eq. 10) → 3.45e-13 yr⁻¹ (0.56), 0.155%.
-//!   Miss; a single 50.6 km/s speed with Salpeter 0.1–10 M☉ gives 5.97e-13.
+//! - Γ = 6.12e-13 yr⁻¹, P = 0.275% (Eq. 10) → 1.81e-12 yr⁻¹ (2.95), 0.81%.
+//!   Miss; a single 50.6 km/s speed with the same IMF gives 5.97e-13.
 //!
 //! Bookkeeping checks (the paper's own arithmetic, asserted separately):
 //! Eq. 9 on Table 1's N column returns its P column, and on Γ = 6.12e-13
 //! returns 0.275%.
 //!
-//! The paper's conclusion — a post-cluster flyby ejects Planet 9 with
-//! probability well under 1% — reproduces under every population tried.
+//! The paper's conclusion — a post-cluster flyby is very unlikely to have
+//! ejected Planet 9 — holds, but its individual rates do not reproduce
+//! from the population it states.
+//!
+//! # Inference: what population the paper's numbers imply
+//!
+//! Everything in this section is INFERRED, not stated by the paper, and
+//! chosen after seeing the statistics above. The paper gives the speed
+//! law (Rayleigh, σ = 21 km/s, Eq. 3, "modeled after" Skuljan et al. 1999,
+//! which itself gives no speed distribution) and "the Salpeter IMF", with
+//! no mass limits. Its cited density source (Mamajek's star-density memo,
+//! 0.0984 pc⁻³ = 1.12e-17 AU⁻³) gives no speeds or masses.
+//!
+//! - The stated population carries too much M⋆/v: two statistics that do
+//!   not depend on the dynamics — the share of flybys through the Eq. 6
+//!   cross section and every 100 AU bin of Fig. 3 — are 2.5–3× high like
+//!   the rate. Full N-body planets change nothing here.
+//! - IMF cut at ~1 M☉ ([`sampling::Population::CAPPED_1MSUN`], everything
+//!   else as stated): would bring the rates to 1.21× / 1.17× (0.317% /
+//!   0.207%; still misses) and reproduce, within 3σ, the published ratios
+//!   that do not depend on the overall normalisation — messy share 34.7%,
+//!   messy sunward 98.3%, clean sunward-and-far 32.2%, Table 2 success
+//!   22.9% — and Fig. 5's range of messy closest approaches (95% within
+//!   ~110 AU of the Sun here; read off the figure, ≲ 140 AU there; 220 AU
+//!   for the stated population). Still missing: messy beyond 200 AU
+//!   86.3%, cross-section share 0.69%, Table 3 76.3 / 21.1 / 2.6%,
+//!   Γ 3.45e-13 (0.56×). With a 0.08 M☉ floor instead of 0.1 the rate is
+//!   0.8×; we do not tune between the two.
+//! - Speed: Table 1 implies one speed, 50.6 km/s, not the 26.3 km/s mean
+//!   of Eq. 3. Rescaling the Rayleigh to that mean
+//!   ([`sampling::Population::TABLE1_SPEED`]) gives an ejection rate of
+//!   0.278% (200,000 flybys) but a messy share of 28% and 45%
+//!   sunward-and-far, and it contradicts the stated σ. Maxwellian (ν = 3)
+//!   or flux-weighted speeds from σ = 21 give 1.4× the rate, a
+//!   three-component Rayleigh 0.4×.
+//!
+//! So the paper's simulation probably used a population with about a third
+//! of the stated one's heavy, slow tail, most simply a Salpeter IMF that
+//! stops near 1 M☉, and its Table 1 and Eq. 10 were probably evaluated at
+//! a single speed near 50 km/s. Neither is in the text.
 //!
 //! # Model and simplifications
 //!
@@ -96,7 +99,7 @@
 //!   Wisdom–Holman map, 100 d step, refined near the star), from the DE440
 //!   J2000 giants and the Horizons J2000 Pluto barycentre, and compared at
 //!   60 kyr with the unperturbed run, as in the paper's rebound runs.
-//!   Against Sun-only tracers this changes 5.7% of the clean/messy labels,
+//!   Against Sun-only tracers this changes 6.5% of the clean/messy labels,
 //!   in both directions, and leaves the messy share unchanged; it is what
 //!   makes the resonance test possible. Planet 9 does not act on the
 //!   planets (5–20 M⊕ at hundreds of AU).
@@ -127,13 +130,14 @@ pub const RAYLEIGH_SIGMA_KMS: f64 = 21.0;
 pub const SALPETER_SLOPE: f64 = 2.35;
 /// IMF lower mass limit (M☉). Not stated in the paper; the usual floor.
 pub const IMF_M_MIN: f64 = 0.1;
-/// IMF upper mass limit (M☉) of [`sampling::Population::PAPER`]. Not stated
-/// in the paper; the round value whose ejection statistics match the
-/// paper's (crate docs).
-pub const IMF_M_MAX: f64 = 1.0;
-/// The wider upper mass limit (M☉) the reduced model assumed,
-/// [`sampling::Population::STATED`].
+/// IMF upper mass limit (M☉) of the headline [`sampling::Population::STATED`].
+/// The paper names a Salpeter IMF without limits; 10 M☉ is our assumption.
 pub const IMF_M_MAX_WIDE: f64 = 10.0;
+/// IMF upper mass limit (M☉) of [`sampling::Population::CAPPED_1MSUN`].
+/// INFERRED, not stated by the paper, and chosen after seeing the
+/// statistics: a Salpeter IMF cut at ~1 M☉ would come close to the
+/// published rates.
+pub const IMF_M_MAX_CAPPED: f64 = 1.0;
 /// Rayleigh σ (km/s) whose mean, σ√(π/2), is the 50.6 km/s that Table 1's
 /// column implies through N = n⋆ π d² ⟨v⟩ t
 /// ([`analytic::implied_speed_kms`]).

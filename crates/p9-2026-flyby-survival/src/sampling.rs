@@ -7,8 +7,9 @@
 //! family (Rayleigh = 2 degrees of freedom, Maxwell = 3, and each extra
 //! degree of freedom is one more power of v, i.e. flux weighting) and the
 //! Salpeter mass limits. The paper states only "Rayleigh, σ = 21" and
-//! "Salpeter"; [`Population::STATED`], [`Population::PAPER`] and
-//! [`Population::TABLE1_SPEED`] are the readings compared in the crate docs.
+//! "Salpeter"; [`Population::STATED`] (the headline), and the inferred
+//! [`Population::CAPPED_1MSUN`] and [`Population::TABLE1_SPEED`] are the
+//! readings compared in the crate docs.
 
 use nalgebra::Vector3;
 use p9_core::constants::{DEG2RAD, KMS_TO_AUDAY, TWO_PI};
@@ -16,7 +17,7 @@ use p9_core::types::{true_to_mean_anomaly, OrbitalElements, StateVector};
 use rand::Rng;
 
 use crate::{
-    B_MAX_AU, IMF_M_MAX, IMF_M_MAX_WIDE, IMF_M_MIN, RAYLEIGH_SIGMA_KMS, SALPETER_SLOPE,
+    B_MAX_AU, IMF_M_MAX_CAPPED, IMF_M_MAX_WIDE, IMF_M_MIN, RAYLEIGH_SIGMA_KMS, SALPETER_SLOPE,
     START_DISTANCE_AU, TABLE1_RAYLEIGH_SIGMA_KMS,
 };
 
@@ -36,9 +37,10 @@ pub struct Population {
 }
 
 impl Population {
-    /// The paper's stated population: Rayleigh σ = 21 km/s (Eq. 3) and
-    /// Salpeter on 0.1–10 M☉ (the limits are not stated; this was the
-    /// reduced model's choice). Its ejection rate is 2.8× the published one.
+    /// The paper's stated population, used for the headline numbers:
+    /// Rayleigh σ = 21 km/s (Eq. 3) and a Salpeter IMF. The paper gives no
+    /// mass limits; 0.1–10 M☉ is our assumption. Its ejection rate is
+    /// 2.75× the published one.
     pub const STATED: Population = Population {
         sigma_kms: RAYLEIGH_SIGMA_KMS,
         speed_dof: 2,
@@ -46,15 +48,17 @@ impl Population {
         m_max: IMF_M_MAX_WIDE,
     };
 
-    /// Everything the paper states (Rayleigh σ = 21 km/s, Salpeter slope,
-    /// 0.1 M☉ floor) with the unstated upper mass limit at 1 M☉. This is
-    /// the population the crate's headline numbers use (see the crate docs
-    /// for why).
-    pub const PAPER: Population = Population {
+    /// INFERRED, not stated by the paper, and chosen after seeing the
+    /// statistics: the stated population with the Salpeter IMF cut at
+    /// 1 M☉ ([`IMF_M_MAX_CAPPED`]) instead of the assumed 10 M☉. It would
+    /// come close to the published rates (1.2×) and reproduces several
+    /// published ratios, so a cap near 1 M☉ is what the paper's numbers
+    /// imply; nothing in the text supports it.
+    pub const CAPPED_1MSUN: Population = Population {
         sigma_kms: RAYLEIGH_SIGMA_KMS,
         speed_dof: 2,
         m_min: IMF_M_MIN,
-        m_max: IMF_M_MAX,
+        m_max: IMF_M_MAX_CAPPED,
     };
 
     /// The stated Salpeter 0.1–10 M☉ with a Rayleigh rescaled to the mean
@@ -236,7 +240,7 @@ mod tests {
         for dof in [2, 3, 4] {
             let pop = Population {
                 speed_dof: dof,
-                ..Population::PAPER
+                ..Population::STATED
             };
             let (mut m, mut v, mut v2) = (0.0, 0.0, 0.0);
             for _ in 0..n {
@@ -262,7 +266,7 @@ mod tests {
     fn chi_moments_have_their_closed_forms() {
         let s = RAYLEIGH_SIGMA_KMS;
         let pi = std::f64::consts::PI;
-        let ray = Population::PAPER;
+        let ray = Population::STATED;
         assert!((ray.speed_moment(1) - s * (pi / 2.0).sqrt()).abs() < 1e-9);
         assert!((ray.speed_moment(-1) - (pi / 2.0).sqrt() / s).abs() < 1e-12);
         let max = Population {
@@ -292,7 +296,7 @@ mod tests {
     fn flybys_start_at_5000_au_aimed_inside_1000_au() {
         let mut rng = StdRng::seed_from_u64(3);
         for _ in 0..1000 {
-            let f = sample_flyby(&mut rng, &Population::PAPER);
+            let f = sample_flyby(&mut rng, &Population::STATED);
             let r = f.initial.pos;
             assert!((r.norm() - START_DISTANCE_AU).abs() < 1e-6);
             let u = f.initial.vel.normalize();
