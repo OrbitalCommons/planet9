@@ -6,14 +6,16 @@ title: 'Visible spectra of (474640) 2004 VN112–2013 RF98 with OSIRIS at the 10
 arxiv: '1701.02534'
 date: 2017-01
 kind: evidence
-headline: Similar orbits, different epochs
+headline: Similar orbits, one shared date
 claim: Do the colours and orbital geometry of two distant objects support a common
   binary origin?
-adds: The perihelion directions reproduce, but the pole separation misses the quoted
-  formal error. The printed elements have different epochs; the spectra and backward
-  integrations are not rerun.
+adds: With both orbits taken at the same date, from the authors' follow-up paper,
+  the pole and perihelion separations reproduce to the printed digits. The spectra,
+  the chance probability and the backward integrations are not rerun.
 track: none
 result:
+  # Both orbits at epoch 2457800.5 JD, heliocentric: 2013 RF98 from Section 3.3,
+  # 474640 from Table 1 of the authors' follow-up (arXiv:1709.06813).
   label: pole separation, new orbit
   key: pole_deg
   fmt: '{:.4f}°'

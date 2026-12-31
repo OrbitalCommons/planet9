@@ -13,13 +13,13 @@
 - scene: Claim_p9_2009_iorio_saturn
   say: A small unexplained orbital drift becomes a test of an unseen mass.
 - scene: IorioSaturn2009
-  say: The direction matters even for the sign. Toward the Galactic Centre, fitting
-    the reported turning requires a negative tidal strength. Ordinary positive mass
-    cannot do that. Other directions give positive strengths, but they do not rescue
-    this particular interpretation.
+  say: The direction matters even for the sign. At the direction the paper first
+    printed, we recover its tidal strength. A later version corrected that direction
+    to the Galactic Centre and kept the number. There, the fit needs a negative strength,
+    which ordinary mass cannot supply.
 - scene: Adds_p9_2009_iorio_saturn
-  say: A wrong sign is more than a rounding error. The Galactic Centre interpretation
-    fails this check.
+  say: The arithmetic holds, but for a direction that is not the Galactic Centre.
+    At the real one, the sign is opposite.
 - scene: Claim_p9_2013_iorio_new_horizons
   say: A probe heading outward might also act as a distant gravity detector.
 - scene: IorioNewHorizons2013

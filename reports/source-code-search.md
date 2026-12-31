@@ -100,6 +100,8 @@ says which.
 
 **Use:** add a test evaluating the crate's F at (183.15, -5.61) and reclassify the row as "published K belongs to the pre-correction direction". Under an hour.
 
+**Outcome:** confirmed from v1, v5, v6 and the journal PDF (v2-v4 not re-opened). The crate's orbit-averaged F gives K = 2.098e-26 and 3.496e-26 at (183.15, -5.61) and -1.435e-26 at (266.744, -5.407); the solar-mass distances at the first direction are 12,363 and 10,428 AU against the printed 12,366 and 10,430. The ledger now compares K at the direction the paper computed it for (match, 2.5% tolerance), and the film says that this direction is not the Galactic Centre and that the sign is opposite there. `n_X = -x` (2.09e-26) is not excluded as the direction actually used.
+
 ## p9-2009-iorio-tidal (Iorio, 0904.1562)
 
 **Missing:** why Table 2 (Earth 147 AU) implies a 0.34 mas/cy Mars allowance when the text states 0.4/0.5/0.6.
@@ -114,6 +116,8 @@ says which.
 - v3/v4: adds eq. (37), same Table 1 (Mars 0.1 +/- 0.5 mas/cy), Table 2 becomes 70 / 147 / 1,006 / 4,336 / 8,113 / 10,222 AU. All rows are v2 x 1.130-1.136, i.e. a rate smaller by about 1.45.
 
 **Use:** the v2 table is a second fixed point for the normalization trace (v2 = 0.5 mas/cy exactly; v3 = v2 rescaled by ~1.45 with no change to Table 1). It narrows the question to "what changed between v2 and v3" but does not answer it. An hour to add as a documented check.
+
+**Outcome:** all four versions re-read. v2's eight distances reproduce from its eq. (12) and 0.5 mas/cy within 1.3 AU (Earth 129.8 against 130, Sun 8,996 against 8,995). v3/v4 are v2 times 1.1364 on the Sun and half-Sun rows, i.e. K tighter by 1.4677, an allowance of 0.341 mas/cy under the Hooke term. What v3 changed in the text: the directed term and its z-axis form eq. (37), which moves the coefficient by 0.06%, and the caption's allowance, from "the value of Table 1 for Mars" to "the maximum value of the extra-precession", which read as 0.6 gives 122 AU and as the signed 0.4 gives 140 AU for the Earth, not 147. No stated change gives the factor, so the row stays a miss classified PAPER-INTERNAL with the cause unknown. Tests and the version table are in the crate; details in `reports/numerics/iorio-tidal-polar-normalization.md`.
 
 ## p9-2013-iorio-new-horizons (Iorio, 1301.3831)
 
@@ -296,6 +300,8 @@ says which.
 **Found:** Table 1 of arXiv:1709.06813 prints heliocentric and barycentric elements of both objects at the common epoch JD 2457800.5 (474640 heliocentric: i = 25.5848°, Ω = 65.9893°, ω = 327.061°; 2013 RF98: 29.572°, 67.596°, 311.8°). I recomputed from the heliocentric columns: poles 4.0557°, perihelia 14.19° (published 4.056° and 14.2°). The barycentric columns give 4.0589°, so the paper used heliocentric elements. Section 2.2 of the same paper also describes the chance-pair Monte Carlo (10^7 pairs, q > 30 AU, |δ| < 24°).
 
 **Use:** replace the mixed-epoch elements with this table; the pole and perihelion misses close. About an hour. The "< 0.0002" probability becomes attemptable from the Section 2.2 description (half a day; input distributions only partly specified).
+
+**Outcome:** Table 1 confirmed from the follow-up's PDF. The crate now carries its heliocentric and barycentric columns. Heliocentric, common epoch: perihelia 14.187°, poles 4.0557°, velocities 14.062° (published 14.2°, 4.056°, 14.1°); the ledger row is a match within the published 0.003°. Barycentric: poles 4.0589°, the follow-up's own "4.059° ± 0.003°". The mixed-epoch 4.0646° is kept as a recorded miss. The 2016 August separations and the "< 0.0002" probability are unchanged and still not reproduced. `p9-2017-binary-stripping` already carried the heliocentric columns (not the barycentric ones) and compares its 4.056° with the follow-up's 4.059°; it was not changed here.
 
 ## p9-2018-cmb-optical (Baxter et al. 2018, arXiv:1812.08701)
 
@@ -793,6 +799,8 @@ The showcase is Table 1 run 43: m9 = 10, e9 = 0.5, i9 = 20°, a9,f = 445.4 AU, a
 **Found:** `nominal-axi+bar+arms_+dens+Galactide.dat`: 1000 rows over the past 1 Gyr, 16 columns: id, t (Gyr), x, y, z (kpc), vx, vy, vz (kpc/Gyr), extended Hamiltonian, density (M_sun/kpc^3), G1-G6 (Gyr^-2). The header gives the initial conditions (8.275, 0, 0.0208) kpc and cylindrical (-11.1, 250.2, 7.25) km/s. Also `alternative_Sun_IC/nominal-alternative_Sun_IC.dat` and two PDFs. From the file: G3 spans 2.816e-15 to 9.034e-15 yr^-2 (max/min 3.21), max |G1/G3| = 0.489, |G2/G3| = 0.262, |G4/G3| = 0.035, |G5/G3| = 0.071, |G6/G3| = 0.008.
 
 **Use:** compare our orbit and G1-G6 with theirs row by row. Their G3 range is 3.2, so the abstract's "order 10" is not a nominal-orbit number and our 4.06 should be graded against 3.21; G1 and G2 match the abstract. Effort: half a day.
+
+**Outcome:** done. Every statement above was re-derived from a fresh download (same md5) and holds; the record has no axisymmetric-only or bar-only series. Both series are archived reduced (11 of 16 columns) in `crates/p9-2026-variable-galactic-tides/data/`. Evaluating our field at the authors' tabulated positions put the whole 4.06-versus-3.21 difference in the spiral arms: the paper evaluates Eq. 1 in closed form with a 0.5 kpc taper, and we had solved the arms from a truncated density with the linked example's taper widths. With those two inputs corrected our own integration gives G3 max/min 3.225 against the file's 3.208, all six nominal headlines within 1.6%, radius within 6.7 pc rms and vertical phase within 0.5 Myr after 1 Gyr; the alternative series is reproduced to 0.05%. The abstract's "order of magnitude" is the pooled range of the million-orbit ensemble (Sect. 6, Fig. 12), not a nominal-orbit number. The film ledger entry is now a point comparison against the authors' series and matches. Details in the crate's `RECONSTRUCTION.md`.
 
 ## Sites not reached
 

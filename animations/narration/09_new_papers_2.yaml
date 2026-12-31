@@ -2,11 +2,13 @@
   say: Two distant objects seem related, but similarity has more than one measure.
 - scene: Vn112Pair2017
   say: Orbital planes, closest approaches and velocities all tell part of the story.
-    The printed elements recover a broad resemblance. Zoom in, and the pole separation
-    misses the quoted uncertainty. Different element epochs limit that comparison,
-    and this calculation does not repeat the spectral fit.
+    The printed elements recover a broad resemblance. Zoom in, and the two orbits
+    as printed, dated two hundred days apart, miss the quoted pole separation. With
+    both at one date, taken from the authors' next paper, it agrees. The spectral
+    fit is not repeated.
 - scene: Adds_p9_2017_vn112_pair
-  say: Broad resemblance survives. Agreement at the quoted precision does not.
+  say: The resemblance survives, and so does the quoted precision, once both orbits
+    share a date.
 - scene: Claim_p9_2017_bimodal_nodes
   say: Crossing distances offer another way to look for structure in the sample.
 - scene: BimodalNodes2017
