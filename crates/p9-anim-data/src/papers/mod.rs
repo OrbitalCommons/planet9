@@ -32,6 +32,14 @@ pub mod p9_2022_solar_barycentre;
 pub mod p9_2022_tess_matched_filter;
 pub mod p9_2023_axion_star;
 pub mod p9_2023_dark_satellites;
+pub mod p9_2023_small_spacecraft;
+pub mod p9_2024_neptune_discovery;
+pub mod p9_2024_occultation_network;
+pub mod p9_2026_cold_classical;
+pub mod p9_2026_forced_planes;
+pub mod p9_2026_pulsar_accelerometer;
+pub mod p9_2026_pulsar_orbit;
+pub mod p9_2026_variable_galactic_tides;
 
 pub mod p9_2016_cassini_ranging;
 pub mod p9_2016_commensurabilities;
@@ -113,6 +121,29 @@ pub mod p9_2026_stellar_companions;
 /// Every paper's export, keyed by crate name.
 pub fn all() -> BTreeMap<&'static str, Value> {
     BTreeMap::from([
+        (
+            "p9-2023-small-spacecraft",
+            p9_2023_small_spacecraft::export(),
+        ),
+        (
+            "p9-2024-neptune-discovery",
+            p9_2024_neptune_discovery::export(),
+        ),
+        (
+            "p9-2024-occultation-network",
+            p9_2024_occultation_network::export(),
+        ),
+        ("p9-2026-cold-classical", p9_2026_cold_classical::export()),
+        ("p9-2026-forced-planes", p9_2026_forced_planes::export()),
+        (
+            "p9-2026-pulsar-accelerometer",
+            p9_2026_pulsar_accelerometer::export(),
+        ),
+        ("p9-2026-pulsar-orbit", p9_2026_pulsar_orbit::export()),
+        (
+            "p9-2026-variable-galactic-tides",
+            p9_2026_variable_galactic_tides::export(),
+        ),
         ("p9-2022-low-inclination", p9_2022_low_inclination::export()),
         ("p9-2022-messenger", p9_2022_messenger::export()),
         ("p9-2022-mirror-planet", p9_2022_mirror_planet::export()),

@@ -1,0 +1,20 @@
+crate: p9-2026-variable-galactic-tides
+cite: Bougakov et al. (2026)
+title: Galactic tides in the Solar System within a non-axisymmetric Milky Way model
+  adjusted to Gaia data
+arxiv: '2609.02693'
+date: 2026-09
+kind: dynamics
+headline: The Galactic tide varies with the Sun
+claim: How does the Milky Way's non-axisymmetric gravitational field change the tide
+  acting on the Solar System?
+adds: The full archived potential reproduces the local density. Its nominal orbit
+  does not reach the abstract's ensemble-scale tidal variation; the two are kept distinct,
+  with all tensor cross terms retained.
+track: none
+result:
+  label: nominal-orbit vertical-tide variation
+  key: variation
+  fmt: '{:.2f}'
+  published: '@published'
+  comparison: '@comparison'
