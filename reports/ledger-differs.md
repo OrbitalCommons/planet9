@@ -28,7 +28,7 @@ No row is assigned STATISTICAL: the small integer discrepancies here are determi
 | UNPUBLISHED | `p9-2016-iorio-precession` | 117 → ~130 (was 110.5321) | The fixed-direction tide and both INPOP10a bounds replace the ring proxy. Exact Saturn elements for Fig. 1 are unprinted; DE440 J2000 gives an envelope close to its drawn ~120-degree extension but wider than the approximate abstract summary. The missing input is not claimed to explain the entire residual. [Scope and method](../crates/p9-2016-iorio-precession/src/lib.rs) |
 | OURS-REDUCED | `p9-2017-bias` | 0.0379175 → 0.012 | Analytic latitude/brightness selection replaces the paper’s discovery-pointing and depth catalogue; the bias-null distribution therefore differs. [crates/p9-2017-bias/src/lib.rs:9](../crates/p9-2017-bias/src/lib.rs#L9) |
 | OURS-REDUCED | `p9-2018-secular-dynamics` | 218.5986 → 250 | Coplanar Gauss-ring Hamiltonian plus the J/S/U quadrupole omits the inclination sector and direct giant-planet dynamics of the paper’s threshold. [crates/p9-2018-secular-dynamics/src/secular_model.rs:378](../crates/p9-2018-secular-dynamics/src/secular_model.rs#L378) |
-| OURS-REDUCED | `p9-2018-wise-search` | 0.8263518 → 0.76 | A representative |b|<10-degree mask gives exactly 1−sin(10°)=0.82635; it is not the actual WISE search mask behind 76%. [crates/p9-2018-wise-search/src/survey_model.rs:23](../crates/p9-2018-wise-search/src/survey_model.rs#L23) |
+| RESOLVED (Round 11, geometry) | `p9-2018-wise-search` | 0.767651 → 0.763 (was 0.8263518) | Independent spherical union of the published selected detector tiles replaces the 10-degree Galactic band; overlap is counted once. The approximately 0.465-point area residual and missing small masks remain explicit; photometric completeness is not reproduced. [Source and area conventions](../crates/p9-2018-wise-search/data/README.md) |
 | UNCOMPARED (Round 11) | `p9-2020-tess-shiftstack` | 748 → 748 (was 886.6686) | Executes the paper's inclusive Sector 18 integer-shift grid and best-ever maximum on an injected continuous-PSF source; the count is an implementation check, not independent depth/completeness validation. Real-frame subtraction and candidate vetting remain unreproduced. [Method and scope](../crates/p9-2020-tess-shiftstack/src/search.rs) |
 | RESOLVED (Round 11) | `p9-2021-act-mm` | 5.270676 → 5.3 (was 4.416757) | Exact Planck flux from Table 1 nominal radius/temperature now matches the ledger at 150 GHz; 229-GHz flux and the full spatial-search envelope remain unreproduced. [Model and scope](../crates/p9-2021-act-mm/src/fortney.rs) |
 | OURS-REDUCED | `p9-2021-oort-cloud` | 0.3191489 → 0.67 | Shortened, mass-boosted softened-ring evolution omits the paper’s full giant-planet/IOC ensemble; the published confinement fraction is explicitly not asserted. [crates/p9-2021-oort-cloud/src/lib.rs:15](../crates/p9-2021-oort-cloud/src/lib.rs#L15) |
@@ -171,3 +171,27 @@ distortion and pointing jitter. This validates nominal geometry, not actual
 image subtraction, detected flux significances or completeness. The ledger's
 unchanged two-pixel absolute tolerance now passes. After the 2020 entry's
 context-only correction, the ledger is **47 match / 31 differ / 36 uncompared**.
+
+## Round 11: real WISE tile geometry
+
+The published tile centres and selection flags are now data inputs to a
+shared core spherical-polygon union. WISE detector corners use the stated
+2048-pixel size and 2.75-arcsec plate scale. One million equal-area directions
+give 0.767651 coverage (31,667.9 square degrees), versus the paper's rounded
+0.763 / 31,480 square degrees and the former uniform-band 0.8263518.
+Independent NumPy projection agrees; 100,000 to 400,000 to one million
+directions give 0.767690, 0.7676475 and 0.767651. Overlaps count only once.
+
+The tile-level flags are the authors' inputs, not a regenerated 2MASS
+confusion analysis. This is a geometric area calculation, not the trivial
+13,919/18,240 tile-count ratio (0.763103). The latter is consistent with the
+paper's quoted area, but is not the union of overlapping detector polygons.
+The approximately 188-square-degree residual remains: the unprovided
+external-galaxy ellipses total only 6.6 square degrees and cannot explain it
+alone. Exact sub-tile ownership is also unavailable. The public completeness
+map's nonzero area is independently 0.767217, closer to the actual union.
+
+This comparison passes the unchanged tolerance for coverage, but does not
+validate limiting depth, orbit linkage, parallax smearing or completeness.
+The scene labels those infrared calculations as limited scenarios. No
+survey boundary is adjusted to fit the headline area.
