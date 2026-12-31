@@ -1,5 +1,19 @@
 //! Relative geometry of the pair (474640) 2004 VN112 – 2013 RF98 from the
-//! paper's Table 1 (heliocentric, epoch JD 2457800.5, J2000 ecliptic).
+//! paper's Table 1 (epoch JD 2457800.5, J2000 ecliptic).
+//!
+//! Table 1 prints a heliocentric and a barycentric column for each object,
+//! and Sect. 2.1 uses both without always saying which. The relative
+//! differences in a, e, i, Ω, ω and τ_q are stated to be heliocentric. The
+//! pole separation "4.059° ± 0.003°" is the barycentric one: the barycentric
+//! columns give 4.0589°, the heliocentric ones 4.0557° (which is the
+//! "4.056° ± 0.003°" of de León et al. 2017, arXiv:1701.02534, for the same
+//! elements). So each published number is compared with the column it came
+//! from. The perihelion figure "14.1° ± 0.7°" is the nominal value of
+//! neither column (14.19° heliocentric, 14.21° barycentric); the velocity
+//! figure 14.1° is met by both (14.06°, 14.08°).
+//!
+//! This module is the one place the workspace keeps Table 1;
+//! `p9-2017-vn112-pair` imports it from here.
 //!
 //! Directions follow the paper's Sect. 2.1: the orbital pole (unit angular
 //! momentum), the perihelion direction (Sun to perihelion point) and the
@@ -11,7 +25,7 @@ use p9_core::constants::{DEG2RAD, GM_SUN, RAD2DEG};
 use p9_core::coords::sky::angular_distance;
 use p9_core::types::OrbitalElements;
 
-/// One heliocentric orbit from Table 1, in the paper's units.
+/// One column of Table 1 (heliocentric or barycentric), in the paper's units.
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct Table1Orbit {
     pub name: &'static str,
@@ -46,7 +60,8 @@ impl Table1Orbit {
         pole_vector(self.i_deg * DEG2RAD, self.node_deg * DEG2RAD)
     }
 
-    /// Heliocentric position and velocity at perihelion.
+    /// Position and velocity at perihelion, relative to the column's origin.
+    /// Only their directions are used, so the central mass does not matter.
     pub fn perihelion_state(&self) -> (Vector3<f64>, Vector3<f64>) {
         let s = self.elements_at_perihelion().to_state_vector(GM_SUN);
         (s.pos, s.vel)
@@ -59,7 +74,7 @@ impl Table1Orbit {
 }
 
 /// (474640) 2004 VN112, Table 1 heliocentric nominal solution.
-pub const VN112: Table1Orbit = Table1Orbit {
+pub const VN112_HELIOCENTRIC: Table1Orbit = Table1Orbit {
     name: "(474640) 2004 VN112",
     a: 316.4,
     e: 0.8505,
@@ -70,7 +85,7 @@ pub const VN112: Table1Orbit = Table1Orbit {
 };
 
 /// 2013 RF98, Table 1 heliocentric nominal solution.
-pub const RF98: Table1Orbit = Table1Orbit {
+pub const RF98_HELIOCENTRIC: Table1Orbit = Table1Orbit {
     name: "2013 RF98",
     a: 349.0,
     e: 0.897,
@@ -78,6 +93,28 @@ pub const RF98: Table1Orbit = Table1Orbit {
     node_deg: 67.596,
     peri_deg: 311.8,
     tau_q_jed: 2_455_125.0,
+};
+
+/// (474640) 2004 VN112, Table 1 barycentric column.
+pub const VN112_BARYCENTRIC: Table1Orbit = Table1Orbit {
+    name: "(474640) 2004 VN112",
+    a: 327.3,
+    e: 0.8554,
+    i_deg: 25.5479,
+    node_deg: 66.0223,
+    peri_deg: 326.990,
+    tau_q_jed: 2_455_064.0,
+};
+
+/// 2013 RF98, Table 1 barycentric column.
+pub const RF98_BARYCENTRIC: Table1Orbit = Table1Orbit {
+    name: "2013 RF98",
+    a: 364.0,
+    e: 0.901,
+    i_deg: 29.538,
+    node_deg: 67.636,
+    peri_deg: 311.7,
+    tau_q_jed: 2_455_131.0,
 };
 
 /// Relative orbital differences and angular separations of a pair.

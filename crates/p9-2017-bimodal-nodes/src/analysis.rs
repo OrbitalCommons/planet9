@@ -45,12 +45,22 @@ pub fn centaurs_passing_cut() -> Vec<&'static CentaurRow> {
         .collect()
 }
 
+/// True for an object that is not on the paper's named list of removals.
+pub fn kept_by_named_exclusions(name: &str) -> bool {
+    !PAPER_EXCLUDED.contains(&name)
+}
+
 /// ETNOs and Centaurs kept when only the paper's named list is removed.
 pub fn counts_after_named_exclusions() -> (usize, usize) {
-    let kept = |name: &str| !PAPER_EXCLUDED.contains(&name);
     (
-        TABLE1.iter().filter(|r| kept(r.name)).count(),
-        TABLE2.iter().filter(|r| kept(r.name)).count(),
+        TABLE1
+            .iter()
+            .filter(|r| kept_by_named_exclusions(r.name))
+            .count(),
+        TABLE2
+            .iter()
+            .filter(|r| kept_by_named_exclusions(r.name))
+            .count(),
     )
 }
 

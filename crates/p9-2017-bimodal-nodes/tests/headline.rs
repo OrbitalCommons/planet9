@@ -6,6 +6,13 @@ use p9_2017_bimodal_nodes::analysis::{
     centaurs_passing_cut, counts_after_named_exclusions, etnos_passing_cut,
     freedman_diaconis_width, planet_for_interior_resonance, AVOIDED_RANGE_AU, PAPER_EXCLUDED,
 };
+use p9_2017_bimodal_nodes::comets::{
+    deepest_dip, fig1_bottom_bins, fig1_bottom_sample, fig1_top_bins, fig1_top_sample, fig5_bins,
+    fig5_first_dip_significance, fig5_sample, fig5_second_dip_significance, interquartile_range,
+    long_axis_comets, short_axis_comets, Caption, FEB_2017, FIG1_BOTTOM_BINS, FIG1_BOTTOM_CAPTION,
+    FIG1_TOP_BINS, FIG1_TOP_CAPTION, FIG5_BINS, FIG5_CAPTION, NOV_2017, PUBLISHED_COMETS_A_GT_150,
+    PUBLISHED_COMETS_A_LT_1000,
+};
 use p9_2017_bimodal_nodes::nodes::{elements, monte_carlo_nodes, nodal_distances, MC_INSTANCES};
 use p9_2017_bimodal_nodes::tables::{Published, TABLE1, TABLE2};
 
@@ -229,4 +236,161 @@ fn few_nodes_in_the_gap_have_similar_inclinations() {
     let spread = incs.iter().cloned().fold(f64::MIN, f64::max)
         - incs.iter().cloned().fold(f64::MAX, f64::min);
     assert!(spread < 3.0, "inclination spread {spread:.2}°");
+}
+
+// The comet tests below use the archived JPL comet element file. The paper's
+// list is dated 2017 June 5; the two Wayback captures of 2017 are 123 days
+// before and 156 days after. A published count is "bracketed" when it lies
+// between the two captures' values: that needs no tolerance and is what four
+// months of newly catalogued comets predicts.
+
+fn bracketed(published: usize, before: usize, after: usize) -> bool {
+    before <= published && published <= after
+}
+
+#[test]
+fn comet_counts_bracket_the_published_ones() {
+    // Section 2: 1 120 comets with a < 1 000 au. Section 4: 389 with
+    // a > 150 au (e < 1). The nearer capture is also within 2 %, the
+    // growth of the catalogue over those 123 days (3 447 to 3 494 comets
+    // in 279 days is 1.4 %).
+    let (feb, nov) = (FEB_2017.comets(), NOV_2017.comets());
+    let short = (short_axis_comets(&feb).len(), short_axis_comets(&nov).len());
+    let long = (long_axis_comets(&feb).len(), long_axis_comets(&nov).len());
+    assert_eq!(short, (1103, 1130));
+    assert_eq!(long, (386, 398));
+    assert!(bracketed(PUBLISHED_COMETS_A_LT_1000, short.0, short.1));
+    assert!(bracketed(PUBLISHED_COMETS_A_GT_150, long.0, long.1));
+    assert!((short.0 as f64 / PUBLISHED_COMETS_A_LT_1000 as f64 - 1.0).abs() < 0.02);
+    assert!((long.0 as f64 / PUBLISHED_COMETS_A_GT_150 as f64 - 1.0).abs() < 0.02);
+}
+
+/// Fig. 1 caption: sample size bracketed by the two captures; IQR within
+/// 0.01 au of the caption for the nearer capture (the caption prints two
+/// decimals, and the paper does not name its quartile convention).
+fn check_fig1_caption(feb: &[f64], nov: &[f64], caption: Caption) {
+    assert!(
+        bracketed(caption.n, feb.len(), nov.len()),
+        "n {} not between {} and {}",
+        caption.n,
+        feb.len(),
+        nov.len()
+    );
+    let iqr = interquartile_range(feb);
+    assert!(
+        (iqr - caption.iqr_au).abs() < 0.01,
+        "IQR {iqr:.3} au vs published {}",
+        caption.iqr_au
+    );
+}
+
+/// Each bar within one Poisson error (√n) of the published bar. The bars
+/// are not independent draws, so this is a bound on a catalogue that differs
+/// by 1.5 % in size, not a statistical test; the largest difference is 9
+/// nodes in a bar of 174.
+fn check_bins(ours: &[usize], published: &[usize]) {
+    assert_eq!(ours.len(), published.len());
+    for (k, (o, p)) in ours.iter().zip(published).enumerate() {
+        let tol = (*p as f64).sqrt();
+        assert!(
+            (*o as f64 - *p as f64).abs() <= tol,
+            "bin {k}: ours {o}, published {p} (tol {tol:.1})"
+        );
+    }
+}
+
+#[test]
+fn figure1_top_panel_from_the_archived_comets() {
+    // Caption: IQR = 2.91 au, n = 1 716 (both nodes, inside 6 au).
+    let (feb, nov) = (FEB_2017.comets(), NOV_2017.comets());
+    check_fig1_caption(
+        &fig1_top_sample(&feb),
+        &fig1_top_sample(&nov),
+        FIG1_TOP_CAPTION,
+    );
+    check_bins(&fig1_top_bins(&feb), &FIG1_TOP_BINS);
+    // The published bars are a transcription of the figure: they must sum
+    // to the caption's n.
+    assert_eq!(FIG1_TOP_BINS.iter().sum::<usize>(), FIG1_TOP_CAPTION.n);
+}
+
+#[test]
+fn figure1_bottom_panel_from_the_archived_comets() {
+    // Caption: IQR = 2.33 au, n = 1 002 (node closest to Jupiter).
+    let (feb, nov) = (FEB_2017.comets(), NOV_2017.comets());
+    check_fig1_caption(
+        &fig1_bottom_sample(&feb),
+        &fig1_bottom_sample(&nov),
+        FIG1_BOTTOM_CAPTION,
+    );
+    check_bins(&fig1_bottom_bins(&feb), &FIG1_BOTTOM_BINS);
+    assert_eq!(
+        FIG1_BOTTOM_BINS.iter().sum::<usize>(),
+        FIG1_BOTTOM_CAPTION.n
+    );
+}
+
+#[test]
+fn comet_nodes_are_bimodal_at_more_than_8_sigma() {
+    // Section 2: "statistically significant (> 8σ), if we consider the
+    // associated Poisson uncertainties". The paper does not name the bins;
+    // we take the dip between the two peaks of the top panel against the
+    // lower peak, in units of the dip's √n. One-sided, as published.
+    let dip = deepest_dip(&fig1_top_bins(&FEB_2017.comets()));
+    assert_eq!((dip.left_peak, dip.dip, dip.right_peak), (198, 107, 192));
+    assert!(dip.significance() > 8.0, "{:.2}σ", dip.significance());
+    // The same reading of the published bars: (194 − 105)/√105 = 8.69σ.
+    let published = deepest_dip(&FIG1_TOP_BINS);
+    assert_eq!(
+        (published.left_peak, published.dip, published.right_peak),
+        (199, 105, 194)
+    );
+    assert!(published.significance() > 8.0);
+}
+
+#[test]
+fn figure5_sample_needs_a_cut_the_paper_does_not_state() {
+    // Caption: n = 118, IQR = 244.5 au. The sample the text describes (41
+    // objects plus every comet with a > 150 au and e < 1, farthest node)
+    // has 427 members: 41 + 386. The published bars sum to 118, so 37, not
+    // 330, sit inside 100 au. This is a miss, asserted so it stays visible.
+    let comets = FEB_2017.comets();
+    let sample = fig5_sample(&comets);
+    assert_eq!(sample.len(), 427);
+    assert_eq!(FIG5_BINS.iter().sum::<usize>(), FIG5_CAPTION.n);
+    let ours = fig5_bins(&comets);
+    assert_eq!(ours[0], 330);
+    assert_eq!(FIG5_BINS[0], 37);
+    let iqr = interquartile_range(&sample);
+    assert!(iqr < 0.5 * FIG5_CAPTION.iqr_au, "IQR {iqr:.1} au");
+    // Beyond 100 au no unstated cut is needed: every bar is within one
+    // object of the published one (exact counts; the tolerance is one
+    // object because three bars differ by exactly one and we cannot say
+    // which object moved between the February capture and June).
+    for k in 1..ours.len() {
+        assert!(
+            ours[k].abs_diff(FIG5_BINS[k]) <= 1,
+            "bin {k}: ours {}, published {}",
+            ours[k],
+            FIG5_BINS[k]
+        );
+    }
+}
+
+#[test]
+fn figure5_dip_significances() {
+    let ours = fig5_bins(&FEB_2017.comets());
+    // Section 5: 350 au bin over the 550 au bin "about 3.7σ". Ours 3.75σ;
+    // 0.1σ is the rounding of "about 3.7".
+    let second = fig5_second_dip_significance(&ours);
+    assert!((second - 3.7).abs() < 0.1, "{second:.2}σ");
+    // Section 5: 150 au bin over the 250 au bin "over 4σ". Ours is 3.61σ:
+    // bars of 30 and 13 against the published 31 and 12 (4.16σ). One object
+    // on each side of the 200 au edge is the whole difference. A miss.
+    let first = fig5_first_dip_significance(&ours);
+    assert_eq!((ours[1], ours[2]), (30, 13));
+    assert!((first - 3.61).abs() < 0.005, "{first:.3}σ");
+    assert!(first < 4.0);
+    let published = fig5_first_dip_significance(&FIG5_BINS);
+    assert!(published > 4.0 && (published - 4.16).abs() < 0.005);
 }

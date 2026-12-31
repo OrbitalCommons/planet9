@@ -33,11 +33,49 @@
 //!   rule of Section 2 gives the 100 au bins centred on 150, 250, 350 and
 //!   550 au that Section 5 compares.
 //!
+//!
+//! # The comet sample
+//!
+//! The paper's comets are JPL's list "as of 2017 June 5", which it does not
+//! tabulate. [`comets`] uses JPL's bulk comet element file as captured by the
+//! Wayback Machine on 2017 February 2 (123 days earlier; the only other 2017
+//! capture is 156 days later) and reduced to the rows with e < 1. Nothing
+//! else was taken from any outside source; the code is ours. From the
+//! February capture, with the November one in brackets:
+//!
+//! | quantity | published | ours |
+//! |---|---|---|
+//! | comets with a < 1 000 au (Section 2) | 1 120 | 1 103 (1 130) |
+//! | comets with a > 150 au, e < 1 (Section 4) | 389 | 386 (398) |
+//! | Fig. 1 top: n, IQR | 1 716, 2.91 au | 1 690, 2.917 au (1 729, 2.901 au) |
+//! | Fig. 1 bottom: n, IQR | 1 002, 2.33 au | 986, 2.336 au (1 009, 2.326 au) |
+//! | Fig. 1 bars, largest difference | | 9 of 174 (top), 3 of 163 (bottom) |
+//! | Fig. 1 bimodality (Section 2) | > 8σ | 8.2σ (8.8σ) |
+//! | Fig. 5, 350 au bin over 550 au | about 3.7σ | 3.75σ |
+//! | Fig. 5, 150 au bin over 250 au | over 4σ | 3.61σ |
+//! | Fig. 5: n, IQR | 118, 244.5 au | 427, 81 au |
+//!
+//! The published count lies between the two captures in every row of the
+//! first four, so those differences are the catalogue's growth. The last two
+//! rows are misses:
+//!
+//! - **"over 4σ"**: our bars at 150 and 250 au are 30 and 13 where the paper's
+//!   are 31 and 12. Both captures give the same bars, so the date does not
+//!   explain it; one object sits on the other side of 200 au in the paper.
+//! - **Fig. 5 sample**: the selection as written gives 427 objects, 330 of
+//!   them inside 100 au where the paper has 37. The paper applies a cut on
+//!   the comets it does not state. Beyond 100 au every bar is within one
+//!   object of the published one.
+//!
+//! Two inputs to the Fig. 1 comparison are read off the paper's figure
+//! rather than its text (the bars, and that only nodes inside 6 au are
+//! counted), and "> 8σ" is compared under our reading of which bins it
+//! refers to; see [`comets`].
+//!
 //! # Not reproduced
 //!
-//! - Fig. 1 (1 120 comets with a < 1 000 au) and the comet part of Figs 4–5,
-//!   with the "> 8σ", "over 4σ" and "about 3.7σ" bin significances: they need
-//!   the 2017 June 5 JPL SBDB comet list, which the paper does not tabulate.
+//! - The comets of Fig. 4 (inclination against nodal distance) are not
+//!   compared: the paper gives no number for them.
 //! - No dynamical model of the putative planet is run; the paper has none
 //!   either. The 300–400 au claim is the resonance arithmetic above.
 //!
@@ -54,5 +92,6 @@
 //!   (e can exceed 1); its mean and σ depend on the seed and are not compared.
 
 pub mod analysis;
+pub mod comets;
 pub mod nodes;
 pub mod tables;
