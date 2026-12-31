@@ -16,4 +16,10 @@ result:
   label: semi-major axis of 2017 OF201
   key: of201_a
   fmt: au
+  # Table 1 of arXiv v2 (the published version) gives a = 830.1 ± 0.8 au;
+  # v1 gave 838.3 ± 6.8 au from a shorter arc.
   published: 830
+  comparison:
+    kind: context_only
+    within: null
+    note: JPL orbit solution, not computed here

@@ -20,3 +20,7 @@ result:
   key: footprint_deg2
   fmt: '{:,.0f} deg²'
   published: 5000
+  comparison:
+    kind: context_only
+    within: null
+    note: area of our stand-in footprint, not a result

@@ -14,3 +14,7 @@ result:
   key: envelope_1000
   fmt: mearth
   published: 38
+  comparison:
+    kind: context_only
+    within: null
+    note: arithmetic on the paper's printed constant
