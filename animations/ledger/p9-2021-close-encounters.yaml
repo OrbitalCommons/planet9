@@ -1,0 +1,21 @@
+crate: p9-2021-close-encounters
+cite: de la Fuente Marcos & de la Fuente Marcos (2021)
+title: 'Memories of past close encounters in extreme trans-Neptunian space: Finding
+  unseen planets using pure random searches'
+arxiv: '2102.02220'
+date: 2021-02
+kind: dynamics
+headline: Close nodes suggest encounter candidates
+claim: Which hypothetical planet orbits pass near the nodes of several observed distant
+  objects?
+adds: The geometric search identifies encounter candidates, not an orbit detection.
+  The tabulated sample also disagrees with parts of the paper's aphelion census; the
+  readout checks that exact count.
+track: none
+result:
+  label: objects with aphelion below 300 AU
+  key: count_below_300
+  fmt: '{:.0f}'
+  published: '@published'
+  # The tabulated sample census is an exact count.
+  tolerance_absolute: 0.0

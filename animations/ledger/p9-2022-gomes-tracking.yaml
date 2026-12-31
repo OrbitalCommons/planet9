@@ -1,0 +1,19 @@
+crate: p9-2022-gomes-tracking
+cite: Gomes et al. (2023)
+title: Can the gravitational effect of Planet X be detected in current-era tracking
+  of the known major and minor planets?
+arxiv: '2212.09594'
+date: 2022-12
+kind: forecast
+headline: Tracking constrains a tidal field
+claim: How well can existing planetary tracking measure the tidal field of a distant
+  unseen mass?
+adds: The full Fisher model retains useful sensitivity, but the weakest sky directions
+  miss the paper's forecast. Unspecified ring-prior and observation details limit
+  agreement; the displayed maximum remains a miss.
+track: none
+result:
+  label: maximum mass uncertainty at 400 AU
+  key: maximum_mass_sigma
+  fmt: mearth
+  published: '@published'

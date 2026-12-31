@@ -1,0 +1,18 @@
+crate: p9-2020-ism-forces
+cite: Hoang & Loeb (2020)
+title: Can Planet Nine Be Detected Gravitationally by a Sub-Relativistic Spacecraft?
+arxiv: '2005.01120'
+date: 2020-05
+kind: critique
+headline: Interstellar forces compete with gravity
+claim: Would gas drag and magnetic forces overwhelm the gravitational signal on a
+  gram-scale probe?
+adds: The force scalings reproduce, but two printed mass thresholds disagree with
+  their formulas. The drag mass required for the stated signal-to-noise is much larger
+  than the quoted value.
+track: none
+result:
+  label: probe mass for drag SNR = 3
+  key: mass_g
+  fmt: '{:.0f} g'
+  published: '@published'

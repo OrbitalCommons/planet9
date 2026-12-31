@@ -4,6 +4,16 @@
 use std::collections::BTreeMap;
 
 use serde_json::Value;
+pub mod p9_2018_lsst_detectability;
+pub mod p9_2018_similar_orbits;
+pub mod p9_2020_brute_force;
+pub mod p9_2020_engineering_orbit;
+pub mod p9_2020_hd106906_motion;
+pub mod p9_2020_hierarchical_triples;
+pub mod p9_2020_ism_forces;
+pub mod p9_2020_solar_sail_precursor;
+pub mod p9_2021_close_encounters;
+pub mod p9_2022_gomes_tracking;
 
 pub mod p9_2016_cassini_ranging;
 pub mod p9_2016_commensurabilities;
@@ -85,6 +95,31 @@ pub mod p9_2026_stellar_companions;
 /// Every paper's export, keyed by crate name.
 pub fn all() -> BTreeMap<&'static str, Value> {
     BTreeMap::from([
+        (
+            "p9-2018-lsst-detectability",
+            p9_2018_lsst_detectability::export(),
+        ),
+        ("p9-2018-similar-orbits", p9_2018_similar_orbits::export()),
+        ("p9-2020-brute-force", p9_2020_brute_force::export()),
+        (
+            "p9-2020-engineering-orbit",
+            p9_2020_engineering_orbit::export(),
+        ),
+        ("p9-2020-hd106906-motion", p9_2020_hd106906_motion::export()),
+        (
+            "p9-2020-hierarchical-triples",
+            p9_2020_hierarchical_triples::export(),
+        ),
+        ("p9-2020-ism-forces", p9_2020_ism_forces::export()),
+        (
+            "p9-2020-solar-sail-precursor",
+            p9_2020_solar_sail_precursor::export(),
+        ),
+        (
+            "p9-2021-close-encounters",
+            p9_2021_close_encounters::export(),
+        ),
+        ("p9-2022-gomes-tracking", p9_2022_gomes_tracking::export()),
         ("p9-2016-cassini-ranging", p9_2016_cassini_ranging::export()),
         (
             "p9-2016-commensurabilities",

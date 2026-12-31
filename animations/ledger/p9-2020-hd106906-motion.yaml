@@ -1,0 +1,20 @@
+crate: p9-2020-hd106906-motion
+cite: Nguyen, De Rosa & Kalas (2020)
+title: First detection of orbital motion for HD 106906 b
+arxiv: '2012.04712'
+date: 2020-12
+kind: evidence
+headline: An exoplanet companion moves
+claim: Does repeated astrometry resolve the projected motion of the wide companion
+  HD 106906 b?
+adds: A weighted short-arc fit recovers the projected speed within the paper's uncertainty.
+  It does not reconstruct the orbital posterior or prove the companion is gravitationally
+  bound.
+track: none
+result:
+  label: projected speed
+  key: speed_kms
+  fmt: '{:.2f} km/s'
+  published: '@published'
+  # Use the published 1-sigma projected-speed uncertainty.
+  tolerance_absolute: '@published_sigma_kms'

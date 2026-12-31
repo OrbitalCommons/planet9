@@ -4,6 +4,16 @@ version = "0.1.0"
 edition = "2024"
 
 [dependencies]
+p9-2018-lsst-detectability = { version = "0.1.0", path = "../p9-2018-lsst-detectability" }
+p9-2018-similar-orbits = { version = "0.1.0", path = "../p9-2018-similar-orbits" }
+p9-2020-brute-force = { version = "0.1.0", path = "../p9-2020-brute-force" }
+p9-2020-engineering-orbit = { version = "0.1.0", path = "../p9-2020-engineering-orbit" }
+p9-2020-hd106906-motion = { version = "0.1.0", path = "../p9-2020-hd106906-motion" }
+p9-2020-hierarchical-triples = { version = "0.1.0", path = "../p9-2020-hierarchical-triples" }
+p9-2020-ism-forces = { version = "0.1.0", path = "../p9-2020-ism-forces" }
+p9-2020-solar-sail-precursor = { version = "0.1.0", path = "../p9-2020-solar-sail-precursor" }
+p9-2021-close-encounters = { version = "0.1.0", path = "../p9-2021-close-encounters" }
+p9-2022-gomes-tracking = { version = "0.1.0", path = "../p9-2022-gomes-tracking" }
 nalgebra = "0.32"
 p9-2016-cassini-ranging = { version = "0.1.0", path = "../p9-2016-cassini-ranging" }
 p9-2016-commensurabilities = { version = "0.1.0", path = "../p9-2016-commensurabilities" }
