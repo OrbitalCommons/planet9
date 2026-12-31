@@ -1,8 +1,8 @@
+use p9_2017_binary_stripping::pair::{RF98_BARYCENTRIC, VN112_BARYCENTRIC, VN112_HELIOCENTRIC};
 use p9_2017_vn112_pair::{
-    aphelion, mean_and_sd, separations, PUBLISHED_2016_AUG, PUBLISHED_FOLLOW_UP, PUBLISHED_NEW,
-    PUBLISHED_Q, PUBLISHED_SLOPE_RF98, PUBLISHED_SLOPE_VN112, RF98_2016_AUG, RF98_NEW,
-    RF98_NEW_BARYCENTRIC, SLOPES_RF98, SLOPES_VN112, VN112, VN112_COMMON_EPOCH,
-    VN112_COMMON_EPOCH_BARYCENTRIC,
+    aphelion, mean_and_sd, published_follow_up, separations, PUBLISHED_2016_AUG, PUBLISHED_NEW,
+    PUBLISHED_Q, PUBLISHED_SLOPE_RF98, PUBLISHED_SLOPE_VN112, RF98_2016_AUG, RF98_NEW, SLOPES_RF98,
+    SLOPES_VN112, VN112,
 };
 
 fn main() {
@@ -15,15 +15,15 @@ fn main() {
     for (title, vn112, rf98, published) in [
         (
             "New 2013 RF98 orbit (§3.3), both at epoch 2457800.5, heliocentric",
-            VN112_COMMON_EPOCH,
+            VN112_HELIOCENTRIC.into(),
             RF98_NEW,
             PUBLISHED_NEW,
         ),
         (
             "Same epoch, barycentric (against the follow-up, arXiv:1709.06813)",
-            VN112_COMMON_EPOCH_BARYCENTRIC,
-            RF98_NEW_BARYCENTRIC,
-            PUBLISHED_FOLLOW_UP,
+            VN112_BARYCENTRIC.into(),
+            RF98_BARYCENTRIC.into(),
+            published_follow_up(),
         ),
         (
             "New 2013 RF98 orbit with 474640 at epoch 2457600.5 (footnote 1)",

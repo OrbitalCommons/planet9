@@ -1532,6 +1532,7 @@ dependencies = [
 name = "p9-2017-vn112-pair"
 version = "0.1.0"
 dependencies = [
+ "p9-2017-binary-stripping",
  "p9-core",
 ]
 

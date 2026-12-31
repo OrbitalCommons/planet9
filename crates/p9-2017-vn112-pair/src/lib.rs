@@ -84,11 +84,13 @@
 //!   and the backward N-body runs
 //!   with a 10–20 M⊕ perturber (Fig. 4; details deferred to a later paper).
 
+use p9_2017_binary_stripping::pair::Table1Orbit;
+use p9_2017_binary_stripping::published::{PERIHELION_SEP_DEG, POLE_SEP_DEG, VELOCITY_SEP_DEG};
 use p9_core::analysis::poles::{pole_separation_deg, pole_vector};
 use p9_core::constants::DEG2RAD;
 
-/// Heliocentric osculating elements (angles in degrees, a in au).
-#[derive(Debug, Clone, Copy)]
+/// Osculating elements (angles in degrees, a in au).
+#[derive(Debug, Clone, Copy, PartialEq)]
 pub struct Orbit {
     pub a: f64,
     pub e: f64,
@@ -127,43 +129,31 @@ pub const RF98_NEW: Orbit = Orbit {
     peri: 311.8,
 };
 
-/// (474640) 2004 VN112 at the epoch of [`RF98_NEW`], 2457800.5 JD TDB,
-/// heliocentric. Not printed in the paper: taken from Table 1 of the same
-/// authors' follow-up, de la Fuente Marcos, de la Fuente Marcos & Aarseth
-/// (2017), arXiv:1709.06813 ("Source: JPL's Small-Body Database"). The
-/// 2013 RF98 heliocentric column of that table is [`RF98_NEW`] digit for
-/// digit.
-pub const VN112_COMMON_EPOCH: Orbit = Orbit {
-    a: 316.4,
-    e: 0.8505,
-    i: 25.5848,
-    node: 65.9893,
-    peri: 327.061,
-};
+/// A column of Table 1 of the authors' follow-up, de la Fuente Marcos, de la
+/// Fuente Marcos & Aarseth (2017), arXiv:1709.06813, as an [`Orbit`]. That
+/// table gives both objects at the epoch of [`RF98_NEW`], 2457800.5 JD TDB,
+/// heliocentric and barycentric ("Source: JPL's Small-Body Database"); it is
+/// kept in `p9_2017_binary_stripping::pair`, the reproduction of the paper
+/// that prints it. Its 2013 RF98 heliocentric column is [`RF98_NEW`] digit
+/// for digit; its 474640 columns are not printed in this paper.
+impl From<Table1Orbit> for Orbit {
+    fn from(t: Table1Orbit) -> Self {
+        Orbit {
+            a: t.a,
+            e: t.e,
+            i: t.i_deg,
+            node: t.node_deg,
+            peri: t.peri_deg,
+        }
+    }
+}
 
-/// Barycentric columns of the same Table 1 (arXiv:1709.06813), epoch
-/// 2457800.5 JD TDB: (474640) 2004 VN112.
-pub const VN112_COMMON_EPOCH_BARYCENTRIC: Orbit = Orbit {
-    a: 327.3,
-    e: 0.8554,
-    i: 25.5479,
-    node: 66.0223,
-    peri: 326.990,
-};
-
-/// Barycentric columns of the same Table 1 (arXiv:1709.06813): 2013 RF98.
-pub const RF98_NEW_BARYCENTRIC: Orbit = Orbit {
-    a: 364.0,
-    e: 0.901,
-    i: 29.538,
-    node: 67.636,
-    peri: 311.7,
-};
-
-/// Separations the follow-up (arXiv:1709.06813, Section 2) quotes for its
-/// Table 1: perihelia "14.1 (14.1 +/- 0.7)", poles "4.1 (4.059 +/- 0.003)",
-/// velocities 14.1.
-pub const PUBLISHED_FOLLOW_UP: [f64; 3] = [14.1, 4.059, 14.1];
+/// Separations the follow-up (arXiv:1709.06813, Section 2.1) quotes for its
+/// Table 1, in the order of [`separations`]: perihelia "14.1 (14.1 +/- 0.7)",
+/// poles "4.1 (4.059 +/- 0.003)", velocities 14.1.
+pub fn published_follow_up() -> [f64; 3] {
+    [PERIHELION_SEP_DEG, POLE_SEP_DEG, VELOCITY_SEP_DEG]
+}
 
 /// Published separations (degrees): perihelia, poles, velocities.
 pub const PUBLISHED_NEW: [f64; 3] = [14.2, 4.056, 14.1];

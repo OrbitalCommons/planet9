@@ -3,19 +3,24 @@
 //! to each assertion.
 
 use p9_2017_binary_stripping::chance::{
-    isotropic_pair_probability, pair_count, pair_count_p_value, pair_fractions,
-    synthetic_population, Epoch, PairFractions, PERIHELION_CUT_DEG, POLE_CUT_DEG,
+    isotropic_pair_probability, mean_and_scatter, monte_carlo, pair_count, pair_count_p_value,
+    Epoch, PairFractions, PERIHELION_CUT_DEG, POLE_CUT_DEG, SEED,
 };
 use p9_2017_binary_stripping::hill::{
     perturber_hill_radius_au, primary_hill_radius_au, PERTURBER_MASS_RANGE_EARTH,
 };
-use p9_2017_binary_stripping::pair::{pair_geometry, PairGeometry, RF98, VN112};
+use p9_2017_binary_stripping::pair::{
+    pair_geometry, PairGeometry, RF98_BARYCENTRIC, RF98_HELIOCENTRIC, VN112_BARYCENTRIC,
+    VN112_HELIOCENTRIC,
+};
 use p9_2017_binary_stripping::published as p;
-use rand::rngs::StdRng;
-use rand::SeedableRng;
 
-fn geometry() -> PairGeometry {
-    pair_geometry(&VN112, &RF98)
+fn heliocentric() -> PairGeometry {
+    pair_geometry(&VN112_HELIOCENTRIC, &RF98_HELIOCENTRIC)
+}
+
+fn barycentric() -> PairGeometry {
+    pair_geometry(&VN112_BARYCENTRIC, &RF98_BARYCENTRIC)
 }
 
 // ---- Sect. 2.1: relative elements from Table 1 --------------------------
@@ -24,7 +29,9 @@ fn geometry() -> PairGeometry {
 
 #[test]
 fn delta_elements_match_sect_2_1() {
-    let g = geometry();
+    // "the relative differences in (heliocentric) a, e, i, Omega, omega and
+    // time of perihelion passage".
+    let g = heliocentric();
     assert!((g.delta_a - p::DELTA_A_AU).abs() <= 0.05, "{}", g.delta_a);
     assert!((g.delta_e - p::DELTA_E).abs() <= 0.00005, "{}", g.delta_e);
     assert!(
@@ -35,58 +42,73 @@ fn delta_elements_match_sect_2_1() {
     assert!((g.delta_node_deg - p::DELTA_NODE_DEG).abs() <= 0.005);
     assert!((g.delta_peri_deg - p::DELTA_PERI_DEG).abs() <= 0.005);
     assert_eq!(g.delta_tau_q_days, p::DELTA_TAU_Q_DAYS);
+    // The barycentric columns give 67 days, so the 56 days is heliocentric
+    // as stated.
+    assert_eq!(barycentric().delta_tau_q_days, 67.0);
 }
 
 #[test]
 fn pole_separation_4_059_deg() {
-    // Published 4.059 ± 0.003 deg; ours 4.056 from the rounded Table 1
-    // elements. Tolerance: the paper's 1-sigma, plus 0.001 deg for rounding.
-    let g = geometry();
-    assert!(
-        (g.pole_sep_deg - p::POLE_SEP_DEG).abs() <= p::POLE_SEP_SIGMA_DEG + 0.001,
-        "{}",
-        g.pole_sep_deg
-    );
+    // Published 4.059 +- 0.003 deg. The barycentric columns of Table 1 give
+    // 4.0589: tolerance half a unit in the last printed digit.
+    let bary = barycentric().pole_sep_deg;
+    assert!((bary - p::POLE_SEP_DEG).abs() < 0.0005, "{bary}");
+    // The heliocentric columns give 4.0557, which rounds to 4.056 (the value
+    // de Leon et al. 2017 print for the same elements), not to 4.059.
+    let helio = heliocentric().pole_sep_deg;
+    assert!((helio - 4.0557).abs() < 0.0001, "{helio}");
+    assert!((helio - p::POLE_SEP_DEG).abs() > p::POLE_SEP_SIGMA_DEG);
 }
 
 #[test]
 fn perihelion_separation_14_1_deg() {
-    // Published 14.1 ± 0.7 deg; tolerance 0.1 deg (half the last quoted
-    // digit, well inside the paper's 1-sigma).
-    let g = geometry();
-    assert!(
-        (g.perihelion_sep_deg - p::PERIHELION_SEP_DEG).abs() <= 0.1,
-        "{}",
-        g.perihelion_sep_deg
-    );
-    assert!((g.perihelion_sep_deg - p::PERIHELION_SEP_DEG).abs() < p::PERIHELION_SEP_SIGMA_DEG);
+    // Published "14.1 (14.1 +- 0.7)" deg. Neither column's nominal value
+    // rounds to it: heliocentric 14.19, barycentric 14.21. Both are within
+    // 0.12 deg, a sixth of the paper's 1-sigma. Recorded as a 0.1 deg miss
+    // in the last printed digit.
+    for (g, ours) in [(heliocentric(), 14.187), (barycentric(), 14.210)] {
+        assert!(
+            (g.perihelion_sep_deg - ours).abs() < 0.001,
+            "{}",
+            g.perihelion_sep_deg
+        );
+        let miss = g.perihelion_sep_deg - p::PERIHELION_SEP_DEG;
+        assert!(miss > 0.05 && miss < 0.12, "{miss}");
+        assert!(miss < p::PERIHELION_SEP_SIGMA_DEG);
+    }
 }
 
 #[test]
 fn perihelion_velocity_separation_14_1_deg() {
-    // Half a unit in the last quoted digit.
-    let g = geometry();
-    assert!(
-        (g.velocity_sep_deg - p::VELOCITY_SEP_DEG).abs() <= 0.05,
-        "{}",
-        g.velocity_sep_deg
-    );
+    // Half a unit in the last quoted digit; met by both columns (14.06
+    // heliocentric, 14.08 barycentric).
+    for g in [heliocentric(), barycentric()] {
+        assert!(
+            (g.velocity_sep_deg - p::VELOCITY_SEP_DEG).abs() <= 0.05,
+            "{}",
+            g.velocity_sep_deg
+        );
+    }
 }
 
 #[test]
-fn aphelia_586_and_662_au() {
-    // Table 1 quotes Q = 586 +- 2 and 662 +- 20 AU; a(1+e) from the rounded a
-    // and e gives 585.5 and 662.1. Tolerance: 1 AU.
-    assert!(
-        (VN112.aphelion() - p::APHELION_VN112_AU).abs() <= 1.0,
-        "{}",
-        VN112.aphelion()
-    );
-    assert!(
-        (RF98.aphelion() - p::APHELION_RF98_AU).abs() <= 1.0,
-        "{}",
-        RF98.aphelion()
-    );
+fn aphelia_of_both_columns() {
+    // Table 1 quotes heliocentric Q = 586 +- 2 and 662 +- 20 AU and
+    // barycentric 607 and 692 AU; a(1+e) from the rounded a and e gives
+    // 585.5, 662.1, 607.3 and 692.0. Tolerance: 1 AU.
+    for (orbit, published) in [
+        (VN112_HELIOCENTRIC, p::APHELION_VN112_AU),
+        (RF98_HELIOCENTRIC, p::APHELION_RF98_AU),
+        (VN112_BARYCENTRIC, p::APHELION_BARYCENTRIC_AU.0),
+        (RF98_BARYCENTRIC, p::APHELION_BARYCENTRIC_AU.1),
+    ] {
+        assert!(
+            (orbit.aphelion() - published).abs() <= 1.0,
+            "{} {}",
+            orbit.name,
+            orbit.aphelion()
+        );
+    }
 }
 
 // ---- Sect. 2.4: pair-count p-value --------------------------------------
@@ -122,48 +144,49 @@ fn isotropic_expected_pairs_0_061() {
 }
 
 // ---- Sect. 2.2: synthetic-population Monte Carlo -------------------------
+//
+// The selection is the specified one (`Epoch::Perigee`: 90 AU and declination
+// cuts at the closest approach of the test orbit and Earth's orbit, as in
+// arXiv:1406.0715 Sect. 2). None of the three published fractions is
+// reproduced; the tests pin what the specification gives and the size of
+// each miss. Eight paper-scale realizations (`mc_full_scale`) give
+//   P(alpha_q < 15 deg) 0.04174 +- 0.00009   published 0.030
+//   P(alpha_p < 5 deg)  0.03059 +- 0.00008   published 0.023
+//   joint               0.002787 +- 0.000016 published < 0.0019
+// where +- is the scatter of one realization.
 
-fn monte_carlo(n_survivors: usize, n_pairs: u64) -> PairFractions {
-    let mut rng = StdRng::seed_from_u64(1709_06813);
-    let pop = synthetic_population(n_survivors, Epoch::Random, &mut rng);
-    pair_fractions(&pop.survivors, n_pairs, &mut rng)
-}
-
-/// Reduced scale: 20 000 survivors, 10^6 pairs (about 2 s in release).
-/// Binomial noise on 0.03 with 10^6 pairs is 0.00017; on 0.0025 it is 0.00005.
-fn reduced() -> PairFractions {
-    monte_carlo(20_000, 1_000_000)
+/// Reduced scale: 20 000 survivors, 10^6 pairs (about 1 s in release). The
+/// scatter of one such realization is about 0.0003 on the two marginal
+/// fractions and 0.00006 on the joint one; the tolerances below are 4 to 5
+/// times that.
+fn reduced(epoch: Epoch) -> PairFractions {
+    monte_carlo(20_000, 1_000_000, epoch, SEED).1
 }
 
 #[test]
-fn mc_perihelion_fraction_0_030() {
-    // Published 0.030; ours 0.0297. Tolerance 0.002: rounding (0.0005) plus
-    // a few sigma of Monte Carlo noise from the finite survivor pool.
-    let f = reduced();
-    assert!(
-        (f.perihelion - p::MC_PERIHELION_FRACTION).abs() <= 0.002,
-        "{}",
-        f.perihelion
-    );
+fn mc_perihelion_fraction_0_030_not_reproduced() {
+    // Published 0.030; ours 0.042, ratio 1.39. Assert ours, +-0.0015.
+    let f = reduced(Epoch::Perigee);
+    assert!((f.perihelion - 0.0417).abs() <= 0.0015, "{}", f.perihelion);
+    let ratio = f.perihelion / p::MC_PERIHELION_FRACTION;
+    assert!(ratio > 1.3 && ratio < 1.5, "ratio {ratio}");
 }
 
 #[test]
 fn mc_pole_fraction_0_023_not_reproduced() {
-    // Published 0.023; ours 0.030, ratio 1.31. Not reproduced (see lib.rs:
-    // the gap is in the authors' i/Omega generation, not in the selection
-    // epoch). Assert what the model gives, +-0.002.
-    let f = reduced();
-    assert!((f.pole - 0.030).abs() <= 0.002, "{}", f.pole);
+    // Published 0.023; ours 0.031, ratio 1.33. Assert ours, +-0.0015.
+    let f = reduced(Epoch::Perigee);
+    assert!((f.pole - 0.0306).abs() <= 0.0015, "{}", f.pole);
     let ratio = f.pole / p::MC_POLE_FRACTION;
-    assert!(ratio > 1.2 && ratio < 1.45, "ratio {ratio}");
+    assert!(ratio > 1.25 && ratio < 1.42, "ratio {ratio}");
 }
 
 #[test]
 fn mc_joint_probability_below_0_0019_not_reproduced() {
-    // Published "less than 0.0019"; ours 0.0025 (ratio 1.30 to the bound),
-    // following the pole-fraction excess. Assert ours, +-0.0003.
-    let f = reduced();
-    assert!((f.joint - 0.0025).abs() <= 0.0003, "{}", f.joint);
+    // Published "less than 0.0019"; ours 0.0028 (ratio 1.47 to the bound).
+    // Assert ours, +-0.0003.
+    let f = reduced(Epoch::Perigee);
+    assert!((f.joint - 0.0028).abs() <= 0.0003, "{}", f.joint);
     assert!(f.joint > p::MC_JOINT_UPPER);
 }
 
@@ -172,21 +195,25 @@ fn mc_joint_exceeds_independent_product() {
     // The paper's point in Sect. 2.2: pole and perihelion alignments are
     // correlated, so the joint probability is well above the product of the
     // marginals (published: joint < 0.0019 vs product < 0.0007, ratio ~2.7).
-    // Ours: 0.0025 vs 0.0009. Require a ratio above 2.
-    let f = reduced();
+    // Ours: 0.0028 vs 0.0013, ratio 2.2. Require a ratio above 1.8.
+    let f = reduced(Epoch::Perigee);
     let product = f.perihelion * f.pole;
     assert!(
-        f.joint > 2.0 * product,
+        f.joint > 1.8 * product,
         "joint {} product {product}",
         f.joint
     );
 }
 
 #[test]
-#[ignore = "paper-scale Monte Carlo, about 20 s in release"]
-fn mc_full_scale() {
-    // 200 000 survivors, 10^7 pairs; same tolerances as the reduced tests.
-    let f = monte_carlo(200_000, 10_000_000);
+fn mc_random_epoch_variant() {
+    // Not the specified selection: cuts applied to the heliocentric position
+    // at a uniformly drawn mean anomaly, which this crate adopted before the
+    // perigee description in arXiv:1406.0715 was read. It gives
+    // P(alpha_q) = 0.0297 (the published 0.030), P(alpha_p) = 0.030 and
+    // joint 0.0025. Kept to record that the earlier agreement of the
+    // perihelion fraction came from a selection the paper does not describe.
+    let f = reduced(Epoch::Random);
     assert!(
         (f.perihelion - p::MC_PERIHELION_FRACTION).abs() <= 0.002,
         "{}",
@@ -194,7 +221,45 @@ fn mc_full_scale() {
     );
     assert!((f.pole - 0.030).abs() <= 0.002, "{}", f.pole);
     assert!((f.joint - 0.0025).abs() <= 0.0003, "{}", f.joint);
-    assert!(f.joint > 2.0 * f.perihelion * f.pole);
+    assert!(f.joint > p::MC_JOINT_UPPER);
+}
+
+/// Mean and scatter over `n` realizations at paper scale: (perihelion, pole,
+/// joint), each (mean, sd of one realization).
+fn full_scale(epoch: Epoch, n: u64) -> [(f64, f64); 3] {
+    let runs: Vec<PairFractions> = (0..n)
+        .map(|k| monte_carlo(200_000, 10_000_000, epoch, SEED + k).1)
+        .collect();
+    let column = |pick: fn(&PairFractions) -> f64| {
+        mean_and_scatter(&runs.iter().map(pick).collect::<Vec<_>>())
+    };
+    [
+        column(|f| f.perihelion),
+        column(|f| f.pole),
+        column(|f| f.joint),
+    ]
+}
+
+#[test]
+#[ignore = "paper-scale Monte Carlo, 8 realizations of each selection, about 4 min in release"]
+fn mc_full_scale() {
+    // 200 000 survivors, 10^7 pairs, 8 seeds. Tolerances on the means are
+    // about 5 times the scatter of one realization.
+    let [peri, pole, joint] = full_scale(Epoch::Perigee, 8);
+    eprintln!("perigee (specified): perihelion {peri:.6?} pole {pole:.6?} joint {joint:.7?}");
+    assert!((peri.0 - 0.04174).abs() <= 0.0005, "{peri:?}");
+    assert!((pole.0 - 0.03059).abs() <= 0.0005, "{pole:?}");
+    assert!((joint.0 - 0.002787).abs() <= 0.00008, "{joint:?}");
+    assert!(joint.1 < 0.00004, "{joint:?}");
+    // The miss is far outside the Monte Carlo scatter.
+    assert!(joint.0 - p::MC_JOINT_UPPER > 20.0 * joint.1);
+    assert!(joint.0 > 1.8 * peri.0 * pole.0);
+
+    let [peri, pole, joint] = full_scale(Epoch::Random, 8);
+    eprintln!("random epoch (variant): perihelion {peri:.6?} pole {pole:.6?} joint {joint:.7?}");
+    assert!((peri.0 - 0.02975).abs() <= 0.0005, "{peri:?}");
+    assert!((pole.0 - 0.03038).abs() <= 0.0008, "{pole:?}");
+    assert!((joint.0 - 0.002494).abs() <= 0.00008, "{joint:?}");
 }
 
 // ---- Sect. 4: Hill radii ------------------------------------------------
