@@ -1,0 +1,18 @@
+crate: p9-2015-periodic-extinctions
+cite: Whitmire (2015)
+title: Periodic mass extinctions and the Planet X model reconsidered
+arxiv: '1510.03097'
+date: 2015-10
+kind: alternative
+headline: A precession clock is not a cause
+claim: Could a precessing distant orbit provide the clock proposed for periodic mass
+  extinctions?
+adds: The giant planets' quadrupole reproduces the proposed orbital scale. This checks
+  the orbital clock, not geological periodicity or a comet-shower mechanism.
+track: none
+result:
+  label: node-crossing interval
+  key: crossing_myr
+  fmt: '{:.2f} Myr'
+  published: '@published'
+  tolerance: 0.03

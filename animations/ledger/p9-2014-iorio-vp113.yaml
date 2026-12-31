@@ -1,0 +1,18 @@
+crate: p9-2014-iorio-vp113
+cite: Iorio (2014)
+title: Planet X revamped after the discovery of the Sedna-like object 2012 VP113?
+arxiv: '1404.0258'
+date: 2014-04
+kind: indirect
+headline: Some directions weaken the bound
+claim: Do planetary perihelion measurements exclude the super-Earth proposed after
+  the discovery of 2012 VP113?
+adds: The favourable-direction bounds reproduce approximately. Combining Mars and
+  Saturn still leaves weaker directions than the paper's quoted distance range.
+track: none
+result:
+  label: weakest combined bound, reference mass
+  key: minimum_au
+  fmt: au
+  published: '@published'
+  comparison: '@comparison'
