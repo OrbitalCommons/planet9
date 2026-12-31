@@ -1,24 +1,12 @@
-//! Shift-stack depth gain for TESS, and the Planet Nine / TNO reach comparison.
+//! Legacy ideal sqrt(N) depth forecast, not a real-data reproduction.
 //!
-//! The depth machinery is *not* re-derived here: it is the matched-filter √N
-//! law already implemented and pinned in `p9-2025-stacking`. Co-adding N
-//! background-limited frames along the correct track deepens the limiting
-//! magnitude by Δm = 1.25·log₁₀N, so TESS's shallow single-frame depth
-//! (T ≈ 15) becomes a deep effective depth once thousands of FFIs are stacked.
-//! This module just feeds the TESS frame counts ([`crate::tess`]) into that law
-//! and compares the result against bodies of interest using `p9-core`
-//! photometry.
-//!
-//! Rice & Laughlin recover Sedna, 2015 BP519 and 2007 TG422 — all in the
-//! V ≈ 20.6–22.3 range — using ONE- to TWO-sector stacks, and report a search
-//! sensitivity of V < 21 for distances d ≲ 150 au. The depth budget therefore
-//! starts from the search's EFFECTIVE per-frame depth
-//! (`published::TESS_SINGLE_DEPTH_EFFECTIVE` ≈ 17.15, back-derived from that
-//! V < 21 baseline sensitivity), not the naive 5σ FFI catalog depth T ≈ 15 —
-//! which would misrepresent the paper's own recoveries as 20–600-sector
-//! co-adds (~3 mag of missing budget). The faintest recovery (TG422,
-//! V = 22.3) additionally rides its red V−T color (~1 mag for these TNOs):
-//! in the detection band it sits within the two-sector reach.
+//! The core matched-filter scaling deepens the limiting magnitude by
+//! 1.25 log10(N). Nominal sector frame counts and an effective single-frame
+//! anchor calibrated from the paper's V=21 sensitivity are inputs here.
+//! They omit masked epochs, spatially varying backgrounds, self-subtraction,
+//! colour transformations and the candidate-selection process. Agreement
+//! with the anchor is a calibration check, not an independent sensitivity
+//! result. TG422 was recovered only on its known path, not blindly.
 
 use p9_core::analysis::photometry::planet_apparent_magnitude;
 use p9_core::analysis::stacking::matched_filter::{
@@ -88,7 +76,7 @@ mod tests {
     use approx::assert_relative_eq;
 
     #[test]
-    fn single_sector_stack_reproduces_baseline_sensitivity() {
+    fn single_sector_forecast_matches_its_calibration_anchor() {
         // ~1.18e3 FFIs over one sector buys 1.25·log10(N) ≈ 3.85 mag: from
         // the effective per-frame depth this reproduces the paper's V < 21
         // baseline sensitivity (the calibration's defining property).
