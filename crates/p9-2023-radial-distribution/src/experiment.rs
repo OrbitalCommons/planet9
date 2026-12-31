@@ -5,7 +5,7 @@
 //!
 //! The paper integrates 10^6 planetesimals for 4.6 Gyr per model (≃ 500 h on
 //! 2000 cores, footnote 8). Here each model is integrated for the cluster
-//! stage only, t = 0 to T = 10 Myr, with 10^3-ish planetesimals. That is the
+//! stage only, t = 0 to T = 10 Myr, with 1200 planetesimals. That is the
 //! interval in which the paper's cluster acts ("the Sun leaves the cluster at
 //! t = 10 Myr in our simulations", Sect. 5), and the Fernández cloud "forms
 //! during close encounters of the cluster stars" (Sect. 3), the closest at

@@ -15,9 +15,8 @@
 //!
 //! # What is reproduced
 //!
-//! The N-body + DES-survey-simulator results (K-S probabilities 98.7%, 97.1%,
-//! 84%, 82%; Table 1 implantation probabilities) are not recomputed. The
-//! analytic pieces that turn them into the paper's conclusions are:
+//! Two layers: a reduced N-body experiment (below), and the analytic pieces
+//! that turn the paper's simulations into its conclusions:
 //!
 //! - [`encounter`]: Maxwell-averaged, gravitationally focused encounter rate
 //!   using the paper's encounter recipe (`<v> ~ 1 km/s`, Maxwellian scale
@@ -40,21 +39,91 @@
 //!   - Cluster2 Fernández / Oort cloud masses **≃ 1.3 / ≃ 1 M_earth** from
 //!     20 M_earth in 20–30 au; **(5 ± 2) × 10^8 / (4 ± 2) × 10^8** D > 10 km
 //!     bodies from 8 × 10^9; inner SDOs **(2.4–4) × 10^7**.
-//!   - Cold Classical mean inclination **<i> = sqrt(pi/2) sigma_i = 2.1°**
+//!   - Cold Classical mean inclination **`<i> = sqrt(pi/2) sigma_i` = 2.1°**
 //!     for `sigma_i = 1.7°` (Sect. 4).
 //!
-//! # Simplifications and a noted inconsistency
+//! # The N-body experiment
+//!
+//! The paper integrates 10^6 planetesimals for 4.6 Gyr in each of three
+//! models (Galaxy, Cluster1, Cluster2). Here ([`experiment`], [`nbody`],
+//! [`migration`], [`stars`], [`census`], [`des`]) the same three models are
+//! integrated through the 10 Myr cluster stage only, with 1200 planetesimals
+//! at 4–30 au, the four giant planets, Neptune migrating from 24 au
+//! (tau = 10 Myr), the Plummer tide, the Galactic tide, and stars drawn from
+//! the Sect. 2 encounter recipe as hyperbolae about the Sun. The step is a
+//! hybrid symplectic one assembled from `p9-core` (Kepler drift, planet
+//! kicks, changeover, Bulirsch–Stoer close encounters).
+//!
+//! The full run is behind `#[ignore]` (`tests/paper_scale.rs`, 47 min on 6
+//! threads). It leaves a Cluster1 checkpoint at t = 5.15 Myr in `data/`,
+//! which the default suite (`tests/encounter_window.rs`) re-integrates
+//! through the closest encounter for several distances and geometries.
+//!
+//! | quantity | paper | here |
+//! |---|---|---|
+//! | Fernández cloud, Galaxy, q > 35 au | 0.39% (at 4.6 Gyr) | 0 (at 10 Myr) |
+//! | Fernández cloud, Cluster1 | 7.4% | 3.83% (ratio 0.52) |
+//! | Fernández cloud, Cluster2 | 6.9% | 3.75% (ratio 0.54) |
+//! | detached SDOs implanted by the star, 50–250 au | 0.15–0.17% excess | 0.23–0.33% at 175 au; 0.17% at 220 au |
+//! | detached SDOs with no close star | too few at a > 100 au | none at 10 Myr |
+//! | K-S vs DES, Cluster2, 60–200 au | 84% | 40% (4 geometries); 6% (16); 6% (full run) |
+//! | K-S vs DES, Cluster2, 60–500 au | 82% | 49% (4 geometries); 10% (16); 10% (full run) |
+//! | best encounter distance | 175 au (the one tried) | 75–175 au not separated; 500 au excluded |
+//! | Cold Classical delta i | ∼ 1° | 0.78° |
+//! | P(d < 200 au), Monte Carlo of the recipe | 25% | 24.0% |
+//!
+//! What does not reproduce, and why:
+//!
+//! - The Fernández cloud fractions are about half the published ones. The
+//!   run stops at 10 Myr with Neptune at 27.9 au and 35% of the disk still
+//!   bound, and it has one encounter history; the paper's list of
+//!   encounters (Fig. 3) and the stellar mass table it draws from (Heisler
+//!   et al. 1987) are not published in usable form. Our Kroupa draw has mean
+//!   mass 0.361 M_sun against the quoted 0.38.
+//! - The K-S probabilities. The biased model has an effective sample of
+//!   4–10 bodies, lacks the resonant dropouts that Stage 2 migration
+//!   (tau = 30 Myr) leaves below 100 au, and the star's speed and
+//!   orientation are not published. The paper's Galaxy and Cluster1
+//!   probabilities (1.3%, 2.9%) cannot be formed at all: those models have
+//!   no detached SDOs in the box at 10 Myr.
+//! - Footnote 6 (no Sedna-like orbits in Cluster1): ours has 3, Cluster2 1.
+//! - Oort cloud fractions need the 4.6 Gyr Galactic stage.
+//!
+//! # The DES sample
+//!
+//! The DES six-year TNO catalogue is public (Bernardinelli et al. 2022,
+//! `github.com/bernardinelli/des_tno_catalog`, CC BY 4.0); its 213 objects
+//! with a > 50 au are in `data/des_y6_tnos_a50.csv`. The paper's cuts give
+//! 92 / 100 / 34 objects against the 92 / 99 / 31 of Figs. 8–10. What is
+//! missing is the survey simulator's input: DESTNOSIM replays the DES
+//! exposure history, which its repository holds as git-lfs objects and
+//! which is not ported. [`des`] substitutes the footprint and r-band depth
+//! from `p9-core` with the paper's size distribution.
+//!
+//! # Two inconsistencies, settled
 //!
 //! The encounter probability is the Poisson expectation for a uniform-density
 //! medium with a Maxwellian relative speed. The paper's Monte Carlo draws
 //! masses from a Kroupa IMF without white dwarfs; only the mean mass enters
-//! our rate because the focusing term is linear in `M*`, and the geometric
-//! term does not depend on it.
+//! the rate because the focusing term is linear in `M*`, and the geometric
+//! term does not depend on it. [`stars::mc_close_encounter_probability`]
+//! checks that by drawing the recipe directly.
 //!
-//! The paper states both an average density `eta = 100 pc^-3` with
+//! **chi.** The paper states both an average density `eta = 100 pc^-3` with
 //! T = 10 Myr (Sect. 2 and 5) and `chi = eta T = 10^4 Myr pc^-3` "for our
-//! nominal cluster" (Sect. 5). Those differ by a factor of 10. The 25% and
-//! 2.5 × 10^4 numbers reproduce with `chi = 10^4`, so that is what we use.
+//! nominal cluster" (Sect. 5). Those differ by a factor of 10. Everything
+//! downstream uses `chi = 10^4` (`eta = 10^3 pc^-3`): the 25%, the
+//! 2.5 × 10^4 threshold, N ≳ 2500, and the hundreds of encounters inside
+//! 0.1 pc in Fig. 3 (746 expected at 10^3 pc^-3, 75 at 100). The Plummer
+//! density at the Sun's orbit is 1.55 × 10^3 pc^-3 for N = 1000.
+//! `eta = 100 pc^-3` enters no number we could find; it is about the mean
+//! density of the cluster's 3158 stars within 2 pc (our reading, not the
+//! paper's statement).
+//!
+//! **r_P.** The paper's 0.14 pc is 0.35 / 2.5, the one-for-one trade between
+//! N and size of its Eq. (1). A Plummer density scales as `r_P^-3`, which
+//! gives 0.26 pc (ratio 1.84). The tests assert 0.26 and record the miss;
+//! no other number depends on r_P.
 
 pub mod census;
 pub mod cluster;

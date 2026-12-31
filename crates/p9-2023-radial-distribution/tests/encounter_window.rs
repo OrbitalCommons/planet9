@@ -183,6 +183,13 @@ fn ks_against_des() {
 /// 0.49 and 0.0009, so 175 au is the best of the three; over 60–200 au it is
 /// 0.029 and 0.40, and 300 au leaves no body in the box. The yield falls
 /// with distance: 34, 13 and 4 detached SDOs.
+///
+/// This ranking does not survive more geometries. The ignored
+/// `encounter_distance_scan` (16 geometries, seven distances) puts the best
+/// 60–500 au probability at 140 au (0.23) with 175 au at 0.10, and does not
+/// separate 75–175 au; only 500 au is excluded. What holds in both is the
+/// falling yield, and that the implanted fraction matches Table 1 near
+/// 175–220 au.
 #[test]
 fn best_encounter_distance() {
     let p500: Vec<f64> = D_SCAN_AU.iter().map(|&d| ks(d, 500.0).p).collect();
