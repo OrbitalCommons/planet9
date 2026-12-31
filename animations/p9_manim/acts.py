@@ -96,8 +96,9 @@ def present_act_card(scene, act):
     scene.play(FadeOut(VGroup(rib, tag, title, question, count, chips)), run_time=0.6)
 
 
-ROW_H = 0.42
-ROWS_PER_COLUMN = 11
+ROW_H = 0.66
+ROWS_PER_COLUMN = 6
+PAPERS_PER_PAGE = 2 * ROWS_PER_COLUMN
 
 
 def _paper_row(entry):
@@ -105,7 +106,8 @@ def _paper_row(entry):
     mark = layout.label(glyph, font_size=18, color=col, weight="BOLD")
     year = layout.label(str(entry["date"])[:4], font_size=16, color=T.SUBTLE)
     _, kind_col = ledger.kind_label(entry)
-    head = layout.label(entry["headline"], font_size=16, color=kind_col)
+    head = layout.label(timing.wrap(entry["headline"], width=32),
+                        font_size=16, color=kind_col, line_spacing=0.85)
     year.move_to([0.6, 0, 0])
     head.move_to([1.05, 0, 0], aligned_edge=LEFT)
     return VGroup(mark, year, head)
@@ -155,20 +157,28 @@ def present_act_recap(scene, act):
     leaves = leaves_box(act["leaves"])
     leaves.to_edge(DOWN, buff=0.35)
     legend.next_to(leaves, UP, buff=0.3)
-    # The table fills the stage between the header and the legend: a short act
-    # is drawn larger rather than left stranded at the top.
+    # Paginate instead of shrinking longer acts below the 16-point floor.
     top, bottom = 3.05, legend.get_top()[1] + 0.35
-    table = paper_table(papers)
-    table.scale(min(13.0 / table.width, (top - bottom) / table.height, 1.5))
-    table.move_to([0, (top + bottom) / 2, 0])
-
+    pages = [papers[start:start + PAPERS_PER_PAGE]
+             for start in range(0, len(papers), PAPERS_PER_PAGE)]
     scene.play(FadeIn(head), FadeIn(title), run_time=0.6)
-    rows = [row for col in table for row in col]
-    scene.play(LaggedStart(*[FadeIn(r, shift=RIGHT * 0.1) for r in rows], lag_ratio=0.08),
-               run_time=min(4.0, 0.8 + 0.15 * len(rows)))
-    scene.wait(1.0 + 0.12 * len(rows))
     scene.play(FadeIn(legend), run_time=0.6)
     timing.hold_to_read(scene, legend, settle=0.8)
+    for index, entries in enumerate(pages):
+        table = paper_table(entries)
+        scale = min(13.0 / table.width, (top - bottom) / table.height, 1.5)
+        if scale < 1:
+            raise ValueError("Act recap page exceeds the stage at 16 points")
+        table.scale(scale).move_to([0, (top + bottom) / 2, 0])
+        page = layout.label(f"{index + 1} / {len(pages)}", font_size=16,
+                            color=T.SUBTLE).to_corner(UP + RIGHT, buff=0.35)
+        rows = [row for col in table for row in col]
+        scene.play(FadeIn(page), LaggedStart(
+            *[FadeIn(row, shift=RIGHT * 0.1) for row in rows], lag_ratio=0.08),
+            run_time=min(4.0, 0.8 + 0.15 * len(rows)))
+        timing.hold_to_read(scene, *[e["headline"] for e in entries], settle=1.0)
+        if index + 1 < len(pages):
+            scene.play(FadeOut(table), FadeOut(page), run_time=0.5)
     scene.play(FadeIn(leaves, shift=UP * 0.12), run_time=0.7)
     timing.hold_to_read(scene, act["leaves"], settle=2.0)
-    scene.play(FadeOut(VGroup(head, title, table, legend, leaves)), run_time=0.6)
+    scene.play(FadeOut(VGroup(head, title, table, page, legend, leaves)), run_time=0.6)
