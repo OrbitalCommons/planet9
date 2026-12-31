@@ -10,5 +10,5 @@ pub fn export() -> Value {
     let a = Allowance::mars();
     let k = a.k_max(r.coefficient(&direction(0.0, FRAC_PI_2)));
     let rows:Vec<Value>=CANDIDATES.iter().map(|c|json!({"mass_label":c.label,"polar_au":min_distance_au(c.gm,k),"published_polar_au":c.z_axis_au,"ecliptic_au":ecliptic_profile(&r,&a,c.gm),"published_peak_au":c.upper_au})).collect();
-    json!({"polar_earth_au":rows[1]["polar_au"],"published":CANDIDATES[1].z_axis_au,"masses":rows})
+    json!({"longitude_deg":(0..360).collect::<Vec<_>>(),"polar_earth_au":rows[1]["polar_au"],"published":CANDIDATES[1].z_axis_au,"masses":rows})
 }
