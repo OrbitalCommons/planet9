@@ -14,4 +14,7 @@ result:
   key: favored_ra_deg
   fmt: deg
   published: 40.0
-  tolerance: 0.2
+  comparison:
+    kind: context_only
+    within: null
+    note: reduced model, scanned only near the paper's region
