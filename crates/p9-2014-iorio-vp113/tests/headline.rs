@@ -26,11 +26,11 @@ fn rescaled_bounds_for_the_super_earth() {
 
 /// Section 2: "bounds of the order of d_X >~ 350-400 AU" for 0.7 M_earth
 /// from the Pitjeva & Pitjev (2013) perihelia of Mars and Saturn. The paper
-/// reads this off a figure; the tidal model gives, at 1 sigma and in the
+/// quotes this updated interval without a new figure; the model gives, at 1 sigma in the
 /// ecliptic, 346 au (Mars) and 371 au (Saturn) across the apsidal line and
 /// 396 and 425 au along it. Ratios to the published ends: 0.988 and 1.062.
 /// Tolerance 8%: "of the order of", and the choice of 1 sigma as the bound
-/// is ours (a bound of |value| + sigma would move d by -13% for Mars).
+/// is supported by PP2013 after Table 4 (|value| + sigma moves d by -13% for Mars).
 #[test]
 fn mars_and_saturn_bound_a_rock_ice_planet_at_350_to_400_au() {
     let mut all = Vec::new();
@@ -100,7 +100,7 @@ fn trujillo_sheppard_body_is_inside_the_bound() {
 
 /// Section 2 and Section 3: New Horizons with 10 m range residuals would
 /// push a 0.7 M_earth body out to "about 4700 AU (Iorio 2013)". That paper
-/// says 4,500 au. Its own model (Sun held fixed; see the
+/// says 4,500 au. Our inferred pinned-Sun reconstruction (see the
 /// `p9-2013-iorio-new-horizons` crate) gives 4,720 au for its Fig. A
 /// geometry, ratio 1.005 to the number quoted here; the tide alone gives
 /// 1,100 au, ratio 0.23.

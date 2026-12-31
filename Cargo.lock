@@ -2028,6 +2028,8 @@ version = "0.1.0"
 dependencies = [
  "approx",
  "p9-core",
+ "serde",
+ "serde_json",
 ]
 
 [[package]]
@@ -2107,6 +2109,9 @@ version = "0.1.0"
 dependencies = [
  "nalgebra",
  "p9-core",
+ "rand 0.8.5",
+ "rand_distr",
+ "rayon",
 ]
 
 [[package]]
@@ -2404,6 +2409,7 @@ dependencies = [
  "nalgebra",
  "p9-core",
  "rand 0.8.5",
+ "rand_distr",
  "rayon",
 ]
 

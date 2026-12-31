@@ -49,15 +49,24 @@ fn every_horizon_reaches_the_actual_survey_flux_limit() {
 }
 #[test]
 fn figure_four_difference_remains_explicit() {
-    // Approximate graph readings Neptune 1100,1600,3300 AU; Earth 260,380,800.
+    // Source-vector graph readings Neptune 1200,1700,3500 AU; Earth 270,375,770.
     // Computed horizons are systematically lower (ratios ~0.7-0.82), larger
     // than a 15% graphical reading allowance. Assert model outcome, not fit.
-    for ((_, r), (n, e)) in
-        detection_horizons()
-            .into_iter()
-            .zip([(1100.0, 260.0), (1600.0, 380.0), (3300.0, 800.0)])
-    {
+    for ((_, r), (n, e)) in detection_horizons().into_iter().zip(GRAPH_HORIZONS_AU) {
         assert!(r[0] / n > 0.7 && r[0] / n < 0.85);
         assert!(r[1] / e > 0.65 && r[1] / e < 0.85);
     }
+}
+
+#[test]
+fn plotted_normalization_is_not_an_rj_correction() {
+    use p9_core::analysis::photometry::NEPTUNE_RADIUS_EARTH;
+    use p9_core::analysis::thermal::{planck_bnu, rayleigh_jeans_bnu, thermal_flux_jy, R_EARTH_M};
+    let flux = thermal_flux_jy(50.0, NEPTUNE_RADIUS_EARTH * R_EARTH_M, 700.0, 150e9) * 1000.0;
+    let plotted_ratio = GRAPH_NEPTUNE_FLUX_700_MJY / flux;
+    let rj_ratio = rayleigh_jeans_bnu(50.0, 150e9) / planck_bnu(50.0, 150e9);
+    // Broad guards on the traced discrepancy, not a fit of model inputs.
+    assert!((1.7..1.9).contains(&plotted_ratio));
+    assert!(rj_ratio < 1.1);
+    assert!(plotted_ratio / rj_ratio > 1.6);
 }

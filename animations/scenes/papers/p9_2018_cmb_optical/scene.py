@@ -22,7 +22,7 @@ class CmbOptical2018(Scene):
         published=VGroup(*[Dot(pl.p(r["published_neptune_au"],2-i),radius=.08,color=P.PURPLE) for i,r in enumerate(rows)])
         key=layout.label("purple: paper's approximate figure values",font_size=19,color=P.PURPLE).move_to([.5,2.85,0])
         self.play(FadeIn(published),FadeIn(key),run_time=1.5)
-        cap=layout.say(self,"The graph-read distances in the paper are consistently larger than these calculations.",cap)
+        cap=layout.say(self,"The paper’s brighter thermal curve puts the survey horizons farther away.",cap)
         tag=layout.label(f"CMB-S4: {d['s4_neptune_au']:.0f} AU here",font_size=19,color=P.TEAL).next_to(dots[-1],UP,buff=.2)
         self.play(FadeIn(tag),Indicate(dots[-1]),run_time=1)
         cap=layout.say(self,"This is a model-dependent detection horizon, not a discovered planet.",cap)

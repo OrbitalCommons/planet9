@@ -12,7 +12,8 @@ use serde_json::{Value, json};
 /// Search region of Chen et al. (2025), Sec. 3.3 (degrees).
 const REGION_RA_DEG: (f64, f64) = (30.0, 50.0);
 const REGION_DEC_DEG: (f64, f64) = (-20.0, 20.0);
-/// Distance range over which Chen et al. quote the six-month motion (AU).
+/// Display range (AU), ending at §5’s approximate 800 AU reach at 53 K.
+/// Figure 3 itself extends to 900 AU; §3.2 gives a broad textual motion range.
 const SEARCH_DISTANCE_AU: (f64, f64) = (300.0, 800.0);
 /// Eccentricity of the fastest orbit in the quoted proper-motion range.
 const FAST_ECCENTRICITY: f64 = 0.6;
@@ -117,6 +118,7 @@ pub fn export() -> Value {
         "parallax_range_arcmin": [par_lo, par_hi],
         "proper_motion_range_arcmin": [pm_lo, pm_hi],
         "parallax_max": par_hi,
+        "published_parallax_at_300_au_arcmin": published::PARALLAX_AT_300_AU_ARCMIN,
         "published": {
             "parallax_arcmin": [
                 published::PARALLAX_6MO_MIN_ARCMIN,

@@ -7,6 +7,9 @@ use p9_2020_tess_shiftstack::published::{
     SENSITIVITY_DISTANCE_AU, SENSITIVITY_V_LIMIT, TESS_SINGLE_DEPTH, TESS_SINGLE_DEPTH_EFFECTIVE,
     V_BP519, V_SEDNA, V_TG422,
 };
+use p9_2020_tess_shiftstack::search::{
+    PUBLISHED_SECTOR18_TRIALS, SECTOR18_X, SECTOR18_Y, injection_demo,
+};
 use p9_2020_tess_shiftstack::tess::{PIXEL_SCALE_ARCSEC, SECTOR_DAYS, frames_per_sector};
 use p9_2020_tess_shiftstack::tracks::{
     RATE_RANGE_ARCSEC_PER_DAY, SNR_TOLERANCE, n_trial_tracks, rate_cell_arcsec_per_day,
@@ -21,10 +24,10 @@ const ALBEDO: f64 = 0.4;
 /// Distance range searched (AU) and the number of shift vectors per sector
 /// (Rice & Laughlin 2020).
 const SEARCH_DISTANCE_AU: (f64, f64) = (70.0, 800.0);
-const PUBLISHED_SHIFT_VECTORS: f64 = 748.0;
 
 pub fn export() -> Value {
     let p9 = P9Params::mcmc_2021();
+    let injection = injection_demo();
 
     let log_sectors: Vec<f64> = (0..=60).map(|k| -2.0 + 3.2 * k as f64 / 60.0).collect();
     let depth: Vec<f64> = log_sectors
@@ -101,10 +104,12 @@ pub fn export() -> Value {
                 p9_apparent_magnitude_at(&p9, ALBEDO, p9.a),
             ),
         },
-        "trial_tracks": n_trial_tracks(1.0),
+        "trial_tracks": injection.trials_executed,
+        "legacy_metric_trial_tracks": n_trial_tracks(1.0),
+        "integer_search": {"dx_bounds": SECTOR18_X, "dy_bounds": SECTOR18_Y, "injection": injection},
         "rate_range_arcsec_per_day": RATE_RANGE_ARCSEC_PER_DAY,
         "snr_tolerance": SNR_TOLERANCE,
-        "published_trial_tracks": PUBLISHED_SHIFT_VECTORS,
+        "published_trial_tracks": PUBLISHED_SECTOR18_TRIALS,
         "rate_cell_arcsec_per_day": rate_cell_arcsec_per_day(1.0),
         "search_distance_au": [SEARCH_DISTANCE_AU.0, SEARCH_DISTANCE_AU.1],
     })

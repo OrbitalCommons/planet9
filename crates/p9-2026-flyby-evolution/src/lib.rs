@@ -44,7 +44,14 @@
 //!
 //! The default tests run 4096 tracers through the flyby and 512 of the
 //! bound ones for 20 Myr; the 4.56 Gyr paper-scale run is behind
-//! `#[ignore]`.
+//! `#[ignore]`. That full-scale run has not been run on the depth-20 core,
+//! and no completed full-scale result was found in the reviewed git/docs.
+//! Of 50,000 initial tracers, 34,479 were bound; their 10,000-step evolution
+//! prefix took 27.73 s on six threads, implying about 513 h (21.4 days) at
+//! initial throughput. Later losses can change that estimate. The flyby setup
+//! itself took another 13.86 s. Published 4.5 Gyr Table 1 numbers remain
+//! labelled reference targets; the film runs only 5 Myr.
+//! See reports/numerics/hybrid-paper-scale-audit.md.
 
 pub mod colours;
 pub mod evolution;
