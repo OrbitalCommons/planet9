@@ -5,7 +5,9 @@ use p9_2009_iorio_tidal::bounds::{
     sky_fraction_below, sky_map, Allowance, MAS_PER_CY,
 };
 use p9_2009_iorio_tidal::precession::{direction, PerihelionResponse};
-use p9_2009_iorio_tidal::reference::{mars, CANDIDATES, PEAK_LONGITUDES_DEG};
+use p9_2009_iorio_tidal::reference::{
+    mars, CANDIDATES, MARS_UNCERTAINTY_MAS_CY, PEAK_LONGITUDES_DEG, V2_HOOKE_ONLY_AU,
+};
 use std::f64::consts::FRAC_PI_2;
 
 fn main() {
@@ -40,6 +42,20 @@ fn main() {
         "\nprecession implied by the z-axis distances: {:.3} mas/cy",
         implied_rate(sun.gm, sun.z_axis_au, pole) / MAS_PER_CY
     );
+    println!("\narXiv v2 (Hooke term alone, 0.5 mas/cy): ours / v2, and v3's K over v2's");
+    let k_v2 = MARS_UNCERTAINTY_MAS_CY * MAS_PER_CY / response.hooke.abs();
+    for (label, gm, v2) in V2_HOOKE_ONLY_AU {
+        let rescale = CANDIDATES
+            .iter()
+            .find(|c| c.label == label)
+            .map_or("-".to_string(), |c| {
+                format!("{:.4}", (c.z_axis_au / v2).powi(3))
+            });
+        println!(
+            "  {label:<12} {:>9.1} / {v2:<6} {rescale}",
+            min_distance_au(gm, k_v2)
+        );
+    }
     let mars_mass = CANDIDATES[0].gm;
     println!(
         "ecliptic peaks at {:?} deg, published {PEAK_LONGITUDES_DEG:?}",
