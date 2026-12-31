@@ -297,6 +297,8 @@ says which.
 
 **Use:** replace the mixed-epoch elements with this table; the pole and perihelion misses close. About an hour. The "< 0.0002" probability becomes attemptable from the Section 2.2 description (half a day; input distributions only partly specified).
 
+**Outcome:** Table 1 confirmed from the follow-up's PDF. The crate now carries its heliocentric and barycentric columns. Heliocentric, common epoch: perihelia 14.187°, poles 4.0557°, velocities 14.062° (published 14.2°, 4.056°, 14.1°); the ledger row is a match within the published 0.003°. Barycentric: poles 4.0589°, the follow-up's own "4.059° ± 0.003°". The mixed-epoch 4.0646° is kept as a recorded miss. The 2016 August separations and the "< 0.0002" probability are unchanged and still not reproduced. `p9-2017-binary-stripping` already carried the heliocentric columns (not the barycentric ones) and compares its 4.056° with the follow-up's 4.059°; it was not changed here.
+
 ## p9-2018-cmb-optical (Baxter et al. 2018, arXiv:1812.08701)
 
 **Missing:** the thermal flux normalisation behind Figs. 3–4 (about 10 mJy at 700 AU, 150 GHz, against our 5.58 mJy Planck value).

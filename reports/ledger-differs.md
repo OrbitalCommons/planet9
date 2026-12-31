@@ -59,7 +59,7 @@ No row is assigned STATISTICAL: the small integer discrepancies here are determi
 | PAPER-INTERNAL | `p9-2026-cold-classical` | 0.001733986 → 0.003 | Integrating printed Eq. 4 with quoted size-law/albedo/density gives 0.001734 Earth masses; widening 5–300 km to 0.1–3000 km gives only 0.00183, so the quoted 0.003 is not recovered by adding the tails. [crates/p9-2026-cold-classical/src/lib.rs:74](../crates/p9-2026-cold-classical/src/lib.rs#L74) |
 | UNPUBLISHED | `p9-2017-binary-stripping` | 0.002456 → 0.0019 | The stated uniform inclination/angle generator gives joint probability about 0.0025 even when the epoch selection is varied; the paper does not specify the generator detail needed for <0.0019. [crates/p9-2017-binary-stripping/src/lib.rs:46](../crates/p9-2017-binary-stripping/src/lib.rs#L46) |
 | UNPUBLISHED | `p9-2017-planet-x-audit` | 19.48607 → 31.7 | After correcting the start epoch and extending through closest approach, the result still depends on the unpublished AstroGrav GUI orientation and exact pre-collision stopping event; neither is fitted to Table 3. [crates/p9-2017-planet-x-audit/src/lib.rs:11](../crates/p9-2017-planet-x-audit/src/lib.rs#L11) |
-| UNPUBLISHED | `p9-2017-vn112-pair` | 4.064649 → 4.056 | The printed elements are at epochs 200 days apart; common-epoch elements and unrounded inputs used for the quoted 0.003-degree precision are unavailable. Epoch drift/rounding is a plausible explanation, not an independently measured correction. [crates/p9-2017-vn112-pair/tests/headline.rs:29](../crates/p9-2017-vn112-pair/tests/headline.rs#L29) |
+| RESOLVED (source follow-up) | `p9-2017-vn112-pair` | 4.055717 → 4.056 (was 4.064649) | The paper prints its two orbits at epochs 200 days apart. Table 1 of the authors' follow-up (arXiv:1709.06813) gives both at JD 2457800.5; its heliocentric columns give 4.0557 degrees (and 14.19 for the perihelia, published 14.2), its barycentric columns 4.0589, the follow-up's own figure. [Elements and three-way comparison](../crates/p9-2017-vn112-pair/src/lib.rs) |
 | UNPUBLISHED | `p9-2018-similar-orbits` | 0.0108904 → 0.009096 | Independent Gaussian clones replace the unpublished fit covariance matrices; the full-metric fraction differs by 20%, much larger than the paper’s roughly 3% counting error. [crates/p9-2018-similar-orbits/tests/headline.rs:122](../crates/p9-2018-similar-orbits/tests/headline.rs#L122) |
 | UNPUBLISHED | `p9-2022-gomes-tracking` | 3.689966 → 1.07 | Polar ring–planet degeneracy explains the maximum: ring priors alone are worth 3.3 Earth masses; missing per-point epochs/weights and H-derived asteroid masses prevent the same degeneracy breaking as the paper. [crates/p9-2022-gomes-tracking/src/lib.rs:82](../crates/p9-2022-gomes-tracking/src/lib.rs#L82) |
 | UNTRACED | `p9-2009-iorio-tidal` | 139.6195 → 147 | All six polar distances imply about 0.34 mas/cy, whereas the stated Mars allowance is 0.4; the inverse calculation locates the normalization gap but does not establish why the paper used it. [crates/p9-2009-iorio-tidal/tests/headline.rs:25](../crates/p9-2009-iorio-tidal/tests/headline.rs#L25) |
@@ -239,3 +239,24 @@ with 627 model/author disagreements. This quantifies stochastic variation
 but does not establish that all remaining discrepancies are random. The
 validation labels are read only by a separate executable, after simulation;
 counting them is not credited as a reproduction.
+
+## Source follow-up: common-epoch elements for the VN112 pair
+
+The 2017 pair row changes from differs to match: 4.0557 against the
+published 4.056 ± 0.003 degrees (was 4.0646), with the tolerance unchanged
+at the published formal error. The paper prints the new 2013 RF98 orbit at
+epoch JD 2457800.5 but 474640 only at 2457600.5. Table 1 of the authors'
+follow-up (arXiv:1709.06813) gives both at 2457800.5; its 2013 RF98
+heliocentric column is the paper's own, digit for digit. With the
+heliocentric columns the three separations are 14.187, 4.0557 and 14.062
+degrees and round to the printed 14.2, 4.056 and 14.1. The barycentric
+columns give 4.0589, which is the follow-up's own "4.059 ± 0.003", so the
+two papers differ by the choice of origin. The mixed-epoch value stays in
+the tests and the export, and on screen as the point that misses.
+
+The comparison is geometry on printed elements (ARITHMETIC in the terms of
+[ledger-matches.md](ledger-matches.md)), as it was before. Still not
+reproduced: the 2016 August perihelion and velocity separations (10.25 and
+10.15 against 9.8 and 9.5 degrees, limited by an argument of perihelion
+printed to the whole degree), the chance-pair probability, the spectra and
+the backward integrations.
