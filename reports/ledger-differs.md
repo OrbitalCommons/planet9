@@ -35,7 +35,7 @@ No row is assigned STATISTICAL: the small integer discrepancies here are determi
 | OURS-REDUCED | `p9-2021-orbit` | 0.013385 → 0.004 | The vetted 10-object sample and analytic crossing-dip bias null replace the paper’s sample/full discovery-bias treatment. [crates/p9-2021-orbit/src/statistical_measures.rs:157](../crates/p9-2021-orbit/src/statistical_measures.rs#L157) |
 | OURS-REDUCED | `p9-2021-ztf` | 0.5212431 → 0.564 | Declination cut, logistic depth and aggregate linking replace per-field cadence/weather on a resampled posterior; the exclusion test documents that residual. [crates/p9-2021-ztf/src/exclusion.rs:103](../crates/p9-2021-ztf/src/exclusion.rs#L103) |
 | OURS-REDUCED | `p9-2022-des` | 0.03214782 → 0.05 | Box-union footprint and synthetic observing epochs/recovery on the shared posterior replace the actual DES injection experiment; unique exclusion also inherits the ZTF approximation. [crates/p9-2022-des/src/survey_model.rs:4](../crates/p9-2022-des/src/survey_model.rs#L4) |
-| OURS-REDUCED | `p9-2022-tess-matched-filter` | 108.6957 → 94 | Uses the paper’s approximate 4000/d displacement law for an individual TNO’s horizontal shift, omitting its actual projected track geometry; it is not the full matched-filter TESS run. [crates/p9-2022-tess-matched-filter/src/lib.rs:5](../crates/p9-2022-tess-matched-filter/src/lib.rs#L5) |
+| RESOLVED (Round 11) | `p9-2022-tess-matched-filter` | 94.15080 → 94 (was 108.6957) | Public Sector 5 WCS/timing and JPL TESS-centred directions, projected independently in Rust, agree with all three nominal two-component tracks within one pixel. Exact mask unprinted; flux recovery/completeness still unreproduced. [Geometry and provenance](../crates/p9-2022-tess-matched-filter/data/README.md) |
 | OURS-REDUCED | `p9-2022-uranus-tilt` | 87.1824 → 103.49 | A smooth prescribed Colombo-top sweep replaces the full migrating N-body orbital forcing that overshoots 90 degrees. [crates/p9-2022-uranus-tilt/src/resonance_capture.rs:24](../crates/p9-2022-uranus-tilt/src/resonance_capture.rs#L24) |
 | OURS-REDUCED | `p9-2024-occultation-network` | 0.2062237 → 0.125 | Night-by-night reduced survey yields about 900 rather than 2000–3000 events/hour; doubling the network approximately recovers the map. Fixed giant orbits, synthetic targets and reduced nuisance model remain; the paper’s rate-producing code is unavailable. [crates/p9-2024-occultation-network/src/lib.rs:64](../crates/p9-2024-occultation-network/src/lib.rs#L64) |
 | OURS-REDUCED | `p9-2024-panstarrs` | 0.7196014 → 0.78 | Cumulative ZTF/DES/PS1 probability is computed using synthetic survey models and a resampled reference posterior, not the three archived injection/recovery experiments. [crates/p9-2024-panstarrs/src/combined_exclusion.rs:169](../crates/p9-2024-panstarrs/src/combined_exclusion.rs#L169) |
@@ -152,3 +152,21 @@ masks, polynomial and PCA baseline subtraction, then injection/recovery
 completeness or a comparison against the published candidate list on those
 frames. The combined ledger is **46 match / 32 differ / 36 uncompared**.
 No match is credited for arithmetic on printed grid endpoints.
+
+## Round 11: observed TESS track geometry
+
+The 2022 TG422 comparison now uses public Sector 5 observation metadata and
+JPL directions as seen from TESS, projected through the detector WCS in Rust.
+The computed horizontal shifts are Sedna 46.5694, BP519 75.5524 and TG422
+94.1508 pixels, versus the paper's nominal 46, 75 and 94. Both components
+agree within one pixel; the old TG422 scalar rule remains 108.6957 pixels.
+Unlike the 2020 grid count, the nominal displacement is a result both the
+paper and this reproduction compute, not arithmetic on printed grid inputs.
+
+Only a 4 KB derived metadata fixture and source query are archived. The
+paper's exact time mask is unpublished: first/last QUALITY=0 frames are used
+without fitting the time span, and the local TAN WCS omits full-field
+distortion and pointing jitter. This validates nominal geometry, not actual
+image subtraction, detected flux significances or completeness. The ledger's
+unchanged two-pixel absolute tolerance now passes. After the 2020 entry's
+context-only correction, the ledger is **47 match / 31 differ / 36 uncompared**.
