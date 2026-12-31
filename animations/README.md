@@ -70,14 +70,14 @@ plays as `Claim_<crate>`, its scene, `Adds_<crate>`; each preface scene named
 in `content.PREFACE_LEARNING` is followed by its `Learn_<scene>` card; each act
 opens with `ActCard_<act>` and closes with `ActRecap_<act>`. All of these
 companions are generated in `scenes/companions.py`. The manifest holds 21
-preface scenes (17 with a Learn card), 114 papers (Act I 20, II 32, III 19,
-IV 26, V 17), 3 trend scenes, 5 synthesis and 5 finale scenes. The 10 act
+preface scenes (17 with a Learn card), 119 papers (Act I 20, II 35, III 20,
+IV 26, V 18), 3 trend scenes, 5 synthesis and 5 finale scenes. The 10 act
 cards/recaps and the 3 framing clips (`HowWeReproduce`, `Scorecard`, `Credits`)
-bring the expanded manifest to **406 clips**. These counts describe the source
+bring the expanded manifest to **421 clips**. These counts describe the source
 manifest; an older render or upload can contain fewer clips.
 
 The [2026-12-31 inventory](../reports/film-inventory-2026-12-31.md) records the
-counts, their calculation, and the five paper crates not yet in the film.
+counts and their calculation; every paper crate now has a film entry.
 Runtime must be measured from a complete render of that manifest; summing
 stale clips or extrapolating from the original 76-paper film is not a current
 runtime measurement.

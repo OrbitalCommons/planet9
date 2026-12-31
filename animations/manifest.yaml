@@ -99,9 +99,12 @@ papers:
   - {file: scenes/papers/p9_2024_oort_selfgrav/scene.py, scene: OortSelfgrav2024}  # 2024-05  Batygin & Nesvorný (2024)
   - {file: scenes/papers/p9_2024_neptune_discovery/scene.py, scene: NeptuneDiscovery2024}  # 2024-05  Rodríguez-Moris & Docobo (2024)
   - {file: scenes/papers/p9_2025_perturbation/scene.py, scene: Perturbation2025}  # 2025-08 Belyakov & Batygin (2025)
+  - {file: scenes/papers/p9_2025_oort_structures/scene.py, scene: OortStructures2025}  # 2025-10  Torres (2025)
   - {file: scenes/papers/p9_2026_cluster_inclinations/scene.py, scene: ClusterInclinations2026}  # 2026-07  Bansal et al. (2026)
   - {file: scenes/papers/p9_2026_forced_planes/scene.py, scene: ForcedPlanes2026}  # 2026-08  Matheson & Malhotra (2026)
   - {file: scenes/papers/p9_2026_variable_galactic_tides/scene.py, scene: VariableGalacticTides2026}  # 2026-09  Bougakov et al. (2026)
+  - {file: scenes/papers/p9_2026_flyby_survival/scene.py, scene: FlybySurvival2026}  # 2026-11  Dahlen, Edelman & Martin (2026)
+  - {file: scenes/papers/p9_2026_orbit_disruption/scene.py, scene: OrbitDisruption2026}  # 2026-12  Zeebe (2026)
   - {file: scenes/papers/p9_2026_cold_classical/scene.py, scene: ColdClassical2026}  # 2026-12  Siraj, Chyba & Tremaine (2026)
   - act: III
     title: 'Indirect signatures: feeling the planet'
@@ -122,6 +125,7 @@ papers:
   - {file: scenes/papers/p9_2020_ism_forces/scene.py, scene: IsmForces2020}  # 2020-05  Hoang & Loeb (2020)
   - {file: scenes/papers/p9_2022_uranus_tilt/scene.py, scene: UranusTilt2022}  # 2022-07  Lu & Laughlin (2022)
   - {file: scenes/papers/p9_2022_gomes_tracking/scene.py, scene: GomesTracking2022}  # 2022-12  Gomes et al. (2023)
+  - {file: scenes/papers/p9_2023_uranus_ranging/scene.py, scene: UranusRanging2023}  # 2023-03  Bucko, Soyuer & Zwick (2023)
   - {file: scenes/papers/p9_2023_small_spacecraft/scene.py, scene: SmallSpacecraft2023}  # 2023-09  Koprucu & Tekin (2024)
   - {file: scenes/papers/p9_2024_occultation_network/scene.py, scene: OccultationNetwork2024}  # 2024-10  Gomes & Bernstein (2025)
   - {file: scenes/papers/p9_2026_iorio_precession/scene.py, scene: Iorio2026}  # 2026-01  Iorio (2026)
@@ -181,6 +185,7 @@ papers:
   - {file: scenes/papers/p9_2025_stellar_flybys/scene.py, scene: StellarFlybys2025}  # 2025-05  Hu et al. (2025)
   - {file: scenes/papers/p9_2025_planet_y/scene.py, scene: PlanetY2025}  # 2025-08  Siraj, Chyba & Tremaine (2025)
   - {file: scenes/papers/p9_2026_flyby_evolution/scene.py, scene: FlybyEvolution2026}  # 2026-09  Pfalzner, Wagner & Bischoff (2026)
+  - {file: scenes/papers/p9_2026_earth_class/scene.py, scene: EarthClass2026}  # 2026-11  Lykawka, Bernardinelli & Horner (2026)
 
 # How well the reproductions landed, over all five acts.
 scorecard:

@@ -16,8 +16,8 @@ Planet Nine is a hypothetical large planet in the far outer Solar System, propos
 
 `crates/` is a Cargo workspace with one crate per paper plus shared code
 (`p9-core`) and tools (survey, search hull, viability, Rubin watch, film
-data). The 2026-12-31 inventory is **119 paper crates**, with **114 papers**
-in the film ledger and **406 clips** in the expanded manifest. These are source
+data). The 2026-12-31 inventory is **119 paper crates**, with **119 papers**
+in the film ledger and **421 clips** in the expanded manifest. These are source
 counts, not a claim that the latest upload contains them; see the
 [computed inventory](reports/film-inventory-2026-12-31.md).
 Run `make` at the top level for the build directions:
