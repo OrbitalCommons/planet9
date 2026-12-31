@@ -42,7 +42,8 @@ is Keplerian; full giant-planet perturbations are not simulated here.
 
 The original correlated 100,000-orbit inputs live in p9-core/data/bb21.
 Only orbital/physical fields and the earlier ZTF outcome are retained;
-DES outcome flags are discarded. Conditional additional exclusion uses
+DES outcome flags are excluded from model inputs and stored in a separate
+100 KB held-out validation file. Conditional additional exclusion uses
 published ZTF as a prior, without claiming a new ZTF reproduction.
 
 Photometry follows equation 1 and DESTNOSIM magnitude_physical: solar
@@ -77,3 +78,28 @@ The original seed is not printed. Remaining small differences, including
 15 missing field crossers, are retained. No parameter is fitted to them.
 The old calibrated APIs remain explicitly labelled legacy for other survey
 forecasts pending their own updates; this paper's export uses observed.rs.
+
+## Held-out object validation
+
+Run cargo run --release -p p9-2022-des --example validate_recovery -- 2022.
+The executable generates predictions before reading the separate reference
+labels; the simulation library cannot consult them. Source and derived-data
+checksums are in p9-core/data/bb21/source.json. The complete small result,
+including sample disagreement row IDs, is in validation_seed2022.json.
+
+| Seed 2022 prediction | Author detected | Author missed |
+|---|---:|---:|
+| Detected | 9,872 | 312 |
+| Missed | 315 | 89,501 |
+
+Among additional detections beyond the published ZTF prior, the corresponding
+TP/FP/FN/TN counts are 4,851 / 192 / 182 / 94,775. All author detections
+intersect our fields and CCDs. The archive has 5,033 DES-only labels, one more
+than the 5,032 printed in the paper; the ledger retains the paper's value.
+
+Totals alone hide 627 differing object labels. Comparing model seed 2022
+with model seed 2023 produces 448 different labels (TP/FP/FN/TN = 9,964 /
+220 / 228 / 89,588). Random draws therefore cause substantial object-level
+variation, but this is not proof that all 627 differences are stochastic.
+The remaining per-object discrepancies are retained and not used to tune
+parameters or promote the authors' flags into our model outputs.

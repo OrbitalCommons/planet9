@@ -202,7 +202,7 @@ The independently simulated result changes from approximately 3.2% additional
 exclusion to 5.043%, against the paper's 5.032% (5032 of 100,000). Its original
 correlated population is now an input, rather than a posterior emulator;
 only the earlier ZTF outcome is retained as a conditional prior. The DES
-recovery flag is discarded. Measured exposure efficiencies and dates replace
+recovery flag is excluded from the model and retained separately for validation. Measured exposure efficiencies and dates replace
 the fitted 0.255 night-usability factor. The cumulative 61.216% therefore
 combines the **published ZTF prior** with independently simulated DES, not
 with the workspace's still-reduced ZTF forecast.
@@ -220,3 +220,13 @@ objects for the same seed. Exposure columns used here are unchanged since
 October 2021; mean CCD geometry, Keplerian propagation and rounded original
 inputs are explicit remaining approximations. No calibration targets enter
 the model. Alternative-surface recovery is not newly claimed as reproduced.
+
+Held-out DES validation (seed 2022): TP 9,872, FP 312, FN 315, TN 89,501.
+The additional-beyond-ZTF matrix is 4,851 / 192 / 182 / 94,775. All published
+DES detections intersect the model's fields and CCDs. The v2 archive has
+5,033 DES-only flags, versus the paper's 5,032; that one-object disagreement
+is explicit. Model seeds 2022 and 2023 disagree on 448 objects, compared
+with 627 model/author disagreements. This quantifies stochastic variation
+but does not establish that all remaining discrepancies are random. The
+validation labels are read only by a separate executable, after simulation;
+counting them is not credited as a reproduction.
