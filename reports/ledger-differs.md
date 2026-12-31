@@ -272,4 +272,5 @@ magnitude" is the pooled range of the million-orbit ensemble and is not
 graded; our 1000-draw ensemble gives a factor 4.9 in G3 and a density range of
 0.027–0.183 M☉/pc³ against the paper's "roughly 0.03 to 0.20". Still
 untraced: a 6.7 pc rms radial and 0.5 Myr phase difference over the gigayear.
-The ledger is **31 match / 29 differ / 54 uncompared**.
+With origin/main at `81710b4` merged in, the ledger is **33 match / 32 differ /
+54 uncompared**; this entry moved from uncompared to match.
