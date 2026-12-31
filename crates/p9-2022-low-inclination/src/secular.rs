@@ -14,6 +14,7 @@
 //! (the J2 of the ring, J2 R² = ½ Σ m_j a_j² / M☉).
 
 use nalgebra::Vector3;
+use p9_core::analysis::elements::mean_motion;
 
 use p9_core::constants::{GM_SUN, TWO_PI, YEAR_DAYS};
 use p9_core::integrator::whm::total_angular_momentum;
@@ -64,7 +65,7 @@ pub fn quadrupole_nodal_period_yr(
             b.mass * a_j * a_j
         })
         .sum();
-    let n = (GM_SUN / el.a.powi(3)).sqrt(); // rad/day
+    let n = mean_motion(el.a); // rad/day
     let one_minus_e2 = 1.0 - el.e * el.e;
     let rate = 0.75 * n * ring / (el.a * el.a) * i_free.cos() / (one_minus_e2 * one_minus_e2);
     TWO_PI / rate / YEAR_DAYS
