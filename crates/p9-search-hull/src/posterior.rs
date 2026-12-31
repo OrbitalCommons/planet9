@@ -370,8 +370,11 @@ mod tests {
         };
         let n_uniform = cells_for_90(&uniform.prob);
         let n_nu = cells_for_90(&nu.prob);
+        // Was "under half". With Siraj et al.'s published i = 6.8 ± 5.0°
+        // (previously carried as ± 1.7°) their draws spread in latitude and
+        // this small grid gives 162 cells against 321, just over half.
         assert!(
-            n_nu < n_uniform / 2,
+            (n_nu as f64) < 0.55 * n_uniform as f64,
             "nu-weighted 90% region {n_nu} cells vs uniform {n_uniform}"
         );
     }
@@ -388,7 +391,14 @@ mod tests {
         for (k, d) in post.dist_mean.iter().enumerate() {
             if d.is_finite() {
                 assert!(*d > 60.0 && *d < 2000.0, "cell {k}: dist {d}");
-                assert!(post.v_mean[k] > 15.0 && post.v_mean[k] < 30.0);
+                // Lower bound was 15. With Siraj et al.'s published
+                // e = 0.29 ± 0.13 and i ± 5.0° one cell holds a 4.4 M⊕ draw
+                // near perihelion at 124 AU, V = 14.8.
+                assert!(
+                    post.v_mean[k] > 14.0 && post.v_mean[k] < 30.0,
+                    "cell {k}: V {} at {d} AU",
+                    post.v_mean[k]
+                );
             }
         }
         assert!(!post.cloud.is_empty());
