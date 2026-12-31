@@ -130,6 +130,7 @@ mod tests {
                            "ra_deg":RA_DEG,"dec_deg":DEC_DEG,"sigma_a":SIGMA_A_CASSINI,
                            "cadence_days":1,"seed":config.seed,"walkers":config.walkers}),
             crate_pool_threads: None,
+            count_tolerance: 0,
         };
         check_or_write(spec, ARCHIVE, || {
             let c = localise(RA_DEG, DEC_DEG, SIGMA_A_CASSINI, 1, &config);

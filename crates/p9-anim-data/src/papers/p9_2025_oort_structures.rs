@@ -210,6 +210,7 @@ mod tests {
                                       "inc_deg":0.0,"n":N_COMPACT},
                            "disk_seed":SEED,"planet_seed":PLANET_SEED}),
             crate_pool_threads: Some(MAX_THREADS),
+            count_tolerance: 0,
         };
         check_or_write(spec, ARCHIVE, || {
             let extended = INCLINATIONS_DEG

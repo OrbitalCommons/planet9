@@ -94,7 +94,7 @@ reproduced in this workspace set against the published one. See
 Each comparison follows the rules in `p9_manim/ledger.py` `agreement()` (see
 STYLE.md). The Scorecard tallies them with `acts.tally(ledger.entries())`; on
 the 119 ledger entries and a fresh `make anim-data` (2026-12-31) that computes
-32 within, 32 outside, 55 not compared:
+37 within, 28 outside, 54 not compared:
 
 ```sh
 PYTHONPATH=animations ~/.cache/p9-manim-env/bin/python3 -c "from p9_manim import acts, ledger; print(acts.tally(ledger.entries()))"

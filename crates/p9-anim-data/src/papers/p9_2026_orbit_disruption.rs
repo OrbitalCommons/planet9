@@ -249,6 +249,7 @@ mod tests {
                            "sets":LABELS,"n_sequences":N_SEQUENCES,"b_max_au":B_MAX_AU,
                            "seeds":configs.map(|c| c.seed)}),
             crate_pool_threads: Some(MAX_THREADS),
+            count_tolerance: 0,
         };
         check_or_write(spec, ARCHIVE, || {
             let pops = [

@@ -177,6 +177,7 @@ mod tests {
                            "models":ROWS.iter().map(|r| r.label).collect::<Vec<_>>(),
                            "n_particles":N_PARTICLES,"t_years":T_YEARS,"seed":SEED}),
             crate_pool_threads: None,
+            count_tolerance: 0,
         };
         check_or_write(spec, ARCHIVE, || {
             let results = run_models(&table2_configs(N_PARTICLES, T_YEARS, Giants::NeptuneDirect));

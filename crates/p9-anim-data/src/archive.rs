@@ -46,6 +46,30 @@ pub mod regenerate {
         /// Rayon pool used by the crate: `None` for the global pool (one
         /// thread per available CPU), `Some(n)` for a crate-owned pool of n.
         pub crate_pool_threads: Option<usize>,
+        /// Largest difference allowed between an archived and a recomputed
+        /// integer (a count); 0 compares exactly. Non-integers always
+        /// compare exactly.
+        pub count_tolerance: u64,
+    }
+
+    /// Whether `a` and `b` have the same shape and values, integers allowed
+    /// to differ by `tol`.
+    fn agrees(a: &Value, b: &Value, tol: u64) -> bool {
+        match (a, b) {
+            (Value::Number(x), Value::Number(y)) => match (x.as_u64(), y.as_u64()) {
+                (Some(x), Some(y)) => x.abs_diff(y) <= tol,
+                _ => x == y,
+            },
+            (Value::Array(x), Value::Array(y)) => {
+                x.len() == y.len() && x.iter().zip(y).all(|(x, y)| agrees(x, y, tol))
+            }
+            (Value::Object(x), Value::Object(y)) => {
+                x.len() == y.len()
+                    && x.iter()
+                        .all(|(k, v)| y.get(k).is_some_and(|w| agrees(v, w, tol)))
+            }
+            _ => a == b,
+        }
     }
 
     fn git(args: &[&str]) -> String {
@@ -58,8 +82,9 @@ pub mod regenerate {
     }
 
     /// Rerun `compute`, then compare its result with the archive `archived`
-    /// (the file's text): exactly, or with `P9_ANIM_ARCHIVE_WRITE=1` write
-    /// it as the new archive with fresh provenance.
+    /// (the file's text), to `spec.count_tolerance`; or, with
+    /// `P9_ANIM_ARCHIVE_WRITE=1`, write it as the new archive with fresh
+    /// provenance.
     pub fn check_or_write(spec: Spec, archived: &str, compute: impl FnOnce() -> Value) {
         let start = Instant::now();
         let fresh = compute();
@@ -69,10 +94,12 @@ pub mod regenerate {
         if std::env::var_os(WRITE_VAR).is_none() {
             let stored: Value = serde_json::from_str(archived).expect("archive parses");
             assert!(
-                stored["result"] == fresh,
-                "{}/{} differs from a fresh run; rerun with {WRITE_VAR}=1 to rewrite it",
+                agrees(&stored["result"], &fresh, spec.count_tolerance),
+                "{}/{} differs from a fresh run (count tolerance {}); rerun with \
+                 {WRITE_VAR}=1 to rewrite it\nfresh: {fresh}",
                 spec.paper_crate,
-                spec.file
+                spec.file,
+                spec.count_tolerance
             );
             return;
         }
