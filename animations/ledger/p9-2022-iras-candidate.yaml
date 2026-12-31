@@ -14,3 +14,4 @@ result:
   key: implied_distance_au
   fmt: au
   published: 225
+  comparison: "@comparison"

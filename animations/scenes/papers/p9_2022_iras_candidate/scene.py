@@ -165,17 +165,17 @@ class IrasCandidate2022(Scene):
         pub_au, pub_err = d["published_distance_au"], d["published_distance_err_au"]
         pub = plot.band(pub_au - pub_err, pub_au + pub_err, 0.05, 3.0, P.FG, opacity=0.1)
         pub_lab = layout.label(
-            f"paper: {pub_au:.0f} ± {pub_err:.0f} AU\nneeds {min(temps):.0f}-{max(temps):.0f} K",
+            f"paper’s orbit fit: {pub_au:.0f} ± {pub_err:.0f} AU\nneeds {min(temps):.0f}-{max(temps):.0f} K",
             font_size=17, color=P.FG, line_spacing=0.9)
         pub_lab.next_to(plot.p(pub_au + pub_err, 3.0), DOWN + RIGHT, buff=0.12)
-        box = _readout("implied distance", f"{lo:.0f}-{hi:.0f} AU",
-                       f"paper: {pub_au:.0f} ± {pub_err:.0f} AU", P.GREEN)
+        box = _readout("thermal-model distance", f"{lo:.0f}-{hi:.0f} AU",
+                       f"orbit fit: {pub_au:.0f} ± {pub_err:.0f} AU", P.GREEN)
         box.to_edge(RIGHT, buff=0.5).align_to(plot.p(0, 2.2), UP)
         self.play(FadeIn(hits), FadeIn(box), run_time=0.6)
         self.play(FadeIn(pub), FadeIn(pub_lab), run_time=0.6)
         cap = layout.say(
             self, f"At {d['model_temp_k']:.0f} K it sits {lo:.0f}-{hi:.0f} AU away, "
-            f"nearer than the paper's {pub_au:.0f} AU", cap)
+            "from heat alone, not from fitting its motion.", cap)
         self.play(FadeOut(VGroup(plot, curves, cl, flux, flux_lab, planet, hits, pub, pub_lab,
                                  box, cap)), run_time=0.4)
 
