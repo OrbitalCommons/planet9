@@ -17,4 +17,4 @@ result:
   key: free_amplitude_m
   fmt: '{:.2f} m'
   published: '@published'
-  tolerance: 0.2
+  comparison: "@comparison"
