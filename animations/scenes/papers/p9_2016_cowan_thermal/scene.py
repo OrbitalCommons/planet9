@@ -1,7 +1,7 @@
 """Cowan, Holder & Kaib (2016) -- the case for finding Planet Nine with CMB
 experiments.
 
-A Neptune-sized body at 40 K shines by reflected sunlight only in the optical
+A smaller blackbody at 40 K shines by reflected sunlight only in the optical
 and near-infrared; beyond about 16 µm its own heat takes over, peaking (per
 unit frequency) near 127 µm and still delivering several mJy at 1-3 mm, where
 cosmology experiments
@@ -127,15 +127,15 @@ class CowanThermal2016(Scene):
         pub_lab.next_to(pub.get_end(), UP, buff=0.1).align_to(pub.get_end(), RIGHT)
         self.play(FadeIn(here), Create(pub), FadeIn(pub_lab), run_time=0.6)
         self.play(where.animate.set_value(d["distance_au"]), run_time=1.8)
-        here_lab = layout.label(f"reproduced: {d['flux_1mm_mjy']:.0f} mJy", font_size=18,
+        here_lab = layout.label(f"blackbody: {d['flux_1mm_mjy']:.0f} mJy", font_size=18,
                                 color=P.GREEN)
         drop = plot2.vline(d["distance_au"], P.GREEN, y_from=d["flux_1mm_mjy"],
                            y_to=d["published_flux_1mm_mjy"])
         here_lab.next_to(drop, RIGHT, buff=0.15)
         self.play(Create(drop), FadeIn(here_lab), run_time=0.6)
         cap = layout.say(
-            self, f"The blackbody model gives {d['flux_1mm_mjy']:.0f} mJy; the paper quotes "
-            f"{d['published_flux_1mm_mjy']:.0f}.", cap)
+            self, f"Neptune scaling gives {d['flux_trace']['neptune_scaled_mjy']:.1f} mJy; "
+            "our curve is a smaller blackbody.", cap)
         self.play(FadeOut(cap), run_time=0.3)
 
         layout.show_takeaway(
