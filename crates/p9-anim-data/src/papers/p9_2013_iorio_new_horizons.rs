@@ -1,5 +1,6 @@
 //! Film data from p9-2013-iorio-new-horizons; see its module documentation and headline tests.
 
+use crate::comparison::Comparison;
 use p9_2013_iorio_new_horizons::published::{
     RANGE_ACCURACY_M, ROCK_ICE_DISTANCE_AU, ROCK_ICE_MASS_EARTH, SPAN_YEARS,
 };
@@ -14,7 +15,7 @@ pub fn export() -> Value {
     );
     let pinned = range_signal(&px, SunModel::Pinned, SPAN_YEARS);
     let free = range_signal(&px, SunModel::FreeFalling, SPAN_YEARS);
-    json!({"free_amplitude_m":free.peak_to_peak_m(),"published":RANGE_ACCURACY_M,"mass_earth":ROCK_ICE_MASS_EARTH,"distance_au":ROCK_ICE_DISTANCE_AU,"span_years":SPAN_YEARS,"time_years":free.t_years,"free_range_m":free.delta_rho_m,"pinned_range_m":pinned.delta_rho_m,"pinned_amplitude_m":pinned.peak_to_peak_m(),"scope":"Fig A f=0; pinned-Sun interpretation is inferred, not stated by the paper"})
+    json!({"comparison": Comparison::ContextOnly.evaluate(free.peak_to_peak_m(), "different solar-frame models"), "free_amplitude_m":free.peak_to_peak_m(),"published":RANGE_ACCURACY_M,"mass_earth":ROCK_ICE_MASS_EARTH,"distance_au":ROCK_ICE_DISTANCE_AU,"span_years":SPAN_YEARS,"time_years":free.t_years,"free_range_m":free.delta_rho_m,"pinned_range_m":pinned.delta_rho_m,"pinned_amplitude_m":pinned.peak_to_peak_m(),"scope":"Fig A f=0; pinned-Sun interpretation is inferred, not stated by the paper"})
 }
 
 #[cfg(test)]
@@ -26,6 +27,8 @@ mod tests {
         let free = d["free_amplitude_m"].as_f64().unwrap();
         let pinned = d["pinned_amplitude_m"].as_f64().unwrap();
         assert!(pinned > 50.0 * free);
+        assert_eq!(d["comparison"]["kind"], "context_only");
+        assert!(d["comparison"]["within"].is_null());
         assert_eq!(
             d["time_years"].as_array().unwrap().len(),
             d["free_range_m"].as_array().unwrap().len()
