@@ -7,7 +7,9 @@ use p9_2009_iorio_tidal::bounds::{
     sky_fraction_below, sky_map, Allowance, MAS_PER_CY,
 };
 use p9_2009_iorio_tidal::precession::{direction, PerihelionResponse};
-use p9_2009_iorio_tidal::reference::{mars, CANDIDATES, PEAK_LONGITUDES_DEG};
+use p9_2009_iorio_tidal::reference::{
+    mars, CANDIDATES, MARS_UNCERTAINTY_MAS_CY, PEAK_LONGITUDES_DEG, V2_HOOKE_ONLY_AU,
+};
 use p9_core::constants::{GM_SUN, TWO_PI};
 use p9_core::types::{cartesian_to_elements, elements_to_cartesian, StateVector};
 use std::f64::consts::{FRAC_PI_2, PI};
@@ -197,4 +199,71 @@ fn printed_polar_equations_do_not_explain_table_two_normalization() {
     let printed_d = min_distance_au(body.gm, 0.4 * MAS_PER_CY / printed.abs());
     let physical_d = min_distance_au(body.gm, Allowance::mars().k_max(pole_coefficient()));
     assert!((printed_d / physical_d - 1.0).abs() < 0.002);
+}
+
+/// arXiv v2 reproduces from its own stated inputs: the Hooke term of its
+/// eq. (12) and the Mars uncertainty alone, 0.5 mas/cy. All eight distances
+/// come out within 1.3 AU (0.02% on the four-figure rows; the Mars and Earth
+/// rows round to the printed integers).
+#[test]
+fn v2_table_follows_from_hooke_and_the_mars_uncertainty() {
+    let hooke = PerihelionResponse::new(&mars()).hooke;
+    let k_max = MARS_UNCERTAINTY_MAS_CY * MAS_PER_CY / hooke.abs();
+    for (label, gm, published) in V2_HOOKE_ONLY_AU {
+        let ours = min_distance_au(gm, k_max);
+        eprintln!("v2 {label}: ours {ours:.2}, published {published}");
+        assert!(
+            (ours - published).abs() < 0.5 + 2.0e-4 * published,
+            "{label}: {ours} vs {published}"
+        );
+    }
+}
+
+/// From v3 on, Table 2 is v2's table times one factor. For the six masses in
+/// both, (v3 / v2)^3 is 1.439-1.468, and 1.464-1.468 on the rows printed to
+/// four or five figures: every bound on K became 1.47 times tighter.
+///
+/// Nothing v3 states accounts for it. Table 1 is unchanged. The term v3 adds
+/// for X on the z axis, eq. (37), is proportional to sin^2 I and changes the
+/// coefficient by 0.06%. Reading "the maximum value of the extra-precession"
+/// as 0.6 mas/cy, or as the signed 0.4, moves the distances to 0.94 and 1.08
+/// of v2's, not 1.136. Under the Hooke term the factor is an allowance of
+/// 0.341 mas/cy, which no version prints.
+#[test]
+fn v3_table_is_the_v2_table_rescaled_and_no_stated_change_explains_it() {
+    let orbit = mars();
+    let response = PerihelionResponse::new(&orbit);
+    let n = orbit.mean_motion(GM_SUN);
+    let s = (1.0 - orbit.e * orbit.e).sqrt();
+    let eq_37 =
+        2.25 * s * orbit.i.sin().powi(2) / n * (1.0 + 5.0 / 3.0 * (2.0 * orbit.omega).cos());
+    let printed_v3 = response.hooke + eq_37;
+    assert!((printed_v3 / response.hooke - 1.0).abs() < 1.0e-3);
+
+    for c in CANDIDATES {
+        let (_, _, v2) = V2_HOOKE_ONLY_AU
+            .into_iter()
+            .find(|(label, _, _)| *label == c.label)
+            .expect("every v3 mass is in v2");
+        let k_ratio = (c.z_axis_au / v2).powi(3);
+        eprintln!(
+            "{}: v2 {v2}, v3 {}, K ratio {k_ratio:.4}",
+            c.label, c.z_axis_au
+        );
+        assert!((1.43..1.47).contains(&k_ratio), "{}: {k_ratio}", c.label);
+        if v2 > 1000.0 {
+            assert!((k_ratio - 1.4668).abs() < 0.0015, "{}: {k_ratio}", c.label);
+        }
+
+        // v3's printed equations at each reading of Table 1.
+        let v3_from =
+            |allowance: f64| min_distance_au(c.gm, allowance * MAS_PER_CY / printed_v3.abs()) / v2;
+        if v2 > 100.0 {
+            assert_relative_eq!(v3_from(0.6), 0.941, max_relative = 0.005);
+            assert_relative_eq!(v3_from(0.5), 1.000, max_relative = 0.005);
+            assert_relative_eq!(v3_from(0.4), 1.077, max_relative = 0.005);
+        }
+        let implied = implied_rate(c.gm, c.z_axis_au, response.hooke) / MAS_PER_CY;
+        assert_relative_eq!(implied, -0.341, max_relative = 0.02);
+    }
 }
