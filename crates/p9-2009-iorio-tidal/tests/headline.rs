@@ -23,7 +23,7 @@ fn wrap(angle: f64) -> f64 {
 #[test]
 fn table_2_z_axis_distances() {
     // Ours are 0.947-0.953 of the published values for all six masses. The
-    // common factor means the paper allowed a smaller precession on the z axis
+    // common factor is equivalent to a smaller allowed precession on the z axis
     // (see `table_2_implies_a_smaller_allowance`), so assert the ratio found.
     let k = Allowance::mars().k_max(pole_coefficient());
     for c in CANDIDATES {
@@ -174,4 +174,27 @@ fn averaged_rate_matches_direct_integration() {
         let predicted = k * response.coefficient(&n_x) * TWO_PI / n;
         assert_relative_eq!(integrated_advance(k, &n_x), predicted, max_relative = 1e-3);
     }
+}
+
+/// Table 2 says Eqs. 20/37 and Table 1 produced its polar limits. Even their
+/// literal printed coefficient cannot give 147 AU for Earth from 0.4, 0.5,
+/// or 0.6 mas/cy. The physical sign correction moves d by only 0.164%.
+#[test]
+fn printed_polar_equations_do_not_explain_table_two_normalization() {
+    let orbit = mars();
+    let n = orbit.mean_motion(GM_SUN);
+    let s = (1.0 - orbit.e * orbit.e).sqrt();
+    let printed = -1.5 * s / n
+        + 2.25 * s * orbit.i.sin().powi(2) / n * (1.0 + 5.0 / 3.0 * (2.0 * orbit.omega).cos());
+    let body = CANDIDATES[1];
+    for allowance in [0.4, 0.5, 0.6] {
+        let d = min_distance_au(body.gm, allowance * MAS_PER_CY / printed.abs());
+        assert!(
+            d < body.z_axis_au - 0.5,
+            "not within Table 2 integer rounding: {d}"
+        );
+    }
+    let printed_d = min_distance_au(body.gm, 0.4 * MAS_PER_CY / printed.abs());
+    let physical_d = min_distance_au(body.gm, Allowance::mars().k_max(pole_coefficient()));
+    assert!((printed_d / physical_d - 1.0).abs() < 0.002);
 }
