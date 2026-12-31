@@ -14,6 +14,13 @@
 //! bodies with their mutual gravity ([`planets_through_flyby`], as the
 //! paper's rebound runs do), and, for comparison with the reduced model,
 //! as Sun-only tracers.
+//!
+//! A [`Setup`] fixes everything the paper leaves open or the first
+//! author's repository states differently: the stellar population, the
+//! draws, the schedule and the messy criterion. [`Setup::AUTHOR_CODE`] is
+//! the headline, [`Setup::AUTHOR_CODE_SNAPSHOT`] the repository as it
+//! stands, and [`Setup::paper_text`] our earlier reading of the text alone
+//! (what [`run_ensemble`] runs).
 
 use p9_core::constants::{AU_KM, DAY_S, GM_SUN, TWO_PI, YEAR_DAYS};
 use p9_core::integrator::kepler_step::kepler_drift;
@@ -23,9 +30,80 @@ use rand::rngs::StdRng;
 use rand::SeedableRng;
 use rayon::prelude::*;
 
-use crate::planets::{known_planets_j2000, planets_through_flyby};
-use crate::sampling::{sample_flyby, sample_p9, FlybyDraw, P9Draw, Population};
-use crate::{DE_MESSY, FLYBY_DURATION_YR, P9_SETTLE_YR, ROOT_TWO_MINUS_ONE, SUN_KICK_MS};
+use crate::planets::{known_planets_j2000, planets_through_flyby_on};
+use crate::sampling::{
+    sample_flyby, sample_flyby_cone, sample_p9, sample_p9_author_code, Draws, FlybyDraw, P9Draw,
+    Population,
+};
+use crate::{Schedule, DE_MESSY, DE_RELATIVE_SNAPSHOT, ROOT_TWO_MINUS_ONE, SUN_KICK_MS};
+
+/// What makes a known planet "perturbed", and so an ejection messy.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum MessyCriterion {
+    /// The paper (Sect. 2.2 step 4, Table 3): some known body's
+    /// eccentricity differs from the unperturbed run's by ≥ 0.05.
+    AbsoluteDe,
+    /// The repository (`p9Functions.py` lines 427–430): some known body's
+    /// eccentricity is more than 10% above or below the unperturbed run's,
+    /// or exceeds 1.
+    RelativeDe,
+}
+
+/// One complete recipe for the experiment: who the stars are, how Planet 9
+/// and the trajectory are drawn, when the star appears and the run ends,
+/// and what counts as messy.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct Setup {
+    pub population: Population,
+    pub draws: Draws,
+    pub schedule: Schedule,
+    pub messy: MessyCriterion,
+    /// Integrate the known planets in every run rather than only when
+    /// Planet 9 is ejected. Needed for the repository's four classes
+    /// ([`EnsembleSummary::n_known_perturbed`],
+    /// [`EnsembleSummary::n_resonance_only`]); about ten times slower.
+    pub planets_in_every_run: bool,
+}
+
+impl Setup {
+    /// Our reading of the paper's text for population `pop`: an aim point
+    /// uniform in area within 1 kAU, the paper's schedule and its 0.05
+    /// criterion. What [`run_ensemble`] runs.
+    pub const fn paper_text(population: Population) -> Setup {
+        Setup {
+            population,
+            draws: Draws::PaperText,
+            schedule: Schedule::Paper,
+            messy: MessyCriterion::AbsoluteDe,
+            planets_in_every_run: false,
+        }
+    }
+
+    /// THE HEADLINE. Sampling as read from the first author's repository
+    /// ([`Population::AUTHOR_CODE`], [`Draws::AuthorCode`]); where the
+    /// repository and the paper's text disagree, the paper's stated value:
+    /// a 60,000 yr run with the star generated at 15,000 yr, and
+    /// |Δe| ≥ 0.05 for messy.
+    pub const AUTHOR_CODE: Setup = Setup {
+        population: Population::AUTHOR_CODE,
+        draws: Draws::AuthorCode,
+        schedule: Schedule::Paper,
+        messy: MessyCriterion::AbsoluteDe,
+        planets_in_every_run: false,
+    };
+
+    /// The repository snapshot as it stands, including the two values the
+    /// paper's text contradicts: the launcher's 15,000 yr run (star at
+    /// 3,750 yr) and the 10% relative eccentricity criterion; and the
+    /// repository's own resonance test in place of ours.
+    pub const AUTHOR_CODE_SNAPSHOT: Setup = Setup {
+        population: Population::AUTHOR_CODE,
+        draws: Draws::AuthorCode,
+        schedule: Schedule::Snapshot,
+        messy: MessyCriterion::RelativeDe,
+        planets_in_every_run: false,
+    };
+}
 
 /// Step-size fraction of the local crossing / free-fall times and of the
 /// tracer's orbital period. The ensemble statistics are unchanged between
@@ -123,14 +201,48 @@ pub struct RunRecord {
     pub min_dist_sun_au: f64,
     /// The Sun's speed at the end, in the frame where it started at rest (m/s).
     pub sun_final_speed_ms: f64,
-    /// Largest |Δe| among Jupiter … Pluto at 60 kyr relative to the
-    /// unperturbed run, with mutual planetary gravity (only computed when
-    /// P9 is ejected).
+    /// Largest |Δe| among Jupiter … Pluto at the end of the run relative
+    /// to the unperturbed run, with mutual planetary gravity (only
+    /// computed when P9 is ejected or [`Setup::planets_in_every_run`]).
     pub max_planet_de: f64,
-    /// The same with the planets as Sun-only tracers (the reduced model).
+    /// Largest relative change of the Jacobi eccentricities, the quantity
+    /// of [`MessyCriterion::RelativeDe`] (computed with `max_planet_de`).
+    pub max_planet_relative_de: f64,
+    /// The same as `max_planet_de` with the planets as Sun-only tracers
+    /// (the reduced model; only computed when P9 is ejected).
     pub max_planet_de_sun_only: f64,
-    /// Whether the Pluto–Neptune 3:2 resonant argument circulated.
+    /// Whether the Pluto–Neptune resonance broke: on [`Schedule::Paper`],
+    /// the 3:2 resonant argument circulated; on [`Schedule::Snapshot`],
+    /// the repository's own test failed.
     pub resonance_broken: bool,
+    /// Whether the known planets were integrated in this run.
+    pub planets_integrated: bool,
+}
+
+impl RunRecord {
+    /// Whether a known planet counts as perturbed under `criterion`.
+    pub fn known_perturbed(&self, criterion: MessyCriterion) -> bool {
+        match criterion {
+            MessyCriterion::AbsoluteDe => self.max_planet_de >= DE_MESSY,
+            MessyCriterion::RelativeDe => self.max_planet_relative_de > DE_RELATIVE_SNAPSHOT,
+        }
+    }
+
+    /// The outcome class under `criterion` (the recorded [`Self::outcome`]
+    /// is this for the criterion of the run's [`Setup`]).
+    pub fn outcome_under(&self, criterion: MessyCriterion) -> Outcome {
+        if self.outcome == Outcome::NoEjection {
+            Outcome::NoEjection
+        } else if self.known_perturbed(criterion) {
+            Outcome::Messy
+        } else if self.in_cross_section {
+            Outcome::P9Ejection
+        } else if self.sun_final_speed_ms > SUN_KICK_MS {
+            Outcome::SolarEjection
+        } else {
+            Outcome::HybridEjection
+        }
+    }
 }
 
 /// Closest approach of the Sun–star hyperbola within [0, t_end] (AU).
@@ -171,17 +283,33 @@ pub fn ejection_impact_parameter_au(mass_solar: f64, a_au: f64, v_inf_au_day: f6
     2.0 * GM_SUN * mass_solar / (ROOT_TWO_MINUS_ONE * v_orb * v_inf_au_day)
 }
 
-/// Simulate one random flyby (steps 1–5 of Sect. 2.2).
+/// Simulate one random flyby (steps 1–5 of Sect. 2.2) of population `pop`
+/// under our reading of the paper's text, [`Setup::paper_text`].
 pub fn run_one(seed: u64, index: u64, pop: &Population) -> RunRecord {
-    let mut rng = StdRng::seed_from_u64(seed ^ index.wrapping_mul(0x9E37_79B9_7F4A_7C15));
-    let p9 = sample_p9(&mut rng);
-    let flyby = sample_flyby(&mut rng, pop);
-    let t_end = FLYBY_DURATION_YR * YEAR_DAYS;
+    run_one_with(seed, index, &Setup::paper_text(*pop))
+}
 
-    // Planet 9 coasts for the 15 kyr before the star is generated.
+/// Simulate one random flyby under `setup`.
+pub fn run_one_with(seed: u64, index: u64, setup: &Setup) -> RunRecord {
+    let mut rng = StdRng::seed_from_u64(seed ^ index.wrapping_mul(0x9E37_79B9_7F4A_7C15));
+    let pop = &setup.population;
+    let (p9, flyby) = match setup.draws {
+        Draws::PaperText => {
+            let p9 = sample_p9(&mut rng);
+            (p9, sample_flyby(&mut rng, pop))
+        }
+        Draws::AuthorCode => {
+            let p9 = sample_p9_author_code(&mut rng);
+            (p9, sample_flyby_cone(&mut rng, pop))
+        }
+    };
+    let schedule = setup.schedule;
+    let t_end = schedule.flyby_yr() * YEAR_DAYS;
+
+    // Planet 9 coasts until the star is generated.
     let p9_start = kepler_drift(
         &elements_to_cartesian(&p9.elements, GM_SUN),
-        P9_SETTLE_YR * YEAR_DAYS,
+        schedule.settle_yr() * YEAR_DAYS,
         GM_SUN,
     );
     let track = integrate_tracer(p9_start, &flyby, t_end, STEP_ETA);
@@ -199,43 +327,49 @@ pub fn run_one(seed: u64, index: u64, pop: &Population) -> RunRecord {
         frac * (star_end.vel - flyby.initial.vel).norm() * AU_KM * 1000.0 / DAY_S;
 
     let mut max_planet_de = 0.0_f64;
+    let mut max_planet_relative_de = 0.0_f64;
     let mut max_planet_de_sun_only = 0.0_f64;
     let mut resonance_broken = false;
-    let outcome = if !ejected {
-        Outcome::NoEjection
-    } else {
-        let planets = planets_through_flyby(&flyby);
+    let planets_integrated = ejected || setup.planets_in_every_run;
+    if planets_integrated {
+        let planets = planets_through_flyby_on(&flyby, schedule);
         max_planet_de = planets.max_de;
-        resonance_broken = planets.resonance_broken();
+        max_planet_relative_de = planets.max_relative_de;
+        resonance_broken = match schedule {
+            Schedule::Paper => planets.resonance_broken(),
+            Schedule::Snapshot => planets.snapshot_resonance_failed,
+        };
+    }
+    if ejected {
         for body in known_planets_j2000() {
             let e0 = cartesian_to_elements(&body.state, GM_SUN).e;
             let end = integrate_tracer(body.state, &flyby, t_end, STEP_ETA);
             let e1 = cartesian_to_elements(&end.final_state, GM_SUN).e;
             max_planet_de_sun_only = max_planet_de_sun_only.max((e1 - e0).abs());
         }
-        if max_planet_de >= DE_MESSY {
-            Outcome::Messy
-        } else if in_cross_section {
-            Outcome::P9Ejection
-        } else if sun_final_speed_ms > SUN_KICK_MS {
-            Outcome::SolarEjection
-        } else {
-            Outcome::HybridEjection
-        }
-    };
+    }
 
-    RunRecord {
+    let mut record = RunRecord {
         p9,
         flyby,
-        outcome,
+        // Any ejected class; settled by `outcome_under` just below.
+        outcome: if ejected {
+            Outcome::Messy
+        } else {
+            Outcome::NoEjection
+        },
         in_cross_section,
         min_dist_p9_au: track.min_star_distance_au,
         min_dist_sun_au: sun_closest_approach(&flyby, t_end),
         sun_final_speed_ms,
         max_planet_de,
+        max_planet_relative_de,
         max_planet_de_sun_only,
         resonance_broken,
-    }
+        planets_integrated,
+    };
+    record.outcome = record.outcome_under(setup.messy);
+    record
 }
 
 /// Width of the closest-approach-to-Planet-9 bins of Fig. 3 (AU).
@@ -271,6 +405,18 @@ pub struct EnsembleSummary {
     pub n_messy_sun_only: usize,
     /// Ejections whose clean/messy label differs between the two models.
     pub n_label_changed: usize,
+    /// Runs in which the known planets were integrated: the ejections, or
+    /// every run with [`Setup::planets_in_every_run`].
+    pub n_planets_integrated: usize,
+    /// Of those, runs with a known planet perturbed under the setup's
+    /// criterion, whether or not Planet 9 was ejected: the repository's
+    /// "known planets perturbed" class (`p9MassRun.py` lines 110–126).
+    /// Zero after [`EnsembleSummary::reclassified`].
+    pub n_known_perturbed: usize,
+    /// Of those, runs with no known planet perturbed but the resonance
+    /// broken: the repository's "off resonance" class (lines 128–135).
+    /// Zero after [`EnsembleSummary::reclassified`].
+    pub n_resonance_only: usize,
     /// Runs per closest-approach-to-P9 bin (Fig. 3).
     pub fig3_runs: [u32; FIG3_BINS],
     /// Ejections (any) per bin.
@@ -298,6 +444,9 @@ impl Default for EnsembleSummary {
             n_clean_resonance_broken: 0,
             n_messy_sun_only: 0,
             n_label_changed: 0,
+            n_planets_integrated: 0,
+            n_known_perturbed: 0,
+            n_resonance_only: 0,
             fig3_runs: [0; FIG3_BINS],
             fig3_ejected: [0; FIG3_BINS],
             fig3_clean: [0; FIG3_BINS],
@@ -379,6 +528,9 @@ impl EnsembleSummary {
         self.n_clean_resonance_broken += b.n_clean_resonance_broken;
         self.n_messy_sun_only += b.n_messy_sun_only;
         self.n_label_changed += b.n_label_changed;
+        self.n_planets_integrated += b.n_planets_integrated;
+        self.n_known_perturbed += b.n_known_perturbed;
+        self.n_resonance_only += b.n_resonance_only;
         for k in 0..FIG3_BINS {
             self.fig3_runs[k] += b.fig3_runs[k];
             self.fig3_ejected[k] += b.fig3_ejected[k];
@@ -414,44 +566,90 @@ impl EnsembleSummary {
     }
 }
 
-/// Run `n` flybys of population `pop` in parallel and tally them.
+/// Run `n` flybys of population `pop` in parallel, under our reading of
+/// the paper's text ([`Setup::paper_text`]), and tally them.
 pub fn run_ensemble(n: usize, seed: u64, pop: &Population) -> EnsembleSummary {
+    run_ensemble_with(n, seed, &Setup::paper_text(*pop))
+}
+
+/// Run `n` flybys under `setup` in parallel and tally them.
+pub fn run_ensemble_with(n: usize, seed: u64, setup: &Setup) -> EnsembleSummary {
     (0..n as u64)
         .into_par_iter()
-        .map(|i| run_one(seed, i, pop))
+        .map(|i| run_one_with(seed, i, setup))
         .fold(EnsembleSummary::default, |mut s, r| {
-            tally(&mut s, &r);
+            tally_run(&mut s, &r, setup.messy);
+            tally_ejection(&mut s, &r);
             s
         })
         .reduce(EnsembleSummary::default, EnsembleSummary::merge)
 }
 
-fn tally(s: &mut EnsembleSummary, r: &RunRecord) {
+impl EnsembleSummary {
+    /// The same ensemble with its ejections classified clean or messy
+    /// under `criterion` instead (both eccentricity comparisons are
+    /// recorded for every ejection, so this needs no new integration).
+    /// The repository's all-run classes, [`Self::n_known_perturbed`] and
+    /// [`Self::n_resonance_only`], are not carried over.
+    pub fn reclassified(&self, criterion: MessyCriterion) -> EnsembleSummary {
+        let mut out = EnsembleSummary {
+            n_runs: self.n_runs,
+            n_cross_no_impact: self.n_cross_no_impact,
+            n_planets_integrated: self.n_planets_integrated,
+            fig3_runs: self.fig3_runs,
+            ..EnsembleSummary::default()
+        };
+        for r in &self.ejections {
+            let mut r = *r;
+            r.outcome = r.outcome_under(criterion);
+            out.ejections.push(r);
+            tally_ejection(&mut out, &r);
+        }
+        out
+    }
+}
+
+/// Counts that do not depend on how an ejection is labelled.
+fn tally_run(s: &mut EnsembleSummary, r: &RunRecord, criterion: MessyCriterion) {
     s.n_runs += 1;
+    let bin = (r.min_dist_p9_au / FIG3_BIN_AU) as usize;
+    if bin < FIG3_BINS {
+        s.fig3_runs[bin] += 1;
+    }
+    if r.planets_integrated {
+        s.n_planets_integrated += 1;
+        if r.known_perturbed(criterion) {
+            s.n_known_perturbed += 1;
+        } else if r.resonance_broken {
+            s.n_resonance_only += 1;
+        }
+    }
+    if r.outcome == Outcome::NoEjection {
+        s.n_cross_no_impact += r.in_cross_section as usize;
+    } else {
+        s.ejections.push(*r);
+    }
+}
+
+/// Counts of one ejection under its recorded [`RunRecord::outcome`].
+fn tally_ejection(s: &mut EnsembleSummary, r: &RunRecord) {
+    if r.outcome == Outcome::NoEjection {
+        return;
+    }
     let sunward = r.min_dist_sun_au < r.min_dist_p9_au;
     let beyond = r.min_dist_p9_au > 200.0;
     let bin = (r.min_dist_p9_au / FIG3_BIN_AU) as usize;
     if bin < FIG3_BINS {
-        s.fig3_runs[bin] += 1;
-        if r.outcome != Outcome::NoEjection {
-            s.fig3_ejected[bin] += 1;
-        }
-        if !matches!(r.outcome, Outcome::NoEjection | Outcome::Messy) {
+        s.fig3_ejected[bin] += 1;
+        if r.outcome != Outcome::Messy {
             s.fig3_clean[bin] += 1;
         }
     }
-    if r.outcome != Outcome::NoEjection {
-        s.ejections.push(*r);
-        let sun_only_messy = r.max_planet_de_sun_only >= DE_MESSY;
-        s.n_messy_sun_only += sun_only_messy as usize;
-        s.n_label_changed += (sun_only_messy != (r.outcome == Outcome::Messy)) as usize;
-    }
+    let sun_only_messy = r.max_planet_de_sun_only >= DE_MESSY;
+    s.n_messy_sun_only += sun_only_messy as usize;
+    s.n_label_changed += (sun_only_messy != (r.outcome == Outcome::Messy)) as usize;
     match r.outcome {
-        Outcome::NoEjection => {
-            if r.in_cross_section {
-                s.n_cross_no_impact += 1;
-            }
-        }
+        Outcome::NoEjection => {}
         Outcome::Messy => {
             s.n_messy += 1;
             s.n_messy_in_cross += r.in_cross_section as usize;

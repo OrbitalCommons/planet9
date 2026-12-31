@@ -1,14 +1,22 @@
 //! Print the reproduced numbers of Dahlen, Edelman & Martin (2026)
 //! (arXiv:2611.41595) next to the published ones.
 //!
-//! `cargo run --release -p p9-2026-flyby-survival [n_runs [sigma dof m_min m_max]]`;
-//! the default is the paper's 1,050,040 flybys of the stated population,
-//! `Population::STATED` (Rayleigh σ = 21 km/s, Salpeter 0.1–10 M☉), which
-//! is the headline result. The optional population arguments run the same
-//! ensemble for another chi speed law (σ, degrees of freedom) and Salpeter
-//! range, e.g. the inferred (not stated) `21 2 0.1 1`
-//! (`Population::CAPPED_1MSUN`) or `40.37 2 0.1 10`
-//! (`Population::TABLE1_SPEED`).
+//! `cargo run --release -p p9-2026-flyby-survival [n_runs [setup]]`, where
+//! `setup` is one of
+//! - `author-code` (the default and the headline, `Setup::AUTHOR_CODE`):
+//!   sampling read from the first author's repository, the paper's stated
+//!   schedule and 0.05 criterion;
+//! - `author-code-snapshot` (`Setup::AUTHOR_CODE_SNAPSHOT`): the
+//!   repository as it stands, 15,000 yr runs and the 10% criterion;
+//! - `author-code-snapshot-all`: the same with the known planets
+//!   integrated in every run, for the repository's four classes (slow);
+//! - `sigma dof m_min m_max`: our reading of the paper's text with that
+//!   chi speed law and Salpeter range, e.g. `21 2 0.1 10`
+//!   (`Population::STATED`, our earlier assumption), `21 2 0.1 1`
+//!   (`Population::CAPPED_1MSUN`, inferred) or `40.37 2 0.1 10`
+//!   (`Population::TABLE1_SPEED`).
+//!
+//! `n_runs` defaults to the paper's 1,050,040 flybys.
 
 use std::time::Instant;
 
@@ -16,38 +24,72 @@ use p9_2026_flyby_survival::analytic::{
     cross_section_rate_per_yr, expected_flybys_within, implied_speed_kms, p_at_least_one,
 };
 use p9_2026_flyby_survival::sampling::Population;
-use p9_2026_flyby_survival::simulation::{run_ensemble, Outcome};
+use p9_2026_flyby_survival::simulation::{
+    run_ensemble_with, EnsembleSummary, MessyCriterion, Outcome, Setup,
+};
 use p9_2026_flyby_survival::{AGE_YR, ANALYTIC_A_AU, B_MAX_AU, PAPER_N_RUNS};
 
 fn main() {
     let args: Vec<String> = std::env::args().collect();
     let arg = |k: usize| args.get(k).and_then(|s| s.parse::<f64>().ok());
     let n = arg(1).map(|x| x as usize).unwrap_or(PAPER_N_RUNS);
-    let stated = Population::STATED;
-    let pop = Population {
-        sigma_kms: arg(2).unwrap_or(stated.sigma_kms),
-        speed_dof: arg(3).map(|x| x as u32).unwrap_or(stated.speed_dof),
-        m_min: arg(4).unwrap_or(stated.m_min),
-        m_max: arg(5).unwrap_or(stated.m_max),
+    let (setup, label) = match args.get(2).map(String::as_str) {
+        None | Some("author-code") => (
+            Setup::AUTHOR_CODE,
+            "HEADLINE: sampling read from the first author's repository, paper's schedule and 0.05 criterion",
+        ),
+        Some("author-code-snapshot") => (
+            Setup::AUTHOR_CODE_SNAPSHOT,
+            "the repository snapshot as it stands: 15,000 yr runs, 10% criterion, its resonance test",
+        ),
+        Some("author-code-snapshot-all") => (
+            Setup {
+                planets_in_every_run: true,
+                ..Setup::AUTHOR_CODE_SNAPSHOT
+            },
+            "the repository snapshot as it stands, known planets integrated in every run",
+        ),
+        Some(_) => {
+            let stated = Population::STATED;
+            let pop = Population {
+                sigma_kms: arg(2).unwrap_or(stated.sigma_kms),
+                speed_dof: arg(3).map(|x| x as u32).unwrap_or(stated.speed_dof),
+                m_min: arg(4).unwrap_or(stated.m_min),
+                m_max: arg(5).unwrap_or(stated.m_max),
+                ..stated
+            };
+            let label = if pop == stated {
+                "our reading of the text, ASSUMED Salpeter 0.1–10 M☉ (the former headline)"
+            } else if pop == Population::CAPPED_1MSUN {
+                "our reading of the text, INFERRED Salpeter cut at 1 M☉"
+            } else {
+                "our reading of the text with an alternative population"
+            };
+            (Setup::paper_text(pop), label)
+        }
     };
-    let label = if pop == stated {
-        "the paper's stated population (headline result)"
-    } else if pop == Population::CAPPED_1MSUN {
-        "INFERRED, not stated: Salpeter cut at 1 M☉"
-    } else {
-        "an alternative population, not stated by the paper"
-    };
+    let pop = setup.population;
     println!("Running {label}");
     println!(
-        "Population: σ = {} km/s, ν = {} (⟨v⟩ = {:.2} km/s, 1/⟨1/v⟩ = {:.2} km/s), Salpeter {}–{} M☉ (⟨M⟩ = {:.3}, ⟨M²⟩ = {:.3})",
+        "Population: σ = {} km/s, ν = {}, speeds {}–{} km/s (⟨v⟩ = {:.2} km/s, 1/⟨1/v⟩ = {:.2} km/s), Salpeter {}–{} M☉ (⟨M⟩ = {:.3}, ⟨M²⟩ = {:.3})",
         pop.sigma_kms,
         pop.speed_dof,
+        pop.v_min_kms,
+        pop.v_max_kms,
         pop.speed_moment(1),
         1.0 / pop.speed_moment(-1),
         pop.m_min,
         pop.m_max,
         pop.mass_moment(1.0),
         pop.mass_moment(2.0)
+    );
+    println!(
+        "Setup: draws {:?}, schedule {:?} (star at {} yr, end at {} yr), messy {:?}",
+        setup.draws,
+        setup.schedule,
+        setup.schedule.settle_yr(),
+        setup.schedule.settle_yr() + setup.schedule.flyby_yr(),
+        setup.messy
     );
 
     println!(
@@ -77,12 +119,32 @@ fn main() {
     );
 
     let t0 = Instant::now();
-    let s = run_ensemble(n, 20_261_130, &pop);
+    let s = run_ensemble_with(n, 20_261_130, &setup);
     println!(
         "\nSimulation: {} flybys within {B_MAX_AU} AU in {:.1} s",
         s.n_runs,
         t0.elapsed().as_secs_f64()
     );
+    print_summary(&s, &pop);
+    if setup.planets_in_every_run {
+        let clean = s.n_clean - s.n_clean_resonance_broken;
+        println!(
+            "\nRepository classes (notebook: 850 / 25669 / 40428 / 958038 of 1024985): clean ejection {} / off resonance {} / known planets perturbed {} / no effect {}",
+            clean,
+            s.n_resonance_only,
+            s.n_known_perturbed,
+            s.n_runs - clean - s.n_resonance_only - s.n_known_perturbed
+        );
+    }
+    let other = match setup.messy {
+        MessyCriterion::AbsoluteDe => MessyCriterion::RelativeDe,
+        MessyCriterion::RelativeDe => MessyCriterion::AbsoluteDe,
+    };
+    println!("\nThe same ensemble with messy decided by {other:?} instead:");
+    print_summary(&s.reclassified(other), &pop);
+}
+
+fn print_summary(s: &EnsembleSummary, pop: &Population) {
     println!(
         "  ejections {} (paper 2756 of 1050040), clean {} (1848), messy {} (908); clean but Pluto–Neptune resonance broken {} (paper 0)",
         s.n_ejected(),
@@ -164,16 +226,16 @@ fn main() {
         println!("    {d:>6.1}: {any:6.3} {clean:6.3}  (100 AU bins)");
     }
 
-    let n1000 = expected_flybys_within(B_MAX_AU, &pop);
-    println!("\nEq. 4: P(ejection over 4.5 Gyr) = N(<1 kAU) × rate");
+    let n1000 = expected_flybys_within(B_MAX_AU, pop);
+    println!("  Eq. 4: P(ejection over 4.5 Gyr) = N(<1 kAU) × rate");
     println!(
-        "  clean: ours {:.3}% (our N {:.2}); with paper's N = 1.69: {:.3}%  (paper 0.297%)",
+        "    clean: ours {:.3}% (our N {:.2}); with paper's N = 1.69: {:.3}%  (paper 0.297%)",
         100.0 * n1000 * s.clean_rate(),
         n1000,
         100.0 * 1.69 * s.clean_rate()
     );
     println!(
-        "  any:   ours {:.3}%; with paper's N = 1.69: {:.3}%  (paper 0.444%)",
+        "    any:   ours {:.3}%; with paper's N = 1.69: {:.3}%  (paper 0.444%)",
         100.0 * n1000 * s.ejection_rate(),
         100.0 * 1.69 * s.ejection_rate()
     );
