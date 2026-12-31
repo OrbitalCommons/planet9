@@ -18,7 +18,6 @@ from manim import (
     FadeIn,
     FadeOut,
     Line,
-    Polygon,
     Scene,
     SurroundingRectangle,
     ValueTracker,
@@ -93,78 +92,61 @@ class ActMm2021(Scene):
 
         reach = always_redraw(hits)
         tag = always_redraw(lambda: layout.label(
-            f"limit {t.get_value():.0f} mJy: {c5['mass_earth']:.0f} Earth masses ruled out to "
+            f"limit {t.get_value():.1f} mJy: {c5['mass_earth']:.0f} Earth masses detectable to "
             f"{_crossing(dist, c5['flux_150_mjy'], t.get_value()):.0f} AU",
             font_size=18, color=P.RED).move_to(plot.p(650, 42.0)))
         self.play(FadeIn(limit), FadeIn(reach), FadeIn(tag), run_time=0.5)
-        cap = layout.say(self, "Deep patches rule it out far away; shallow ones only nearby",
+        cap = layout.say(self, "Deep patches reach farther than shallow ones.",
                          cap, hold=False)
         self.play(t.animate.set_value(hi), run_time=2.6)
         self.play(t.animate.set_value(lo), run_time=2.0)
         self.play(FadeOut(VGroup(plot, f10, f5, l10, l5, band, band_lab, limit, reach, tag,
                                  cap)), run_time=0.4)
 
-        # 2. what that rules out, in mass and distance
-        rv = d["reach_vs_mass"]
-        m = np.array(rv["mass_earth"])
-        deep, shallow = np.array(rv["deep_au"]), np.array(rv["shallow_au"])
-        plot2 = Plot([3, 15], [100, 900], [3, 5, 7, 9, 11, 13, 15],
+        # 2. Compare only the two tabulated masses: no invented mass interpolation.
+        plot2 = Plot([3, 12], [100, 900], [5, 10],
                      [100, 300, 500, 700, 900], "Planet9 mass (Earth masses)",
-                     "distance from the Sun (AU)", centre=(-0.9, 0.5), width=8.6, height=4.3)
-        sure = Polygon(*([plot2.p(x, 100) for x in (m[0], m[-1])]
-                         + [plot2.p(x, y) for x, y in zip(m[::-1], shallow[::-1])]),
-                       stroke_width=0).set_fill(P.RED, opacity=0.5)
-        maybe = Polygon(*([plot2.p(x, y) for x, y in zip(m, shallow)]
-                          + [plot2.p(x, y) for x, y in zip(m[::-1], deep[::-1])]),
-                        stroke_width=0).set_fill(P.RED, opacity=0.22)
-        sure_lab = layout.label("ruled out wherever ACT looked", font_size=17, color=P.FG)
-        sure_lab.next_to(plot2.p(14.8, 235), UP + LEFT, buff=0.0)
-        maybe_lab = layout.label("only in its deepest patches", font_size=17, color=P.FG)
-        maybe_lab.next_to(plot2.p(14.8, 470), UP + LEFT, buff=0.0)
-        self.play(FadeIn(plot2), FadeIn(sure), FadeIn(sure_lab), run_time=1.0)
-        self.play(FadeIn(maybe), FadeIn(maybe_lab), run_time=0.8)
-        cap = layout.say(self, "Nothing was found, so this much mass and distance is ruled out")
-
-        pubs = VGroup()
+                     "reach from the Sun (AU)", centre=(-0.9, 0.5), width=8.6, height=4.3)
+        computed, published = VGroup(), VGroup()
         for c in (c5, c10):
             pb = c["published"]
-            x = c["mass_earth"]
-            bar = Line(plot2.p(x, pb["reach_lo_au"]), plot2.p(x, pb["reach_hi_au"]),
-                       color=P.FG, stroke_width=3)
-            caps = VGroup(*[Line(plot2.p(x, y) + LEFT * 0.1, plot2.p(x, y) + RIGHT * 0.1,
-                                 color=P.FG, stroke_width=3)
-                            for y in (pb["reach_lo_au"], pb["reach_hi_au"])])
-            pubs.add(bar, caps)
-        pub_lab = layout.label("paper's range", font_size=17, color=P.FG)
-        pub_lab.next_to(plot2.p(c10["mass_earth"], c10["published"]["reach_hi_au"]), UP,
-                        buff=0.1)
-        box = _readout(f"{c5['mass_earth']:.0f} M⊕ ruled out to",
+            for group, x, bottom, top, colour in (
+                (computed, c["mass_earth"] - 0.18, c["reach_shallow_au"], c["reach_deep_au"], P.BLUE),
+                (published, c["mass_earth"] + 0.18, pb["reach_lo_au"], pb["reach_hi_au"], P.FG),
+            ):
+                group.add(Line(plot2.p(x, bottom), plot2.p(x, top), color=colour, stroke_width=5))
+                for y in (bottom, top):
+                    group.add(Line(plot2.p(x, y) + LEFT * 0.10,
+                                   plot2.p(x, y) + RIGHT * 0.10, color=colour, stroke_width=3))
+        key = VGroup(
+            layout.label("computed: uniform flux limits", font_size=17, color=P.BLUE),
+            layout.label("paper: spatial search envelope", font_size=17, color=P.FG),
+        ).arrange(DOWN, aligned_edge=LEFT, buff=0.12).move_to(plot2.p(6.9, 830))
+        self.play(FadeIn(plot2), Create(computed), FadeIn(key), run_time=1.0)
+        cap = layout.say(self, "The paper's radius and temperature now set our thermal flux.")
+        self.play(Create(published), run_time=0.9)
+        box = _readout(f"{c5['mass_earth']:.0f} M⊕, uniform limits",
                        f"{c5['reach_shallow_au']:.0f}-{c5['reach_deep_au']:.0f} AU",
                        f"paper: {c5['published']['reach_lo_au']:.0f}-"
-                       f"{c5['published']['reach_hi_au']:.0f} AU", P.RED)
-        box.to_edge(RIGHT, buff=0.5).align_to(plot2.p(0, 850), UP)
-        self.play(Create(pubs, lag_ratio=0.2), FadeIn(pub_lab), run_time=0.9)
+                       f"{c5['published']['reach_hi_au']:.0f} AU", P.BLUE)
+        box.to_edge(RIGHT, buff=0.4).align_to(plot2.p(3, 850), UP)
         self.play(FadeIn(box), run_time=0.5)
+        cap = layout.say(self, "Uniform flux limits still do not reproduce the full spatial search.", cap)
         cap = layout.say(
-            self, f"Our {c5['temp_k']:.0f} K planet gives {c5['flux_150_mjy_at_500au']:.1f} mJy "
-            f"at {d['table_distance_au']:.0f} AU; the paper's warmer one "
-            f"{c5['published']['flux_150_mjy_at_500au']:.1f}", cap)
-
-        wise = Dot(plot2.p(c5["mass_earth"], c5["wise_w1_reach_au"]), radius=0.09,
-                   color=P.PURPLE).set_stroke(P.FG, width=1.5)
-        wise_lab = layout.label(f"WISE, sunlight only: {c5['wise_w1_reach_au']:.0f} AU",
-                                font_size=17, color=P.FG)
-        wise_lab.next_to(wise, RIGHT, buff=0.12)
-        area = _readout("searched", f"{d['area_deg2']:,.0f} deg²",
+            self, f"At {d['table_distance_au']:.0f} AU we compute "
+            f"{c5['flux_150_mjy_at_500au']:.2f} mJy; the paper gives "
+            f"{c5['published']['flux_150_mjy_at_500au']:.1f} mJy.", cap)
+        area = _readout("paper searched", f"{d['area_deg2']:,.0f} deg²",
                         f"{100 * d['sky_fraction']:.0f}% of the sky", P.PURPLE)
         area.next_to(box, DOWN, buff=0.3)
-        self.play(FadeIn(wise, scale=2.0), FadeIn(wise_lab), run_time=0.7)
         self.play(FadeIn(area), run_time=0.5)
         cap = layout.say(
-            self, f"WISE, in reflected sunlight, reached only "
-            f"{c5['wise_w1_reach_au']:.0f} AU for the same planet", cap)
-        self.play(FadeOut(cap), run_time=0.3)
-
+            self, f"At {d['frequencies_ghz'][2]:.0f} GHz our single-frequency flux "
+            f"is {c5['flux_by_band_mjy'][2]:.1f} mJy; the paper gives "
+            f"{d['models'][1]['published_flux_by_band_mjy'][2]:.0f} mJy.", cap)
+        self.play(FadeOut(cap),
+                  VGroup(plot2, computed, published, key, box, area).animate.shift(UP * 0.4),
+                  run_time=0.5)
         layout.show_takeaway(
-            self, f"No glow above {lo:.0f}-{hi:.0f} mJy: a nearby, massive Planet9 "
-            "is ruled out.", settle=1.0)
+            self, "Thermal flux agrees at the main search frequency; the full search remains unreproduced.",
+            settle=1.0)

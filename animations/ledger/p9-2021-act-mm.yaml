@@ -10,6 +10,7 @@ claim: Seven years of ACT millimetre maps, shifted and stacked along every plaus
 adds: 'The paper’s millimetre search finds no source above 4–12 mJy at 150 GHz over 18,000 deg². It excludes 5 Earth masses within 325–625 AU and 10 within 425–775 AU there: about 17% and 9% of its orbital populations.'
 track: none
 result:
+  # Table 1 nominal Fortney radius/temperature; monochromatic Planck flux.
   label: 150 GHz flux, 5 M⊕ at 500 AU
   key: flux_5me_150_mjy
   fmt: '{:.1f} mJy'
