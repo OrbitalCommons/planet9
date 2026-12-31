@@ -1,0 +1,19 @@
+crate: p9-2017-planet-x-audit
+cite: Cowley & Hughes (2017)
+title: Modelling the Dynamics of a Hypothetical Planet X by way of Gravitational N-body
+  Simulator
+arxiv: '1701.07711'
+date: 2017-01
+kind: alternative
+headline: The encounter still misses Earth
+claim: Does the published state of a hypothetical planet reproduce the claimed encounter
+  and planetary period changes?
+adds: Correcting the starting epoch recovers Mars's period change, but the other three
+  still miss. The rounded state does not produce the claimed Earth collision; the
+  exact stopping geometry is unavailable.
+track: none
+result:
+  label: Earth's period change
+  key: earth_period_change_days
+  fmt: '{:.2f} d'
+  published: '@published'

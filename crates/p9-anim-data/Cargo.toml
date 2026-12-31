@@ -4,6 +4,42 @@ version = "0.1.0"
 edition = "2024"
 
 [dependencies]
+p9-2023-small-spacecraft = { version = "0.1.0", path = "../p9-2023-small-spacecraft" }
+p9-2024-neptune-discovery = { version = "0.1.0", path = "../p9-2024-neptune-discovery" }
+p9-2024-occultation-network = { version = "0.1.0", path = "../p9-2024-occultation-network" }
+p9-2026-cold-classical = { version = "0.1.0", path = "../p9-2026-cold-classical" }
+p9-2026-forced-planes = { version = "0.1.0", path = "../p9-2026-forced-planes" }
+p9-2026-pulsar-accelerometer = { version = "0.1.0", path = "../p9-2026-pulsar-accelerometer" }
+p9-2026-pulsar-orbit = { version = "0.1.0", path = "../p9-2026-pulsar-orbit" }
+p9-2026-variable-galactic-tides = { version = "0.1.0", path = "../p9-2026-variable-galactic-tides" }
+p9-2022-low-inclination = { version = "0.1.0", path = "../p9-2022-low-inclination" }
+p9-2022-messenger = { version = "0.1.0", path = "../p9-2022-messenger" }
+p9-2022-mirror-planet = { version = "0.1.0", path = "../p9-2022-mirror-planet" }
+p9-2022-selfgrav-disk = { version = "0.1.0", path = "../p9-2022-selfgrav-disk" }
+p9-2022-solar-barycentre = { version = "0.1.0", path = "../p9-2022-solar-barycentre" }
+p9-2022-tess-matched-filter = { version = "0.1.0", path = "../p9-2022-tess-matched-filter" }
+p9-2023-axion-star = { version = "0.1.0", path = "../p9-2023-axion-star" }
+p9-2023-dark-satellites = { version = "0.1.0", path = "../p9-2023-dark-satellites" }
+p9-2018-lsst-detectability = { version = "0.1.0", path = "../p9-2018-lsst-detectability" }
+p9-2018-similar-orbits = { version = "0.1.0", path = "../p9-2018-similar-orbits" }
+p9-2020-brute-force = { version = "0.1.0", path = "../p9-2020-brute-force" }
+p9-2020-engineering-orbit = { version = "0.1.0", path = "../p9-2020-engineering-orbit" }
+p9-2020-hd106906-motion = { version = "0.1.0", path = "../p9-2020-hd106906-motion" }
+p9-2020-hierarchical-triples = { version = "0.1.0", path = "../p9-2020-hierarchical-triples" }
+p9-2020-ism-forces = { version = "0.1.0", path = "../p9-2020-ism-forces" }
+p9-2020-solar-sail-precursor = { version = "0.1.0", path = "../p9-2020-solar-sail-precursor" }
+p9-2021-close-encounters = { version = "0.1.0", path = "../p9-2021-close-encounters" }
+p9-2022-gomes-tracking = { version = "0.1.0", path = "../p9-2022-gomes-tracking" }
+p9-2009-iorio-saturn = { version = "0.1.0", path = "../p9-2009-iorio-saturn" }
+p9-2009-iorio-tidal = { version = "0.1.0", path = "../p9-2009-iorio-tidal" }
+p9-2013-iorio-new-horizons = { version = "0.1.0", path = "../p9-2013-iorio-new-horizons" }
+p9-2014-iorio-vp113 = { version = "0.1.0", path = "../p9-2014-iorio-vp113" }
+p9-2015-periodic-extinctions = { version = "0.1.0", path = "../p9-2015-periodic-extinctions" }
+p9-2017-bimodal-nodes = { version = "0.1.0", path = "../p9-2017-bimodal-nodes" }
+p9-2017-binary-stripping = { version = "0.1.0", path = "../p9-2017-binary-stripping" }
+p9-2017-planet-x-audit = { version = "0.1.0", path = "../p9-2017-planet-x-audit" }
+p9-2017-vn112-pair = { version = "0.1.0", path = "../p9-2017-vn112-pair" }
+p9-2018-cmb-optical = { version = "0.1.0", path = "../p9-2018-cmb-optical" }
 nalgebra = "0.32"
 p9-2016-cassini-ranging = { version = "0.1.0", path = "../p9-2016-cassini-ranging" }
 p9-2016-commensurabilities = { version = "0.1.0", path = "../p9-2016-commensurabilities" }

@@ -48,8 +48,10 @@ papers:
   - {file: scenes/papers/p9_2016_evidence/scene.py, scene: Evidence2016}  # 2016-01  Batygin & Brown (2016)
   - {file: scenes/papers/p9_2016_constraints/scene.py, scene: Constraints2016}  # 2016-03  Brown & Batygin (2016)
   - {file: scenes/papers/p9_2016_sheppard_etnos/scene.py, scene: SheppardEtnos2016}  # 2016-08  Sheppard & Trujillo (2016)
+  - {file: scenes/papers/p9_2017_vn112_pair/scene.py, scene: Vn112Pair2017}  # 2017-01  de León et al. (2017)
   - {file: scenes/papers/p9_2017_bias/scene.py, scene: Bias2017}  # 2017-06  Brown (2017)
   - {file: scenes/papers/p9_2017_ossos_bias/scene.py, scene: OssosBias2017}  # 2017-06  Shankman et al. (2017)
+  - {file: scenes/papers/p9_2017_bimodal_nodes/scene.py, scene: BimodalNodes2017}  # 2017-06  de la Fuente Marcos & de la Fuente Marcos (2017)
   - {file: scenes/papers/p9_2018_bp519/scene.py, scene: Bp519Discovery2018}  # 2018-05  Becker et al. (2018)
   - {file: scenes/papers/p9_2019_clustering/scene.py, scene: Clustering2019}  # 2019-01  Brown & Batygin (2019)
   - {file: scenes/papers/p9_2019_review/scene.py, scene: Review2019}  # 2019-02  Batygin et al. (2019)
@@ -73,12 +75,14 @@ papers:
   - {file: scenes/papers/p9_2016_secular_resonance/scene.py, scene: SecularResonance2016}  # 2016-05  Beust (2016)
   - {file: scenes/papers/p9_2016_inclined_tnos/scene.py, scene: InclinedTnos2016}  # 2016-10  Batygin & Brown (2016)
   - {file: scenes/papers/p9_2017_resonance_hopping/scene.py, scene: ResonanceHopping2017}  # 2017-06  Becker et al. (2017)
+  - {file: scenes/papers/p9_2017_binary_stripping/scene.py, scene: BinaryStripping2017}  # 2017-09  de la Fuente Marcos et al. (2017)
   - {file: scenes/papers/p9_2017_dynamics/scene.py, scene: Dynamics2017}  # 2017-10  Batygin & Morbidelli (2017)
   - {file: scenes/papers/p9_2018_chaotic_dynamics/scene.py, scene: ChaoticDynamics2018}  # 2017-12  Hadden et al. (2017)
   - {file: scenes/papers/p9_2018_kuiper_belt/scene.py, scene: KuiperBelt2018}  # 2018-04  Khain, Batygin & Brown (2018)
   - {file: scenes/papers/p9_2018_secular_dynamics/scene.py, scene: SecularDynamics2018}  # 2018-06  Li et al. (2018)
   - {file: scenes/papers/p9_2018_low_perihelion/scene.py, scene: LowPerihelion2018}  # 2018-08  Cáceres & Gomes (2018)
   - {file: scenes/papers/p9_2018_resonance/scene.py, scene: Resonance2018}  # 2018-09  Bailey, Brown & Batygin (2018)
+  - {file: scenes/papers/p9_2018_similar_orbits/scene.py, scene: SimilarOrbits2018}  # 2018-10  Khain et al. (2018)
   - {file: scenes/papers/p9_2020_clement_precession/scene.py, scene: ClementPrecession2020}  # 2020-05  Clement & Kaib (2020)
   - {file: scenes/papers/p9_2020_secular_octupole/scene.py, scene: SecularOctupole2020}  # 2020-08  Köhne & Batygin (2020)
   - {file: scenes/papers/p9_2020_resonance_hopping/scene.py, scene: ResonanceHopping2020}  # 2020-10  Khain, Becker & Adams (2020)
@@ -95,6 +99,10 @@ papers:
     question: Can we weigh a planet nobody has seen, from its pull on the ones we track?
     leaves: Ranging and precession rule out parts of the orbit rather than find the planet,
       and the Sun's tilt is something Planet9 could explain but does not prove.
+  - {file: scenes/papers/p9_2009_iorio_tidal/scene.py, scene: IorioTidal2009}  # 2009-04  Iorio (2009)
+  - {file: scenes/papers/p9_2009_iorio_saturn/scene.py, scene: IorioSaturn2009}  # 2009-07  Iorio (2009)
+  - {file: scenes/papers/p9_2013_iorio_new_horizons/scene.py, scene: IorioNewHorizons2013}  # 2013-01  Iorio (2013)
+  - {file: scenes/papers/p9_2014_iorio_vp113/scene.py, scene: IorioVp1132014}  # 2014-04  Iorio (2014)
   - {file: scenes/papers/p9_2016_iorio_precession/scene.py, scene: Iorio2016}  # 2015-12  Iorio (2015)
   - {file: scenes/papers/p9_2016_cassini_ranging/scene.py, scene: CassiniRanging2016}  # 2016-02  Fienga et al. (2016)
   - {file: scenes/papers/p9_2016_holman_payne/scene.py, scene: HolmanPayne2016}  # 2016-04  Holman & Payne (2016)
@@ -114,6 +122,8 @@ papers:
   - {file: scenes/papers/p9_2016_fortney_thermal/scene.py, scene: FortneyThermal2016}  # 2016-04  Fortney et al. (2016)
   - {file: scenes/papers/p9_2016_wise_coadd/scene.py, scene: WiseCoadd2016}  # 2016-10  Meisner et al. (2016)
   - {file: scenes/papers/p9_2018_wise_search/scene.py, scene: WiseSearch2018}  # 2017-12  Meisner et al. (2017)
+  - {file: scenes/papers/p9_2018_lsst_detectability/scene.py, scene: LsstDetectability2018}  # 2018-04  Trilling, Bellm & Malhotra (2018)
+  - {file: scenes/papers/p9_2018_cmb_optical/scene.py, scene: CmbOptical2018}  # 2018-12  Baxter et al. (2018)
   - {file: scenes/papers/p9_2019_tess_yield/scene.py, scene: TessYield2019}  # 2019-11  Payne, Holman & Pál (2019)
   - {file: scenes/papers/p9_2020_tess_shiftstack/scene.py, scene: TessShiftstack2020}  # 2020-10  Rice & Laughlin (2020)
   - {file: scenes/papers/p9_2021_act_mm/scene.py, scene: ActMm2021}  # 2021-04  Naess et al. (2021)
@@ -132,11 +142,13 @@ papers:
   - {file: scenes/papers/p9_2026_alpha_slope/scene.py, scene: AlphaSlope2026}  # 2026-05  Eldadi & Loeb (2026)
   - {file: scenes/papers/p9_2026_stellar_companions/scene.py, scene: StellarCompanions2026}  # 2026-06  Benakli (2026)
   - act: V
-    title: 'Alternatives: explanations without Planet9'
-    question: What else could line the orbits up?
-    leaves: A massive disc, a passing star, modified gravity or a smaller, closer planet
-      each explain part of the pattern. None of them has been ruled out either.
+    title: 'Alternatives and unconventional hypotheses'
+    question: What other bodies or mechanisms could explain the proposed signals?
+    leaves: Other bodies and mechanisms can explain parts of the pattern, but matching one
+      calculation does not establish that its proposed source exists.
   - {file: scenes/papers/p9_2016_inclination_instability/scene.py, scene: InclinationInstability2016}  # 2015-09  Madigan & McCourt (2015)
+  - {file: scenes/papers/p9_2015_periodic_extinctions/scene.py, scene: PeriodicExtinctions2015}  # 2015-10  Whitmire (2015)
+  - {file: scenes/papers/p9_2017_planet_x_audit/scene.py, scene: PlanetXAudit2017}  # 2017-01  Cowley & Hughes (2017)
   - {file: scenes/papers/p9_2019_selfgrav_disk/scene.py, scene: SelfgravDisk2019}  # 2018-04  Sefilian & Touma (2018)
   - {file: scenes/papers/p9_2023_mond_efe/scene.py, scene: MondEfe2023}  # 2023-04  Brown & Mathur (2023)
   - {file: scenes/papers/p9_2024_primordial_alignment/scene.py, scene: PrimordialAlignment2024}  # 2023-10  Huang & Gladman (2023)

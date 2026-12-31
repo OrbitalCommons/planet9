@@ -1,0 +1,20 @@
+crate: p9-2026-forced-planes
+cite: Matheson & Malhotra (2026)
+title: The forced orbital planes of the Plutinos and other resonant KBOs
+arxiv: '2608.05457'
+date: 2026-08
+kind: dynamics
+headline: Resonant populations have different planes
+claim: How do measured resonant Kuiper-belt planes compare with the planes forced
+  by the giant planets?
+adds: The computed reference planes agree within the crate's model allowance, although
+  the Laplace separation differs from the printed value. Observed mean planes remain
+  inputs because the catalogue is unavailable.
+track: none
+result:
+  label: Plutino to Laplace-plane separation
+  key: laplace_separation_deg
+  fmt: deg
+  published: '@published'
+  # Headline tests allow 0.5 deg for osculating versus mean-element reference planes.
+  tolerance_absolute: 0.5

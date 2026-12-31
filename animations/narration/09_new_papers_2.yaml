@@ -1,0 +1,56 @@
+- scene: Claim_p9_2017_vn112_pair
+  say: Two distant objects seem related, but similarity has more than one measure.
+- scene: Vn112Pair2017
+  say: Orbital planes, closest approaches and velocities all tell part of the story.
+    The printed elements recover a broad resemblance. Zoom in, and the pole separation
+    misses the quoted uncertainty. Different element epochs limit that comparison,
+    and this calculation does not repeat the spectral fit.
+- scene: Adds_p9_2017_vn112_pair
+  say: Broad resemblance survives. Agreement at the quoted precision does not.
+- scene: Claim_p9_2017_bimodal_nodes
+  say: Crossing distances offer another way to look for structure in the sample.
+- scene: BimodalNodes2017
+  say: Each orbit crosses the reference plane twice. The paper connects a sparse range
+    of crossing distances with unseen perturbers. Before accepting that inference,
+    we check the selection. The printed uncertainty cut misses the quoted count; named
+    exclusions recover it, but implement a different rule.
+- scene: Adds_p9_2017_bimodal_nodes
+  say: The sample rule matters before any interpretation of its gaps.
+- scene: Claim_p9_2017_binary_stripping
+  say: Could a passing planet pull apart a binary and leave two similar orbits?
+- scene: BinaryStripping2017
+  say: The random-pair calculation checks how unusual the proposed remnants would
+    be. Similar poles and similar perihelia are correlated, so multiplying their separate
+    probabilities understates the joint chance. Our joint frequency misses the paper’s
+    upper limit. The binary-disruption simulation itself is outside this calculation.
+- scene: Adds_p9_2017_binary_stripping
+  say: The joint chance is too large for the quoted limit. Binary stripping itself
+    remains untested here.
+- scene: Claim_p9_2018_lsst_detectability
+  say: A wide optical survey can test a population of predicted planets.
+- scene: LsstDetectability2018
+  say: Here the footprint does most of the work. Almost all the later-model planets
+    inside it pass the brightness cut. That is a population fraction, while the paper
+    quotes sky coverage. Those denominators differ, so the two percentages cannot
+    be marked as an agreement or a miss.
+- scene: Adds_p9_2018_lsst_detectability
+  say: This is a new population forecast, not a reproduction of the paper’s sky fraction.
+- scene: Claim_p9_2018_similar_orbits
+  say: A group of similar orbits needs a fair random comparison.
+- scene: SimilarOrbits2018
+  say: Nearest and farthest distances make these orbits look alike. The random-clone
+    test asks how often chance groups look even closer. Its answer depends on what
+    similarity includes. Our orbit-size-only probability and our full metric both
+    exceed their published comparisons; the clones are independent, not covariance-aware.
+- scene: Adds_p9_2018_similar_orbits
+  say: Independent orbital clones do not recover the paper’s smaller probability.
+- scene: Claim_p9_2018_cmb_optical
+  say: A planet too faint in visible light may still radiate at millimetre wavelengths.
+- scene: CmbOptical2018
+  say: A colder survey threshold extends the distance at which the same thermal model
+    can be detected. Our Neptune-like horizons fall below approximate values read
+    from the paper’s figure. This is a mismatch in a model forecast, not an observational
+    upper bound or a planet detection.
+- scene: Adds_p9_2018_cmb_optical
+  say: The thermal horizon calculation misses the figure values. Their approximate
+    reading is kept explicit.

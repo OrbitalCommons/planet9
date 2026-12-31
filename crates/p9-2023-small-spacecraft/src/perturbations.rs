@@ -8,14 +8,9 @@ use crate::reference::{
 use nalgebra::Vector2;
 use p9_core::analysis::thermal::C_LIGHT;
 use p9_core::constants::{AU_KM, AU_M, DAY_S, GM_SUN};
+use p9_core::constants::{ELECTRON_MASS_G, ELEMENTARY_CHARGE_ESU, PROTON_MASS_KG};
 use p9_core::initial_conditions::planets::giant_planets_j2000;
 
-/// Proton mass (kg), CODATA 2018.
-pub const M_H_KG: f64 = 1.672_621_923_69e-27;
-/// Electron mass (g) and elementary charge (esu), CODATA 2018, for the
-/// Gaussian-unit charging formula of Eq. (26).
-pub const M_E_G: f64 = 9.109_383_701_5e-28;
-pub const E_ESU: f64 = 4.803_204_712_6e-10;
 /// m/s² to AU/day².
 const SI_ACCELERATION: f64 = DAY_S * DAY_S / AU_M;
 
@@ -70,7 +65,7 @@ pub fn giant_planets(longitude: f64) -> impl Fn(f64, &Vector2<f64>, &Vector2<f64
 /// Drag coefficient 1.4 n_H m_H A / M of Eq. (23) (1/AU): the deceleration
 /// is this times v².
 pub fn drag_coefficient() -> f64 {
-    1.4 * N_H_CM3 * 1.0e6 * M_H_KG * AREA_M2 / MASS_KG * AU_M
+    1.4 * N_H_CM3 * 1.0e6 * PROTON_MASS_KG * AREA_M2 / MASS_KG * AU_M
 }
 
 /// Interstellar drag, Eq. (24): opposite to the velocity.
@@ -83,13 +78,14 @@ pub fn drag() -> impl Fn(f64, &Vector2<f64>, &Vector2<f64>) -> Vector2<f64> {
 pub fn charge_number(speed: f64) -> f64 {
     let v_cgs = speed * AU_M * 100.0 / DAY_S;
     let width_cm = (MASS_KG * 1.0e3 / DENSITY_G_CM3).cbrt();
-    M_E_G * v_cgs * v_cgs * width_cm / (E_ESU * E_ESU)
+    ELECTRON_MASS_G * v_cgs * v_cgs * width_cm / (ELEMENTARY_CHARGE_ESU * ELEMENTARY_CHARGE_ESU)
 }
 
 /// Lorentz acceleration e Z v B / (c M) of Eq. (25) at `speed` (AU/day²).
 pub fn magnetic_acceleration(speed: f64) -> f64 {
     let v_cgs = speed * AU_M * 100.0 / DAY_S;
-    let force_dyn = E_ESU * charge_number(speed) * v_cgs * B_PERP_GAUSS / (C_LIGHT * 100.0);
+    let force_dyn =
+        ELEMENTARY_CHARGE_ESU * charge_number(speed) * v_cgs * B_PERP_GAUSS / (C_LIGHT * 100.0);
     force_dyn / (MASS_KG * 1.0e3) / 100.0 * SI_ACCELERATION
 }
 

@@ -17,6 +17,7 @@
 //! < 1.5°).
 
 use nalgebra::Vector3;
+use p9_core::analysis::elements::mean_motion;
 use p9_core::constants::{DEG2RAD, GM_SUN, TWO_PI};
 use p9_core::data::refresh::parse_sbdb_date;
 use p9_core::types::{elements_to_cartesian, OrbitalElements, StateVector};
@@ -277,7 +278,7 @@ impl HighQTno {
     /// Two-body elements at Julian date `jd`: only the mean anomaly moves,
     /// M(t) = M₀ + n (t − t₀).
     pub fn elements_at(&self, jd: f64) -> OrbitalElements {
-        let n = (GM_SUN / self.a.powi(3)).sqrt();
+        let n = mean_motion(self.a);
         OrbitalElements {
             a: self.a,
             e: self.e,

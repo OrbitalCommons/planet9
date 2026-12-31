@@ -1,0 +1,19 @@
+crate: p9-2022-low-inclination
+cite: Chen et al. (2022)
+title: A low-inclination neutral Trans-Neptunian Object in a extreme orbit
+arxiv: '2209.13089'
+date: 2022-09
+kind: dynamics
+headline: A cold orbit has a slow precession clock
+claim: Can the distant, low-inclination orbit of 2016 SD106 survive the giant planets'
+  perturbations?
+adds: The orbital geometry reproduces, but the quadrupole precession clock is much
+  slower than the paper's N-body estimate. This export does not rerun the billion-year
+  clone ensemble.
+track: none
+result:
+  label: quadrupole nodal period
+  key: period_myr
+  fmt: '{:.0f} Myr'
+  published: '@published'
+  comparison: '@comparison'

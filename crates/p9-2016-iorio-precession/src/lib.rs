@@ -55,10 +55,10 @@
 //!   estimates, not computed quantities; tightening them only sharpens the
 //!   exclusions. See `planet_bounds()` for provenance.
 
+use p9_core::analysis::elements::mean_motion;
 use serde::{Deserialize, Serialize};
 
 use p9_core::analysis::secular::perturber_perihelion_precession;
-use p9_core::constants::GM_SUN;
 use p9_core::units::{arcseconds, au, days, julian_centuries, radians, AngularVelocity, Length};
 
 // Reuse the 2026 sibling's perturber model and consistency check verbatim.
@@ -88,7 +88,7 @@ pub struct PlanetBound {
 impl PlanetBound {
     /// Keplerian mean motion n = sqrt(GM_sun / a^3) in radians/day.
     pub fn mean_motion_rad_per_day(&self) -> f64 {
-        (GM_SUN / self.a_au.powi(3)).sqrt()
+        mean_motion(self.a_au)
     }
 
     // ---- typed (uom) boundary: dimension-checked views of the f64 fields ----

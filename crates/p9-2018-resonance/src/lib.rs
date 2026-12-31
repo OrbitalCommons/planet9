@@ -1,5 +1,6 @@
 //! Reproduction of Bailey, Brown & Batygin (2018)
 //! "Feasibility of a Resonance-Based Planet Nine Search"
+//! arXiv:1809.02594
 //!
 //! Characterizes mean-motion resonance (MMR) distributions between Planet Nine
 //! and scattered Kuiper Belt objects. Shows that high-order resonances dominate,

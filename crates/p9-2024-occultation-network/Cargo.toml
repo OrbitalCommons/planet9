@@ -7,3 +7,6 @@ description = "Reproduction of Gomes & Bernstein (2025) 'An automated occultatio
 [dependencies]
 p9-core = { path = "../p9-core" }
 nalgebra = { workspace = true }
+rand = { workspace = true }
+rand_distr = { workspace = true }
+rayon = { workspace = true }

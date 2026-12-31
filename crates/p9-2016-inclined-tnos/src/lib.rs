@@ -1,5 +1,6 @@
 //! Reproduction of Batygin & Brown (2016)
 //! "Generation of Highly Inclined Trans-Neptunian Objects by Planet Nine"
+//! arXiv:1610.04992
 //!
 //! Simulates the two-step process that generates highly inclined TNOs:
 //! 1. Planet Nine pumps inclination via Kozai-Lidov oscillations

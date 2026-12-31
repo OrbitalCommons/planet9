@@ -1,5 +1,6 @@
 //! Reproduction of Brown (2017)
 //! "Observational Bias and the Clustering of Distant Eccentric Kuiper Belt Objects"
+//! arXiv:1706.04175
 //!
 //! Implements bias-corrected statistical tests for orbital clustering of distant KBOs.
 //! The core result: combined ϖ + ω clustering has only 0.025% probability of

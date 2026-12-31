@@ -1,12 +1,12 @@
 //! Prints the reproduction of arXiv:0907.4514 next to the published numbers.
 
 use p9_2009_iorio_saturn::published::*;
-use p9_2009_iorio_saturn::tidal::{
-    direction, distance_au, secular_rates_per_k, sky_extrema, tidal_parameter,
-};
 use p9_2009_iorio_saturn::{
     candidate_gms, galactic_centre_ecliptic_deg, mass_solar_at, mond_minus_q,
     mond_transition_radius_au, saturn_mean_elements, sgr_a_tidal_parameter,
+};
+use p9_core::analysis::tidal::{
+    direction, distance_au, secular_rates_per_k, sky_extrema, tidal_parameter,
 };
 
 fn distance_rows(label: &str, k: f64, rel_sigma: f64, published: &[(f64, f64); 5]) {
