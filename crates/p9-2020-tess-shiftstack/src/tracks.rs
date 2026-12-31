@@ -1,18 +1,9 @@
-//! Number of trial orbital tracks for the TESS shift-stack search.
+//! Legacy continuous orbit-metric forecast, not the published integer grid.
 //!
-//! Shift-and-stacking needs one co-add per hypothesised on-sky track. The grid
-//! spacing is set by the orbit-parameter metric of `p9-2025-stacking` (a trial
-//! that misses the true rate loses SNR quadratically), so the trial-track count
-//! is *its* `n_trial_orbits` evaluated with TESS's PSF, baseline and the
-//! distant-mover rate range. This module only supplies the TESS geometry; the
-//! metric itself is not re-derived.
-//!
-//! TESS's coarse 21-arcsec pixels and short single-sector (27.4-day) baseline
-//! make the rate cells *huge*, so the trial-track count stays modest — of
-//! order 10³ over a single sector with the real ±50″/day parallax rate box
-//! (Rice & Laughlin's grid used 748 shift vectors per sector), growing as T²
-//! with more sectors — nothing like the billions a multi-year arcsec-PSF
-//! survey (ZTF) demands.
+//! The symmetric ±50 arcsec/day box and 27.4-day nominal baseline yield
+//! 886.6686 trials. Rice & Laughlin actually execute a rectangular grid in
+//! total pixel displacement on masked frames; see [`crate::search`]. This
+//! ideal metric remains available for forecasts, not as a paper reproduction.
 
 use p9_core::analysis::stacking::orbit_metric::{
     apparent_sky_rate_at_opposition, n_trial_orbits, rate_resolution, snr_retained_exact,
@@ -25,9 +16,9 @@ use crate::tess;
 /// On-sky rate range (arcsec/day) the search must span. The dominant apparent
 /// motion is Earth's parallactic reflex, ~51·(70 AU/d) arcsec/day near
 /// opposition: ≈45 arcsec/day for the closest (70 AU) targets Rice & Laughlin
-/// consider, ≈8 arcsec/day at Planet Nine distances. Their actual grid spans
-/// 4–58 px per ~27-day sector (≈44–52 arcsec/day peak rate, 748 shift
-/// vectors). A ±50 arcsec/day box per axis covers it. (A previous version
+/// consider, ≈8 arcsec/day at Planet Nine distances. The legacy forecast uses a
+/// symmetric ±50 arcsec/day box per axis; the paper instead uses asymmetric
+/// total-pixel endpoints and masked time baselines (see `search`). (A previous version
 /// used 5 arcsec/day — sized from the heliocentric mean-motion rate, 10×
 /// under the real parallax scale — a box the true apparent motion of every
 /// target, P9 included, falls OUTSIDE of.)
@@ -113,7 +104,7 @@ mod tests {
         // multi-year survey needs.
         let n = n_trial_tracks(1.0);
         assert!(n.is_finite() && n > 0.0);
-        // With the real ±50 arcsec/day parallax box a single sector needs
+        // With the assumed ±50 arcsec/day parallax box a single sector needs
         // hundreds-to-thousands of tracks — the same order as Rice &
         // Laughlin's 748 shift vectors per sector.
         assert!((1.0e2..1.0e4).contains(&n), "single-sector tracks = {n:.0}");

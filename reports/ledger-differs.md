@@ -28,21 +28,21 @@ No row is assigned STATISTICAL: the small integer discrepancies here are determi
 | UNPUBLISHED | `p9-2016-iorio-precession` | 117 → ~130 (was 110.5321) | The fixed-direction tide and both INPOP10a bounds replace the ring proxy. Exact Saturn elements for Fig. 1 are unprinted; DE440 J2000 gives an envelope close to its drawn ~120-degree extension but wider than the approximate abstract summary. The missing input is not claimed to explain the entire residual. [Scope and method](../crates/p9-2016-iorio-precession/src/lib.rs) |
 | OURS-REDUCED | `p9-2017-bias` | 0.0379175 → 0.012 | Analytic latitude/brightness selection replaces the paper’s discovery-pointing and depth catalogue; the bias-null distribution therefore differs. [crates/p9-2017-bias/src/lib.rs:9](../crates/p9-2017-bias/src/lib.rs#L9) |
 | OURS-REDUCED | `p9-2018-secular-dynamics` | 218.5986 → 250 | Coplanar Gauss-ring Hamiltonian plus the J/S/U quadrupole omits the inclination sector and direct giant-planet dynamics of the paper’s threshold. [crates/p9-2018-secular-dynamics/src/secular_model.rs:378](../crates/p9-2018-secular-dynamics/src/secular_model.rs#L378) |
-| OURS-REDUCED | `p9-2018-wise-search` | 0.8263518 → 0.76 | A representative |b|<10-degree mask gives exactly 1−sin(10°)=0.82635; it is not the actual WISE search mask behind 76%. [crates/p9-2018-wise-search/src/survey_model.rs:23](../crates/p9-2018-wise-search/src/survey_model.rs#L23) |
-| OURS-REDUCED | `p9-2020-tess-shiftstack` | 886.6686 → 748 | A continuous Gaussian-PSF orbit metric, ±50 arcsec/day square and chosen 90% SNR retention replace the paper’s discrete 748-shift grid. [crates/p9-2020-tess-shiftstack/src/tracks.rs:25](../crates/p9-2020-tess-shiftstack/src/tracks.rs#L25) |
+| RESOLVED (Round 11, geometry) | `p9-2018-wise-search` | 0.767651 → 0.763 (was 0.8263518) | Independent spherical union of the published selected detector tiles replaces the 10-degree Galactic band; overlap is counted once. The approximately 0.465-point area residual and missing small masks remain explicit; photometric completeness is not reproduced. [Source and area conventions](../crates/p9-2018-wise-search/data/README.md) |
+| UNCOMPARED (Round 11) | `p9-2020-tess-shiftstack` | 748 → 748 (was 886.6686) | Executes the paper's inclusive Sector 18 integer-shift grid and best-ever maximum on an injected continuous-PSF source; the count is an implementation check, not independent depth/completeness validation. Real-frame subtraction and candidate vetting remain unreproduced. [Method and scope](../crates/p9-2020-tess-shiftstack/src/search.rs) |
 | RESOLVED (Round 11) | `p9-2021-act-mm` | 5.270676 → 5.3 (was 4.416757) | Exact Planck flux from Table 1 nominal radius/temperature now matches the ledger at 150 GHz; 229-GHz flux and the full spatial-search envelope remain unreproduced. [Model and scope](../crates/p9-2021-act-mm/src/fortney.rs) |
 | OURS-REDUCED | `p9-2021-oort-cloud` | 0.3191489 → 0.67 | Shortened, mass-boosted softened-ring evolution omits the paper’s full giant-planet/IOC ensemble; the published confinement fraction is explicitly not asserted. [crates/p9-2021-oort-cloud/src/lib.rs:15](../crates/p9-2021-oort-cloud/src/lib.rs#L15) |
 | OURS-REDUCED | `p9-2021-orbit` | 0.013385 → 0.004 | The vetted 10-object sample and analytic crossing-dip bias null replace the paper’s sample/full discovery-bias treatment. [crates/p9-2021-orbit/src/statistical_measures.rs:157](../crates/p9-2021-orbit/src/statistical_measures.rs#L157) |
 | OURS-REDUCED | `p9-2021-ztf` | 0.5212431 → 0.564 | Declination cut, logistic depth and aggregate linking replace per-field cadence/weather on a resampled posterior; the exclusion test documents that residual. [crates/p9-2021-ztf/src/exclusion.rs:103](../crates/p9-2021-ztf/src/exclusion.rs#L103) |
 | OURS-REDUCED | `p9-2022-des` | 0.03214782 → 0.05 | Box-union footprint and synthetic observing epochs/recovery on the shared posterior replace the actual DES injection experiment; unique exclusion also inherits the ZTF approximation. [crates/p9-2022-des/src/survey_model.rs:4](../crates/p9-2022-des/src/survey_model.rs#L4) |
-| OURS-REDUCED | `p9-2022-tess-matched-filter` | 108.6957 → 94 | Uses the paper’s approximate 4000/d displacement law for an individual TNO’s horizontal shift, omitting its actual projected track geometry; it is not the full matched-filter TESS run. [crates/p9-2022-tess-matched-filter/src/lib.rs:5](../crates/p9-2022-tess-matched-filter/src/lib.rs#L5) |
+| RESOLVED (Round 11) | `p9-2022-tess-matched-filter` | 94.15080 → 94 (was 108.6957) | Public Sector 5 WCS/timing and JPL TESS-centred directions, projected independently in Rust, agree with all three nominal two-component tracks within one pixel. Exact mask unprinted; flux recovery/completeness still unreproduced. [Geometry and provenance](../crates/p9-2022-tess-matched-filter/data/README.md) |
 | OURS-REDUCED | `p9-2022-uranus-tilt` | 87.1824 → 103.49 | A smooth prescribed Colombo-top sweep replaces the full migrating N-body orbital forcing that overshoots 90 degrees. [crates/p9-2022-uranus-tilt/src/resonance_capture.rs:24](../crates/p9-2022-uranus-tilt/src/resonance_capture.rs#L24) |
 | OURS-REDUCED | `p9-2024-occultation-network` | 0.2062237 → 0.125 | Night-by-night reduced survey yields about 900 rather than 2000–3000 events/hour; doubling the network approximately recovers the map. Fixed giant orbits, synthetic targets and reduced nuisance model remain; the paper’s rate-producing code is unavailable. [crates/p9-2024-occultation-network/src/lib.rs:64](../crates/p9-2024-occultation-network/src/lib.rs#L64) |
 | OURS-REDUCED | `p9-2024-panstarrs` | 0.7196014 → 0.78 | Cumulative ZTF/DES/PS1 probability is computed using synthetic survey models and a resampled reference posterior, not the three archived injection/recovery experiments. [crates/p9-2024-panstarrs/src/combined_exclusion.rs:169](../crates/p9-2024-panstarrs/src/combined_exclusion.rs#L169) |
 | OURS-REDUCED | `p9-2024-siraj-orbit` | 6.962786 → 4.4 | One-point-calibrated forcing likelihood on the vetted 10-object sample has κ≈1.7 rather than the stable-21 sample’s κ≈1.09, moving the mass to roughly 7 Earth masses. [crates/p9-2024-siraj-orbit/src/lib.rs:29](../crates/p9-2024-siraj-orbit/src/lib.rs#L29) |
 | OURS-REDUCED | `p9-2025-ps1-holman` | 0.8636037 → 0.758 | Uniform stacked depth, declination footprint and logistic efficiency on the shared reference population replace the actual independent PS1 search’s spatial completeness. [crates/p9-2025-ps1-holman/src/survey_model.rs:1](../crates/p9-2025-ps1-holman/src/survey_model.rs#L1) |
 | OURS-REDUCED | `p9-2025-stacking` | 0.2106248 → 0.18 | Newly reachable probability is calculated from the simplified ZTF/DES/PS1 union plus a single stacked-depth/declination cut, rather than the paper’s Fig. 6 selection. [crates/p9-anim-data/src/papers/p9_2025_stacking.rs:95](../crates/p9-anim-data/src/papers/p9_2025_stacking.rs#L95) |
-| OURS-REDUCED | `p9-2026-iorio-precession` | 347.7958 → 560 | Coplanar doubly averaged quadrupole and a single Saturn precession bound replace the paper’s directional configuration; 348 AU is that simplified model’s bound. [crates/p9-2026-iorio-precession/src/lib.rs:66](../crates/p9-2026-iorio-precession/src/lib.rs#L66) |
+| RESOLVED (Round 11) | `p9-2026-iorio-precession` | 562.033873 → ~560 (was 347.7958) | All four fixed-direction rates and the paper’s explicit declination band replace the ring/single-bound proxy. The second sky band still gives 546.6/654.2 AU versus the prose’s rough 600/700; no full ephemeris refit. [Method and misses](../crates/p9-2026-iorio-precession/src/directional.rs) |
 | PAPER-INTERNAL | `p9-2009-iorio-saturn` | -1.435385e-26 → 2.1e-26 | At the printed Galactic Centre direction the tidal coefficient is positive, so the retrograde Saturn residual requires negative K; the positive printed value instead follows the paper’s −x-axis substitution. [crates/p9-2009-iorio-saturn/src/lib.rs:40](../crates/p9-2009-iorio-saturn/src/lib.rs#L40) |
 | PAPER-INTERNAL | `p9-2017-bimodal-nodes` | 40 → 41 | The printed rejection rule removes 2013 FS28 because 98.78/196.70 = 0.502 > 0.5; it is absent from the paper’s removed-object list, leaving 40 rather than 41. [crates/p9-2017-bimodal-nodes/tests/headline.rs:152](../crates/p9-2017-bimodal-nodes/tests/headline.rs#L152) |
 | PAPER-INTERNAL | `p9-2020-engineering-orbit` | 18.78351 → 18.93 | The stated H/G/distances/phase put the H–G magnitude at 18.78351 rather than 18.93; separately, the stated 10-degree phase is impossible at 84.4 AU (maximum 0.679 degrees). [crates/p9-2020-engineering-orbit/tests/headline.rs:14](../crates/p9-2020-engineering-orbit/tests/headline.rs#L14) |
@@ -89,7 +89,8 @@ Each follow-up preserves an explicit miss where the source cannot settle it:
 After these changes, the regenerated ledger has **44 match / 35 differ /
 35 uncompared**. The remaining 35 differing entries comprise 21 OURS-REDUCED,
 7 PAPER-INTERNAL, 5 UNPUBLISHED, and 2 UNTRACED. This is not a claim that
-remaining matches independently validate each paper's complete model.
+remaining matches independently validate each paper's complete model; the
+matching entries are audited in [ledger-matches.md](ledger-matches.md).
 
 ## Round 11: ACT thermal inputs
 
@@ -112,3 +113,85 @@ than the removed ring-model substitution. No tolerance or target was adjusted.
 The combined Round 11 ledger stays at **45 match / 34 differ / 35 uncompared**;
 the remaining differs comprise 19 OURS-REDUCED, 7 PAPER-INTERNAL,
 6 UNPUBLISHED and 2 UNTRACED.
+
+## Round 11: four Saturn-rate bounds
+
+The 2026 Iorio result changes from differs to match: 562.033873 AU versus
+approximately 560 AU, replacing 347.7958 AU with the existing tolerance.
+The Brown–Batygin sky-band minimum for 8.4 Earth masses also agrees
+(672.651672 versus ~670 AU). The Holman–Payne band remains below the
+prose summary: 546.648128/654.237752 versus ~600/700 AU. Both misses are
+retained in the tests and film. Four EPM2017 rate bounds, inflated tenfold as
+in the paper, replace the single-bound coplanar proxy; the exact Saturn
+input state and a dedicated ephemeris fit remain outside this reproduction.
+
+After all three Round 11 changes, the ledger is **46 match / 33 differ /
+35 uncompared**. Remaining differs: 18 OURS-REDUCED, 7 PAPER-INTERNAL,
+6 UNPUBLISHED and 2 UNTRACED. Earlier tallies above are historical.
+
+## Round 11: TESS integer-pixel search
+
+The Sector 18 comparison now executes the paper's integer-shift algorithm,
+not the generic continuous orbit metric: each trial sums aligned,
+baseline-subtracted images with zero-padding, and each output pixel retains
+the largest positive sum across trials. All 748 paths are executed on a
+noiseless continuous-position Gaussian source; the source's displacement and
+starting pixel are recovered. Tests also check non-wrapping edges, positive
+maxima rather than sums across trials, and full exposure coverage at the peak.
+The inclusive endpoints follow §4.4; §3.2.1 prints inconsistent strict
+inequalities, and Sector 19 endpoints are inconsistent between §4.3/§4.4.
+
+The grid count is not an independent paper result: 748 is 44 × 17 from the
+printed endpoint limits. This entry is therefore context-only (uncompared),
+with the executed grid and injection recovery retained as algorithm checks. Real TESS frames, polynomial/PCA subtraction, source
+vetting and completeness remain unreproduced. The legacy depth's 17.15-mag
+single-frame anchor is calibrated from the published V=21 sensitivity, not a
+prediction. The scene now states that limitation and removes the circular
+claim that the survey is independently predicted to be deep enough.
+A real comparison needs Sector 18/19 FFI cutouts with the temporal/spatial
+masks, polynomial and PCA baseline subtraction, then injection/recovery
+completeness or a comparison against the published candidate list on those
+frames. The combined ledger is **46 match / 32 differ / 36 uncompared**.
+No match is credited for arithmetic on printed grid endpoints.
+
+## Round 11: observed TESS track geometry
+
+The 2022 TG422 comparison now uses public Sector 5 observation metadata and
+JPL directions as seen from TESS, projected through the detector WCS in Rust.
+The computed horizontal shifts are Sedna 46.5694, BP519 75.5524 and TG422
+94.1508 pixels, versus the paper's nominal 46, 75 and 94. Both components
+agree within one pixel; the old TG422 scalar rule remains 108.6957 pixels.
+Unlike the 2020 grid count, the nominal displacement is a result both the
+paper and this reproduction compute, not arithmetic on printed grid inputs.
+
+Only a 4 KB derived metadata fixture and source query are archived. The
+paper's exact time mask is unpublished: first/last QUALITY=0 frames are used
+without fitting the time span, and the local TAN WCS omits full-field
+distortion and pointing jitter. This validates nominal geometry, not actual
+image subtraction, detected flux significances or completeness. The ledger's
+unchanged two-pixel absolute tolerance now passes. After the 2020 entry's
+context-only correction, the ledger is **47 match / 31 differ / 36 uncompared**.
+
+## Round 11: real WISE tile geometry
+
+The published tile centres and selection flags are now data inputs to a
+shared core spherical-polygon union. WISE detector corners use the stated
+2048-pixel size and 2.75-arcsec plate scale. One million equal-area directions
+give 0.767651 coverage (31,667.9 square degrees), versus the paper's rounded
+0.763 / 31,480 square degrees and the former uniform-band 0.8263518.
+Independent NumPy projection agrees; 100,000 to 400,000 to one million
+directions give 0.767690, 0.7676475 and 0.767651. Overlaps count only once.
+
+The tile-level flags are the authors' inputs, not a regenerated 2MASS
+confusion analysis. This is a geometric area calculation, not the trivial
+13,919/18,240 tile-count ratio (0.763103). The latter is consistent with the
+paper's quoted area, but is not the union of overlapping detector polygons.
+The approximately 188-square-degree residual remains: the unprovided
+external-galaxy ellipses total only 6.6 square degrees and cannot explain it
+alone. Exact sub-tile ownership is also unavailable. The public completeness
+map's nonzero area is independently 0.767217, closer to the actual union.
+
+This comparison passes the unchanged tolerance for coverage, but does not
+validate limiting depth, orbit linkage, parallax smearing or completeness.
+The scene labels those infrared calculations as limited scenarios. No
+survey boundary is adjusted to fit the headline area.
