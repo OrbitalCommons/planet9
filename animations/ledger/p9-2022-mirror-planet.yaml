@@ -1,0 +1,20 @@
+crate: p9-2022-mirror-planet
+cite: Wang et al. (2022)
+title: The Possibility of Mirror Planet as Planet Nine in Solar System
+arxiv: '2210.04147'
+date: 2022-10
+kind: alternative
+headline: A hypothetical envelope can be faint
+claim: How bright would an ordinary-matter envelope around a hypothetical mirror-matter
+  planet appear?
+adds: Solving the hydrostatic envelope reproduces the plotted brightness scale. The
+  calculation is conditional on mirror matter and supplies no evidence that such a
+  planet exists.
+track: none
+result:
+  label: bright end of envelope grid
+  key: bright_mag
+  fmt: mag
+  published: '@published'
+  # Figure 1 bright-edge reading allowance is 0.3 mag in the headline test.
+  tolerance_absolute: 0.3

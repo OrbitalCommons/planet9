@@ -24,6 +24,14 @@ pub mod p9_2020_ism_forces;
 pub mod p9_2020_solar_sail_precursor;
 pub mod p9_2021_close_encounters;
 pub mod p9_2022_gomes_tracking;
+pub mod p9_2022_low_inclination;
+pub mod p9_2022_messenger;
+pub mod p9_2022_mirror_planet;
+pub mod p9_2022_selfgrav_disk;
+pub mod p9_2022_solar_barycentre;
+pub mod p9_2022_tess_matched_filter;
+pub mod p9_2023_axion_star;
+pub mod p9_2023_dark_satellites;
 
 pub mod p9_2016_cassini_ranging;
 pub mod p9_2016_commensurabilities;
@@ -105,6 +113,20 @@ pub mod p9_2026_stellar_companions;
 /// Every paper's export, keyed by crate name.
 pub fn all() -> BTreeMap<&'static str, Value> {
     BTreeMap::from([
+        ("p9-2022-low-inclination", p9_2022_low_inclination::export()),
+        ("p9-2022-messenger", p9_2022_messenger::export()),
+        ("p9-2022-mirror-planet", p9_2022_mirror_planet::export()),
+        ("p9-2022-selfgrav-disk", p9_2022_selfgrav_disk::export()),
+        (
+            "p9-2022-solar-barycentre",
+            p9_2022_solar_barycentre::export(),
+        ),
+        (
+            "p9-2022-tess-matched-filter",
+            p9_2022_tess_matched_filter::export(),
+        ),
+        ("p9-2023-axion-star", p9_2023_axion_star::export()),
+        ("p9-2023-dark-satellites", p9_2023_dark_satellites::export()),
         (
             "p9-2018-lsst-detectability",
             p9_2018_lsst_detectability::export(),

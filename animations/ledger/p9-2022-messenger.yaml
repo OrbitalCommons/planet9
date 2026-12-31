@@ -1,0 +1,19 @@
+crate: p9-2022-messenger
+cite: Socas-Navarro (2023)
+title: 'A candidate location for Planet Nine from an interstellar meteoroid: The messenger
+  hypothesis'
+arxiv: '2205.07675'
+date: 2022-05
+kind: alternative
+headline: A flight time does not establish a link
+claim: Could an interstellar meteoroid's trajectory point back toward a hypothetical
+  distant planet?
+adds: The radial two-body calculation checks the travel-time scale. It omits the scattering
+  needed to reconstruct the radiant and cannot establish an association with Planet9.
+track: none
+result:
+  label: radial flight from 600 AU
+  key: flight_years
+  fmt: '{:.1f} yr'
+  published: '@published'
+  comparison: '@comparison'
