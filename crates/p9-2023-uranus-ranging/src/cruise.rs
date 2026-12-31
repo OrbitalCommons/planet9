@@ -1,17 +1,28 @@
 //! The simplified solar system of Section 2.3 and the range-rate series.
 //!
-//! The Sun sits at the origin, Jupiter, Saturn, Uranus and Neptune move on
-//! fixed Kepler orbits (the paper samples HORIZONS; either way they are
-//! "not integrated"), Planet 9 is a fixed point, and the spacecraft is
-//! integrated with a kick-drift-kick leapfrog. The observable is the
-//! Earth-spacecraft range rate once a day.
+//! The Sun sits at the origin, Jupiter, Saturn, Uranus and Neptune are
+//! "not integrated, but rather sampled ... from the JPL HORIZONS database"
+//! ([`crate::ephemeris`]), Planet 9 is a fixed point, and the spacecraft is
+//! integrated with a kick-drift-kick leapfrog (the paper's "symplectic
+//! integrator"). The observable is the Earth-spacecraft range rate once a
+//! day.
+//!
+//! The paper gives two timestamps (Fig. 1: 20 Dec 2035 and 12 Dec 2044) and
+//! says tracking "begins from the moment it exits Jupiter's sphere of
+//! influence and ends when it reaches Uranus". Its companion paper (Zwick,
+//! Soyuer & Bucko 2022, Section 2.1), whose pipeline this one reuses, is
+//! explicit about the start: the spacecraft "are initialised just outside
+//! Jupiter's sphere of influence opposite to the Sun", with the velocity
+//! chosen so that they "arrive at the ice giants at the given timestamps".
+//! That is the arc built here.
 
+use crate::ephemeris::{Ephemeris, State};
 use nalgebra::{Matrix3, Vector3};
-use p9_core::constants::{AU_M, DAY_S, EARTH_MASS_SOLAR, GM_SUN, J2000};
-use p9_core::coords::observer::{CircularEarth, EarthProvider, EarthState, Timescale};
+use p9_core::constants::{
+    AU_M, DAY_S, EARTH_MASS_SOLAR, GM_JUPITER, GM_NEPTUNE, GM_SATURN, GM_SUN, GM_URANUS,
+    MASS_JUPITER_SOLAR, MASS_URANUS_SOLAR,
+};
 use p9_core::coords::sky::equatorial_to_ecliptic;
-use p9_core::initial_conditions::planets::giant_planets_j2000;
-use p9_core::types::{cartesian_to_elements, elements_to_cartesian, OrbitalElements};
 
 /// Number of fitted parameters.
 pub const N_PARAMS: usize = 9;
@@ -36,13 +47,12 @@ pub type Params = [f64; N_PARAMS];
 /// Fiducial parameters for a Planet 9 of `mass_earth` at `d9_au` towards
 /// (`ra_deg`, `dec_deg`).
 pub fn fiducial_params(mass_earth: f64, d9_au: f64, ra_deg: f64, dec_deg: f64) -> Params {
-    let planets = giant_planets_j2000();
     [
         GM_SUN,
-        planets[0].gm,
-        planets[1].gm,
-        planets[2].gm,
-        planets[3].gm,
+        GM_JUPITER,
+        GM_SATURN,
+        GM_URANUS,
+        GM_NEPTUNE,
         mass_earth * EARTH_MASS_SOLAR * GM_SUN,
         d9_au,
         ra_deg.to_radians(),
@@ -60,23 +70,27 @@ pub enum Model {
     Tidal,
 }
 
-/// Julian date (TT) of 0h on a Gregorian calendar date.
-pub fn julian_date(year: i32, month: u32, day: u32) -> f64 {
-    let (y, m) = if month <= 2 {
-        (year - 1, month + 12)
-    } else {
-        (year, month)
-    };
-    let a = (y as f64 / 100.0).floor();
-    let b = 2.0 - a + (a / 4.0).floor();
-    (365.25 * (y as f64 + 4716.0)).floor() + (30.6001 * (m as f64 + 1.0)).floor() + day as f64 + b
-        - 1524.5
+/// From where the radial velocity is measured. The paper says "the
+/// Earth-spacecraft radio link" and does not say whether its simulated
+/// signal includes the Earth's motion.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub enum Observer {
+    /// Range rate from the Earth at its HORIZONS position (adopted).
+    Earth,
+    /// Radial velocity from the Sun.
+    Sun,
 }
 
 /// Radius of the sphere of influence a (m/M)^(2/5) (AU).
 pub fn sphere_of_influence_au(a_au: f64, mass_ratio: f64) -> f64 {
     a_au * mass_ratio.powf(0.4)
 }
+
+/// Leapfrog steps between two daily observations.
+const STEPS_PER_DAY: usize = 1;
+
+/// How closely the arc must end on its target: 1e-9 AU is 150 m.
+const SHOOTING_TOLERANCE_AU: f64 = 1.0e-9;
 
 /// A nine-year cruise with everything that does not depend on the fitted
 /// parameters computed once.
@@ -89,8 +103,8 @@ pub struct Cruise {
     pub n_samples: usize,
     /// Heliocentric ecliptic positions of J, S, U, N at every step (AU).
     planets: Vec<[Vector3<f64>; 4]>,
-    /// Earth state at every observation.
-    earth: Vec<EarthState>,
+    /// Observer state at every observation.
+    observer: Vec<State>,
     /// Spacecraft position at the first observation (AU).
     pub r0: Vector3<f64>,
     /// Spacecraft velocity at the first observation (AU/day).
@@ -99,72 +113,53 @@ pub struct Cruise {
 }
 
 impl Cruise {
-    /// The cruise of Fig. 1: from Jupiter's sphere of influence on
-    /// 20 Dec 2035 to Uranus's on 12 Dec 2044, observed once a day, with
-    /// the initial velocity solved for under the fiducial `params`.
+    /// The cruise of Fig. 1, seen from the Earth.
     pub fn uranus_orbiter_and_probe(params: &Params, model: Model) -> Self {
-        let jd0 = julian_date(2035, 12, 20);
-        let jd1 = julian_date(2044, 12, 12);
-        let steps_per_sample = 4;
-        let step_days = 1.0 / steps_per_sample as f64;
-        let n_days = (jd1 - jd0).round() as usize;
-        let n_steps = n_days * steps_per_sample;
+        Self::with_observer(params, model, Observer::Earth)
+    }
 
-        let bodies = giant_planets_j2000();
-        let elements: Vec<(OrbitalElements, f64)> = bodies
-            .iter()
-            .map(|b| {
-                let gm = GM_SUN + b.gm;
-                (cartesian_to_elements(&b.state, gm), gm)
-            })
-            .collect();
-        let planet_at = |k: usize, t_days: f64| -> Vector3<f64> {
-            let (el, gm) = elements[k];
-            let moved = OrbitalElements {
-                mean_anomaly: el.mean_anomaly + el.mean_motion(gm) * t_days,
-                ..el
-            };
-            elements_to_cartesian(&moved, gm).pos
-        };
-        let t_start = jd0 - J2000;
+    /// The cruise of Fig. 1: from just outside Jupiter's sphere of
+    /// influence, opposite to the Sun, on 20 Dec 2035 to Uranus's on
+    /// 12 Dec 2044, observed once a day, with the initial velocity solved
+    /// for under the fiducial `params`.
+    pub fn with_observer(params: &Params, model: Model, observer: Observer) -> Self {
+        let eph = Ephemeris::load();
+        let n_days = eph.span_days();
+        let step_days = 1.0 / STEPS_PER_DAY as f64;
+        let n_steps = n_days * STEPS_PER_DAY;
+
         let planets: Vec<[Vector3<f64>; 4]> = (0..=n_steps)
-            .map(|i| {
-                let t = t_start + i as f64 * step_days;
-                [
-                    planet_at(0, t),
-                    planet_at(1, t),
-                    planet_at(2, t),
-                    planet_at(3, t),
-                ]
+            .map(|i| std::array::from_fn(|k| eph.giant_position(k, i as f64 * step_days)))
+            .collect();
+        let observer: Vec<State> = (0..=n_days)
+            .map(|d| match observer {
+                Observer::Earth => eph.earth(d),
+                Observer::Sun => (Vector3::zeros(), Vector3::zeros()),
             })
             .collect();
 
-        let timescale = Timescale::default();
-        let mut earth_model = CircularEarth;
-        let earth: Vec<EarthState> = (0..=n_days)
-            .map(|d| earth_model.earth_state(&timescale.tt_jd(jd0 + d as f64, None)))
-            .collect();
-
-        // Start one sphere of influence outside Jupiter, end one inside
-        // Uranus, both on the Sun-planet line.
         let jupiter = planets[0][0];
         let uranus = planets[n_steps][2];
-        let soi_j = sphere_of_influence_au(jupiter.norm(), bodies[0].mass);
-        let soi_u = sphere_of_influence_au(uranus.norm(), bodies[2].mass);
+        let soi_j = sphere_of_influence_au(jupiter.norm(), MASS_JUPITER_SOLAR);
+        let soi_u = sphere_of_influence_au(uranus.norm(), MASS_URANUS_SOLAR);
         let r0 = jupiter * (1.0 + soi_j / jupiter.norm());
         let target = uranus * (1.0 - soi_u / uranus.norm());
 
         let mut cruise = Self {
             step_days,
-            steps_per_sample,
+            steps_per_sample: STEPS_PER_DAY,
             n_samples: n_days + 1,
             planets,
-            earth,
+            observer,
             r0,
-            v0: (target - r0) / (jd1 - jd0),
+            v0: (target - r0) / n_days as f64,
             model,
         };
-        cruise.shoot(params, &target);
+        let miss = cruise.shoot(params, &target);
+        assert!(
+            miss < SHOOTING_TOLERANCE_AU,
+            "the arc misses Uranus by {miss} AU"
+        );
         cruise
     }
 
@@ -181,21 +176,23 @@ impl Cruise {
         p: &Params,
         r9: &Vector3<f64>,
     ) -> Vector3<f64> {
-        let mut a = -p[I_SUN] * r / r.norm().powi(3);
+        let pull = |gm: f64, d: Vector3<f64>| {
+            let d2 = d.norm_squared();
+            d * (-gm / (d2 * d2.sqrt()))
+        };
+        let mut a = pull(p[I_SUN], *r);
         for (k, planet) in self.planets[i].iter().enumerate() {
-            let d = r - planet;
-            a -= p[I_JUPITER + k] * d / d.norm().powi(3);
+            a += pull(p[I_JUPITER + k], r - planet);
         }
-        let d = r - r9;
-        a -= p[I_GM9] * d / d.norm().powi(3);
+        a += pull(p[I_GM9], r - r9);
         if self.model == Model::Tidal {
-            a -= p[I_GM9] * r9 / r9.norm().powi(3);
+            a += pull(p[I_GM9], *r9);
         }
         a
     }
 
     /// Spacecraft states at every observation.
-    pub fn trajectory(&self, p: &Params) -> Vec<(Vector3<f64>, Vector3<f64>)> {
+    pub fn trajectory(&self, p: &Params) -> Vec<State> {
         let r9 = planet9_position(p);
         let h = self.step_days;
         let (mut r, mut v) = (self.r0, self.v0);
@@ -214,11 +211,11 @@ impl Cruise {
         out
     }
 
-    /// Earth-spacecraft range rate at every observation (m/s).
+    /// Observer-spacecraft range rate at every observation (m/s).
     pub fn range_rates(&self, p: &Params) -> Vec<f64> {
         self.trajectory(p)
             .iter()
-            .zip(&self.earth)
+            .zip(&self.observer)
             .map(|((r, v), (re, ve))| {
                 let los = r - re;
                 (v - ve).dot(&los) / los.norm() * AU_M / DAY_S
@@ -226,29 +223,42 @@ impl Cruise {
             .collect()
     }
 
-    /// Newton iteration on the initial velocity so that the arc ends at
-    /// `target`.
-    fn shoot(&mut self, p: &Params, target: &Vector3<f64>) {
+    /// Damped Newton iteration on the initial velocity so that the arc ends
+    /// at `target`. A full Newton step from the straight-line guess can
+    /// overshoot onto an escape orbit, so a step is halved until it brings
+    /// the end point closer. Returns the final miss (AU).
+    fn shoot(&mut self, p: &Params, target: &Vector3<f64>) -> f64 {
         let end = |c: &Self| c.trajectory(p).last().map(|s| s.0).unwrap_or(c.r0);
         let dv = 1.0e-7;
-        for _ in 0..30 {
-            let miss = end(self) - target;
-            if miss.norm() < 1.0e-10 {
+        let mut base = end(self);
+        for _ in 0..60 {
+            let miss = base - target;
+            if miss.norm() < SHOOTING_TOLERANCE_AU {
                 break;
             }
-            let base = end(self);
+            let start = self.v0;
             let mut jac = Matrix3::zeros();
             for k in 0..3 {
-                let saved = self.v0;
+                self.v0 = start;
                 self.v0[k] += dv;
                 jac.set_column(k, &((end(self) - base) / dv));
-                self.v0 = saved;
             }
-            match jac.lu().solve(&miss) {
-                Some(step) => self.v0 -= step,
-                None => break,
+            let Some(step) = jac.lu().solve(&miss) else {
+                self.v0 = start;
+                break;
+            };
+            let mut scale = 1.0;
+            loop {
+                self.v0 = start - scale * step;
+                let trial = end(self);
+                if (trial - target).norm() < miss.norm() || scale < 1.0e-6 {
+                    base = trial;
+                    break;
+                }
+                scale *= 0.5;
             }
         }
+        (base - target).norm()
     }
 }
 

@@ -1,22 +1,12 @@
 //! Fisher-matrix forecast over the nine parameters of Section 2.3.
 
 use crate::cruise::{fiducial_params, Cruise, Model, Params, I_D9, I_DEC, I_GM9, I_RA, N_PARAMS};
+use crate::posterior::SIGMA_0;
 use crate::reference::{
-    D9_AU, M9_EARTH, PRIOR_D9_AU, PRIOR_M9_EARTH, PRIOR_WIDTH_SIGMA_0, SIGMA_0_M3_S2,
-    SKY_POSITIONS_DEG,
+    D9_AU, M9_EARTH, PRIOR_D9_AU, PRIOR_M9_EARTH, PRIOR_WIDTH_SIGMA_0, SKY_POSITIONS_DEG,
 };
 use nalgebra::{DMatrix, SMatrix};
-use p9_core::analysis::thermal::C_LIGHT;
-use p9_core::constants::{AU_M, DAY_S, EARTH_MASS_SOLAR, GM_SUN};
-
-/// σ₀ of Section 2.3 in AU³/day².
-pub const SIGMA_0: f64 = SIGMA_0_M3_S2 * (DAY_S * DAY_S) / (AU_M * AU_M * AU_M);
-
-/// Range-rate error per observation for an Allan deviation `sigma_a` (m/s):
-/// Δv_r = c Δy₂ with Σ = diag(σ_A²).
-pub fn range_rate_noise(sigma_a: f64) -> f64 {
-    C_LIGHT * sigma_a
-}
+use p9_core::constants::{EARTH_MASS_SOLAR, GM_SUN};
 
 /// Standard deviation of a flat distribution of full width `width`.
 fn flat_sigma(width: f64) -> f64 {
