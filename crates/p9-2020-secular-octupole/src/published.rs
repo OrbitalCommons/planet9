@@ -76,6 +76,40 @@ pub const POLAR_CORRIDOR_DEG: (f64, f64) = (70.0, 110.0);
 pub const VALIDATION_LONG_LIVED_FRACTION_MIN: f64 = 1.0e-3;
 
 // ---------------------------------------------------------------------------
+// Fig. 1: the S1 snapshots, measured from the published figure.
+//
+// Section 2.1 describes Fig. 1 in words only. These values were measured by
+// us from the arXiv v1 PDF: page 4 rendered at 600 dpi, each panel's axes
+// calibrated from its frame, and the black ink inside the frame (the test
+// particles; the dashed perihelion curves masked out) summed by region. They
+// are ink fractions, not particle fractions: overlapping dots are
+// under-counted, so dense regions are under-weighted. Treat them as good to
+// about +-0.1 in a fraction and a few degrees in a quantile.
+// ---------------------------------------------------------------------------
+
+/// Fig. 1a (10 ka), e-i panel: inclination quartiles and median (deg).
+pub const FIG1A_I_QUARTILES_DEG: (f64, f64, f64) = (152.9, 159.3, 166.0);
+/// Fig. 1b (1 Ma), a-i panel: ink fraction with 90 <= i <= 135 deg, with
+/// i > 135 deg and with i < 90 deg; median inclination (deg).
+pub const FIG1B_FRAC_I_90_135: f64 = 0.63;
+pub const FIG1B_FRAC_I_ABOVE_135: f64 = 0.34;
+pub const FIG1B_FRAC_PROGRADE: f64 = 0.03;
+pub const FIG1B_MEDIAN_I_DEG: f64 = 123.3;
+/// Fig. 1b (1 Ma), a-e panel: ink fraction with q < 5 AU and with
+/// 5 <= q < 10 AU. The text's "most clones follow the q ~ 5-10 AU profile"
+/// describes the outer envelope of this cloud, not its bulk.
+pub const FIG1B_FRAC_Q_BELOW_5: f64 = 0.75;
+pub const FIG1B_FRAC_Q_5_10: f64 = 0.23;
+/// Fig. 1c (100 Ma), a-i panel: ink fraction with 90 <= i <= 135 deg (0.80 in
+/// the e-i panel) and median inclination (deg).
+pub const FIG1C_FRAC_I_90_135: f64 = 0.86;
+pub const FIG1C_MEDIAN_I_DEG: f64 = 107.1;
+/// Fig. 1c (100 Ma), a-e panel: ink fraction with 5 <= q < 20 AU and with
+/// a > a_Neptune.
+pub const FIG1C_FRAC_Q_5_20: f64 = 0.90;
+pub const FIG1C_FRAC_TRANS_NEPTUNIAN: f64 = 0.92;
+
+// ---------------------------------------------------------------------------
 // Section 2.2: S2 (transfer from the polar corridor) and S3 (capture).
 // ---------------------------------------------------------------------------
 

@@ -19,8 +19,11 @@ use p9_2020_secular_octupole::clones::{draw_clones, nominal_elements};
 use p9_2020_secular_octupole::injection::{run_s2, S2Config, S2Result};
 use p9_2020_secular_octupole::lyapunov::lyapunov_time;
 use p9_2020_secular_octupole::published::{
-    BZ509_LYAPUNOV_TIME_YR, S1_CLONES_PER_SUBSIM, S1_SPAN_YR, S2_SPAN_YR, S3_CAPTURED, S3_CLONES,
-    S3_MEDIAN_LIBRATION_YR, TIME_STEP_DAYS,
+    BZ509_LYAPUNOV_TIME_YR, FIG1A_I_QUARTILES_DEG, FIG1B_FRAC_I_90_135, FIG1B_FRAC_I_ABOVE_135,
+    FIG1B_FRAC_PROGRADE, FIG1B_FRAC_Q_5_10, FIG1B_FRAC_Q_BELOW_5, FIG1B_MEDIAN_I_DEG,
+    FIG1C_FRAC_I_90_135, FIG1C_FRAC_Q_5_20, FIG1C_FRAC_TRANS_NEPTUNIAN, FIG1C_MEDIAN_I_DEG,
+    S1_CLONES_PER_SUBSIM, S1_SPAN_YR, S3_CAPTURED, S3_CLONES, S3_MEDIAN_LIBRATION_YR,
+    TIME_STEP_DAYS,
 };
 use p9_2020_secular_octupole::report::{
     capture_report, published_s2_approach_fractions, published_s2_mean_trajectory_time_yr,
@@ -63,30 +66,206 @@ fn s1_long() -> S1Result {
     })
 }
 
+/// Span of the long S2 run (years); the paper's is 1 Ga.
+const S2_LONG_SPAN_YR: f64 = 8.0e7;
+
 fn s2_long() -> S2Result {
-    cached("s2_100slots_1ga.json", || {
-        run_s2(&S2Config::reduced(100, S2_SPAN_YR))
+    cached("s2_100slots_80ma.json", || {
+        run_s2(&S2Config {
+            progress: true,
+            ..S2Config::reduced(100, S2_LONG_SPAN_YR)
+        })
     })
 }
 
+/// S1 at the paper's settings, 4 of its 62 sub-simulations (400 clones), the
+/// full 100 Ma backward with the re-cloning rule. One assertion per statement
+/// of Section 2.1 and the abstract; see the crate docs for the table.
 #[test]
-#[ignore = "hours: 4 of the paper's 62 sub-simulations for the full 100 Ma"]
+#[ignore = "about 3 hours on 4 threads: 4 of the paper's 62 sub-simulations for the full 100 Ma"]
 fn s1_long_run() {
     let result = s1_long();
     print!("{}", s1_report(&result));
-    assert!(result.trajectories as f64 > 0.0);
-    let _ = scaled_final_particles_min(result.originals);
+    assert_eq!(result.originals, 400);
+
+    let close = |label: &str, ours: f64, published: f64, tolerance: f64| {
+        println!("{label}: ours {ours:.3}, Fig. 1 {published:.3} (tolerance {tolerance})");
+        assert!((ours - published).abs() <= tolerance, "{label}");
+    };
+
+    // 10 ka (Fig. 1a): the cloud has already dispersed. Inclination median
+    // within 6 deg and interquartile range within 4 deg of the figure's.
+    let at_10ka = result.snapshot(1.0e4).expect("10 ka").stats();
+    close(
+        "10 ka median i (deg)",
+        at_10ka.median_i_deg,
+        FIG1A_I_QUARTILES_DEG.1,
+        6.0,
+    );
+    close(
+        "10 ka i interquartile range (deg)",
+        at_10ka.i_quartiles_deg.1 - at_10ka.i_quartiles_deg.0,
+        FIG1A_I_QUARTILES_DEG.2 - FIG1A_I_QUARTILES_DEG.0,
+        4.0,
+    );
+
+    // 1 Ma (Fig. 1b): "the most long-lived clones diffuse ... to
+    // inclinations between 90 and 135 deg. Some objects even flip to
+    // prograde motion." Fractions within 0.10 of the figure's ink fractions,
+    // median inclination within 5 deg.
+    let at_1ma = result.snapshot(1.0e6).expect("1 Ma").stats();
+    close(
+        "1 Ma fraction 90-135 deg",
+        at_1ma.frac_i_90_135,
+        FIG1B_FRAC_I_90_135,
+        0.10,
+    );
+    close(
+        "1 Ma fraction > 135 deg",
+        at_1ma.frac_i_above_135,
+        FIG1B_FRAC_I_ABOVE_135,
+        0.10,
+    );
+    close(
+        "1 Ma fraction prograde",
+        at_1ma.frac_prograde,
+        FIG1B_FRAC_PROGRADE,
+        0.05,
+    );
+    close(
+        "1 Ma median i (deg)",
+        at_1ma.median_i_deg,
+        FIG1B_MEDIAN_I_DEG,
+        5.0,
+    );
+
+    // 1 Ma: "most clones follow the q ~ 5-10 AU profile". Read as a fraction
+    // of clones this MISSES (0.21, not "most"). The figure agrees with us
+    // rather than with the sentence: three quarters of its ink is at q < 5 AU
+    // and the 5-10 AU band is the cloud's outer edge.
+    assert!(at_1ma.frac_q_5_10 < 0.5);
+    close(
+        "1 Ma fraction q 5-10 AU",
+        at_1ma.frac_q_5_10,
+        FIG1B_FRAC_Q_5_10,
+        0.10,
+    );
+    close(
+        "1 Ma fraction q < 5 AU",
+        at_1ma.frac_q_below_10 - at_1ma.frac_q_5_10,
+        FIG1B_FRAC_Q_BELOW_5,
+        0.10,
+    );
+
+    // 100 Ma (abstract): the inclination "concentrates between 90 and 135
+    // deg", "placing many of them firmly into the trans-Neptunian domain";
+    // Section 2.1: "the outward path along q ~ 5-20 AU is even more
+    // prominent"; the final state overlaps the Batygin & Brown (2016) regions.
+    // Tolerance 0.15 on fractions and 10 deg on the median: the figure's ink
+    // under-weights its saturated core, and our 222 survivors descend from
+    // 32 refills of 4 sub-simulations, so they are not 222 independent orbits.
+    let at_100ma = result.snapshot(1.0e8).expect("100 Ma").stats();
+    assert!(at_100ma.live >= 100);
+    close(
+        "100 Ma fraction 90-135 deg",
+        at_100ma.frac_i_90_135,
+        FIG1C_FRAC_I_90_135,
+        0.15,
+    );
+    close(
+        "100 Ma median i (deg)",
+        at_100ma.median_i_deg,
+        FIG1C_MEDIAN_I_DEG,
+        10.0,
+    );
+    close(
+        "100 Ma fraction q 5-20 AU",
+        at_100ma.frac_q_5_20,
+        FIG1C_FRAC_Q_5_20,
+        0.15,
+    );
+    close(
+        "100 Ma fraction a > a_Neptune",
+        at_100ma.frac_trans_neptunian,
+        FIG1C_FRAC_TRANS_NEPTUNIAN,
+        0.15,
+    );
+    assert!(at_100ma.frac_bb16_region > 0.0);
+
+    // "the final number of particles at the last time step exceeds 50000"
+    // from 6200 clones, i.e. more than 8.06 trajectories per clone. Ours:
+    // 7.09 per clone, 0.88 of that bound.
+    let ratio = result.trajectories as f64 / scaled_final_particles_min(result.originals);
+    println!("trajectories / scaled published lower bound: {ratio:.2}");
+    assert!((0.8..1.0).contains(&ratio), "ratio {ratio:.2}");
+
+    // Fig. 3: polar, low-eccentricity orbits between Uranus and Neptune are
+    // occupied for longer than retrograde near-ecliptic ones.
+    assert!(result.polar_ice_giant.visitors >= 5);
+    assert!(
+        result.polar_ice_giant.mean_time_yr() > 10.0 * result.retrograde_ecliptic.mean_time_yr()
+    );
+
+    // No original clone outlives the run; their median lifetime is ~2.5 Ma.
+    assert_eq!(result.original_survivors, 0);
+    let median = result.median_lifetime_yr().expect("all removed");
+    assert!((1.5e6..4.0e6).contains(&median), "median lifetime {median}");
 }
 
+/// Probability of `k` or fewer events from a Poisson distribution of mean `mu`.
+fn poisson_cdf(k: usize, mu: f64) -> f64 {
+    let mut term = (-mu).exp();
+    let mut sum = term;
+    for j in 1..=k {
+        term *= mu / j as f64;
+        sum += term;
+    }
+    sum
+}
+
+/// S2 with the paper's settings on the stand-in source population: 100 of its
+/// 2000 slots for 80 Ma of its 1 Ga, 0.4% of its particle-years.
+///
+/// Published: 51135 trajectories in 2e12 particle-years, a mean of 39 Ma per
+/// trajectory; 432 / 186 / 53 / 2 of them approach Neptune / Uranus / Saturn /
+/// Jupiter. Ours: 241 trajectories at 33 Ma each (0.85x; tolerance 30%), and
+/// 1 / 0 / 0 / 0 approaches where the paper's rates predict 2.0 / 0.9 / 0.25 /
+/// 0.01. At this scale the counts can only be checked for consistency with
+/// the paper's rates (each within the central 95% of the Poisson
+/// distribution), not reproduced.
 #[test]
-#[ignore = "about an hour: 100 of the paper's 2000 slots for the full 1 Ga"]
+#[ignore = "about 1.5 hours on 4 threads: 100 of the paper's 2000 slots for 80 Ma of its 1 Ga"]
 fn s2_long_run() {
     let result = s2_long();
     print!("{}", s2_report(&result));
-    let _ = (
-        published_s2_approach_fractions(),
-        published_s2_mean_trajectory_time_yr(),
-    );
+    assert_eq!(result.particle_years, 100.0 * S2_LONG_SPAN_YR);
+    assert_eq!(result.bs_failures, 0);
+
+    let ratio = result.mean_trajectory_time_yr() / published_s2_mean_trajectory_time_yr();
+    println!("mean trajectory time, ratio to published: {ratio:.2}");
+    assert!((ratio - 1.0).abs() < 0.3, "ratio {ratio:.2}");
+
+    // Planet Nine lifting perihelia out of the corridor is the main loss.
+    assert!(result.perihelion_lifted > 10 * (result.ejected + result.hit_sun));
+
+    let rates = published_s2_approach_fractions();
+    for (planet, (&count, rate)) in ["Neptune", "Uranus", "Saturn", "Jupiter"]
+        .iter()
+        .zip(result.approaches_nusj.iter().zip(rates))
+    {
+        let expected = rate * result.trajectories as f64;
+        let at_most = poisson_cdf(count, expected);
+        let at_least = if count == 0 {
+            1.0
+        } else {
+            1.0 - poisson_cdf(count - 1, expected)
+        };
+        println!(
+            "{planet}: {count} approaches, {expected:.2} expected at the paper's rate \
+             (P(<= n) = {at_most:.2}, P(>= n) = {at_least:.2})"
+        );
+        assert!(at_most > 0.025 && at_least > 0.025, "{planet}");
+    }
 }
 
 /// S1 at 1 Ma with 100 clones, at the paper's 100-day step and at 25 days.
@@ -147,7 +326,9 @@ fn lyapunov_time_long() {
             BZ509_LYAPUNOV_TIME_YR,
             start.elapsed().as_secs_f64()
         );
-        assert_eq!(estimate.span_yr, 1.0e6);
+        // The particle is followed for the whole span (renormalisation
+        // intervals are whole steps, so the span is 1 Ma to 3e-5).
+        assert!((estimate.span_yr / 1.0e6 - 1.0).abs() < 1.0e-3);
         assert!((0.4..0.65).contains(&ratio), "ratio {ratio:.2}");
     }
 }

@@ -23,13 +23,16 @@
 //!   doc for the assumed ranges), so every S2 number below is conditional on
 //!   that stand-in.
 //! - **Planet Nine's parameters are not stated** in this paper. They are
-//!   inherited from Batygin et al. (2019); `P9Params::revised_2019`
-//!   (5 M_earth, a = 500 AU, e = 0.25, i = 20 deg) is that paper's fiducial
-//!   orbit. Its orbital phase is unknown and irrelevant on these timescales.
+//!   inherited from Batygin et al. (2019). This module uses
+//!   `P9Params::revised_2019` (5 M_earth, a = 500 AU, e = 0.25, i = 20 deg),
+//!   which `p9_core` records as that paper's revised orbit; we have not
+//!   checked which of that paper's runs the 119 trajectories came from. The
+//!   planet's orbital phase is unknown and irrelevant on these timescales.
 //! - **Scale.** The paper's run is 2000 particles x 1 Ga = 2e12 particle-years
-//!   at a 100-day step. The runs here are far smaller (see
-//!   `tests/headline.rs`), so the comparison is of per-trajectory rates with
-//!   Poisson errors, not of the four counts themselves.
+//!   at a 100-day step, about 60 CPU-days with this integrator. The long run
+//!   in `tests/headline.rs` is 100 slots for 80 Ma (0.4% of that), so the four
+//!   counts can only be checked for consistency with the paper's
+//!   per-trajectory rates, not reproduced.
 
 use p9_core::constants::{DEG2RAD, TWO_PI};
 use p9_core::initial_conditions::planets::giant_planets_j2000;
@@ -78,6 +81,8 @@ pub struct S2Config {
     pub planet_nine: bool,
     /// Slots per independent sub-simulation.
     pub group_size: usize,
+    /// Log each sub-simulation's counts to stderr every 10 Ma.
+    pub progress: bool,
     pub seed: u64,
     pub threads: usize,
 }
@@ -91,6 +96,7 @@ impl S2Config {
             span_yr,
             planet_nine: true,
             group_size: 25,
+            progress: false,
             seed: 200_811_242,
             threads: DEFAULT_THREADS,
         }
@@ -220,6 +226,12 @@ fn run_group(config: &S2Config, index: usize, slots: usize) -> S2Result {
         system.advance(steps_per_output(TIME_STEP_DAYS));
         result.particle_years += slots as f64 * OUTPUT_INTERVAL_YR;
         let time_yr = output as f64 * OUTPUT_INTERVAL_YR;
+        if config.progress && output.is_multiple_of(1000) {
+            eprintln!(
+                "S2 sub-simulation {index}: {time_yr:.2e} yr, {} trajectories, approaches {:?}",
+                result.trajectories, result.approaches_nusj
+            );
+        }
         for (k, flags) in approached.iter_mut().enumerate() {
             let mut replace = false;
             if !system.active[k] {
