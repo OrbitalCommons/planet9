@@ -1,0 +1,21 @@
+crate: p9-2023-small-spacecraft
+cite: Koprucu & Tekin (2024)
+title: 'A search for Planet Nine with small spacecraft: Three-body, post-Newtonian,
+  non-gravitational, planetary and Kuiper Belt effects'
+arxiv: '2309.11863'
+date: 2023-09
+kind: forecast
+headline: Probe deflections need a force budget
+claim: Which gravitational and non-gravitational effects compete with a distant planet's
+  deflection of a small probe?
+adds: The nominal gravitational signal reproduces. Gas drag and radiation pressure
+  require separate treatment; the stated drag trend does not reproduce under the crate's
+  measurement-window definition.
+track: none
+result:
+  label: nominal two-body deflection
+  key: deflection_rad
+  fmt: '{:.2e} rad'
+  published: '@published'
+  # Eq. 15 is a one-significant-figure estimate; use the headline test allowance.
+  tolerance: 0.25

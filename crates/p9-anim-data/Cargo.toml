@@ -4,6 +4,14 @@ version = "0.1.0"
 edition = "2024"
 
 [dependencies]
+p9-2023-small-spacecraft = { version = "0.1.0", path = "../p9-2023-small-spacecraft" }
+p9-2024-neptune-discovery = { version = "0.1.0", path = "../p9-2024-neptune-discovery" }
+p9-2024-occultation-network = { version = "0.1.0", path = "../p9-2024-occultation-network" }
+p9-2026-cold-classical = { version = "0.1.0", path = "../p9-2026-cold-classical" }
+p9-2026-forced-planes = { version = "0.1.0", path = "../p9-2026-forced-planes" }
+p9-2026-pulsar-accelerometer = { version = "0.1.0", path = "../p9-2026-pulsar-accelerometer" }
+p9-2026-pulsar-orbit = { version = "0.1.0", path = "../p9-2026-pulsar-orbit" }
+p9-2026-variable-galactic-tides = { version = "0.1.0", path = "../p9-2026-variable-galactic-tides" }
 p9-2022-low-inclination = { version = "0.1.0", path = "../p9-2022-low-inclination" }
 p9-2022-messenger = { version = "0.1.0", path = "../p9-2022-messenger" }
 p9-2022-mirror-planet = { version = "0.1.0", path = "../p9-2022-mirror-planet" }
