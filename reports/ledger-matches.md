@@ -130,3 +130,45 @@ These stay COMPUTED. The first two are not like-for-like comparisons and I would
 - `p9-2017-dynamics`: the value is quantised to 1/j, and for the fiducial case it is set by the geometric test "aphelion reaches Planet Nine's perihelion" (true at j = 9, false at j = 10), not by the resonance widths. By that test alone it holds for any shared perihelion between 21.6 and 43.6 AU. The paper quotes a band, 0.1 to 0.15. Keep.
 - `p9-2026-pulsar-accelerometer`: the film reads the limit from `data/million-draw.json`; nothing in `make anim-data` recomputes it. Keep, on the strength of the archived run and its ignored regeneration test, neither of which this audit re-ran.
 - `p9-2022-solar-barycentre`: the 11.87-year peak equals Jupiter's orbital period in the paper's Table 1 (4332 days). It reproduces the paper's mechanical step and nothing more. Keep.
+
+## Actions taken
+
+The recommendations above were applied to the ledger on 2026-12-31, on a base (origin/main at `f4d11b3`) where the tally stood at 48 match / 30 differ / 36 uncompared: two matches more and two differing results fewer than the audit baseline, from the later `p9-2020-tess-shiftstack` and `p9-2018-wise-search` work. Nineteen matches became context-only, none became a differing result, and the tally is now **29 match / 30 differ / 55 uncompared**. No model, crate physics or test expectation changed. The one export change is a bisection of the `p9-2019-review` onset.
+
+A context-only entry still shows both numbers in its Adds beat, in neutral colour with no tick, under a short note saying what the number is.
+
+Three things the audit inferred from crate comments were checked against the papers and came out differently:
+
+- `p9-2025-new-discoveries`: the ledger's 830 AU is right. Table 1 of arXiv:2505.15806v2 gives a = 830.1 ± 0.8 au (text: 830 ± 1 au). The crate's 838 is the v1 value (838.3 ± 6.8 au, from a shorter arc), and its comment calling 830 a misquote is out of date.
+- `p9-2025-iras-akari`: the ledger's 47.4586′ is what the paper prints (Table 2, "Angular Separation 47.4586′"). The crate tests' 47.46 is that value rounded.
+- `p9-2021-stability`: 41.4 AU is not in the paper. It prints the formula (Eq. 15) and plots the boundary, with numerical maps at a ≈ 500 and 1000 AU, but quotes no critical perihelion at 500 AU. The `published` field was removed.
+
+| Crate | Was | Now | What was done |
+|---|---|---|---|
+| `p9-2025-simons-forecast` | match | context | Flux limit calibrated to the paper's reach. |
+| `p9-2021-des-catalog` | match | context | The area is our stand-in footprint's. The better headline is not available: the paper's Section 5.2 prints Kuiper p-values of 0.9224, 0.9514 and 0.8788 (ω, Ω, ϖ) for its 16 objects with a > 150 AU, but the crate encodes 8 of the 16 and uses a Rayleigh statistic on box footprints (its ϖ p-value is 1.0). Comparing them needs all 16 objects and the survey simulator. |
+| `p9-2025-new-discoveries` | match | context | JPL orbit solution, not computed here. `published` stays 830 (see above). |
+| `p9-2016-holman-payne` | match | context | Reduced model, scanned only near the paper's region. |
+| `p9-2019-review` | match | match | Onset bisected to 0.5 AU inside the 25 AU grid interval: 245.1 AU for the 2019 planet (203.3 AU for the 2016 one), against the paper's a ≳ 250 AU, at the default 5%. The paper gives no point value for this planet; 250 AU is its clustering onset (Section 4.2) and the middle contour of Fig. 15 (Section 5.1, which also identifies the onset with the appearance of the anti-aligned equilibrium, the criterion used here). |
+| `p9-2025-stellar-flybys` | match | context | Order-of-magnitude estimate under an upper limit. |
+| `p9-2019-clustering` | match | match | Kept. The ledger already states the tolerance and its reason. |
+| `p9-2020-des-isotropy` | match | match | Kept. Tolerance note added: one significant figure, rounding half-width 17%. |
+| `p9-2020-hd106906-motion` | match | match | Kept. The ledger already states the tolerance (the paper's 1σ). |
+| `p9-2026-forced-planes` | match | match | Kept. The ledger already states the 0.5° allowance and its reason. |
+| `p9-2024-neptune-crossing` | match | context | The paper's own ζ on our null. Section 3.2 and Fig. 4 give ζ = −16.5, about 5σ (σ = 1.8). Our simulated ζ is not a usable alternative: the reduced P9-free run (24 particles, 3 Myr) produces no crossers, so every ξ is zero and ζ = −255 is the 10⁻¹⁵ clamp times 17 objects. A graded comparison needs a paper-scale run. |
+| `p9-2026-alpha-slope` | match | context | The fit recovers the law that made its input. |
+| `p9-2026-stellar-companions` | match | context | Arithmetic on the paper's printed constant. |
+| `p9-2021-act-mm` | match | match | Kept as a radiative-flux check. Section 2 and Table 1: the radius and temperature are Fortney et al.'s, and the fluxes are the ACT authors' own blackbody evaluation of them ("this results in a flux density of 2.3 mJy, 5.3 mJy and 11 mJy"), so a Planck evaluation repeats the paper's method. It is not the search result, and the ledger says so. |
+| `p9-2016-wise-coadd` | match | context | The paper's anchor magnitude rescaled to its depth. |
+| `p9-2019-tess-yield` | match | context | Stacking arithmetic on the paper's single-image depth. |
+| `p9-2025-iras-akari` | match | context | Separation of the paper's two printed positions. The exported 680 AU distance has no published counterpart: the paper's 500 to 700 AU is its search range, and it quotes no distance for the candidate. |
+| `p9-2025-akari-refutation` | match | context | Geometry at the paper's printed distance. |
+| `p9-2025-russell-albedo` | match | context | Computed from the paper's own radius and albedo. |
+| `p9-2016-sheppard-etnos` | match | context | Tabulated angles against the paper's "anti-aligned". |
+| `p9-2023-small-spacecraft` | match | context | The paper's formula at its own fiducial values. |
+| `p9-2026-pulsar-orbit` | match | context | Newtonian reference amplitude, not the inversion. |
+| `p9-2026-apsidal-clustering` | match | context | Different samples, 12 objects against 25. |
+| `p9-2025-clustering` | match | context | Catalogue mean; the stability cut removed nothing. |
+| `p9-2021-stability` | match | context | Our evaluation of the paper's Eq. 15; the paper prints no value to compare. |
+
+Scene text changed where it claimed agreement or left a derived number unlabelled: `p9_2019_review` (refined onsets), `p9_2023_small_spacecraft`, `p9_2024_neptune_crossing`, `p9_2016_wise_coadd` and `p9_2019_tess_yield`. The other scenes already showed both numbers with a "paper:" label and no claim of a match.

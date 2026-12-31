@@ -455,34 +455,51 @@ in their orbital angles AND near mean-motion commensurabilities. Computing both 
   `test_pairwise_commensurability_does_not_beat_random_control`,
   `test_planet_commensurability_localizes_but_not_significant`).
 
-### 21. p9-2020-secular-octupole — coplanar octupole libration center is aligned, not anti-aligned; K_OCT calibrated to the ring average
+### 21. p9-2020-secular-octupole — the cited paper did not exist; the real one is N-body, and its S1 depends on the 100-day step
 
-Köhne & Batygin (2020) extend the orbit-averaged ETNO–P9 secular theory to octupole order. This
-crate reproduces the MECHANISM on top of `p9_core::analysis::secular`: the coplanar quadrupole
-(reused `coplanar_quadrupole`) is a function of `e` alone (apsidal circulation, no Δϖ structure),
-and adding the octupole term `+C_oct e e₉ cos Δϖ` opens a Δϖ libration island. The headline test
-shows the SAME initial condition circulating under quadrupole-only and librating once the octupole
-is on. The dimensionless octupole strength ε_oct = 4·K_OCT·α·e₉/(1−e₉²) is ≈ 1.4 for the prototype
-ETNO (a = 250 AU, e₉ = 0.6), confirming the octupole is not a small correction for the relevant
-orbits.
+Until December 2026 this crate claimed to reproduce "Kohne & Batygin (2020), 'Secular dynamics of
+distant Kuiper belt objects under Planet Nine'". We can find no such paper (arXiv title search,
+Crossref). The only Köhne & Batygin paper on arXiv is arXiv:2008.11242, "On the Dynamical Origins of Retrograde Jupiter Trojans and their
+Connection to High-Inclination TNOs", which contains no secular theory: it is three N-body
+experiments on the retrograde Jupiter co-orbital 514107 Ka'epaoka'awela (2015 BZ509). The crate now
+reproduces those (`sim`, `clones`, `backward`, `injection`, `capture`, `lyapunov`) with
+`p9_core::integrator::hybrid`, and keeps the octupole modules as our own supporting analysis.
 
-Two honest residuals:
-- **Libration center is APSIDALLY ALIGNED (Δϖ = 0), not anti-aligned.** The coplanar octupole
-  elliptic fixed point is at Δϖ = 0, e* = ε_oct/3 (where −3C_quad e balances the octupole slope).
-  The observed ETNOs are ANTI-aligned with Planet Nine; that sign requires the inclined /
-  perihelion-detached / resonant dynamics, not the coplanar secular fixed point. Documented as out
-  of reach of the coplanar reduction (the same caveat as p9-2019-selfgrav-disk §11).
-- **K_OCT = 1.05 is calibrated, not textbook.** The analytic octupole coefficient is anchored to
-  the cos(Δϖ) Fourier amplitude of `p9_core`'s EXACT numerical ring average at small α (the
-  convergent regime): the fit gives K_OCT ≈ 1.05 in the e→0, e₉→0 limit, with the e₉ dependence
-  captured exactly by (1−e₉²)^(−5/2). The textbook pure-octupole multipole coefficient is 15/16 =
-  0.9375; the ~12% excess is the hexadecapole-and-higher contribution to the same harmonic that the
-  exact ring average folds in. Analytic vs ring-average agree to <6% at α ≈ 0.03 (the residual is
-  the O(e²) correction to the leading-in-e amplitude).
-- Pinned: `crates/p9-2020-secular-octupole/src/octupole.rs`
-  (`analytic_octupole_crosschecks_ring_average_at_small_alpha`, strength/scaling tests),
-  `src/libration.rs` (`octupole_produces_libration_island`, `quadrupole_only_circulates`,
-  `libration_center_is_aligned_apse`), `src/precession.rs` (quad-vs-octupole precession).
+Findings:
+- **S1 (clones back-propagated 100 Ma) reproduces at the paper's 100-day step.** With 400 of the
+  paper's 6200 clones: at 1 Ma 0.64 of the survivors are at 90–135° (0.63 by ink in the paper's
+  Fig. 1b) with median 122° (123°); at 100 Ma 0.73 are at 90–135° (0.86) with
+  median 97° (107°), 0.97 have q in 5–20 AU (0.90) and 0.97 are beyond Neptune (0.92). The 100 Ma
+  inclinations are loose: the 212 survivors descend from 33 refills in four sub-simulations, whose
+  own fractions at 90–135° are 1.00, 0.22, 0.71 and 0.93, and an earlier run of the same seed on
+  the previous `p9_core` hybrid step gave 0.95. The paper states these only in words; the
+  "published" numbers are our ink-fraction measurements of its Fig. 1 (`published.rs` documents
+  the method), good to about 0.1.
+- **That evolution is driven by the integration step.** At a 25-day step all 100 clones of a 1 Ma
+  test are still retrograde Jupiter co-orbitals (survival 1.00 against 0.76 at 100 days), and at
+  10 ka the cloud has not dispersed (inclination quartiles 0.04° apart against 9.9°). The paper's
+  Fig. 1a shows a 13° interquartile range at 10 ka, which its own ~7 ka Lyapunov time cannot
+  produce from clones 2e-5° apart. We match Fig. 1a at 100 days and only at 100 days. That
+  Mercury6 has the same step artefact is an inference; we cannot run it.
+- **Lyapunov time 3.5 ka against the published ~7 ka** (0.50×) at a converged 10-day step over
+  1 Ma in both directions; 0.45 ka at 100 days. The paper's span and estimator are not stated.
+- **"Most clones follow q ≈ 5–10 AU" at 1 Ma is not met as worded** (0.21 of ours), but the
+  paper's own figure has 0.23 of its ink there and 0.75 below 5 AU: the band is the edge of the
+  cloud.
+- **S2 and S3 are conditional on stand-ins.** The 119 source trajectories of S2 and the seed orbit
+  of S3 are unpublished, so both are sampled from the published selection criteria. S3 gives a
+  15.1% capture fraction against 4.0% (3.8×) and a median libration of 4026 yr against 4500 yr.
+  S2 at 0.4% of the paper's particle-years (100 slots, 80 Ma) gives 33 Ma per trajectory against
+  39 Ma and 1 / 0 / 0 / 0 approaches to Neptune / Uranus / Saturn / Jupiter where the paper's rates
+  predict 2.0 / 0.9 / 0.25 / 0.01: consistent, not a reproduction. The full S2 is ~60 CPU-days.
+- The octupole analysis keeps its two caveats: the coplanar libration centre is apsidally aligned
+  (Δϖ = 0, e* = ε_oct/3), not anti-aligned as observed, and K_OCT = 1.05 is calibrated to
+  `p9_core`'s exact ring average (textbook 15/16; agreement <6% at α ≈ 0.03).
+- Pinned: `crates/p9-2020-secular-octupole/tests/headline.rs` (default: `lyapunov_time_reduced`,
+  `s1_dispersal_at_10ka_depends_on_the_step`, `s1_reduced`, `s2_reduced`,
+  `s3_standin_candidates`, `coorbital_lifetime_reduced`; ignored: `s1_long_run`,
+  `s1_step_sensitivity`, `s2_long_run`, `lyapunov_time_long`, `coorbital_lifetime_long`), and the
+  octupole tests in `src/octupole.rs`, `src/libration.rs`, `src/precession.rs`.
 
 ### 22. p9-2016-secular-resonance — circulation is reached by detuning, not by raising e (the resonance is broad)
 

@@ -31,9 +31,14 @@ pub fn max_detectable_distance(survey: &WiseSurvey, mass_earth: f64) -> Option<f
 }
 
 /// Per-position W1 detection probability: the magnitude-efficiency at the
-/// planet's modelled W1 magnitude, gated by the galactic-plane footprint mask.
-pub fn detection_probability(survey: &WiseSurvey, p9: &P9Thermal, galactic_lat_deg: f64) -> f64 {
-    let footprint = if survey.in_footprint(galactic_lat_deg) {
+/// planet's modelled W1 magnitude, gated by the actual tile footprint.
+pub fn detection_probability(
+    survey: &WiseSurvey,
+    p9: &P9Thermal,
+    ra_deg: f64,
+    dec_deg: f64,
+) -> f64 {
+    let footprint = if survey.in_footprint(ra_deg, dec_deg) {
         1.0
     } else {
         0.0
@@ -129,8 +134,8 @@ mod tests {
     fn footprint_gates_detection_probability() {
         let survey = WiseSurvey::default();
         let p9 = P9Thermal::new(15.0, 170.0);
-        // Out of the galactic plane: high probability; in the plane: zero.
-        assert!(detection_probability(&survey, &p9, 45.0) > 0.5);
-        assert_eq!(detection_probability(&survey, &p9, 2.0), 0.0);
+        // Retained tile: high probability; omitted ecliptic pole: zero.
+        assert!(detection_probability(&survey, &p9, 0.0, 0.0) > 0.5);
+        assert_eq!(detection_probability(&survey, &p9, 270.0, 66.56), 0.0);
     }
 }

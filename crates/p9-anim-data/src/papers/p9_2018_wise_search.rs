@@ -1,12 +1,13 @@
 //! Film export for `p9-2018-wise-search`: the numbers its scene and ledger entry draw.
 
 use p9_2018_wise_search::detectability::{detection_probability, max_detectable_distance};
+use p9_2018_wise_search::footprint::{AREA_SAMPLES, PUBLISHED_AREA_DEG2, PUBLISHED_SKY_FRACTION};
 use p9_2018_wise_search::sky::galactic_latitude_deg;
 use p9_2018_wise_search::survey_model::WiseSurvey;
 use p9_2018_wise_search::thermal_model::P9Thermal;
 use p9_core::analysis::thermal::max_detectable_distance as crossing_distance;
 use p9_core::constants::GM_SUN;
-use p9_core::coords::sky::{ecliptic_vec_to_equatorial_deg, equatorial_to_galactic};
+use p9_core::coords::sky::ecliptic_vec_to_equatorial_deg;
 use p9_core::data::reference_population::generate_reference_population;
 use p9_core::types::OrbitalElements;
 use rand::SeedableRng;
@@ -17,10 +18,6 @@ const N_POPULATION: usize = 600;
 
 /// Published 90%-completeness depth at high galactic latitude (W1, Vega).
 const PUBLISHED_DEPTH_W1: f64 = 16.7;
-
-/// Published search footprint: 31,480 square degrees, 76% of the sky.
-const PUBLISHED_AREA_DEG2: f64 = 31_480.0;
-const PUBLISHED_SKY_FRACTION: f64 = 0.76;
 
 /// The most W1-luminous Fortney et al. (2016) model atmosphere as quoted by
 /// Meisner et al.: W1 = 16.1 at 622 AU, fading as the inverse square.
@@ -47,7 +44,7 @@ pub fn export() -> Value {
         ..WiseSurvey::default()
     };
 
-    // The masked galactic band on an RA/Dec grid (1 = masked).
+    // Actual tile union on an equatorial grid (1 = outside).
     let n_ra = (360.0 / CELL_DEG) as usize;
     let n_dec = (180.0 / CELL_DEG) as usize;
     let ra_centres: Vec<f64> = (0..n_ra).map(|k| (k as f64 + 0.5) * CELL_DEG).collect();
@@ -57,8 +54,7 @@ pub fn export() -> Value {
     let mut masked = Vec::with_capacity(n_ra * n_dec);
     for &dec in &dec_centres {
         for &ra in &ra_centres {
-            let (_, b) = equatorial_to_galactic(ra.to_radians(), dec.to_radians());
-            masked.push(if survey.in_footprint(b.to_degrees()) {
+            masked.push(if survey.in_footprint(ra, dec) {
                 0.0
             } else {
                 1.0
@@ -87,9 +83,9 @@ pub fn export() -> Value {
             let dist = pos.norm();
             let b = galactic_latitude_deg(&elements);
             let body = P9Thermal::new(obj.mass, dist);
-            let p_reflected = detection_probability(&published, &body, b);
+            let p_reflected = detection_probability(&published, &body, ra, dec);
             let in_luminous_reach =
-                published.in_footprint(b) && reach_luminous.is_some_and(|r| dist <= r);
+                published.in_footprint(ra, dec) && reach_luminous.is_some_and(|r| dist <= r);
             sum_reflected += p_reflected;
             n_luminous += usize::from(in_luminous_reach);
             json!({
@@ -128,7 +124,8 @@ pub fn export() -> Value {
         },
         "depth_w1": survey.w1_depth,
         "published_depth_w1": PUBLISHED_DEPTH_W1,
-        "galactic_mask_deg": survey.galactic_mask_deg,
+        "area_samples": AREA_SAMPLES,
+        "area_deg2": survey.sky_coverage_fraction()*4.0*std::f64::consts::PI*(180.0/std::f64::consts::PI).powi(2),
         "sky_fraction": survey.sky_coverage_fraction(),
         "published_sky_fraction": PUBLISHED_SKY_FRACTION,
         "published_area_deg2": PUBLISHED_AREA_DEG2,

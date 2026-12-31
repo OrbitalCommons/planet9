@@ -17,8 +17,10 @@
 //! around the circle and, when the octupole is strong enough, the rate changes
 //! sign within a dvarpi range — the signature of a libration island.
 //!
-//! Reference: Kohne & Batygin (2020); Murray & Dermott Ch. 7 for the canonical
-//! secular variables.
+//! Reference: Murray & Dermott Ch. 7 for the canonical secular variables.
+//!
+//! Supporting analysis of this workspace, not a result of Köhne & Batygin
+//! (2020), arXiv:2008.11242 (see the crate docs).
 
 use crate::octupole::{hamiltonian_octupole, hamiltonian_quadrupole, octupole_coupling};
 use p9_core::constants::GM_SUN;

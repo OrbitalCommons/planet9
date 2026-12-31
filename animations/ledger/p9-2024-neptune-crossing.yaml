@@ -15,4 +15,11 @@ result:
   label: P9-free model rejected (paper ζ on our null)
   key: paper_zeta_free_sigma
   fmt: sigma
+  # Section 3.2 / Fig. 4: ζ = −16.5 is "approximately 5 standard deviations
+  # (σ = 1.8)" from the null mean. Ours is that same ζ on our null, not a ζ
+  # from our simulation: the reduced P9-free run produces no crossers at all.
   published: 5.0
+  comparison:
+    kind: context_only
+    within: null
+    note: the paper's own ζ, re-expressed on our null

@@ -28,13 +28,13 @@ No row is assigned STATISTICAL: the small integer discrepancies here are determi
 | UNPUBLISHED | `p9-2016-iorio-precession` | 117 → ~130 (was 110.5321) | The fixed-direction tide and both INPOP10a bounds replace the ring proxy. Exact Saturn elements for Fig. 1 are unprinted; DE440 J2000 gives an envelope close to its drawn ~120-degree extension but wider than the approximate abstract summary. The missing input is not claimed to explain the entire residual. [Scope and method](../crates/p9-2016-iorio-precession/src/lib.rs) |
 | OURS-REDUCED | `p9-2017-bias` | 0.0379175 → 0.012 | Analytic latitude/brightness selection replaces the paper’s discovery-pointing and depth catalogue; the bias-null distribution therefore differs. [crates/p9-2017-bias/src/lib.rs:9](../crates/p9-2017-bias/src/lib.rs#L9) |
 | OURS-REDUCED | `p9-2018-secular-dynamics` | 218.5986 → 250 | Coplanar Gauss-ring Hamiltonian plus the J/S/U quadrupole omits the inclination sector and direct giant-planet dynamics of the paper’s threshold. [crates/p9-2018-secular-dynamics/src/secular_model.rs:378](../crates/p9-2018-secular-dynamics/src/secular_model.rs#L378) |
-| OURS-REDUCED | `p9-2018-wise-search` | 0.8263518 → 0.76 | A representative |b|<10-degree mask gives exactly 1−sin(10°)=0.82635; it is not the actual WISE search mask behind 76%. [crates/p9-2018-wise-search/src/survey_model.rs:23](../crates/p9-2018-wise-search/src/survey_model.rs#L23) |
+| RESOLVED (Round 11, geometry) | `p9-2018-wise-search` | 0.767651 → 0.763 (was 0.8263518) | Independent spherical union of the published selected detector tiles replaces the 10-degree Galactic band; overlap is counted once. The approximately 0.465-point area residual and missing small masks remain explicit; photometric completeness is not reproduced. [Source and area conventions](../crates/p9-2018-wise-search/data/README.md) |
 | UNCOMPARED (Round 11) | `p9-2020-tess-shiftstack` | 748 → 748 (was 886.6686) | Executes the paper's inclusive Sector 18 integer-shift grid and best-ever maximum on an injected continuous-PSF source; the count is an implementation check, not independent depth/completeness validation. Real-frame subtraction and candidate vetting remain unreproduced. [Method and scope](../crates/p9-2020-tess-shiftstack/src/search.rs) |
 | RESOLVED (Round 11) | `p9-2021-act-mm` | 5.270676 → 5.3 (was 4.416757) | Exact Planck flux from Table 1 nominal radius/temperature now matches the ledger at 150 GHz; 229-GHz flux and the full spatial-search envelope remain unreproduced. [Model and scope](../crates/p9-2021-act-mm/src/fortney.rs) |
 | OURS-REDUCED | `p9-2021-oort-cloud` | 0.3191489 → 0.67 | Shortened, mass-boosted softened-ring evolution omits the paper’s full giant-planet/IOC ensemble; the published confinement fraction is explicitly not asserted. [crates/p9-2021-oort-cloud/src/lib.rs:15](../crates/p9-2021-oort-cloud/src/lib.rs#L15) |
 | UNPUBLISHED | `p9-2021-orbit` | 0.009425 → 0.004 (was 0.013385) | The paper's 11-object sample and its BB19 detection-ensemble bias, rebuilt from the MPC TNO list archived 2021-08-28, replace the vetted 10-object table and crossing-dip null. The documented readings of the bias keep the chance at 0.007–0.013; the authors' per-object bias maps (built from MPC observation records rather than orbit-propagated positions and H-based magnitudes) are not published. The orbit, rerun from the paper's published Table 2 likelihoods, lands within half a sigma (loose). [crates/p9-2021-orbit/tests/headline.rs](../crates/p9-2021-orbit/tests/headline.rs) |
 | OURS-REDUCED | `p9-2021-ztf` | 0.5212431 → 0.564 | Declination cut, logistic depth and aggregate linking replace per-field cadence/weather on a resampled posterior; the exclusion test documents that residual. [crates/p9-2021-ztf/src/exclusion.rs:103](../crates/p9-2021-ztf/src/exclusion.rs#L103) |
-| OURS-REDUCED | `p9-2022-des` | 0.03214782 → 0.05 | Box-union footprint and synthetic observing epochs/recovery on the shared posterior replace the actual DES injection experiment; unique exclusion also inherits the ZTF approximation. [crates/p9-2022-des/src/survey_model.rs:4](../crates/p9-2022-des/src/survey_model.rs#L4) |
+| RESOLVED (Round 11) | `p9-2022-des` | 0.05043 → 0.05032 (was 0.0321478) | Original correlated orbit inputs, measured per-exposure depth/cadence and the public simulator's operational cuts replace the calibrated nightly factor. Earlier ZTF outcomes are an explicit prior. Recovery is 87.0874% vs 87.0%; geometry and seed differences remain. [Source and method](../crates/p9-2022-des/data/README.md) |
 | RESOLVED (Round 11) | `p9-2022-tess-matched-filter` | 94.15080 → 94 (was 108.6957) | Public Sector 5 WCS/timing and JPL TESS-centred directions, projected independently in Rust, agree with all three nominal two-component tracks within one pixel. Exact mask unprinted; flux recovery/completeness still unreproduced. [Geometry and provenance](../crates/p9-2022-tess-matched-filter/data/README.md) |
 | OURS-REDUCED | `p9-2022-uranus-tilt` | 87.1824 → 103.49 | A smooth prescribed Colombo-top sweep replaces the full migrating N-body orbital forcing that overshoots 90 degrees. [crates/p9-2022-uranus-tilt/src/resonance_capture.rs:24](../crates/p9-2022-uranus-tilt/src/resonance_capture.rs#L24) |
 | OURS-REDUCED | `p9-2024-occultation-network` | 0.2062237 → 0.125 | Night-by-night reduced survey yields about 900 rather than 2000–3000 events/hour; doubling the network approximately recovers the map. Fixed giant orbits, synthetic targets and reduced nuisance model remain; the paper’s rate-producing code is unavailable. [crates/p9-2024-occultation-network/src/lib.rs:64](../crates/p9-2024-occultation-network/src/lib.rs#L64) |
@@ -171,3 +171,62 @@ distortion and pointing jitter. This validates nominal geometry, not actual
 image subtraction, detected flux significances or completeness. The ledger's
 unchanged two-pixel absolute tolerance now passes. After the 2020 entry's
 context-only correction, the ledger is **47 match / 31 differ / 36 uncompared**.
+
+## Round 11: real WISE tile geometry
+
+The published tile centres and selection flags are now data inputs to a
+shared core spherical-polygon union. WISE detector corners use the stated
+2048-pixel size and 2.75-arcsec plate scale. One million equal-area directions
+give 0.767651 coverage (31,667.9 square degrees), versus the paper's rounded
+0.763 / 31,480 square degrees and the former uniform-band 0.8263518.
+Independent NumPy projection agrees; 100,000 to 400,000 to one million
+directions give 0.767690, 0.7676475 and 0.767651. Overlaps count only once.
+
+The tile-level flags are the authors' inputs, not a regenerated 2MASS
+confusion analysis. This is a geometric area calculation, not the trivial
+13,919/18,240 tile-count ratio (0.763103). The latter is consistent with the
+paper's quoted area, but is not the union of overlapping detector polygons.
+The approximately 188-square-degree residual remains: the unprovided
+external-galaxy ellipses total only 6.6 square degrees and cannot explain it
+alone. Exact sub-tile ownership is also unavailable. The public completeness
+map's nonzero area is independently 0.767217, closer to the actual union.
+
+This comparison passes the unchanged tolerance for coverage, but does not
+validate limiting depth, orbit linkage, parallax smearing or completeness.
+The scene labels those infrared calculations as limited scenarios. No
+survey boundary is adjusted to fit the headline area.
+
+## Round 11: DES exposures and conditional exclusion
+
+The independently simulated result changes from approximately 3.2% additional
+exclusion to 5.043%, against the paper's 5.032% (5032 of 100,000). Its original
+correlated population is now an input, rather than a posterior emulator;
+only the earlier ZTF outcome is retained as a conditional prior. The DES
+recovery flag is excluded from the model and retained separately for validation. Measured exposure efficiencies and dates replace
+the fitted 0.255 night-usability factor. The cumulative 61.216% therefore
+combines the **published ZTF prior** with independently simulated DES, not
+with the workspace's still-reduced ZTF forecast.
+
+11,694 objects cross observed fields (paper 11,709), of which 10,184 recover
+(paper 10,187), or 87.0874% versus 87.0%. CCD-only crossings number 11,487;
+using that narrower denominator would incorrectly report 88.6% recovery.
+The public simulator also uses a paired-minimum triplet rule, stricter than
+literal existence of a qualifying triple: the latter would recover 10,433
+for identical draws. The implementation preserves and tests this distinction.
+Seeds 2022–2026 yield 10,183–10,211 recoveries and 5,028–5,053 unique DES
+exclusions. The original seed is not printed. The pre-paper October 2021 library uses
+0.1-day groups; the August 2022 change to 0.4 days reduces recovery by five
+objects for the same seed. Exposure columns used here are unchanged since
+October 2021; mean CCD geometry, Keplerian propagation and rounded original
+inputs are explicit remaining approximations. No calibration targets enter
+the model. Alternative-surface recovery is not newly claimed as reproduced.
+
+Held-out DES validation (seed 2022): TP 9,872, FP 312, FN 315, TN 89,501.
+The additional-beyond-ZTF matrix is 4,851 / 192 / 182 / 94,775. All published
+DES detections intersect the model's fields and CCDs. The v2 archive has
+5,033 DES-only flags, versus the paper's 5,032; that one-object disagreement
+is explicit. Model seeds 2022 and 2023 disagree on 448 objects, compared
+with 627 model/author disagreements. This quantifies stochastic variation
+but does not establish that all remaining discrepancies are random. The
+validation labels are read only by a separate executable, after simulation;
+counting them is not credited as a reproduction.

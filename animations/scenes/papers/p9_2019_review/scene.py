@@ -155,21 +155,27 @@ class Review2019(Scene):
         marks_lab.move_to([ax_x(520), y + 0.95, 0])
 
         def edge(a_c, color, text, level, side):
-            ln = DashedLine([ax_x(a_c), y - 0.05, 0], [ax_x(a_c), y - 1.35 - 0.5 * level, 0],
-                            color=color, stroke_width=2.5)
+            # A stub on the axis, then the line resumes below the tick labels:
+            # an edge near a round value would otherwise run through its label.
+            stub = Line([ax_x(a_c), y - 0.02, 0], [ax_x(a_c), y - 0.16, 0], color=color,
+                        stroke_width=2.5)
+            drop = DashedLine([ax_x(a_c), y - 0.5, 0], [ax_x(a_c), y - 1.35 - 0.5 * level, 0],
+                              color=color, stroke_width=2.5)
             lab = layout.label(text, font_size=18, color=color)
-            lab.next_to(ln.get_end(), side, buff=0.1)
-            return ln, lab
+            lab.next_to(drop.get_end(), side, buff=0.1)
+            return VGroup(stub, drop), lab
 
-        # Two edges 25 AU apart: the earlier one labelled to its left, the new
-        # one to its right and lower, so neither line crosses the other's label.
-        old_ln, old_lab = edge(d["a_c_2016"], P.FG, f"2016 planet:  a_c = {d['a_c_2016']:.0f} AU",
+        # The onsets are bisected below the crate's 25 AU scan grid. Two close
+        # edges: the earlier one labelled to its left, the new one to its right
+        # and lower, so neither line crosses the other's label.
+        a_c, a_c_2016 = d["a_c_refined"], d["a_c_refined_2016"]
+        old_ln, old_lab = edge(a_c_2016, P.FG, f"2016 planet:  a_c = {a_c_2016:.0f} AU",
                                0, LEFT)
-        new_ln, new_lab = edge(d["a_c"], P.BLUE,
-                               f"2019 planet:  a_c = {d['a_c']:.0f} AU   (paper: about "
+        new_ln, new_lab = edge(a_c, P.BLUE,
+                               f"2019 planet:  a_c = {a_c:.0f} AU   (paper: about "
                                f"{paper_a_c:.0f} AU)", 1, RIGHT)
-        zone = Rectangle(width=ax_x(a_max) - ax_x(d["a_c"]), height=1.2, stroke_width=0)
-        zone.set_fill(P.BLUE, opacity=0.10).move_to([(ax_x(d["a_c"]) + ax_x(a_max)) / 2,
+        zone = Rectangle(width=ax_x(a_max) - ax_x(a_c), height=1.2, stroke_width=0)
+        zone.set_fill(P.BLUE, opacity=0.10).move_to([(ax_x(a_c) + ax_x(a_max)) / 2,
                                                     y + 0.55, 0])
         zone_lab = layout.label("held anti-aligned by the planet", font_size=19, color=P.BLUE)
         zone_lab.move_to([ax_x(560), y + 1.45, 0])
@@ -185,7 +191,7 @@ class Review2019(Scene):
                   FadeIn(new_lab), run_time=1.2)
         self.play(Create(old_ln), FadeIn(old_lab), run_time=0.8)
         timing.hold_to_read(self, cap, new_lab, settle=0.3)
-        n_in = sum(1 for o in objs if o["a"] >= d["a_c"])
+        n_in = sum(1 for o in objs if o["a"] >= a_c)
         cap = layout.say(self, f"{n_in} of the {len(objs)} clustered objects lie beyond "
                                f"the revised edge", cap, settle=0.5)
 
