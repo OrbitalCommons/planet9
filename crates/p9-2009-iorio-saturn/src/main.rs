@@ -56,6 +56,12 @@ fn main() {
             K_MIN,
         ),
         ("Galactic Centre  (eqs 19-20)", (gc_lon, gc_lat), K_GC),
+        ("eqs 17-18 as corrected in v6", GC_ECLIPTIC_DEG, K_GC),
+        (
+            "eqs 17-18 in v1-v5, journal",
+            GC_ECLIPTIC_BEFORE_V6_DEG,
+            K_GC,
+        ),
         ("n_X = -x, eq. 11 (eqs 19-20)", (180.0, 0.0), K_GC),
     ];
     for (label, (lon, lat), k_pub) in cases {
