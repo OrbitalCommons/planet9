@@ -37,11 +37,10 @@ use crate::bodies::{
     EPOCH_MJD, J2_PRIOR, KUIPER_RING_PRIOR_EARTH, MAIN_BELT_RING_PRIOR_EARTH,
     PLANET_MASS_PRIOR_EARTH, PLUTO_MASS_PRIOR_EARTH,
 };
-use crate::nbody::{
-    canonical_directions, celestial_pole, Integrator, Layout, EARTH, N_PLANETS, N_TIDE,
-};
+use crate::nbody::{celestial_pole, Integrator, Layout, EARTH, N_PLANETS, N_TIDE};
 use crate::observations::{observations, Measurement, Observation, Part};
 use nalgebra::{DMatrix, SMatrix, SVector, Vector3};
+use p9_core::forces::tidal_basis::canonical_directions;
 use std::collections::BTreeMap;
 
 /// Resolution of a forecast.
