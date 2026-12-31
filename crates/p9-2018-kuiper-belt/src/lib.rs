@@ -1,6 +1,7 @@
 //! Reproduction of Khain, Batygin & Brown (2018)
 //! "The Generation of the Distant Kuiper Belt by Planet Nine
 //! from an Initially Broad Perihelion Distribution"
+//! arXiv:1804.11281
 //!
 //! Compares narrow vs broad initial perihelion distributions to show that
 //! only a broad distribution (q up to ~300 AU) produces both aligned and

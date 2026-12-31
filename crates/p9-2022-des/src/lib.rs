@@ -1,5 +1,6 @@
 //! Reproduction of Belyakov, Bernardinelli & Brown (2022)
 //! "Limits on the Detection of Planet Nine in the Dark Energy Survey"
+//! arXiv:2203.07642
 //!
 //! Evaluates the Dark Energy Survey's sensitivity to Planet Nine by injecting
 //! synthetic orbits into the DES cadence and measuring recovery efficiency.
