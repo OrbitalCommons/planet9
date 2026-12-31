@@ -1,0 +1,58 @@
+- scene: Claim_p9_2021_close_encounters
+  say: Encounter searches begin with the observed orbital sample.
+- scene: CloseEncounters2021
+  say: The printed elements provide an independent census of how far these objects
+    travel. Several quoted counts fail that check. This does not invalidate every
+    encounter calculation, but it makes the sample discrepancy visible before interpretation.
+    The random-search ensemble is not rerun in this export.
+- scene: Adds_p9_2021_close_encounters
+  say: The census is an exact check, and parts of it disagree with the paper.
+- scene: Claim_p9_2022_solar_barycentre
+  say: An extra planet changes the Sun’s motion around the centre of mass.
+- scene: SolarBarycentre2022
+  say: A scalar distance can contain a strong periodic signal even without a new physical
+    mechanism. The two dominant periods agree with the paper’s calculation. Showing
+    that rhythm does not establish a causal link to solar activity; that would require
+    a separate dynamical and observational test.
+- scene: Adds_p9_2022_solar_barycentre
+  say: The periods reproduce. A period in a distance series is not a solar-cycle mechanism.
+- scene: Claim_p9_2022_messenger
+  say: Could a meteoroid point back to a distant planetary encounter?
+- scene: Messenger2022
+  say: The arrival speed sets a radial travel-time estimate, but it does not set the
+    encounter direction. The paper includes scattering absent from this model. We
+    therefore treat the times as context, without claiming to reproduce the radiant
+    or to associate the meteoroid with an unseen planet.
+- scene: Adds_p9_2022_messenger
+  say: The model omits the scattering needed for the proposed association. The timing
+    comparison is contextual.
+- scene: Claim_p9_2022_selfgrav_disk
+  say: A disk member can torque another orbit through a shared precession rate.
+- scene: SelfgravDisk2022
+  say: Locking the slow turning of the two orbits prevents their torques from cancelling
+    over time. Our selected initial phase produces a perihelion rise. The paper evolves
+    an entire massive disk, so its larger lift is not a like-for-like benchmark for
+    this reduced mechanism demonstration.
+- scene: Adds_p9_2022_selfgrav_disk
+  say: One perturber illustrates the mechanism; it does not reproduce the disk ensemble.
+- scene: Claim_p9_2022_low_inclination
+  say: A very flat distant orbit need not keep a fixed orbital pole.
+- scene: LowInclination2022
+  say: The giant planets define a slightly tilted reference plane. Precession around
+    its pole makes the object’s ecliptic inclination change even if its tilt to that
+    reference plane stays fixed. The averaged clock is slower than the paper’s direct
+    integration, and clone survival is not tested.
+- scene: Adds_p9_2022_low_inclination
+  say: The small-tilt geometry passes; the long survival ensemble remains outside
+    this export.
+- scene: Claim_p9_2022_tess_matched_filter
+  say: An image filter must follow the right displacement to collect a moving target’s
+    light.
+- scene: TessMatchedFilter2022
+  say: The approximate inverse-distance shift law works better for some targets than
+    others. Its largest discrepancy here is for TG422. This is a check of the printed
+    approximation against a table, not a real-image recovery, a completeness measurement
+    or a validation of the paper’s noise model.
+- scene: Adds_p9_2022_tess_matched_filter
+  say: The TG422 shift misses. Real-image recovery and survey completeness are not
+    reproduced.

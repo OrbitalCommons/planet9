@@ -28,7 +28,8 @@
 //! Headline reference (Cowan et al. 2016, abstract): a 40 K Planet Nine at
 //! 700 AU "would appear as a ~30 mJy source at 1 mm"; a smaller/colder/farther
 //! body "could be as faint as 1 mJy at 1 mm". We keep these as labelled
-//! reference constants and document the residual against our computed value.
+//! reference constants. This smaller blackbody is not the paper's empirical
+//! Neptune-brightness extrapolation; `flux_trace` accounts for the residual.
 
 use p9_core::analysis::photometry::{mass_radius_neptunian, ALBEDO_NEPTUNE};
 use p9_core::analysis::thermal::{planck_bnu, reflected_flux_jy, thermal_flux_jy, C_LIGHT, JY};
@@ -39,12 +40,12 @@ use p9_core::units::{au, earth_masses, meters, Length, Mass};
 pub const COWAN_TEMP_K: f64 = 40.0;
 /// Heliocentric distance adopted by Cowan et al. (2016) (AU).
 pub const COWAN_DISTANCE_AU: f64 = 700.0;
-/// Cowan et al. (2016) nominal mass scale (Earth masses): the paper's fiducial
-/// is a ~10 M⊕ ice giant, consistent with Batygin & Brown (2016).
+/// Legacy alternative mass (Earth masses). The paper normalizes to Neptune's
+/// radius, not the smaller radius inferred for this 10 M⊕ blackbody.
 pub const COWAN_MASS_EARTH: f64 = 10.0;
 
 /// Reference headline flux: Cowan et al. (2016) quote "~30 mJy at 1 mm" for the
-/// nominal 40 K, 700 AU body. Labelled reference only — not used in the
+/// Neptune-sized empirical 40 K, 700 AU scaling. Reference only, not used in the
 /// computation.
 pub const COWAN_FLUX_1MM_MJY: f64 = 30.0;
 /// Reference faint-case flux: "as faint as 1 mJy at 1 mm" for a
@@ -82,7 +83,8 @@ pub struct P9Sed {
 }
 
 impl P9Sed {
-    /// The Cowan et al. (2016) fiducial: 10 M⊕, 700 AU, 40 K.
+    /// Legacy smaller blackbody alternative: 10 M⊕, 700 AU, 40 K.
+    /// Not the paper's Neptune-sized empirical normalization; see `flux_trace`.
     pub fn cowan_fiducial() -> Self {
         Self {
             mass_earth: COWAN_MASS_EARTH,
@@ -339,24 +341,11 @@ mod tests {
     }
 
     #[test]
-    fn computed_1mm_flux_is_order_tens_of_mjy() {
-        // Honest residual vs the paper's "~30 mJy at 1 mm" headline. Our
-        // blackbody computation with a 10 M⊕ (R ≈ 3.34 R⊕) body at 40 K, 700 AU
-        // should land in the same order of magnitude (a few to tens of mJy).
-        // We do NOT tune to 30; we report the computed value and pin its order.
-        let p = P9Sed::cowan_fiducial();
-        let f = p.thermal_flux_mjy(ONE_MM_M);
-        assert!(
-            (1.0..=100.0).contains(&f),
-            "computed 1 mm flux = {f:.2} mJy, paper quotes ~{COWAN_FLUX_1MM_MJY} mJy"
-        );
-        // Within a factor of ~3 of the paper's headline (radius/emissivity
-        // assumptions differ); document, don't hide, the residual.
-        let ratio = f / COWAN_FLUX_1MM_MJY;
-        assert!(
-            (0.33..=3.0).contains(&ratio),
-            "1 mm flux ratio computed/paper = {ratio:.2}"
-        );
+    fn smaller_blackbody_has_the_independently_computed_si_flux() {
+        // Unit/radius check, not a tolerance window against the paper's
+        // empirical Neptune extrapolation. Independent SI Planck evaluation.
+        let f = P9Sed::cowan_fiducial().thermal_flux_mjy(ONE_MM_M);
+        assert_relative_eq!(f, 11.914711992648716, max_relative = 1e-10);
     }
 
     #[test]

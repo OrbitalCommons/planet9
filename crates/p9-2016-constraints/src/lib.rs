@@ -1,5 +1,6 @@
 //! Reproduction of Brown & Batygin (2016)
 //! "Observational Constraints on the Orbit and Location of Planet Nine"
+//! arXiv:1603.05712
 //!
 //! This crate performs the systematic parameter survey to determine which
 //! Planet Nine orbital parameters are consistent with the observed KBO clustering:

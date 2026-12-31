@@ -1,376 +1,369 @@
-//! A reduced version of the paper's Fisher forecast (Sections 3-5).
+//! The paper's Fisher forecast (Sections 3-5).
 //!
-//! The paper integrates the eight planets, 343 asteroids, Kuiper-belt rings
-//! and the solar J2 with REBOUND, differentiates every observation of its
-//! Table 3 with respect to about 400 parameters, and marginalises down to
-//! the five components of a tidal field. Here:
+//! Every observation of Table 3 ([`crate::observations`]) is differentiated
+//! with respect to every parameter of the dynamical model of Section 3.2
+//! along an N-body integration ([`crate::nbody`]):
 //!
-//! * the bodies are the Earth-Moon barycentre, Mars, Jupiter and Saturn on
-//!   heliocentric two-body orbits (JPL mean elements at J2000);
-//! * the nuisance parameters are their 24 initial state components, with no
-//!   priors, and optionally ([`Nuisance`]) the Sun's mass and the masses of
-//!   the paper's two Kuiper-belt rings with its 50% priors. No planetary
-//!   masses, asteroids, asteroid rings, J2, Uranus or Neptune, and no
-//!   stochastic Kuiper-belt covariance (Section 3.3);
-//! * the data are the spacecraft ranges of Table 3 to Mars, Jupiter and
-//!   Saturn, taken as Earth-planet distances, each set spread evenly over
-//!   its time span with the collective uncertainty the table lists. No
-//!   astrometry.
+//! | parameters | number | prior |
+//! |---|---|---|
+//! | state of each planet at MJD 60000 | 48 | none |
+//! | mass of each planet | 8 | Table 2 |
+//! | mass of the Sun | 1 | none |
+//! | solar J2 | 1 | 0.05e-7 |
+//! | mass of the Pluto system | 1 | Table 2 |
+//! | masses of two main-belt rings | 2 | 3.3e-5 M_earth each |
+//! | masses of two Kuiper-belt rings | 2 | 0.5e-2 M_earth each |
+//! | masses of the 343 asteroids of DE430 | 343 | 20 measured; 50% for the rest |
+//! | common rescaling of the 323 unmeasured asteroid masses | 1 | 20% |
+//! | masses of the five canonical Planet X's | 5 | none |
 //!
-//! Fewer nuisance parameters can only lower `sigma_M`, and they do: see the
-//! crate documentation for how far below Table 4 this lands.
+//! 412 in all, the paper's "(8 x 7) + 1 = 57" plus its other gravity
+//! sources. The information is kept in square-root form: the whitened
+//! partial derivatives of the observations of each [`Part`] are reduced by
+//! orthogonal transformations to an upper-triangular factor `R` with
+//! `R^T R = F` (eq. 14), which is far better conditioned than `F` when
+//! millimetre ranges and arcsecond astrometry constrain the same orbits. A
+//! scenario stacks the factors of its parts and the priors, triangularises
+//! once more with the five tidal parameters last, and reads the
+//! marginalised 5 x 5 Fisher matrix of eq. (17) off the last block.
 //!
-//! The derivatives come from the linear variational equation along each
-//! orbit, `d''(delta)/dt^2 = G(r) delta + f`, integrated by RK4 for six
-//! unit initial displacements and for the forcings of the Sun's mass, the
-//! rings and the five tides `f_i = (G M_earth / d_X^3)(3 (r . n_i) n_i - r)`
-//! of the canonical directions `n_i` of Table 1. The 5 x 5 tidal Fisher
-//! matrix is the Schur complement of the nuisance block (eq. 17), and the
-//! uncertainty for a Planet
-//! X in any direction follows from eq. (A10), `1/sigma_M^2 = a^T F a`, with
-//! `a` the decomposition of that direction's tidal tensor over the five
-//! canonical ones.
-//!
-//! Ranges alone leave a rigid rotation of the whole system unconstrained.
-//! Those three directions carry no information on the tide, and the state
-//! block is inverted as a pseudo-inverse that drops them.
+//! The uncertainty for a Planet X in any direction follows from eq. (A10),
+//! `1/sigma_M^2 = a^T F a`, with `a` the decomposition of that direction's
+//! tidal tensor over the five canonical ones. The Kuiper-belt covariance of
+//! Sections 3.3-3.4 ([`crate::kuiper`]) is added to `F^-1` first.
 
-use nalgebra::{DMatrix, DVector, Matrix3, SMatrix, SVector, Vector3};
-use p9_2009_iorio_saturn::saturn_mean_elements;
-use p9_2014_iorio_vp113::mars_mean_elements;
-use p9_core::constants::{AU_M, DEG2RAD, EARTH_MASS_SOLAR, GM_SUN, TWO_PI, YEAR_DAYS};
-use p9_core::types::{elements_to_cartesian, OrbitalElements};
+use crate::bodies::{
+    measured_asteroid_prior, SolarSystem, ASTEROID_GLOBAL_PRIOR, ASTEROID_INDIVIDUAL_PRIOR,
+    EPOCH_MJD, J2_PRIOR, KUIPER_RING_PRIOR_EARTH, MAIN_BELT_RING_PRIOR_EARTH,
+    PLANET_MASS_PRIOR_EARTH, PLUTO_MASS_PRIOR_EARTH,
+};
+use crate::nbody::{celestial_pole, Integrator, Layout, EARTH, N_PLANETS, N_TIDE};
+use crate::observations::{observations, Measurement, Observation, Part};
+use nalgebra::{DMatrix, SMatrix, SVector, Vector3};
+use p9_core::forces::tidal_basis::canonical_directions;
+use std::collections::BTreeMap;
 
-/// Reference distance of the canonical Planet X's, AU.
-pub const D_X_AU: f64 = 400.0;
-
-/// First and last year of the integration (the ranging data used span
-/// 1976-2021).
-const YEAR_START: f64 = 1976.0;
-const YEAR_END: f64 = 2022.0;
-/// Integration step, days.
-const STEP_DAYS: f64 = 1.0;
-/// Number of state parameters per body.
-const N_STATE: usize = 6;
-/// Number of tidal parameters.
-const N_TIDE: usize = 5;
-
-/// Table 1: unit vectors (ecliptic) toward the five canonical Planet X's.
-pub fn canonical_directions() -> [Vector3<f64>; N_TIDE] {
-    let s = 1.0 / 3.0_f64.sqrt();
-    [
-        Vector3::new(1.0, 0.0, 0.0),
-        Vector3::new(0.0, 1.0, 0.0),
-        Vector3::new(s, s, -s),
-        Vector3::new(s, -s, s),
-        Vector3::new(-s, s, s),
-    ]
+/// Resolution of a forecast.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct ForecastConfig {
+    /// Integration step, days.
+    pub step_days: f64,
+    /// Number of asteroids (the most massive first) with a free mass.
+    pub n_asteroids: usize,
 }
 
-/// The tracked bodies.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum Body {
-    Earth,
-    Mars,
-    Jupiter,
-    Saturn,
-}
-
-const BODIES: [Body; 4] = [Body::Earth, Body::Mars, Body::Jupiter, Body::Saturn];
-
-impl Body {
-    fn index(self) -> usize {
-        BODIES.iter().position(|b| *b == self).unwrap()
-    }
-
-    /// Mean elements at J2000 with the mean anomaly set from the mean
-    /// longitude: JPL "Approximate Positions of the Planets", Table 1,
-    /// <https://ssd.jpl.nasa.gov/planets/approx_pos.html>. Mars and Saturn
-    /// come from the Iorio crates of this workspace; mean longitudes are
-    /// 100.46457166 (EM Bary), -4.55343205 (Mars), 34.39644051 (Jupiter)
-    /// and 49.95424423 deg (Saturn).
-    pub fn elements_j2000(self) -> OrbitalElements {
-        let with_longitude = |orbit: OrbitalElements, mean_longitude_deg: f64| OrbitalElements {
-            mean_anomaly: (mean_longitude_deg * DEG2RAD - orbit.omega_big - orbit.omega)
-                .rem_euclid(TWO_PI),
-            ..orbit
-        };
-        let from_table = |a, e, i_deg: f64, varpi_deg: f64, node_deg: f64, l_deg| {
-            with_longitude(
-                OrbitalElements {
-                    a,
-                    e,
-                    i: i_deg * DEG2RAD,
-                    omega_big: node_deg * DEG2RAD,
-                    omega: (varpi_deg - node_deg) * DEG2RAD,
-                    mean_anomaly: 0.0,
-                },
-                l_deg,
-            )
-        };
-        match self {
-            Body::Earth => from_table(
-                1.000_002_61,
-                0.016_711_23,
-                -0.000_015_31,
-                102.937_681_93,
-                0.0,
-                100.464_571_66,
-            ),
-            Body::Mars => with_longitude(mars_mean_elements(), -4.553_432_05),
-            Body::Jupiter => from_table(
-                5.202_887_00,
-                0.048_386_24,
-                1.304_396_95,
-                14.728_479_83,
-                100.473_909_09,
-                34.396_440_51,
-            ),
-            Body::Saturn => with_longitude(saturn_mean_elements(), 49.954_244_23),
-        }
-    }
-
-    /// Heliocentric position `t_days` after J2000, AU.
-    fn position(self, t_days: f64) -> Vector3<f64> {
-        let orbit = self.elements_j2000();
-        elements_to_cartesian(
-            &OrbitalElements {
-                mean_anomaly: orbit.mean_anomaly + orbit.mean_motion(GM_SUN) * t_days,
-                ..orbit
-            },
-            GM_SUN,
-        )
-        .pos
-    }
-}
-
-/// One ranging data set of Table 3.
-#[derive(Debug, Clone, Copy)]
-pub struct RangeSet {
-    pub name: &'static str,
-    pub target: Body,
-    /// First and last calendar year of the "Time Span" column, inclusive.
-    pub years: (f64, f64),
-    /// The "Typical uncertainty / sqrt(N)" column: uncertainty of the whole
-    /// set taken as one measurement, metres.
-    pub sigma_m: f64,
-}
-
-/// Juno and Cassini ranging in the paper's nominal case, plus the earlier
-/// Jupiter and Saturn flyby ranges tighter than 1 km (Table 3).
-///
-/// "Juno (presumed)" is listed for 2018-2025 at 3 m; the nominal case uses
-/// it "only up to 2021". The paper adds points at the 2016-2017 spacing, so
-/// half the span has half the points and `3 m x sqrt(2)`.
-pub fn juno_cassini() -> Vec<RangeSet> {
-    vec![
-        RangeSet {
-            name: "Ulysses",
-            target: Body::Jupiter,
-            years: (1992.0, 1992.0),
-            sigma_m: 20.0,
-        },
-        RangeSet {
-            name: "Juno",
-            target: Body::Jupiter,
-            years: (2016.0, 2017.0),
-            sigma_m: 7.0,
-        },
-        RangeSet {
-            name: "Juno (presumed, to 2021)",
-            target: Body::Jupiter,
-            years: (2018.0, 2021.0),
-            sigma_m: 3.0 * std::f64::consts::SQRT_2,
-        },
-        RangeSet {
-            name: "Voyager 1",
-            target: Body::Saturn,
-            years: (1980.0, 1980.0),
-            sigma_m: 50.0,
-        },
-        RangeSet {
-            name: "Voyager 2",
-            target: Body::Saturn,
-            years: (1981.0, 1981.0),
-            sigma_m: 100.0,
-        },
-        RangeSet {
-            name: "Cassini",
-            target: Body::Saturn,
-            years: (2004.0, 2017.0),
-            sigma_m: 0.2,
-        },
-    ]
-}
-
-/// Mars ranging in the paper's nominal case (Table 3), sub-metre sets only.
-/// The presumed 2014-2034 Odyssey and MRO sets are cut at 2021 and their
-/// uncertainties scaled by `sqrt(21/8)`.
-pub fn mars_ranging() -> Vec<RangeSet> {
-    let cut = (21.0_f64 / 8.0).sqrt();
-    vec![
-        RangeSet {
-            name: "Viking",
-            target: Body::Mars,
-            years: (1976.0, 1982.0),
-            sigma_m: 0.5,
-        },
-        RangeSet {
-            name: "MGS",
-            target: Body::Mars,
-            years: (1999.0, 2006.0),
-            sigma_m: 0.002,
-        },
-        RangeSet {
-            name: "Odyssey",
-            target: Body::Mars,
-            years: (2002.0, 2013.0),
-            sigma_m: 0.008,
-        },
-        RangeSet {
-            name: "MRO",
-            target: Body::Mars,
-            years: (2006.0, 2014.0),
-            sigma_m: 0.02,
-        },
-        RangeSet {
-            name: "Odyssey (presumed, to 2021)",
-            target: Body::Mars,
-            years: (2014.0, 2021.0),
-            sigma_m: 0.006 * cut,
-        },
-        RangeSet {
-            name: "MRO (presumed, to 2021)",
-            target: Body::Mars,
-            years: (2014.0, 2021.0),
-            sigma_m: 0.009 * cut,
-        },
-    ]
-}
-
-/// Section 3.2: radii (AU) of the two ecliptic rings that stand for the
-/// azimuthally symmetric Kuiper belt, each of nominal mass 1e-2 M_earth.
-pub const KUIPER_RING_RADII_AU: [f64; 2] = [39.5, 43.0];
-/// Section 3.2: Gaussian prior on each ring's mass, "a sigma of 50% of its
-/// value", Earth masses.
-pub const KUIPER_RING_PRIOR_EARTH: f64 = 0.5e-2;
-
-/// Which nuisance parameters the tidal masses are marginalised over, on top
-/// of the initial states of the tracked bodies.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub struct Nuisance {
-    /// The Sun's mass, free and without prior (Section 3.2).
-    pub solar_mass: bool,
-    /// The masses of the two Kuiper-belt rings, with their 50% priors.
-    pub kuiper_rings: bool,
-}
-
-impl Nuisance {
-    /// Initial states only.
-    pub const STATES_ONLY: Self = Self {
-        solar_mass: false,
-        kuiper_rings: false,
+impl ForecastConfig {
+    /// The paper's model, all 343 asteroids of DE430, at a half-day step
+    /// (176 steps per orbit of Mercury).
+    pub const PAPER: Self = Self {
+        step_days: 0.5,
+        n_asteroids: 343,
     };
-    /// Initial states, the Sun's mass and the Kuiper-belt rings.
-    pub const WITH_RINGS: Self = Self {
-        solar_mass: true,
-        kuiper_rings: true,
+    /// The same model at a two-day step, four times quicker, for the
+    /// default test suite. With fewer asteroids the forecast is quicker
+    /// still but no longer the paper's: with the 40 most massive only, Mars
+    /// ranging is not held back and "Old + Mars" drops from a median of 1.2
+    /// to 0.2 M_earth.
+    pub const REDUCED: Self = Self {
+        step_days: 2.0,
+        n_asteroids: 343,
     };
 }
 
-/// Per-body column layout of the variational solution: six columns for the
-/// body's own initial state, one for the Sun's fractional mass, two for the
-/// ring masses, five for the canonical tides.
-const COL_SUN: usize = N_STATE;
-const COL_RING: usize = COL_SUN + 1;
-const COL_TIDE: usize = COL_RING + KUIPER_RING_RADII_AU.len();
-type Columns = SMatrix<f64, 3, 14>;
-
-/// Position partials of one body on the integration grid: `d r(t) /
-/// d(state at start)`, `d r(t) / d ln(M_sun)`, `d r(t) / d(ring mass)` and
-/// `d r(t) / d(M_i)`, in AU per (AU, AU/day, 1, Earth mass, Earth mass at
-/// 400 AU).
-struct Partials {
-    grid: Vec<Columns>,
+/// An upper-triangular square-root information factor, built up row by row.
+struct SqrtInformation {
+    n: usize,
+    r: DMatrix<f64>,
+    pending: Vec<f64>,
 }
 
-/// Acceleration (AU/day^2) at interior point `r` from a uniform ring of one
-/// Earth mass and radius `radius_au` in the ecliptic, to hexadecapole order:
-/// the ring's potential inside is `-(G m / R) sum_l P_l(0) (r/R)^l P_l(cos
-/// theta)` with `P_2(0) = -1/2`, `P_4(0) = 3/8`.
-fn ring_acceleration(r: &Vector3<f64>, radius_au: f64) -> Vector3<f64> {
-    let gm = GM_SUN * EARTH_MASS_SOLAR;
-    let (x, y, z) = (r.x, r.y, r.z);
-    let r2 = r.norm_squared();
-    // grad of r^2 P_2 = (3 z^2 - r^2) / 2
-    let grad2 = Vector3::new(-x, -y, 2.0 * z);
-    // grad of r^4 P_4 = (35 z^4 - 30 z^2 r^2 + 3 r^4) / 8
-    let in_plane = (12.0 * r2 - 60.0 * z * z) / 8.0;
-    let grad4 = Vector3::new(
-        in_plane * x,
-        in_plane * y,
-        (80.0 * z * z * z - 48.0 * z * r2) / 8.0,
-    );
-    gm * (-0.5 * grad2 / radius_au.powi(3) + 0.375 * grad4 / radius_au.powi(5))
-}
+impl SqrtInformation {
+    fn new(n: usize) -> Self {
+        Self {
+            n,
+            r: DMatrix::zeros(n, n),
+            pending: Vec::new(),
+        }
+    }
 
-fn year_to_days(year: f64) -> f64 {
-    (year - 2000.0) * YEAR_DAYS
-}
+    fn push(&mut self, row: &[f64]) {
+        self.pending.extend_from_slice(row);
+        if self.pending.len() >= 2 * self.n * self.n {
+            self.reduce();
+        }
+    }
 
-fn n_steps() -> usize {
-    ((YEAR_END - YEAR_START) * YEAR_DAYS / STEP_DAYS).round() as usize
-}
-
-impl Partials {
-    fn integrate(body: Body) -> Self {
-        let t0 = year_to_days(YEAR_START);
-        let tide_scale = GM_SUN * EARTH_MASS_SOLAR / D_X_AU.powi(3);
-        let directions = canonical_directions();
-
-        // Second derivative of the displacement columns at time t.
-        let accel = |t: f64, d: &Columns| -> Columns {
-            let r = body.position(t);
-            let r_norm = r.norm();
-            let r_hat = r / r_norm;
-            let gradient: Matrix3<f64> =
-                (3.0 * r_hat * r_hat.transpose() - Matrix3::identity()) * (GM_SUN / r_norm.powi(3));
-            let mut out = gradient * d;
-            {
-                let mut col = out.column_mut(COL_SUN);
-                col -= GM_SUN / r_norm.powi(3) * r;
+    /// Fold the pending rows into the factor.
+    fn reduce(&mut self) {
+        if self.pending.is_empty() {
+            return;
+        }
+        let rows = self.pending.len() / self.n;
+        let mut stacked = DMatrix::zeros(self.n + rows, self.n);
+        stacked
+            .view_mut((0, 0), (self.n, self.n))
+            .copy_from(&self.r);
+        for i in 0..rows {
+            for j in 0..self.n {
+                stacked[(self.n + i, j)] = self.pending[i * self.n + j];
             }
-            for (i, radius) in KUIPER_RING_RADII_AU.iter().enumerate() {
-                let mut col = out.column_mut(COL_RING + i);
-                col += ring_acceleration(&r, *radius);
+        }
+        self.r = stacked.qr().r();
+        self.pending.clear();
+    }
+}
+
+/// Which data a scenario of Table 4 uses.
+#[derive(Debug, Clone)]
+pub struct Scenario {
+    /// The parts included, each with a factor multiplying its measurement
+    /// uncertainties (1 for the data as tabulated; Section 5.2.2 degrades
+    /// them).
+    pub parts: Vec<(Part, f64)>,
+}
+
+impl Scenario {
+    fn of(parts: &[Part]) -> Self {
+        Self {
+            parts: parts.iter().map(|p| (*p, 1.0)).collect(),
+        }
+    }
+
+    /// Section 5.2: published data plus the presumed Mars and Juno ranging
+    /// up to 2021.
+    pub fn nominal() -> Self {
+        Self::of(&[
+            Part::Old,
+            Part::JunoCassini,
+            Part::JunoPresumedTo2021,
+            Part::Mars,
+            Part::MarsPresumedTo2021,
+        ])
+    }
+
+    /// Section 5.2.1: ranging restricted to observations already published.
+    pub fn published_ranging() -> Self {
+        Self::of(&[Part::Old, Part::JunoCassini, Part::Mars])
+    }
+
+    /// Section 5.2.1: all presumed data, Juno to 2025 and Mars to 2034.
+    pub fn ranging_through_2034() -> Self {
+        Self::of(&Part::ALL)
+    }
+
+    /// Section 5.3: neither Juno/Cassini nor Mars ranging.
+    pub fn old_only() -> Self {
+        Self::of(&[Part::Old])
+    }
+
+    /// Section 5.3: old data plus the nominal Juno/Cassini ranging.
+    pub fn old_juno_cassini() -> Self {
+        Self::of(&[Part::Old, Part::JunoCassini, Part::JunoPresumedTo2021])
+    }
+
+    /// Section 5.3: old data plus the nominal Mars ranging.
+    pub fn old_mars() -> Self {
+        Self::of(&[Part::Old, Part::Mars, Part::MarsPresumedTo2021])
+    }
+
+    /// Section 5.2.2: the nominal case with the Juno/Cassini or the Mars
+    /// ranging uncertainties multiplied by `factor`.
+    pub fn degraded(juno_cassini: f64, mars: f64) -> Self {
+        Self {
+            parts: vec![
+                (Part::Old, 1.0),
+                (Part::JunoCassini, juno_cassini),
+                (Part::JunoPresumedTo2021, juno_cassini),
+                (Part::Mars, mars),
+                (Part::MarsPresumedTo2021, mars),
+            ],
+        }
+    }
+}
+
+/// The square-root information of every part of the data on every
+/// parameter, before priors.
+pub struct Forecast {
+    layout: Layout,
+    /// Prior sigma of each parameter, `None` where the paper sets none.
+    priors: Vec<Option<f64>>,
+    parts: Vec<DMatrix<f64>>,
+}
+
+impl Forecast {
+    /// Integrate the model over the span of the observations and gather
+    /// their partial derivatives.
+    pub fn build(system: &SolarSystem, config: ForecastConfig) -> Self {
+        let n_asteroids = config.n_asteroids.min(system.asteroids.len());
+        let layout = Layout { n_asteroids };
+        // Parameters: the variational columns up to the tides, then the
+        // common asteroid rescaling, then the five tides.
+        let n_params = layout.n_columns() + 1;
+        let global = layout.tide();
+        let unmeasured: Vec<usize> = (0..n_asteroids)
+            .filter(|i| measured_asteroid_prior(&system.asteroids[*i]).is_none())
+            .map(|i| Layout::ASTEROID + i)
+            .collect();
+
+        // Observations by integration step from the epoch.
+        let mut by_step: BTreeMap<i64, Vec<Observation>> = BTreeMap::new();
+        for obs in observations() {
+            let step = ((obs.mjd - EPOCH_MJD) / config.step_days).round() as i64;
+            by_step.entry(step).or_default().push(obs);
+        }
+        let first = *by_step.keys().next().expect("observations");
+        let last = *by_step.keys().next_back().expect("observations");
+
+        let mut factors: Vec<SqrtInformation> = Part::ALL
+            .iter()
+            .map(|_| SqrtInformation::new(n_params))
+            .collect();
+        let pole = celestial_pole();
+        let mut row = vec![0.0; n_params];
+        let mut record = |integrator: &Integrator, list: &[Observation]| {
+            for obs in list {
+                let offset = integrator.position(obs.planet) - integrator.position(EARTH);
+                let distance = offset.norm();
+                let los = offset / distance;
+                let east = pole.cross(&los).normalize();
+                let north = los.cross(&east);
+                let directions: Vec<Vector3<f64>> = match obs.measurement {
+                    Measurement::Range => vec![los],
+                    Measurement::Sky => vec![east / distance, north / distance],
+                    Measurement::Baseline(angle) => {
+                        vec![(angle.cos() * east + angle.sin() * north) / distance]
+                    }
+                };
+                let weight = obs.count.sqrt() / obs.sigma;
+                for u in directions {
+                    row.fill(0.0);
+                    for k in 0..3 {
+                        let target = integrator.partials(obs.planet, k);
+                        let earth = integrator.partials(EARTH, k);
+                        let w = weight * u[k];
+                        for c in 0..layout.tide() {
+                            row[c] += w * (target[c] - earth[c]);
+                        }
+                        for c in 0..N_TIDE {
+                            row[global + 1 + c] +=
+                                w * (target[layout.tide() + c] - earth[layout.tide() + c]);
+                        }
+                    }
+                    row[global] = unmeasured.iter().map(|c| row[*c]).sum();
+                    factors[obs.part.index()].push(&row);
+                }
             }
-            for (i, n) in directions.iter().enumerate() {
-                let tide = tide_scale * (3.0 * r.dot(n) * n - r);
-                let mut col = out.column_mut(COL_TIDE + i);
-                col += tide;
-            }
-            out
         };
 
-        let mut d = Columns::zeros();
-        let mut v = Columns::zeros();
-        for k in 0..3 {
-            d[(k, k)] = 1.0;
-            v[(k, 3 + k)] = 1.0;
+        // Backward from the epoch, then forward.
+        let mut back = Integrator::new(system, n_asteroids);
+        for step in (first..=0).rev() {
+            if let Some(list) = by_step.get(&step) {
+                record(&back, list);
+            }
+            if step > first {
+                back.step(-config.step_days);
+            }
         }
-        let h = STEP_DAYS;
-        let mut grid = Vec::with_capacity(n_steps() + 1);
-        for step in 0..=n_steps() {
-            grid.push(d);
-            let t = t0 + step as f64 * h;
-            let (k1d, k1v) = (v, accel(t, &d));
-            let (k2d, k2v) = (v + 0.5 * h * k1v, accel(t + 0.5 * h, &(d + 0.5 * h * k1d)));
-            let (k3d, k3v) = (v + 0.5 * h * k2v, accel(t + 0.5 * h, &(d + 0.5 * h * k2d)));
-            let (k4d, k4v) = (v + h * k3v, accel(t + h, &(d + h * k3d)));
-            d += h / 6.0 * (k1d + 2.0 * k2d + 2.0 * k3d + k4d);
-            v += h / 6.0 * (k1v + 2.0 * k2v + 2.0 * k3v + k4v);
+        let mut forward = Integrator::new(system, n_asteroids);
+        for step in 1..=last {
+            forward.step(config.step_days);
+            if let Some(list) = by_step.get(&step) {
+                record(&forward, list);
+            }
         }
-        Self { grid }
+
+        let mut priors: Vec<Option<f64>> = vec![None; n_params];
+        for p in 0..N_PLANETS {
+            priors[Layout::PLANET_MASS + p] = Some(PLANET_MASS_PRIOR_EARTH[p]);
+        }
+        priors[Layout::J2] = Some(J2_PRIOR);
+        priors[Layout::PLUTO] = Some(PLUTO_MASS_PRIOR_EARTH);
+        for k in 0..2 {
+            priors[Layout::MAIN_RING + k] = Some(MAIN_BELT_RING_PRIOR_EARTH);
+            priors[Layout::KUIPER_RING + k] = Some(KUIPER_RING_PRIOR_EARTH);
+        }
+        for (i, asteroid) in system.asteroids.iter().take(n_asteroids).enumerate() {
+            priors[Layout::ASTEROID + i] =
+                Some(measured_asteroid_prior(asteroid).unwrap_or(ASTEROID_INDIVIDUAL_PRIOR));
+        }
+        priors[global] = Some(ASTEROID_GLOBAL_PRIOR);
+
+        Self {
+            layout,
+            priors,
+            parts: factors
+                .into_iter()
+                .map(|mut f| {
+                    f.reduce();
+                    f.r
+                })
+                .collect(),
+        }
+    }
+
+    pub fn layout(&self) -> Layout {
+        self.layout
+    }
+
+    pub fn n_parameters(&self) -> usize {
+        self.priors.len()
+    }
+
+    /// Eq. (17): the Fisher matrix of the five tidal masses for a scenario,
+    /// marginalised over every other parameter.
+    pub fn tidal(&self, scenario: &Scenario) -> TidalFisher {
+        self.tidal_with(scenario, |_| true)
+    }
+
+    /// The same, with the nuisance parameters for which `free` returns
+    /// `false` held fixed (their index is the column of [`Layout`]; the
+    /// asteroid rescaling follows the last asteroid).
+    pub fn tidal_with(&self, scenario: &Scenario, free: impl Fn(usize) -> bool) -> TidalFisher {
+        let n = self.n_parameters();
+        let n_nuisance = n - N_TIDE;
+        let keep: Vec<usize> = (0..n).filter(|c| *c >= n_nuisance || free(*c)).collect();
+        let n_prior = self.priors.iter().flatten().count();
+        let mut stacked = DMatrix::zeros(scenario.parts.len() * n + n_prior, keep.len());
+        for (k, (part, scale)) in scenario.parts.iter().enumerate() {
+            let r = &self.parts[part.index()];
+            for (j, c) in keep.iter().enumerate() {
+                for i in 0..n {
+                    stacked[(k * n + i, j)] = r[(i, *c)] / scale;
+                }
+            }
+        }
+        let mut next = scenario.parts.len() * n;
+        for (j, c) in keep.iter().enumerate() {
+            if let Some(sigma) = self.priors[*c] {
+                stacked[(next, j)] = 1.0 / sigma;
+                next += 1;
+            }
+        }
+        // Unit column norms, so the triangular factor can be checked for
+        // unconstrained nuisance parameters.
+        let m = keep.len();
+        let mut norms = vec![0.0; m];
+        for (j, norm) in norms.iter_mut().enumerate() {
+            *norm = stacked.column(j).norm();
+            assert!(*norm > 0.0, "parameter {} is unconstrained", keep[j]);
+            stacked.column_mut(j).scale_mut(1.0 / *norm);
+        }
+        let r = stacked.qr().r();
+        for j in 0..m - N_TIDE {
+            assert!(
+                r[(j, j)].abs() > 1.0e-13,
+                "nuisance parameter {} is degenerate ({:e})",
+                keep[j],
+                r[(j, j)]
+            );
+        }
+        let block = SMatrix::<f64, 5, 5>::from_fn(|i, j| {
+            r[(m - N_TIDE + i, m - N_TIDE + j)] * norms[m - N_TIDE + j]
+        });
+        TidalFisher {
+            matrix: block.transpose() * block,
+        }
     }
 }
 
@@ -382,72 +375,28 @@ pub struct TidalFisher {
 }
 
 impl TidalFisher {
-    /// Build the Fisher matrix for the given ranging sets, each multiplied
-    /// in uncertainty by `sigma_scale`, and marginalise over the initial
-    /// states of the Earth and of every target and over the `nuisance`
-    /// parameters.
-    pub fn from_ranging(sets: &[RangeSet], sigma_scale: f64, nuisance: Nuisance) -> Self {
-        let n_rings = KUIPER_RING_RADII_AU.len();
-        let sun0 = N_STATE * BODIES.len();
-        let ring0 = sun0 + 1;
-        let tide0 = ring0 + n_rings;
-        let n_params = tide0 + N_TIDE;
-        let earth = Partials::integrate(Body::Earth);
-        let mut fisher = DMatrix::<f64>::zeros(n_params, n_params);
-        let t0 = year_to_days(YEAR_START);
-        if nuisance.kuiper_rings {
-            for k in 0..n_rings {
-                fisher[(ring0 + k, ring0 + k)] = KUIPER_RING_PRIOR_EARTH.powi(-2);
-            }
-        }
-
-        for target in [Body::Mars, Body::Jupiter, Body::Saturn] {
-            let own: Vec<&RangeSet> = sets.iter().filter(|s| s.target == target).collect();
-            if own.is_empty() {
-                continue;
-            }
-            let partials = Partials::integrate(target);
-            for set in own {
-                // Sample the span every 5 days; a single-year flyby is one
-                // normal point at mid-year.
-                let (first, last) = if set.years.0 == set.years.1 {
-                    let mid = ((set.years.0 + 0.5 - YEAR_START) * YEAR_DAYS).round() as usize;
-                    (mid, mid)
-                } else {
-                    (
-                        ((set.years.0 - YEAR_START) * YEAR_DAYS).round() as usize,
-                        ((set.years.1 + 1.0 - YEAR_START) * YEAR_DAYS).round() as usize,
-                    )
-                };
-                let steps: Vec<usize> = (first..=last.min(n_steps())).step_by(5).collect();
-                let weight = 1.0 / ((set.sigma_m * sigma_scale).powi(2) * steps.len() as f64);
-                for step in steps {
-                    let t = t0 + step as f64 * STEP_DAYS;
-                    let los = (target.position(t) - Body::Earth.position(t)).normalize();
-                    let g_target = (los.transpose() * partials.grid[step]) * AU_M;
-                    let g_earth = (los.transpose() * earth.grid[step]) * AU_M;
-                    let mut g = DVector::<f64>::zeros(n_params);
-                    for k in 0..N_STATE {
-                        g[Body::Earth.index() * N_STATE + k] = -g_earth[k];
-                        g[target.index() * N_STATE + k] = g_target[k];
-                    }
-                    if nuisance.solar_mass {
-                        g[sun0] = g_target[COL_SUN] - g_earth[COL_SUN];
-                    }
-                    if nuisance.kuiper_rings {
-                        for k in 0..n_rings {
-                            g[ring0 + k] = g_target[COL_RING + k] - g_earth[COL_RING + k];
-                        }
-                    }
-                    for k in 0..N_TIDE {
-                        g[tide0 + k] = g_target[COL_TIDE + k] - g_earth[COL_TIDE + k];
-                    }
-                    fisher.ger(weight, &g, &g, 1.0);
-                }
-            }
-        }
+    /// The information left when the covariance `extra` of an independent
+    /// tidal field (the Kuiper belt's, Sections 3.3-3.4) is added to the
+    /// covariance of the measurement.
+    pub fn with_added_covariance(&self, extra: &SMatrix<f64, 5, 5>) -> Self {
+        let covariance = self
+            .matrix
+            .try_inverse()
+            .expect("tidal Fisher matrix is singular")
+            + extra;
         Self {
-            matrix: marginalise(&fisher, tide0),
+            matrix: covariance
+                .try_inverse()
+                .expect("tidal covariance is singular"),
+        }
+    }
+
+    /// The information of a field known only through its covariance.
+    pub fn from_covariance(covariance: &SMatrix<f64, 5, 5>) -> Self {
+        Self {
+            matrix: covariance
+                .try_inverse()
+                .expect("tidal covariance is singular"),
         }
     }
 
@@ -472,42 +421,16 @@ impl TidalFisher {
             })
             .collect()
     }
-}
 
-/// Eq. (17): Schur complement of the first `n_nuisance` parameters. The
-/// nuisance block is rescaled to unit diagonal and inverted as a
-/// pseudo-inverse, so parameters the data do not touch and exactly
-/// unconstrained combinations (a rigid rotation) drop out.
-fn marginalise(fisher: &DMatrix<f64>, n_nuisance: usize) -> SMatrix<f64, 5, 5> {
-    let scale: Vec<f64> = (0..n_nuisance)
-        .map(|i| {
-            let d = fisher[(i, i)];
-            if d > 0.0 {
-                1.0 / d.sqrt()
-            } else {
-                0.0
-            }
-        })
-        .collect();
-    let nn = DMatrix::from_fn(n_nuisance, n_nuisance, |i, j| {
-        fisher[(i, j)] * scale[i] * scale[j]
-    });
-    let nt = DMatrix::from_fn(n_nuisance, N_TIDE, |i, j| {
-        fisher[(i, n_nuisance + j)] * scale[i]
-    });
-    let pinv = nn
-        .svd(true, true)
-        .pseudo_inverse(1.0e-11)
-        .expect("pseudo-inverse of the state block");
-    let correction = nt.transpose() * pinv * &nt;
-    SMatrix::<f64, 5, 5>::from_fn(|i, j| {
-        fisher[(n_nuisance + i, n_nuisance + j)] - correction[(i, j)]
-    })
+    /// Table 4 summary over a sky map of `n_points` directions.
+    pub fn summary(&self, n_points: usize) -> SkySummary {
+        SkySummary::of(&self.sky_map(n_points))
+    }
 }
 
 /// Independent components (xx, yy, xy, xz, yz) of the traceless tidal
 /// tensor `3 n n^T - 1` of a unit vector.
-fn tidal_components(n: &Vector3<f64>) -> SVector<f64, 5> {
+pub fn tidal_components(n: &Vector3<f64>) -> SVector<f64, 5> {
     SVector::<f64, 5>::new(
         3.0 * n.x * n.x - 1.0,
         3.0 * n.y * n.y - 1.0,
@@ -517,16 +440,22 @@ fn tidal_components(n: &Vector3<f64>) -> SVector<f64, 5> {
     )
 }
 
-/// Eq. (A9): coefficients `a_i` such that the tidal field of a unit mass
-/// toward `n` is the sum of `a_i` times the fields of the five canonical
-/// masses.
-pub fn tidal_decomposition(n: &Vector3<f64>) -> SVector<f64, 5> {
+/// The five canonical masses whose tides add up to the tidal tensor with
+/// these [`tidal_components`].
+pub fn canonical_masses(components: &SVector<f64, 5>) -> SVector<f64, 5> {
     let dirs = canonical_directions();
     let basis = SMatrix::<f64, 5, 5>::from_fn(|row, col| tidal_components(&dirs[col])[row]);
     basis
         .lu()
-        .solve(&tidal_components(&n.normalize()))
+        .solve(components)
         .expect("canonical directions span the tidal fields")
+}
+
+/// Eq. (A9): coefficients `a_i` such that the tidal field of a unit mass
+/// toward `n` is the sum of `a_i` times the fields of the five canonical
+/// masses.
+pub fn tidal_decomposition(n: &Vector3<f64>) -> SVector<f64, 5> {
+    canonical_masses(&tidal_components(&n.normalize()))
 }
 
 /// Summary of a sky map of `sigma_M`, as in the paper's Table 4.
@@ -557,7 +486,7 @@ impl SkySummary {
             min: sorted[0].1,
             median: sorted[n / 2].1,
             max: worst.1,
-            max_latitude_deg: worst.0.z.asin() / DEG2RAD,
+            max_latitude_deg: worst.0.z.asin().to_degrees(),
             f400: below(1.0),
             f800: below(0.125),
             p90: sorted[(0.9 * n as f64) as usize].1,
@@ -565,10 +494,39 @@ impl SkySummary {
     }
 }
 
+/// Directions in the sky maps behind the Table 4 summaries.
+pub const SKY_POINTS: usize = 20_000;
+
+/// The rows of Table 4 that use no Trojan data, as (index of the row in
+/// [`crate::published::TABLE_4`], our summary): the nominal case, published
+/// ranging, ranging through 2034, old only, old + Juno/Cassini, old + Mars,
+/// and the KBO floor. `kuiper` is the covariance of the Kuiper belt's tidal
+/// field ([`crate::kuiper`]), added to every row.
+pub fn table_4(forecast: &Forecast, kuiper: &SMatrix<f64, 5, 5>) -> Vec<(usize, SkySummary)> {
+    let scenarios = [
+        (0, Scenario::nominal()),
+        (1, Scenario::published_ranging()),
+        (2, Scenario::ranging_through_2034()),
+        (3, Scenario::old_only()),
+        (4, Scenario::old_juno_cassini()),
+        (5, Scenario::old_mars()),
+    ];
+    let mut rows: Vec<(usize, SkySummary)> = scenarios
+        .iter()
+        .map(|(index, scenario)| {
+            let fisher = forecast.tidal(scenario).with_added_covariance(kuiper);
+            (*index, fisher.summary(SKY_POINTS))
+        })
+        .collect();
+    rows.push((13, TidalFisher::from_covariance(kuiper).summary(SKY_POINTS)));
+    rows
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
     use approx::assert_relative_eq;
+    use nalgebra::Matrix3;
 
     /// Any direction's tidal tensor is reproduced by the five canonical
     /// ones, and a canonical direction decomposes into itself.
@@ -590,105 +548,25 @@ mod tests {
         }
     }
 
-    /// The variational columns match finite differences of the Kepler
-    /// orbit: a displaced initial state propagated on its own conic.
+    /// The square-root factor reproduces the normal matrix of its rows.
     #[test]
-    fn state_partials_match_a_displaced_kepler_orbit() {
-        use p9_core::types::{cartesian_to_elements, StateVector};
-        let body = Body::Jupiter;
-        let partials = Partials::integrate(body);
-        let t0 = year_to_days(YEAR_START);
-        let orbit = body.elements_j2000();
-        let start = elements_to_cartesian(
-            &OrbitalElements {
-                mean_anomaly: orbit.mean_anomaly + orbit.mean_motion(GM_SUN) * t0,
-                ..orbit
-            },
-            GM_SUN,
-        );
-        let step = 9000;
-        let dt = step as f64 * STEP_DAYS;
-        let propagate = |s: &StateVector| {
-            let el = cartesian_to_elements(s, GM_SUN);
-            elements_to_cartesian(
-                &OrbitalElements {
-                    mean_anomaly: el.mean_anomaly + el.mean_motion(GM_SUN) * dt,
-                    ..el
-                },
-                GM_SUN,
-            )
-            .pos
-        };
-        let eps = 1.0e-6;
-        let mut shifted = start;
-        shifted.pos.x += eps;
-        let fd = (propagate(&shifted) - propagate(&start)) / eps;
-        let col = partials.grid[step].column(0);
-        assert_relative_eq!(fd, col.into_owned(), epsilon = 2e-3 * fd.norm());
-    }
-
-    /// The tidal column agrees with a direct integration of Jupiter's orbit
-    /// in the tide of a Planet X heavy enough (5e4 M_earth at 400 AU along
-    /// x) for the displacement to dwarf the integration error, and for
-    /// 5 M_earth it is tens of metres after one orbit, the scale of the
-    /// paper's eq. (6) (20 uas, 75 m at 5.2 AU).
-    #[test]
-    fn tidal_column_matches_a_direct_integration() {
-        let body = Body::Jupiter;
-        let partials = Partials::integrate(body);
-        let mass_earth = 5.0e4;
-        let k = mass_earth * GM_SUN * EARTH_MASS_SOLAR / D_X_AU.powi(3);
-        let n_x = canonical_directions()[0];
-        let acc =
-            |r: &Vector3<f64>| -GM_SUN * r / r.norm().powi(3) + k * (3.0 * r.dot(&n_x) * n_x - r);
-
-        let t0 = year_to_days(YEAR_START);
-        let orbit = body.elements_j2000();
-        let start = elements_to_cartesian(
-            &OrbitalElements {
-                mean_anomaly: orbit.mean_anomaly + orbit.mean_motion(GM_SUN) * t0,
-                ..orbit
-            },
-            GM_SUN,
-        );
-        let (mut r, mut v) = (start.pos, start.vel);
-        let step = (12.0 * YEAR_DAYS / STEP_DAYS) as usize;
-        let h = STEP_DAYS;
-        for _ in 0..step {
-            let (k1r, k1v) = (v, acc(&r));
-            let (k2r, k2v) = (v + 0.5 * h * k1v, acc(&(r + 0.5 * h * k1r)));
-            let (k3r, k3v) = (v + 0.5 * h * k2v, acc(&(r + 0.5 * h * k2r)));
-            let (k4r, k4v) = (v + h * k3v, acc(&(r + h * k3r)));
-            r += h / 6.0 * (k1r + 2.0 * k2r + 2.0 * k3r + k4r);
-            v += h / 6.0 * (k1v + 2.0 * k2v + 2.0 * k3v + k4v);
+    fn sqrt_information_matches_normal_equations() {
+        let n = 4;
+        let mut f = SqrtInformation::new(n);
+        let mut normal = DMatrix::<f64>::zeros(n, n);
+        for i in 0..50 {
+            let row: Vec<f64> = (0..n)
+                .map(|j| ((i * 7 + j * 13) % 11) as f64 - 5.0 + 0.1 * j as f64)
+                .collect();
+            for a in 0..n {
+                for b in 0..n {
+                    normal[(a, b)] += row[a] * row[b];
+                }
+            }
+            f.push(&row);
         }
-        let direct = r - body.position(t0 + step as f64 * h);
-        let linear = mass_earth * partials.grid[step].column(COL_TIDE).into_owned();
-        assert_relative_eq!(direct, linear, epsilon = 2e-3 * direct.norm());
-
-        let shift_m = 5.0 * partials.grid[step].column(COL_TIDE).norm() * AU_M;
-        assert!((20.0..200.0).contains(&shift_m), "{shift_m} m");
-    }
-
-    /// A ring pulls an interior body outward in the plane and toward the
-    /// plane off it, with the quadrupole strength `G m r / (2 R^3)`.
-    #[test]
-    fn ring_acceleration_matches_its_quadrupole() {
-        let radius = 40.0;
-        let gm = GM_SUN * EARTH_MASS_SOLAR;
-        let a = ring_acceleration(&Vector3::new(0.4, 0.0, 0.0), radius);
-        assert_relative_eq!(a.x, gm * 0.4 / (2.0 * radius.powi(3)), max_relative = 1e-3);
-        let b = ring_acceleration(&Vector3::new(0.0, 0.0, 0.4), radius);
-        assert_relative_eq!(b.z, -gm * 0.4 / radius.powi(3), max_relative = 1e-3);
-    }
-
-    /// Scaling every uncertainty by s scales sigma_M by s.
-    #[test]
-    fn sigma_scales_with_the_ranging_uncertainty() {
-        let sets = juno_cassini();
-        let n = Vector3::new(1.0, 0.0, 0.0);
-        let one = TidalFisher::from_ranging(&sets, 1.0, Nuisance::STATES_ONLY).sigma_m(&n);
-        let three = TidalFisher::from_ranging(&sets, 3.0, Nuisance::STATES_ONLY).sigma_m(&n);
-        assert_relative_eq!(three / one, 3.0, max_relative = 1e-6);
+        f.reduce();
+        let rebuilt = f.r.transpose() * &f.r;
+        assert_relative_eq!(rebuilt, normal, epsilon = 1e-9);
     }
 }

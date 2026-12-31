@@ -16,6 +16,7 @@
 //! != 0). This pins that our Laplace-Lagrange operator agrees with the exact
 //! ring average to the expected second-order accuracy.
 
+use p9_core::analysis::elements::mean_motion;
 use p9_core::analysis::secular::laplace_coefficient;
 use p9_core::analysis::secular::numerical_secular_hamiltonian;
 use p9_core::constants::GM_SUN;
@@ -23,7 +24,7 @@ use p9_core::constants::GM_SUN;
 /// Analytic single-ring A coefficient (radians/day): the test particle's
 /// free precession rate induced by one circular perturbing ring.
 pub fn single_ring_a_coeff(a: f64, a_ring: f64, mass_ring_solar: f64, eps: f64) -> f64 {
-    let n = (GM_SUN / a.powi(3)).sqrt();
+    let n = mean_motion(a);
     let (alpha, abar) = if a < a_ring {
         let al = a / a_ring;
         (al, al)
@@ -43,7 +44,7 @@ pub fn single_ring_a_coeff(a: f64, a_ring: f64, mass_ring_solar: f64, eps: f64) 
 /// disturbing function is R = -<H_grav> minus constants; the e-curvature is
 /// shared). The monopole/constant terms drop under the second derivative.
 pub fn numerical_a_coeff(a: f64, a_ring: f64, mass_ring_solar: f64) -> f64 {
-    let n = (GM_SUN / a.powi(3)).sqrt();
+    let n = mean_motion(a);
     let gm_ring = mass_ring_solar * GM_SUN;
     let nq = 200;
     // Softening matched to a small fraction of the larger semi-major axis so

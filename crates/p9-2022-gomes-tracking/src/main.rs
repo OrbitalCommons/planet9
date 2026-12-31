@@ -1,15 +1,23 @@
 //! Prints the reproduction of arXiv:2212.09594 next to the published numbers.
+//!
+//! `cargo run --release -p p9-2022-gomes-tracking` runs the paper's model
+//! (343 asteroids; about a minute). Pass `--reduced` for the quick version
+//! of the default test suite.
 
+use p9_2022_gomes_tracking::bodies::SolarSystem;
 use p9_2022_gomes_tracking::envelope::{
     detection_distance_au, sigma_at_distance, sigma_needed_at_400, Setup,
 };
 use p9_2022_gomes_tracking::fisher::{
-    juno_cassini, mars_ranging, Nuisance, RangeSet, SkySummary, TidalFisher,
+    table_4, Forecast, ForecastConfig, Scenario, SkySummary, TidalFisher, SKY_POINTS,
 };
+use p9_2022_gomes_tracking::kuiper::{
+    kuiper_covariance, l7_model, large_tno_covariance, neptune_longitude, paper_samples,
+    stochastic_covariance, variation_in_paper_units, Frame, MassLaw, Reading, ResonantMotion,
+};
+use p9_2022_gomes_tracking::nbody::Layout;
 use p9_2022_gomes_tracking::published::*;
 use p9_core::constants::{EARTH_MASS_SOLAR, GM_MARS, GM_SUN};
-
-const SKY_POINTS: usize = 3000;
 
 fn row(label: &str, ours: f64, published: f64, unit: &str) {
     println!(
@@ -18,16 +26,14 @@ fn row(label: &str, ours: f64, published: f64, unit: &str) {
     );
 }
 
-fn forecast(label: &str, sets: &[RangeSet], nuisance: Nuisance) {
-    let s = SkySummary::of(&TidalFisher::from_ranging(sets, 1.0, nuisance).sky_map(SKY_POINTS));
+fn print_summary(label: &str, s: &SkySummary) {
     println!(
-        "  {label:<44} {:>6.3} {:>6.3} {:>6.2}   {:>5.1}% {:>5.1}%   worst at beta {:>5.1}",
+        "  {label:<34} {:>7.3} {:>7.3} {:>7.2}   {:>5.1}% {:>5.1}%",
         s.min,
         s.median,
         s.max,
         100.0 * s.f400,
-        100.0 * s.f800,
-        s.max_latitude_deg
+        100.0 * s.f800
     );
 }
 
@@ -128,51 +134,131 @@ fn main() {
         "M_E",
     );
 
-    let jc = juno_cassini();
-    let mut all = jc.clone();
-    all.extend(mars_ranging());
+    let reduced = std::env::args().any(|a| a == "--reduced");
+    let config = if reduced {
+        ForecastConfig::REDUCED
+    } else {
+        ForecastConfig::PAPER
+    };
+    let system = SolarSystem::archived();
+    let model = l7_model();
+    let kuiper = kuiper_covariance(&system, &model, Reading::ADOPTED, paper_samples());
+
     println!(
-        "\nReduced Fisher forecast, sigma_M at 400 AU (M_earth): two-body orbits, ranging only"
+        "\nFisher forecast, sigma_M at 400 AU (M_earth): {} asteroids, {} day step",
+        config.n_asteroids, config.step_days
     );
+    let forecast = Forecast::build(&system, config);
+    println!("  {} parameters", forecast.n_parameters());
     println!(
-        "  {:<44} {:>6} {:>6} {:>6}   {:>6} {:>6}",
+        "  {:<34} {:>7} {:>7} {:>7}   {:>6} {:>6}",
         "", "min", "median", "max", "f400", "f800"
     );
-    forecast("Juno/Cassini, states only", &jc, Nuisance::STATES_ONLY);
-    forecast(
-        "Juno/Cassini, + Sun's mass, Kuiper rings",
-        &jc,
-        Nuisance::WITH_RINGS,
+    for (index, ours) in table_4(&forecast, &kuiper) {
+        let (name, sigma, f) = TABLE_4[index];
+        print_summary(name, &ours);
+        println!(
+            "  {:<34} {:>7.3} {:>7.3} {:>7.2}   {:>5.1}% {:>5.1}%",
+            "    published", sigma[0], sigma[1], sigma[2], f[0], f[1]
+        );
+    }
+    let nominal = Scenario::nominal();
+    let p90 = forecast
+        .tidal(&nominal)
+        .with_added_covariance(&kuiper)
+        .summary(SKY_POINTS)
+        .p90;
+    row(
+        "nominal sigma_M below which 90% of sky lies",
+        p90,
+        SIGMA_90_PERCENT,
+        "M_E",
     );
-    let (name, sigma, f) = TABLE_4[ROW_OLD_JUNO_CASSINI];
-    println!(
-        "  {:<44} {:>6.3} {:>6.3} {:>6.2}   {:>5.1}% {:>5.1}%",
-        format!("paper, Old {name}"),
-        sigma[0],
-        sigma[1],
-        sigma[2],
-        f[0],
-        f[1]
+
+    println!("\nWhat sets the nominal sigma_M (same columns):");
+    print_summary(
+        "no Kuiper-belt covariance",
+        &forecast.tidal(&nominal).summary(SKY_POINTS),
     );
-    forecast("J/C + Mars, states only", &all, Nuisance::STATES_ONLY);
-    forecast(
-        "J/C + Mars, + Sun's mass, Kuiper rings",
-        &all,
-        Nuisance::WITH_RINGS,
-    );
-    let (name, sigma, f) = TABLE_4[ROW_NOMINAL];
-    println!(
-        "  {:<44} {:>6.3} {:>6.3} {:>6.2}   {:>5.1}% {:>5.1}%",
-        format!("paper, {name}"),
-        sigma[0],
-        sigma[1],
-        sigma[2],
-        f[0],
-        f[1]
-    );
-    forecast(
-        "Mars only, + Sun's mass, Kuiper rings",
-        &mars_ranging(),
-        Nuisance::WITH_RINGS,
-    );
+    let layout = forecast.layout();
+    let with_fixed = |label: &str, free: &dyn Fn(usize) -> bool| {
+        print_summary(
+            label,
+            &forecast
+                .tidal_with(&nominal, free)
+                .with_added_covariance(&kuiper)
+                .summary(SKY_POINTS),
+        );
+    };
+    with_fixed("asteroid masses fixed", &|c| {
+        !(Layout::ASTEROID..=layout.tide()).contains(&c)
+    });
+    with_fixed("Kuiper-belt ring masses fixed", &|c| {
+        !(Layout::KUIPER_RING..Layout::ASTEROID).contains(&c)
+    });
+    with_fixed("only the planets' states free", &|c| {
+        c < Layout::PLANET_MASS
+    });
+
+    println!("\nSection 5.2.2, nominal case with degraded ranging (same columns):");
+    for factor in [10.0, 100.0] {
+        for (label, scenario) in [
+            ("Juno/Cassini", Scenario::degraded(factor, 1.0)),
+            ("Mars", Scenario::degraded(1.0, factor)),
+        ] {
+            print_summary(
+                &format!("{label} errors x {factor}"),
+                &forecast
+                    .tidal(&scenario)
+                    .with_added_covariance(&kuiper)
+                    .summary(SKY_POINTS),
+            );
+        }
+    }
+
+    println!("\nOther readings of Section 3.3 (KBO floor, then the nominal case):");
+    let longitude = neptune_longitude(&system);
+    let tnos = large_tno_covariance(&system);
+    for (label, reading) in [
+        ("adopted", Reading::ADOPTED),
+        (
+            "equal masses",
+            Reading {
+                masses: MassLaw::Equal,
+                ..Reading::ADOPTED
+            },
+        ),
+        (
+            "fixed axes",
+            Reading {
+                frame: Frame::Inertial,
+                ..Reading::ADOPTED
+            },
+        ),
+        (
+            "Keplerian mean motions",
+            Reading {
+                motion: ResonantMotion::Keplerian,
+                ..Reading::ADOPTED
+            },
+        ),
+    ] {
+        let (tensor, masses) = stochastic_covariance(&model, reading, longitude, paper_samples());
+        let (in_plane, out_of_plane) = variation_in_paper_units(&tensor);
+        println!(
+            "  {label}: variations {in_plane:.1e} (in plane), {out_of_plane:.1e} (out of plane) M_CFEPS/(40 AU)^3"
+        );
+        let covariance = masses + tnos;
+        print_summary(
+            "    KBO floor",
+            &TidalFisher::from_covariance(&covariance).summary(SKY_POINTS),
+        );
+        print_summary(
+            "    nominal",
+            &forecast
+                .tidal(&nominal)
+                .with_added_covariance(&covariance)
+                .summary(SKY_POINTS),
+        );
+    }
 }

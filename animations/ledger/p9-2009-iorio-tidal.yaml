@@ -1,0 +1,18 @@
+crate: p9-2009-iorio-tidal
+cite: Iorio (2009)
+title: Constraints on planet X/Nemesis from Solar System's inner dynamics
+arxiv: '0904.1562'
+date: 2009-04
+kind: indirect
+headline: Distance bounds depend on direction
+claim: Mars's allowed perihelion precession limits the distance of a hypothetical
+  unseen body.
+adds: The ecliptic peak distances reproduce, but the paper's polar distances are systematically
+  higher. Directions with zero precession prevent a universal minimum distance.
+track: none
+result:
+  label: Earth-mass polar distance
+  key: polar_earth_au
+  fmt: au
+  published: '@published'
+  tolerance: 0.02

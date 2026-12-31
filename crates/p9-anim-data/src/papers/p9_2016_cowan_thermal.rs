@@ -1,5 +1,7 @@
 //! Film export for `p9-2016-cowan-thermal`: the numbers its scene and ledger entry draw.
 
+use crate::comparison::Comparison;
+use p9_2016_cowan_thermal::flux_trace::audit;
 use p9_2016_cowan_thermal::sed::{
     COWAN_FAINT_FLUX_1MM_MJY, COWAN_FLUX_1MM_MJY, ONE_MM_M, P9Sed, sensitivity::CMB_1MM_MJY,
 };
@@ -54,6 +56,9 @@ pub fn export() -> Value {
     };
 
     json!({
+        "flux_trace": audit(),
+        "comparison": Comparison::ContextOnly.evaluate(fid.total_flux_mjy(ONE_MM_M),
+            "smaller blackbody versus measured Neptune scaling"),
         "mass_earth": fid.mass_earth,
         "distance_au": fid.distance_au,
         "temp_k": fid.temp_k,

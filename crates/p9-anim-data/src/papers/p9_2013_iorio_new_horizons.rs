@@ -1,0 +1,38 @@
+//! Film data from p9-2013-iorio-new-horizons; see its module documentation and headline tests.
+
+use p9_2013_iorio_new_horizons::published::{
+    RANGE_ACCURACY_M, ROCK_ICE_DISTANCE_AU, ROCK_ICE_MASS_EARTH, SPAN_YEARS,
+};
+use p9_2013_iorio_new_horizons::{Perturber, SunModel, range_signal};
+use p9_core::constants::EARTH_MASS_SOLAR;
+use serde_json::{Value, json};
+pub fn export() -> Value {
+    let px = Perturber::fig_a(
+        ROCK_ICE_MASS_EARTH * EARTH_MASS_SOLAR,
+        ROCK_ICE_DISTANCE_AU,
+        0.0,
+    );
+    let pinned = range_signal(&px, SunModel::Pinned, SPAN_YEARS);
+    let free = range_signal(&px, SunModel::FreeFalling, SPAN_YEARS);
+    json!({"free_amplitude_m":free.peak_to_peak_m(),"published":RANGE_ACCURACY_M,"mass_earth":ROCK_ICE_MASS_EARTH,"distance_au":ROCK_ICE_DISTANCE_AU,"span_years":SPAN_YEARS,"time_years":free.t_years,"free_range_m":free.delta_rho_m,"pinned_range_m":pinned.delta_rho_m,"pinned_amplitude_m":pinned.peak_to_peak_m(),"scope":"Fig A f=0; pinned-Sun interpretation is inferred, not stated by the paper"})
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    #[test]
+    fn free_fall_and_pinned_curves_keep_their_distinct_meaning() {
+        let d = export();
+        let free = d["free_amplitude_m"].as_f64().unwrap();
+        let pinned = d["pinned_amplitude_m"].as_f64().unwrap();
+        assert!(pinned > 50.0 * free);
+        assert_eq!(
+            d["time_years"].as_array().unwrap().len(),
+            d["free_range_m"].as_array().unwrap().len()
+        );
+        assert_eq!(
+            d["free_range_m"].as_array().unwrap().len(),
+            d["pinned_range_m"].as_array().unwrap().len()
+        );
+    }
+}

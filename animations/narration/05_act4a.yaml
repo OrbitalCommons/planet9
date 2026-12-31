@@ -16,14 +16,15 @@
     surveys scan at one to three millimetres, where the planet is faintly in
     band. Now the catch. Our plain blackbody gives about
     {papers.p9-2016-cowan-thermal.flux_1mm_mjy|.0f} millijanskys at seven
-    hundred A U. The paper quotes thirty.
+    hundred A U. The paper scales Neptune's measured millimetre emission instead.
+    Its brighter estimate follows from a larger radius and a different spectrum.
 
 - scene: Adds_p9_2016_cowan_thermal
   say: >-
-    The first proposal to find it by warmth instead of reflection. Our
-    blackbody gives under half the paper's brightness, so read their figure as
-    generous. The real obstacle is company. Thousands of asteroids are exactly
-    as bright.
+    The first proposal to find it by warmth instead of reflection. Scaling
+    Neptune's measured emission recovers the paper's estimate. Our smaller
+    blackbody assumes a different size and spectrum. Distinguishing a planet
+    from the many millimetre-bright asteroids remains the challenge.
 
 - scene: Claim_p9_2016_linder_evolution
   say: >-

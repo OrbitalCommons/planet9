@@ -6,3 +6,6 @@ description = "Reproduction of Nesvorny, Bernardinelli, Vokrouhlicky & Batygin (
 
 [dependencies]
 p9-core = { path = "../p9-core" }
+nalgebra = { workspace = true }
+rand = { workspace = true }
+rayon = { workspace = true }

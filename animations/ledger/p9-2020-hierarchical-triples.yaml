@@ -1,0 +1,20 @@
+crate: p9-2020-hierarchical-triples
+cite: Bhaskar et al. (2020)
+title: Mildly Hierarchical Triple Dynamics and Applications to the Outer Solar System
+arxiv: '2008.04335'
+date: 2020-08
+kind: dynamics
+headline: Averaging has a range of validity
+claim: When does orbit-averaged dynamics reproduce the eccentricity excitation in
+  mildly hierarchical triples?
+adds: The double-averaged eccentricity envelope reproduces. The analytic critical-mass
+  estimate does not reproduce the resonance-dominated N-body threshold at larger semimajor-axis
+  ratios.
+track: none
+result:
+  label: maximum eccentricity, alpha = 0.5
+  key: emax
+  fmt: '{:.3f}'
+  published: '@published'
+  # The headline DA figure comparison is allowed 0.003 for graphical reading uncertainty.
+  tolerance_absolute: 0.003

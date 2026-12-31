@@ -24,8 +24,8 @@
 
 - scene: Roadmap
   say: >-
-    Seventy-six papers, eleven years, one tick on this ribbon for each. We
-    rebuilt every one of them in code. First comes a preface: the physics the
+    A growing literature, with one tick on this ribbon for each paper. We
+    tested selected calculations from these papers in code. First comes a preface: the physics the
     papers assume you already know. Then five acts, one question each. Do the
     orbits really line up? What would the planet do to them? Can we feel its
     pull on the planets we track? Who has looked, and how much sky is left? And
@@ -210,7 +210,7 @@
 
 - scene: Learn_P08Herding
   say: >-
-    The model ends up clustered. So does the sky. Seventy-six papers argue
+    The model ends up clustered. So does the sky. The literature argues
     about whether that is a coincidence.
 
 - scene: P09ReflectedLight

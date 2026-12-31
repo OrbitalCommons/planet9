@@ -1,0 +1,18 @@
+crate: p9-2026-cold-classical
+cite: Siraj, Chyba & Tremaine (2026)
+title: Dynamical Excitation of the Cold Classical Kuiper Belt
+arxiv: '2612.08196'
+date: 2026-12
+kind: dynamics
+headline: The cold belt needs an excitation source
+claim: Can self-stirring and known planets explain the cold classical belt's eccentricities
+  and inclinations?
+adds: The secular rates reproduce, but the stated size distribution gives less belt
+  mass and weaker stirring than quoted. The paper's full planet-search grid is not
+  reproduced by this export.
+track: none
+result:
+  label: cold-belt mass from size distribution
+  key: belt_mass_earth
+  fmt: '{:.4f} M⊕'
+  published: '@published'

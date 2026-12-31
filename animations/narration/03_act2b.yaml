@@ -242,10 +242,7 @@
 
 - scene: ActRecap_II
   say: >-
-    That was Act Two. Most of these papers have no like-for-like number,
-    because we rebuilt the mechanism and not the supercomputer. Where we could
-    compare, we mostly agreed. As for the planet: it can confine orbits, lift
-    them clear of Neptune and tip them over. It just will not stay put.
+    Act Two tests what can reshape distant orbits. Some calculations agree with their published comparisons; others differ or have no like-for-like benchmark. Planetary forcing remains one explanation to test, alongside the other mechanisms and the limits of each orbital model.
 
 - scene: OrbitDrift
   say: >-
