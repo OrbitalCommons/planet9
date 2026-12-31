@@ -99,6 +99,9 @@ papers:
   - {file: scenes/papers/p9_2024_neptune_discovery/scene.py, scene: NeptuneDiscovery2024}  # 2024-05  Rodríguez-Moris & Docobo (2024)
   - {file: scenes/papers/p9_2025_perturbation/scene.py, scene: Perturbation2025}  # 2025-08 Belyakov & Batygin (2025)
   - {file: scenes/papers/p9_2026_cluster_inclinations/scene.py, scene: ClusterInclinations2026}  # 2026-07  Bansal et al. (2026)
+  - {file: scenes/papers/p9_2026_forced_planes/scene.py, scene: ForcedPlanes2026}  # 2026-08  Matheson & Malhotra (2026)
+  - {file: scenes/papers/p9_2026_variable_galactic_tides/scene.py, scene: VariableGalacticTides2026}  # 2026-09  Bougakov et al. (2026)
+  - {file: scenes/papers/p9_2026_cold_classical/scene.py, scene: ColdClassical2026}  # 2026-12  Siraj, Chyba & Tremaine (2026)
   - act: III
     title: 'Indirect signatures: feeling the planet'
     question: Can we weigh a planet nobody has seen, from its pull on the ones we track?
@@ -119,7 +122,10 @@ papers:
   - {file: scenes/papers/p9_2022_uranus_tilt/scene.py, scene: UranusTilt2022}  # 2022-07  Lu & Laughlin (2022)
   - {file: scenes/papers/p9_2022_gomes_tracking/scene.py, scene: GomesTracking2022}  # 2022-12  Gomes et al. (2023)
   - {file: scenes/papers/p9_2023_small_spacecraft/scene.py, scene: SmallSpacecraft2023}  # 2023-09  Koprucu & Tekin (2024)
+  - {file: scenes/papers/p9_2024_occultation_network/scene.py, scene: OccultationNetwork2024}  # 2024-10  Gomes & Bernstein (2025)
   - {file: scenes/papers/p9_2026_iorio_precession/scene.py, scene: Iorio2026}  # 2026-01  Iorio (2026)
+  - {file: scenes/papers/p9_2026_pulsar_accelerometer/scene.py, scene: PulsarAccelerometer2026}  # 2026-09  Wang et al. (2026)
+  - {file: scenes/papers/p9_2026_pulsar_orbit/scene.py, scene: PulsarOrbit2026}  # 2026-11  Taylor, Fonseca & Glaser (2026)
   - act: IV
     title: 'The hunt: models, searches and forecasts'
     question: How bright would it be, who has looked, and how much sky is left?
