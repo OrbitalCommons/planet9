@@ -1,6 +1,7 @@
-//! Orbit-averaged secular Hamiltonian to OCTUPOLE order for an inner test
-//! particle (an ETNO) perturbed by an outer eccentric body (Planet Nine),
-//! coplanar with the perturber.
+//! Supporting analysis (not from the paper): orbit-averaged secular
+//! Hamiltonian to OCTUPOLE order for an inner test particle (an ETNO)
+//! perturbed by an outer eccentric body (Planet Nine), coplanar with the
+//! perturber.
 //!
 //! # Physics
 //!
@@ -41,9 +42,14 @@
 //! (Batygin & Brown 2016) — but the analytic SCALINGS (in e_p and alpha) still
 //! hold, and we pin those.
 //!
-//! Reference: Kohne & Batygin (2020), "Secular dynamics of distant Kuiper belt
-//! objects under Planet Nine"; Naoz (2016) for the octupole disturbing
-//! function in the test-particle limit.
+//! Reference: Naoz (2016) for the octupole disturbing function in the
+//! test-particle limit.
+//!
+//! This module is this workspace's own supporting analysis. It is not a
+//! result of Köhne & Batygin (2020), arXiv:2008.11242, whose experiments are
+//! N-body integrations (see the crate docs); that paper only cites secular
+//! Planet Nine dynamics (Batygin & Morbidelli 2017; Li et al. 2018) as the
+//! mechanism that tilts distant orbits into its "polar corridor".
 
 use p9_core::analysis::secular::{coplanar_quadrupole, numerical_secular_hamiltonian};
 
