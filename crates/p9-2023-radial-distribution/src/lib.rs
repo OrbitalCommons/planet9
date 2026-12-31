@@ -56,6 +56,12 @@
 //! nominal cluster" (Sect. 5). Those differ by a factor of 10. The 25% and
 //! 2.5 × 10^4 numbers reproduce with `chi = 10^4`, so that is what we use.
 
+pub mod census;
 pub mod cluster;
+pub mod des;
 pub mod encounter;
+pub mod experiment;
+pub mod migration;
+pub mod nbody;
 pub mod populations;
+pub mod stars;

@@ -69,3 +69,12 @@ pub fn p_close_encounter(d_au: f64, chi_myr_pc3: f64) -> f64 {
 pub fn chi_for_even_odds(d_au: f64) -> f64 {
     LN_2 / sigma_v_pc3_per_myr(d_au)
 }
+
+/// Mass of the Cluster2 closest-encounter star, M_sun (Sect. 3, Fig. 3).
+pub const CLUSTER2_STAR_MASS_MSUN: f64 = 0.17;
+
+/// Minimum distance of the Cluster2 closest encounter, au (Sect. 3, Fig. 3).
+pub const CLUSTER2_STAR_D_AU: f64 = 175.0;
+
+/// Time of the Cluster2 closest encounter, Myr (Fig. 3).
+pub const CLUSTER2_STAR_T_MYR: f64 = 5.17;

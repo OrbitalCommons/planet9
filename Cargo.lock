@@ -2086,7 +2086,10 @@ dependencies = [
 name = "p9-2023-radial-distribution"
 version = "0.1.0"
 dependencies = [
+ "nalgebra",
  "p9-core",
+ "rand 0.8.5",
+ "rayon",
 ]
 
 [[package]]
