@@ -8,5 +8,5 @@ use p9_2020_hierarchical_triples::{
 use serde_json::{Value, json};
 pub fn export() -> Value {
     let rows:Vec<Value>=FIG7_DA_EMAX.iter().map(|&(a,p)|json!({"alpha":a,"emax":emax_double_averaged(a,I0_FIG7_DEG.to_radians()),"published":p})).collect();
-    json!({"emax":rows[4]["emax"],"published":FIG7_DA_EMAX[4].1,"eccentricity_curve":rows,"critical_mass_alpha_0_5":critical_mass_eqn16(0.5,I0_FIG3_DEG.to_radians(),C_CRIT),"published_nbody_critical_mass_alpha_0_5":10f64.powf(PUBLISHED_LOG_MCRIT_ALPHA_0_5),"scope":"circular perturber, double averaging; N-body resonance threshold is a different calculation"})
+    json!({"reference_inclination_deg":I0_FIG7_DEG,"emax":rows[4]["emax"],"published":FIG7_DA_EMAX[4].1,"eccentricity_curve":rows,"critical_mass_alpha_0_5":critical_mass_eqn16(0.5,I0_FIG3_DEG.to_radians(),C_CRIT),"published_nbody_critical_mass_alpha_0_5":10f64.powf(PUBLISHED_LOG_MCRIT_ALPHA_0_5),"scope":"circular perturber, double averaging; N-body resonance threshold is a different calculation"})
 }

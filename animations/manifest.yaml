@@ -57,6 +57,7 @@ papers:
   - {file: scenes/papers/p9_2019_review/scene.py, scene: Review2019}  # 2019-02  Batygin et al. (2019)
   - {file: scenes/papers/p9_2019_ossos_scattering/scene.py, scene: OssosScattering2019}  # 2019-05  Kaib et al. (2019)
   - {file: scenes/papers/p9_2020_des_isotropy/scene.py, scene: DesIsotropy2020}  # 2020-03  Bernardinelli et al. (2020)
+  - {file: scenes/papers/p9_2020_hd106906_motion/scene.py, scene: Hd106906Motion2020}  # 2020-12  Nguyen, De Rosa & Kalas (2020)
   - {file: scenes/papers/p9_2021_napier_critique/scene.py, scene: NapierCritique2021}  # 2021-02  Napier et al. (2021)
   - {file: scenes/papers/p9_2021_orbit/scene.py, scene: Orbit2021}  # 2021-08  Brown & Batygin (2021)
   - {file: scenes/papers/p9_2021_des_catalog/scene.py, scene: DesCatalog2021}  # 2021-09  Bernardinelli et al. (2021)
@@ -65,10 +66,10 @@ papers:
   - {file: scenes/papers/p9_2025_new_discoveries/scene.py, scene: NewDiscoveries2025}  # 2025-05  Cheng, Li & Yang (2025)
   - {file: scenes/papers/p9_2026_apsidal_clustering/scene.py, scene: ApsidalClustering2026}  # 2026-04  Siraj, Chyba & Tremaine (2026)
   - act: II
-    title: 'The dynamics: how Planet9 sculpts the belt'
-    question: If the planet is there, what exactly would it do to the orbits around it?
-    leaves: One planet can confine perihelia, lift them clear of Neptune and tip orbits on
-      their sides. Where it should sit keeps moving as the models and the sample change.
+    title: 'The dynamics: how distant orbits evolve'
+    question: How do planets and their wider environment reshape distant orbits?
+    leaves: Planets can confine perihelia, lift them clear of Neptune and tip orbits.
+      Other mechanisms and the choice of orbital model change how these patterns are interpreted.
     trend: {file: scenes/frame/trends.py, scene: OrbitDrift}
   - {file: scenes/papers/p9_2016_resonance_prediction/scene.py, scene: ResonancePrediction2016}  # 2016-03  Malhotra, Volk & Wang (2016)
   - {file: scenes/papers/p9_2016_commensurabilities/scene.py, scene: Commensurabilities2016}  # 2016-04  de la Fuente Marcos, de la Fuente Marcos & Aarseth (2016)
@@ -85,6 +86,7 @@ papers:
   - {file: scenes/papers/p9_2018_similar_orbits/scene.py, scene: SimilarOrbits2018}  # 2018-10  Khain et al. (2018)
   - {file: scenes/papers/p9_2020_clement_precession/scene.py, scene: ClementPrecession2020}  # 2020-05  Clement & Kaib (2020)
   - {file: scenes/papers/p9_2020_secular_octupole/scene.py, scene: SecularOctupole2020}  # 2020-08  Köhne & Batygin (2020)
+  - {file: scenes/papers/p9_2020_hierarchical_triples/scene.py, scene: HierarchicalTriples2020}  # 2020-08  Bhaskar et al. (2020)
   - {file: scenes/papers/p9_2020_resonance_hopping/scene.py, scene: ResonanceHopping2020}  # 2020-10  Khain, Becker & Adams (2020)
   - {file: scenes/papers/p9_2021_oort_cloud/scene.py, scene: OortCloud2021}  # 2021-04  Batygin & Brown (2021)
   - {file: scenes/papers/p9_2021_perihelion_gap/scene.py, scene: PerihelionGap2021}  # 2021-07  Oldroyd & Trujillo (2021)
@@ -109,6 +111,8 @@ papers:
   - {file: scenes/papers/p9_2016_obliquity/scene.py, scene: Obliquity2016}  # 2016-07  Bailey, Batygin & Brown (2016)
   - {file: scenes/papers/p9_2016_obliquity_gomes/scene.py, scene: ObliquityGomes2016}  # 2016-07  Gomes, Deienno & Morbidelli (2016)
   - {file: scenes/papers/p9_2016_obliquity_lai/scene.py, scene: ObliquityLai2016}  # 2016-08  Lai (2016)
+  - {file: scenes/papers/p9_2020_brute_force/scene.py, scene: BruteForce2020}  # 2020-04  Lawrence & Rogoszinski (2020)
+  - {file: scenes/papers/p9_2020_ism_forces/scene.py, scene: IsmForces2020}  # 2020-05  Hoang & Loeb (2020)
   - {file: scenes/papers/p9_2022_uranus_tilt/scene.py, scene: UranusTilt2022}  # 2022-07  Lu & Laughlin (2022)
   - {file: scenes/papers/p9_2026_iorio_precession/scene.py, scene: Iorio2026}  # 2026-01  Iorio (2026)
   - act: IV
@@ -125,6 +129,7 @@ papers:
   - {file: scenes/papers/p9_2018_lsst_detectability/scene.py, scene: LsstDetectability2018}  # 2018-04  Trilling, Bellm & Malhotra (2018)
   - {file: scenes/papers/p9_2018_cmb_optical/scene.py, scene: CmbOptical2018}  # 2018-12  Baxter et al. (2018)
   - {file: scenes/papers/p9_2019_tess_yield/scene.py, scene: TessYield2019}  # 2019-11  Payne, Holman & Pál (2019)
+  - {file: scenes/papers/p9_2020_solar_sail_precursor/scene.py, scene: SolarSailPrecursor2020}  # 2020-07  Heller et al. (2020)
   - {file: scenes/papers/p9_2020_tess_shiftstack/scene.py, scene: TessShiftstack2020}  # 2020-10  Rice & Laughlin (2020)
   - {file: scenes/papers/p9_2021_act_mm/scene.py, scene: ActMm2021}  # 2021-04  Naess et al. (2021)
   - {file: scenes/papers/p9_2021_ztf/scene.py, scene: Ztf2021}  # 2021-10  Brown & Batygin (2021)
@@ -150,6 +155,7 @@ papers:
   - {file: scenes/papers/p9_2015_periodic_extinctions/scene.py, scene: PeriodicExtinctions2015}  # 2015-10  Whitmire (2015)
   - {file: scenes/papers/p9_2017_planet_x_audit/scene.py, scene: PlanetXAudit2017}  # 2017-01  Cowley & Hughes (2017)
   - {file: scenes/papers/p9_2019_selfgrav_disk/scene.py, scene: SelfgravDisk2019}  # 2018-04  Sefilian & Touma (2018)
+  - {file: scenes/papers/p9_2020_engineering_orbit/scene.py, scene: EngineeringOrbit2020}  # 2020-01  Finch & Galiazzo (2020)
   - {file: scenes/papers/p9_2023_mond_efe/scene.py, scene: MondEfe2023}  # 2023-04  Brown & Mathur (2023)
   - {file: scenes/papers/p9_2024_primordial_alignment/scene.py, scene: PrimordialAlignment2024}  # 2023-10  Huang & Gladman (2023)
   - {file: scenes/papers/p9_2025_stellar_flybys/scene.py, scene: StellarFlybys2025}  # 2025-05  Hu et al. (2025)
