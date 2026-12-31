@@ -14,6 +14,17 @@ pub fn export() -> Value {
     let i = inclination_to_pole(&e, &pole);
     let (lo, hi) = ecliptic_inclination_range(i, pole.z.acos());
     let t = quadrupole_nodal_period_yr(&e, &bodies, i) / 1e6;
+    // Analytic precession cone: start at the maximum ecliptic tilt.
+    let curve: Vec<Value> = (0..=120)
+        .map(|k| {
+            let phase = std::f64::consts::TAU * k as f64 / 120.0;
+            let tilt = (i.cos() * pole.z - i.sin() * (1.0 - pole.z * pole.z).sqrt() * phase.cos())
+                .clamp(-1.0, 1.0)
+                .acos()
+                .to_degrees();
+            json!({"time_myr":t*k as f64/120.0,"inclination_deg":tilt})
+        })
+        .collect();
     // Section 3's ~100 Myr is an N-body estimate, not a quadrupole calculation.
-    json!({"period_myr":t,"published":100.0,"inclination_range_deg":[lo.to_degrees(),hi.to_degrees()],"perihelion_au":perihelion_au(&e),"comparison":Comparison::ContextOnly.evaluate(t,"quadrupole clock, not the paper's N-body run"),"scope":"secular geometry only; long clone survival not exported"})
+    json!({"precession_curve":curve,"period_myr":t,"published":100.0,"inclination_range_deg":[lo.to_degrees(),hi.to_degrees()],"perihelion_au":perihelion_au(&e),"comparison":Comparison::ContextOnly.evaluate(t,"quadrupole clock, not the paper's N-body run"),"scope":"secular geometry only; long clone survival not exported"})
 }
