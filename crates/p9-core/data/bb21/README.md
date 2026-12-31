@@ -15,7 +15,7 @@ published earlier ZTF detection. This flag is an observational prior when
 computing DES's *additional* exclusion; it is not an independent ZTF result.
 Float32 retains substantially more precision than the printed CSV.
 
-Elements are heliocentric osculating J2000 at JD 2458270.0 (2018 June 1),
+Elements are heliocentric osculating J2000 at JD 2458270.0 (2018 May 31 at noon),
 as stated in the CSV header. Longitude of perihelion must have the node
 subtracted to obtain the argument of perihelion. Radius and albedo are
 population inputs rather than fitted recovery parameters. This shared

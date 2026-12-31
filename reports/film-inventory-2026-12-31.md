@@ -1,24 +1,24 @@
 # Film source inventory — 2026-12-31
 
-The source tree contains **119 paper/analysis crates**, **114 film ledger
-papers**, and **406 clips** in the expanded manifest. This does not describe
+The source tree contains **119 paper/analysis crates**, **119 film ledger
+papers**, and **421 clips** in the expanded manifest. This does not describe
 the contents or duration of an older rendered film or upload.
 
 | Act | Papers |
 | --- | ---: |
 | I | 20 |
-| II | 32 |
-| III | 19 |
+| II | 35 |
+| III | 20 |
 | IV | 26 |
-| V | 17 |
+| V | 18 |
 
-The 406 clips comprise 342 paper beats (114 × Claim/Scene/Adds), 21 preface
+The 421 clips comprise 357 paper beats (119 × Claim/Scene/Adds), 21 preface
 entries, 17 Learn cards, 10 act cards/recaps, three trends, five synthesis
 scenes, five finale scenes, and three framing clips (`HowWeReproduce`,
 `Scorecard`, `Credits`). The 21 preface entries include opening/framing
 material placed in that manifest group; they are not 21 physics lessons.
 
-The resolved ledger tally is **44 match / 35 differ / 35 uncompared**.
+The resolved ledger tally is **50 match / 33 differ / 36 uncompared**.
 The Cowan flux trace moved one former miss to context-only: it compared a
 smaller blackbody with measured Neptune emission scaled to Planet Nine.
 The Round 10 follow-ups also corrected the stellar-envelope normalization and
@@ -27,9 +27,12 @@ A crate's presence is not a successful reproduction: context-only comparisons
 and documented misses remain visible. The tally uses generated `anim.json`,
 so regenerate it before repeating the check on a changed source tree.
 
-Five paper crates have no film entry: `p9-2023-uranus-ranging`,
-`p9-2025-oort-structures`, `p9-2026-earth-class`, `p9-2026-flyby-survival`, and
-`p9-2026-orbit-disruption`.
+Every paper crate has a film entry. The five deepened crates added last
+(`p9-2023-uranus-ranging`, `p9-2025-oort-structures`, `p9-2026-earth-class`,
+`p9-2026-flyby-survival`, `p9-2026-orbit-disruption`) run reduced-scale
+exports; `p9-2026-earth-class` is context-only because its 4.5 Gyr run is
+too long for `make anim-data`. `p9-2020-secular-octupole` reads an archived
+1 Myr S1 run (`crates/p9-anim-data/data/p9-2020-secular-octupole/`).
 
 Run from the repository root after `make anim-data`:
 

@@ -35,6 +35,7 @@ pub mod p9_2023_axion_star;
 pub mod p9_2023_dark_satellites;
 pub mod p9_2023_radial_distribution;
 pub mod p9_2023_small_spacecraft;
+pub mod p9_2023_uranus_ranging;
 pub mod p9_2024_neptune_discovery;
 pub mod p9_2024_occultation_network;
 pub mod p9_2026_cold_classical;
@@ -105,6 +106,7 @@ pub mod p9_2025_akari_refutation;
 pub mod p9_2025_clustering;
 pub mod p9_2025_iras_akari;
 pub mod p9_2025_new_discoveries;
+pub mod p9_2025_oort_structures;
 pub mod p9_2025_parallax_search;
 pub mod p9_2025_perturbation;
 pub mod p9_2025_planet_y;
@@ -116,14 +118,25 @@ pub mod p9_2025_stellar_flybys;
 pub mod p9_2026_alpha_slope;
 pub mod p9_2026_apsidal_clustering;
 pub mod p9_2026_cluster_inclinations;
+pub mod p9_2026_earth_class;
 pub mod p9_2026_flyby_evolution;
+pub mod p9_2026_flyby_survival;
 pub mod p9_2026_iorio_precession;
+pub mod p9_2026_orbit_disruption;
 pub mod p9_2026_stellar_companions;
 
 /// Every paper's export, keyed by crate name.
 pub fn all() -> BTreeMap<&'static str, Value> {
     BTreeMap::from([
         ("p9-2015-super-earths", p9_2015_super_earths::export()),
+        ("p9-2023-uranus-ranging", p9_2023_uranus_ranging::export()),
+        ("p9-2025-oort-structures", p9_2025_oort_structures::export()),
+        ("p9-2026-earth-class", p9_2026_earth_class::export()),
+        ("p9-2026-flyby-survival", p9_2026_flyby_survival::export()),
+        (
+            "p9-2026-orbit-disruption",
+            p9_2026_orbit_disruption::export(),
+        ),
         (
             "p9-2023-radial-distribution",
             p9_2023_radial_distribution::export(),

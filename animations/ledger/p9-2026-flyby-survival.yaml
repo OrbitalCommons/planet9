@@ -1,0 +1,15 @@
+crate: p9-2026-flyby-survival
+cite: Dahlen, Edelman & Martin (2026)
+title: On The Survival Of Planet 9 Against Stellar Flybys
+arxiv: '2611.41595'
+date: 2026-11
+kind: dynamics
+headline: Would a passing star have thrown P9 out?
+claim: A million simulated field-star flybys ask how often Planet9 is ejected over 4.5 Gyr, and how often that leaves the known planets untouched.
+adds: Flybys within 1000 AU rarely eject Planet9, but the population the paper states ejects it about three times as often as published. A Salpeter mass function cut near one solar mass would come closer; the paper does not say so.
+track: none
+result:
+  label: P9 ejections per flyby, stated population
+  key: ejection_rate
+  fmt: pct2
+  published: '@published_ejection_rate'

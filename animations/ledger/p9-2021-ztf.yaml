@@ -7,15 +7,15 @@ kind: search
 headline: First big bite out of the search
 claim: Three years of public ZTF images should already contain Planet9 if it is on one of
   the brighter, nearer predicted orbits.
-adds: The first search tested against the full predicted population. Nothing moves like Planet9
-  in ZTF, which removes the bright, nearby half of the predicted orbits and pushes the
-  hunt fainter and toward the galactic plane.
+adds: The paper links 56.173% of predicted orbits; our reduced forecast gives 52.12%.
+  The public depth map improves the spatial check but cannot replace nightly recovery probabilities.
 track: excluded
 excluded:
-  label: ZTF
+  label: ZTF model
   cumulative: '@cumulative'
 result:
-  label: predicted orbits ruled out
+  label: reduced exclusion forecast
   key: ztf
   fmt: pct1
-  published: 0.564
+  # Journal sections 5-6: 56173 linked, not 56373 with sufficient sightings.
+  published: 0.56173
