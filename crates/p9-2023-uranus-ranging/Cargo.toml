@@ -7,3 +7,6 @@ description = "Reproduction of Bucko, Soyuer & Zwick (2023) 'Prospects for local
 [dependencies]
 p9-core = { path = "../p9-core" }
 nalgebra = { workspace = true }
+rand = { workspace = true }
+rand_distr = { workspace = true }
+rayon = { workspace = true }
