@@ -34,7 +34,7 @@ No row is assigned STATISTICAL: the small integer discrepancies here are determi
 | OURS-REDUCED | `p9-2021-oort-cloud` | 0.3191489 → 0.67 | Shortened, mass-boosted softened-ring evolution omits the paper’s full giant-planet/IOC ensemble; the published confinement fraction is explicitly not asserted. [crates/p9-2021-oort-cloud/src/lib.rs:15](../crates/p9-2021-oort-cloud/src/lib.rs#L15) |
 | OURS-REDUCED | `p9-2021-orbit` | 0.013385 → 0.004 | The vetted 10-object sample and analytic crossing-dip bias null replace the paper’s sample/full discovery-bias treatment. [crates/p9-2021-orbit/src/statistical_measures.rs:157](../crates/p9-2021-orbit/src/statistical_measures.rs#L157) |
 | OURS-REDUCED | `p9-2021-ztf` | 0.5212431 → 0.564 | Declination cut, logistic depth and aggregate linking replace per-field cadence/weather on a resampled posterior; the exclusion test documents that residual. [crates/p9-2021-ztf/src/exclusion.rs:103](../crates/p9-2021-ztf/src/exclusion.rs#L103) |
-| OURS-REDUCED | `p9-2022-des` | 0.03214782 → 0.05 | Box-union footprint and synthetic observing epochs/recovery on the shared posterior replace the actual DES injection experiment; unique exclusion also inherits the ZTF approximation. [crates/p9-2022-des/src/survey_model.rs:4](../crates/p9-2022-des/src/survey_model.rs#L4) |
+| RESOLVED (Round 11) | `p9-2022-des` | 0.05043 → 0.05032 (was 0.0321478) | Original correlated orbit inputs, measured per-exposure depth/cadence and the public simulator's operational cuts replace the calibrated nightly factor. Earlier ZTF outcomes are an explicit prior. Recovery is 87.0874% vs 87.0%; geometry and seed differences remain. [Source and method](../crates/p9-2022-des/data/README.md) |
 | RESOLVED (Round 11) | `p9-2022-tess-matched-filter` | 94.15080 → 94 (was 108.6957) | Public Sector 5 WCS/timing and JPL TESS-centred directions, projected independently in Rust, agree with all three nominal two-component tracks within one pixel. Exact mask unprinted; flux recovery/completeness still unreproduced. [Geometry and provenance](../crates/p9-2022-tess-matched-filter/data/README.md) |
 | OURS-REDUCED | `p9-2022-uranus-tilt` | 87.1824 → 103.49 | A smooth prescribed Colombo-top sweep replaces the full migrating N-body orbital forcing that overshoots 90 degrees. [crates/p9-2022-uranus-tilt/src/resonance_capture.rs:24](../crates/p9-2022-uranus-tilt/src/resonance_capture.rs#L24) |
 | OURS-REDUCED | `p9-2024-occultation-network` | 0.2062237 → 0.125 | Night-by-night reduced survey yields about 900 rather than 2000–3000 events/hour; doubling the network approximately recovers the map. Fixed giant orbits, synthetic targets and reduced nuisance model remain; the paper’s rate-producing code is unavailable. [crates/p9-2024-occultation-network/src/lib.rs:64](../crates/p9-2024-occultation-network/src/lib.rs#L64) |
@@ -195,3 +195,28 @@ This comparison passes the unchanged tolerance for coverage, but does not
 validate limiting depth, orbit linkage, parallax smearing or completeness.
 The scene labels those infrared calculations as limited scenarios. No
 survey boundary is adjusted to fit the headline area.
+
+## Round 11: DES exposures and conditional exclusion
+
+The independently simulated result changes from approximately 3.2% additional
+exclusion to 5.043%, against the paper's 5.032% (5032 of 100,000). Its original
+correlated population is now an input, rather than a posterior emulator;
+only the earlier ZTF outcome is retained as a conditional prior. The DES
+recovery flag is discarded. Measured exposure efficiencies and dates replace
+the fitted 0.255 night-usability factor. The cumulative 61.216% therefore
+combines the **published ZTF prior** with independently simulated DES, not
+with the workspace's still-reduced ZTF forecast.
+
+11,694 objects cross observed fields (paper 11,709), of which 10,184 recover
+(paper 10,187), or 87.0874% versus 87.0%. CCD-only crossings number 11,487;
+using that narrower denominator would incorrectly report 88.6% recovery.
+The public simulator also uses a paired-minimum triplet rule, stricter than
+literal existence of a qualifying triple: the latter would recover 10,433
+for identical draws. The implementation preserves and tests this distinction.
+Seeds 2022–2026 yield 10,183–10,211 recoveries and 5,028–5,053 unique DES
+exclusions. The original seed is not printed. The pre-paper October 2021 library uses
+0.1-day groups; the August 2022 change to 0.4 days reduces recovery by five
+objects for the same seed. Exposure columns used here are unchanged since
+October 2021; mean CCD geometry, Keplerian propagation and rounded original
+inputs are explicit remaining approximations. No calibration targets enter
+the model. Alternative-surface recovery is not newly claimed as reproduced.
