@@ -1,3 +1,6 @@
+//! Shared fixed-direction tidal quadrature from Iorio (2009),
+//! arXiv:0907.4514, also used by the Iorio (2014) VP113 bounds.
+//!
 //! Secular perihelion and node rates of a planet in the tidal field of a
 //! distant, fixed point mass (paper Section 2, eqs 3-9, and Section 3).
 //!
@@ -16,10 +19,10 @@
 //! Everything is per unit K, in days when K is in day^-2: the paper's
 //! `F(a, e, I, Omega, omega; lambda_X, beta_X)` of eq. (8).
 
+use crate::constants::{DAY_S, DEG2RAD, GM_SUN, PC_AU, RAD2DEG};
+use crate::types::{elements_to_cartesian, OrbitalElements};
+use crate::units::DAYS_PER_CENTURY;
 use nalgebra::Vector3;
-use p9_core::constants::{DAY_S, DEG2RAD, GM_SUN, PC_AU, RAD2DEG};
-use p9_core::types::{elements_to_cartesian, OrbitalElements};
-use p9_core::units::DAYS_PER_CENTURY;
 
 /// Number of mean-anomaly nodes in the orbit average.
 const N_QUAD: usize = 720;

@@ -7,12 +7,12 @@
 //! spread between mean and osculating elements.
 
 use p9_2009_iorio_saturn::published::*;
-use p9_2009_iorio_saturn::tidal::{
-    direction, distance_au, lon_lat_deg, secular_rates_per_k, sky_extrema, tidal_parameter,
-};
 use p9_2009_iorio_saturn::{
     candidate_gms, galactic_centre_ecliptic_deg, mass_solar_at, mond_minus_q,
     mond_transition_radius_au, saturn_mean_elements, sgr_a_tidal_parameter,
+};
+use p9_core::analysis::tidal::{
+    direction, distance_au, lon_lat_deg, secular_rates_per_k, sky_extrema, tidal_parameter,
 };
 use p9_core::coords::sky::equatorial_to_ecliptic_deg;
 
