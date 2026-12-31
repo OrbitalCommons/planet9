@@ -1,7 +1,8 @@
 use p9_2017_vn112_pair::{
-    aphelion, mean_and_sd, separations, PUBLISHED_2016_AUG, PUBLISHED_NEW, PUBLISHED_Q,
-    PUBLISHED_SLOPE_RF98, PUBLISHED_SLOPE_VN112, RF98_2016_AUG, RF98_NEW, SLOPES_RF98,
-    SLOPES_VN112, VN112,
+    aphelion, mean_and_sd, separations, PUBLISHED_2016_AUG, PUBLISHED_FOLLOW_UP, PUBLISHED_NEW,
+    PUBLISHED_Q, PUBLISHED_SLOPE_RF98, PUBLISHED_SLOPE_VN112, RF98_2016_AUG, RF98_NEW,
+    RF98_NEW_BARYCENTRIC, SLOPES_RF98, SLOPES_VN112, VN112, VN112_COMMON_EPOCH,
+    VN112_COMMON_EPOCH_BARYCENTRIC,
 };
 
 fn main() {
@@ -11,12 +12,34 @@ fn main() {
         "orbital poles",
         "velocity at perihelion",
     ];
-    for (title, rf98, published) in [
-        ("New 2013 RF98 orbit (§3.3)", RF98_NEW, PUBLISHED_NEW),
-        ("2016 August orbits (§1)", RF98_2016_AUG, PUBLISHED_2016_AUG),
+    for (title, vn112, rf98, published) in [
+        (
+            "New 2013 RF98 orbit (§3.3), both at epoch 2457800.5, heliocentric",
+            VN112_COMMON_EPOCH,
+            RF98_NEW,
+            PUBLISHED_NEW,
+        ),
+        (
+            "Same epoch, barycentric (against the follow-up, arXiv:1709.06813)",
+            VN112_COMMON_EPOCH_BARYCENTRIC,
+            RF98_NEW_BARYCENTRIC,
+            PUBLISHED_FOLLOW_UP,
+        ),
+        (
+            "New 2013 RF98 orbit with 474640 at epoch 2457600.5 (footnote 1)",
+            VN112,
+            RF98_NEW,
+            PUBLISHED_NEW,
+        ),
+        (
+            "2016 August orbits (§1)",
+            VN112,
+            RF98_2016_AUG,
+            PUBLISHED_2016_AUG,
+        ),
     ] {
         println!("\n{title}");
-        let ours = separations(&VN112, &rf98);
+        let ours = separations(&vn112, &rf98);
         for k in 0..3 {
             println!(
                 "  {:<24} ours {:>7.3}°  published {:>6}°  ratio {:.3}",

@@ -87,3 +87,21 @@ pub fn mars() -> OrbitalElements {
         mean_anomaly: 0.0,
     }
 }
+
+/// Table 2 and the text of arXiv:0904.1562v2 (14 April 2009): minimum
+/// distances (AU) "according to eq. (12) and the value of Table 1 for Mars",
+/// where eq. (12) is the Hooke term alone, `(3/2) K sqrt(1 - e^2) / n`.
+/// Entries are (label, gravitational parameter in AU^3/day^2, distance).
+/// Mars, Earth, Jupiter and the Sun are in the table; the brown-dwarf
+/// (75 and 80 Jupiter masses) and red-dwarf (0.075 and 0.5 solar masses)
+/// ends are in the abstract and Section 2.
+pub const V2_HOOKE_ONLY_AU: [(&str, f64, f64); 8] = [
+    ("Mars", GM_MARS, 62.0),
+    ("Earth", EARTH_MASS_SOLAR * GM_SUN, 130.0),
+    ("Jupiter", GM_JUPITER, 886.0),
+    ("75 Jupiters", 75.0 * GM_JUPITER, 3736.0),
+    ("80 Jupiters", 80.0 * GM_JUPITER, 3817.0),
+    ("0.075 Sun", 0.075 * GM_SUN, 3793.0),
+    ("0.5 Sun", 0.5 * GM_SUN, 7139.0),
+    ("Sun", GM_SUN, 8995.0),
+];

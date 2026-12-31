@@ -1,40 +1,63 @@
 //! Headline numbers of de León et al. (2017), arXiv:1701.02534.
 
 use p9_2017_vn112_pair::{
-    aphelion, mean_and_sd, separations, PUBLISHED_2016_AUG, PUBLISHED_NEW, PUBLISHED_NEW_SIGMA,
-    PUBLISHED_Q, PUBLISHED_SLOPE_RF98, PUBLISHED_SLOPE_VN112, RF98_2016_AUG, RF98_NEW, SLOPES_RF98,
-    SLOPES_VN112, VN112,
+    aphelion, mean_and_sd, separations, PUBLISHED_2016_AUG, PUBLISHED_FOLLOW_UP, PUBLISHED_NEW,
+    PUBLISHED_NEW_SIGMA, PUBLISHED_Q, PUBLISHED_SLOPE_RF98, PUBLISHED_SLOPE_VN112, RF98_2016_AUG,
+    RF98_NEW, RF98_NEW_BARYCENTRIC, SLOPES_RF98, SLOPES_VN112, VN112, VN112_COMMON_EPOCH,
+    VN112_COMMON_EPOCH_BARYCENTRIC,
 };
 
-/// §3.3: perihelion directions 14.2° ± 0.6°. Tolerance: the published 1σ.
+/// §3.3 with both orbits at epoch 2457800.5 JD, heliocentric (474640 from
+/// Table 1 of arXiv:1709.06813): perihelia 14.2°, poles 4.056°, velocities
+/// 14.1°. Ours 14.187°, 4.0557°, 14.062°. Tolerance: half a unit in the
+/// last printed digit, i.e. each value rounds to the published one.
 #[test]
-fn new_orbit_perihelion_separation() {
-    let ours = separations(&VN112, &RF98_NEW)[0];
-    assert!(
-        (ours - PUBLISHED_NEW[0]).abs() < PUBLISHED_NEW_SIGMA[0],
-        "ours {ours:.3}"
-    );
+fn new_orbit_separations_at_common_epoch() {
+    let ours = separations(&VN112_COMMON_EPOCH, &RF98_NEW);
+    eprintln!("common epoch, heliocentric: {ours:.4?}; published {PUBLISHED_NEW:?}");
+    for (k, half_digit) in [(0, 0.05), (1, 0.0005), (2, 0.05)] {
+        assert!(
+            (ours[k] - PUBLISHED_NEW[k]).abs() < half_digit,
+            "k={k} ours {:.4}",
+            ours[k]
+        );
+        assert!((ours[k] - PUBLISHED_NEW[k]).abs() < PUBLISHED_NEW_SIGMA[k]);
+    }
 }
 
-/// §3.3: velocities at perihelion 14.1° ± 0.6°. Tolerance: the published 1σ.
+/// The barycentric columns of the same table give poles 4.0589°: outside
+/// this paper's rounding (4.056°) but the follow-up's own figure (4.059° ±
+/// 0.003°). The published 4.056° therefore came from heliocentric elements.
+/// The follow-up's perihelion and velocity figures (14.1°) are met only to
+/// 0.11° by either column (ours 14.19°/14.06° and 14.21°/14.08°).
 #[test]
-fn new_orbit_velocity_separation() {
-    let ours = separations(&VN112, &RF98_NEW)[2];
-    assert!(
-        (ours - PUBLISHED_NEW[2]).abs() < PUBLISHED_NEW_SIGMA[2],
-        "ours {ours:.3}"
-    );
+fn barycentric_elements_give_the_follow_up_pole_separation() {
+    let bary = separations(&VN112_COMMON_EPOCH_BARYCENTRIC, &RF98_NEW_BARYCENTRIC);
+    eprintln!("common epoch, barycentric: {bary:.4?}; follow-up {PUBLISHED_FOLLOW_UP:?}");
+    assert!((bary[1] - PUBLISHED_FOLLOW_UP[1]).abs() < 0.0005);
+    assert!((bary[1] - PUBLISHED_NEW[1]).abs() > 0.0005);
+    let helio = separations(&VN112_COMMON_EPOCH, &RF98_NEW);
+    assert!((helio[1] - PUBLISHED_FOLLOW_UP[1]).abs() > 0.0005);
+    for k in [0, 2] {
+        assert!((bary[k] - PUBLISHED_FOLLOW_UP[k]).abs() < 0.12);
+        assert!((helio[k] - PUBLISHED_FOLLOW_UP[k]).abs() < 0.12);
+    }
 }
 
-/// §3.3: orbital poles 4.056° ± 0.003°. Ours is 4.065° (ratio 1.002), 2.9σ
-/// above the formal error: the two orbits are printed at different epochs
-/// (2457600.5 vs 2457800.5 JD) and rounded. Asserted at 0.015° (the size of
-/// the epoch/rounding effect), and pinned high so a change is noticed.
+/// The only 474640 elements this paper prints (footnote 1) are at
+/// 2457600.5 JD, 200 d before the new 2013 RF98 orbit. Mixing the two
+/// epochs gives poles 4.0646°, 2.9σ above the published 4.056° ± 0.003°;
+/// perihelia (14.25°) and velocities (14.13°) stay inside their 0.6°
+/// errors. Kept to record what the earlier comparison measured.
 #[test]
-fn new_orbit_pole_separation() {
-    let ours = separations(&VN112, &RF98_NEW)[1];
-    assert!((ours - PUBLISHED_NEW[1]).abs() < 0.015, "ours {ours:.4}");
-    assert!(ours > PUBLISHED_NEW[1] + 2.0 * PUBLISHED_NEW_SIGMA[1]);
+fn mixed_epoch_elements_miss_the_pole_separation() {
+    let ours = separations(&VN112, &RF98_NEW);
+    eprintln!("mixed epochs: {ours:.4?}");
+    assert!((ours[1] - 4.0646).abs() < 0.0005, "ours {:.4}", ours[1]);
+    assert!(ours[1] > PUBLISHED_NEW[1] + 2.0 * PUBLISHED_NEW_SIGMA[1]);
+    for k in [0, 2] {
+        assert!((ours[k] - PUBLISHED_NEW[k]).abs() < PUBLISHED_NEW_SIGMA[k]);
+    }
 }
 
 /// §1: poles 4.1° with the 2016 August orbits. Tolerance 0.05°: the
