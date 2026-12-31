@@ -12,7 +12,9 @@
 //! # Headline numbers reproduced
 //!
 //! From the osculating elements in the paper (footnotes 1 and 2 for the
-//! 2016 August orbits; Section 3.3 for the improved 2013 RF98 orbit):
+//! 2016 August orbits; Section 3.3 for the improved 2013 RF98 orbit) and,
+//! for 474640 at the epoch of that improved orbit, Table 1 of the authors'
+//! follow-up arXiv:1709.06813:
 //!
 //! | quantity | published | where |
 //! |---|---|---|
@@ -48,14 +50,28 @@
 //!
 //! # Results and gaps
 //!
-//! * New orbit (§3.3): perihelia 14.25° (published 14.2 ± 0.6), velocities
-//!   14.13° (14.1 ± 0.6), poles 4.065° (4.056 ± 0.003). The pole separation
-//!   is 0.009° (ratio 1.002) high, i.e. 2.9σ outside the paper's quoted
-//!   formal error. The paper's 2013 RF98 elements are at epoch
-//!   2457800.5 JD while the only 474640 elements printed are at 2457600.5;
-//!   the authors presumably used a common epoch, and the drift in i and Ω
-//!   over 200 d plus the rounding of the printed elements is enough to move
-//!   the pole separation at the 0.01° level.
+//! * New orbit (§3.3). The paper prints the new 2013 RF98 elements at epoch
+//!   2457800.5 JD, but its only 474640 elements (footnote 1) are at
+//!   2457600.5. The same authors' follow-up, de la Fuente Marcos, de la
+//!   Fuente Marcos & Aarseth (2017, arXiv:1709.06813), Table 1, gives both
+//!   objects at 2457800.5, heliocentric and barycentric. Three element sets:
+//!
+//!   | 474640 elements | perihelia | poles | velocities |
+//!   |---|---|---|---|
+//!   | published, §3.3 | 14.2° ± 0.6° | 4.056° ± 0.003° | 14.1° ± 0.6° |
+//!   | common epoch, heliocentric | 14.187° | 4.0557° | 14.062° |
+//!   | common epoch, barycentric | 14.210° | 4.0589° | 14.083° |
+//!   | footnote 1, 200 d earlier | 14.254° | 4.0646° | 14.131° |
+//!
+//!   With common-epoch heliocentric elements all three round to the printed
+//!   digits; the pole separation is 0.0003° from the published value,
+//!   against a formal error of 0.003°. With the footnote-1 elements it was
+//!   0.009° (2.9σ) high. The barycentric columns give 4.059°, which is what
+//!   the follow-up itself quotes ("4.059° ± 0.003°"), so the two papers
+//!   differ by the choice of origin, and this one used heliocentric
+//!   elements. The follow-up's perihelion figure (14.1° ± 0.7°) is not the
+//!   nominal value of either column (14.19° and 14.21°); how it was formed
+//!   is not stated.
 //! * 2016 August orbits (§1): poles 4.105° (4.1), but perihelia 10.25°
 //!   (published 9.8, ratio 1.045) and velocities 10.15° (9.5, ratio 1.069).
 //!   Footnote 2 prints ω = 316° ± 6° for 2013 RF98, rounded to the whole
@@ -63,7 +79,9 @@
 //!   ~0.5°, and the published values sit well inside the stated ±6° ω
 //!   uncertainty. Not tuned.
 //! * Not reproduced: the "< 0.0002" chance-pair probability (needs the
-//!   authors' Monte Carlo visibility model), and the backward N-body runs
+//!   authors' Monte Carlo visibility model; Section 2.2 of the follow-up
+//!   describes a related one, which `p9-2017-binary-stripping` attempts),
+//!   and the backward N-body runs
 //!   with a 10–20 M⊕ perturber (Fig. 4; details deferred to a later paper).
 
 use p9_core::analysis::poles::{pole_separation_deg, pole_vector};
@@ -108,6 +126,44 @@ pub const RF98_NEW: Orbit = Orbit {
     node: 67.596,
     peri: 311.8,
 };
+
+/// (474640) 2004 VN112 at the epoch of [`RF98_NEW`], 2457800.5 JD TDB,
+/// heliocentric. Not printed in the paper: taken from Table 1 of the same
+/// authors' follow-up, de la Fuente Marcos, de la Fuente Marcos & Aarseth
+/// (2017), arXiv:1709.06813 ("Source: JPL's Small-Body Database"). The
+/// 2013 RF98 heliocentric column of that table is [`RF98_NEW`] digit for
+/// digit.
+pub const VN112_COMMON_EPOCH: Orbit = Orbit {
+    a: 316.4,
+    e: 0.8505,
+    i: 25.5848,
+    node: 65.9893,
+    peri: 327.061,
+};
+
+/// Barycentric columns of the same Table 1 (arXiv:1709.06813), epoch
+/// 2457800.5 JD TDB: (474640) 2004 VN112.
+pub const VN112_COMMON_EPOCH_BARYCENTRIC: Orbit = Orbit {
+    a: 327.3,
+    e: 0.8554,
+    i: 25.5479,
+    node: 66.0223,
+    peri: 326.990,
+};
+
+/// Barycentric columns of the same Table 1 (arXiv:1709.06813): 2013 RF98.
+pub const RF98_NEW_BARYCENTRIC: Orbit = Orbit {
+    a: 364.0,
+    e: 0.901,
+    i: 29.538,
+    node: 67.636,
+    peri: 311.7,
+};
+
+/// Separations the follow-up (arXiv:1709.06813, Section 2) quotes for its
+/// Table 1: perihelia "14.1 (14.1 +/- 0.7)", poles "4.1 (4.059 +/- 0.003)",
+/// velocities 14.1.
+pub const PUBLISHED_FOLLOW_UP: [f64; 3] = [14.1, 4.059, 14.1];
 
 /// Published separations (degrees): perihelia, poles, velocities.
 pub const PUBLISHED_NEW: [f64; 3] = [14.2, 4.056, 14.1];
