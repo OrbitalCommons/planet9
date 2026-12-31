@@ -43,8 +43,8 @@ indirection in the consuming crate:
   passes. The film's Python tests run with
   `PYTHONPATH=animations ~/.cache/p9-manim-env/bin/python3 -m unittest discover -s animations/tests`
   (unittest, not pytest; the interpreter needs manim and PyYAML).
-- Renders are long (the full film is ~20 min at 480p, ~1 h at 1080p60). Under
-  the Agent Portal, `assembler.py` and `soundtrack.py` show their progress as a
+- Full renders are long; elapsed time depends on the manifest, host and cache.
+  Under the Agent Portal, `assembler.py` and `soundtrack.py` show progress as a
   live bar (`agent-portal progress --id p9-film`); elsewhere they skip it. Run
   them in the background and let the bar and the `[k/n] ok:` log lines report
   progress instead of polling.
