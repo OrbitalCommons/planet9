@@ -33,7 +33,7 @@ PER_ROW = 19
 SIDE, GAP = 0.42, 0.14
 
 # The ratio axis: log scale, wide enough for the worst miss in the ledger.
-AXIS_TICKS = (0.05, 0.1, 0.2, 0.5, 1.0, 2.0, 4.0)
+AXIS_TICKS = (0.01, 0.02, 0.05, 0.1, 0.2, 0.5, 1.0, 2.0, 5.0, 10.0)
 AXIS_LEFT, AXIS_W, AXIS_Y = -6.0, 12.0, -1.1
 BIN = 0.035     # dex per column of stacked dots
 DOT_R = 0.062
@@ -162,11 +162,21 @@ class Scorecard(Scene):
         self.play(LaggedStart(*moves, lag_ratio=0.03), run_time=2.6)
         self.play(FadeIn(band), FadeIn(band_lab), run_time=0.6)
         timing.hold_to_read(self, cap, settle=0.3)
-        bounds = compared - len(ratio_papers)
+        # A point comparison whose sign disagrees with the paper has a ratio but
+        # no place on a logarithmic axis. It is a miss, not a limit.
+        wrong_sign = sum(1 for e in papers if ledger.agreement(e) is not None
+                         and ledger.agreement(e)[0] is not None
+                         and ledger.agreement(e)[0] <= 0)
+        if wrong_sign:
+            which = ("One more comparison has" if wrong_sign == 1
+                     else f"{wrong_sign} more comparisons have")
+            cap = layout.say(self, f"{which} the opposite sign to the paper, "
+                                   "so no place on this axis.", cap)
+        bounds = compared - len(ratio_papers) - wrong_sign
         if bounds:
-            which = ("One more result is a limit" if bounds == 1
-                     else f"{bounds} more results are limits")
-            cap = layout.say(self, f"{which}, judged by its bound and kept off this axis.", cap)
+            which = ("One more result is a limit, judged by its bound" if bounds == 1
+                     else f"{bounds} more results are limits, judged by their bounds")
+            cap = layout.say(self, f"{which} and kept off this axis.", cap)
 
         misses = sorted((e for e in ratio_papers if acts.status(e) == acts.OUTSIDE),
                         key=lambda e: -abs(np.log10(ledger.agreement(e)[0])))

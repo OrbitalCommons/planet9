@@ -1,11 +1,13 @@
 //! Prints the reproduced Kenyon & Bromley (2015) numbers next to the published
 //! ones (arXiv:1501.05659).
 
+use p9_2015_super_earths::coag::{Config, Sim};
 use p9_2015_super_earths::{
-    debris_split, ejecting_radius_km, hill_mass_earth, isolation_hill_fraction, max_a_for_time_au,
-    mmsn_sigma, planet_escape_velocity_kms, planet_mass_earth, ring_mass_earth,
-    ring_sigma_for_mass, solar_escape_speed_kms, stability_eccentricity, t_super_earth_gyr,
-    weakest_radius_cm,
+    accretion_limit_radius_km, debris_split, ejecting_radius_km, hill_mass_earth,
+    isolation_hill_fraction, max_a_for_time_au, mmsn_sigma, planet_escape_velocity_kms,
+    planet_mass_earth, ring_mass_earth, ring_sigma_for_mass, shatter_speed_cms,
+    solar_escape_speed_kms, stability_eccentricity, strength_gravity_crossover_cm,
+    t_super_earth_gyr, weakest_radius_cm,
 };
 
 fn main() {
@@ -35,6 +37,20 @@ fn main() {
     println!(
         "weakest planetesimal        {:.1} m          | ~30 m (Sec. 4.1.2)",
         weakest_radius_cm() / 100.0
+    );
+    println!(
+        "strength = gravity term at  {:.1} m ({:.1} m without rho_p) | the \"30 m\"",
+        strength_gravity_crossover_cm(true) / 100.0,
+        strength_gravity_crossover_cm(false) / 100.0
+    );
+    println!(
+        "shatter speed of 30 m       {:.0}, {:.0} cm/s   | 400, 125 for Q*/10 (Sec. 5.1)",
+        shatter_speed_cms(3000.0, 1.0),
+        shatter_speed_cms(3000.0, 0.1)
+    );
+    println!(
+        "b = 1 accretion limit       {:.0} km         | b = 1 runs reach 7500-10000 km",
+        accretion_limit_radius_km()
     );
     println!(
         "v_esc(1e4 km)               {:.2} km/s       | 9 (eq. 10)",
@@ -80,4 +96,28 @@ fn main() {
         stability_eccentricity(125.0, sigma125),
         stability_eccentricity(250.0, sigma250)
     );
+
+    // The coagulation code on the fiducial case, reduced: δ = 2 and 60 Myr.
+    // The Gyr-scale numbers are in tests/coagulation.rs (ignored tests).
+    println!("\nCoagulation, 125 AU, r0 = 1 cm, b = 9/8, q = 3.5, delta = 2:");
+    let mut cfg = Config::paper(125.0, 1.0, 9.0 / 8.0, 3.5);
+    cfg.delta = 2.0;
+    let mut sim = Sim::new(cfg);
+    sim.run_until(6.0e7);
+    for (label, r_cm, publ) in [
+        ("10 cm", 10.0, "~1e5 yr"),
+        ("1 m", 1.0e2, "~1e5 + 1e6 yr"),
+        ("10 m", 1.0e3, "1 Myr"),
+        ("1 km", 1.0e5, "3 Myr"),
+        ("10 km", 1.0e6, "30 Myr"),
+    ] {
+        match sim.time_to_reach(r_cm) {
+            Some(t) => {
+                println!("time to r_max = {label:<6}       {t:.2e} yr       | {publ} (Sec. 4.1.1)")
+            }
+            None => {
+                println!("time to r_max = {label:<6}       not reached    | {publ} (Sec. 4.1.1)")
+            }
+        }
+    }
 }
