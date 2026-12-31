@@ -230,3 +230,37 @@ with 627 model/author disagreements. This quantifies stochastic variation
 but does not establish that all remaining discrepancies are random. The
 validation labels are read only by a separate executable, after simulation;
 counting them is not credited as a reproduction.
+
+## Source follow-up: Bougakov et al. nominal series
+
+`p9-2026-variable-galactic-tides` was context-only (4.06 against the
+abstract's "order of magnitude"); it had no row in the table above. The
+authors' tabulated nominal series (Zenodo 10.5281/zenodo.20933813, CC-BY-4.0)
+is now archived in reduced form and compared row by row.
+
+| | Paper text | Authors' nominal file | Before | After |
+|---|---:|---:|---:|---:|
+| G3 max/min, nominal orbit | "an order of magnitude" (ensemble) | 3.208 | 4.063 | 3.225 |
+| max \|G1/G3\| | about 0.5 | 0.489 | 0.461 | 0.486 |
+| max \|G2/G3\| | about 0.25 (0.26 in Sect. 5.3) | 0.262 | 0.331 | 0.263 |
+| max \|G4/G3\|, \|G5/G3\|, \|G6/G3\| | up to 0.1 | 0.035, 0.071, 0.008 | 0.028, 0.089, 0.011 | 0.035, 0.071, 0.008 |
+| Solar density, M☉/pc³ | 0.108 | 0.1084 | 0.1085 | 0.1083 |
+
+The earlier difference was OURS-ERROR in two inputs the paper states: the
+spiral arms are evaluated in closed form (we had solved them from a density
+cut at 130 pc, following the linked example), and the radial taper is 0.5 kpc
+wide (we had kept the example's 0.3 and 1.16 kpc). Evaluating our field at
+the authors' tabulated positions puts the whole difference in the arms: G1
+residual 22% before, 0.44% after. A sign in the tide frame (G5, G6) was also
+wrong and is fixed; no headline depended on it. The alternative-orbit series,
+which informed nothing, is reproduced to 0.05% in G3 max/min.
+
+The ledger row is now a point comparison against the file's 3.208 at the
+default 5% and matches (COMPUTED: our own orbit integration in our own build
+of the potential; the paper had to compute the same series for Fig. 8 and its
+table, though it does not print the ratio). The abstract's "order of
+magnitude" is the pooled range of the million-orbit ensemble and is not
+graded; our 1000-draw ensemble gives a factor 4.9 in G3 and a density range of
+0.027–0.183 M☉/pc³ against the paper's "roughly 0.03 to 0.20". Still
+untraced: a 6.7 pc rms radial and 0.5 Myr phase difference over the gigayear.
+The ledger is **31 match / 29 differ / 54 uncompared**.

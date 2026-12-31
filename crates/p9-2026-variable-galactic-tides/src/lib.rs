@@ -2,8 +2,12 @@
 //! non-axisymmetric Milky Way model adjusted to Gaia data, arXiv:2609.02693v1,
 //! https://arxiv.org/abs/2609.02693.
 //!
-//! The default binary and `full_model` module now use the full AGAMA field.
-//! See RECONSTRUCTION.md and tools/full_model.py for regeneration.
+//! The default binary and `full_model` module use the full field of Sect. 2:
+//! AGAMA for the axisymmetric part and the bar, Eq. 1 in closed form for the
+//! spiral arms. `published` holds the authors' tabulated nominal series
+//! (Zenodo, doi:10.5281/zenodo.20933813, CC-BY-4.0) and `series_comparison`
+//! sets our integration against it row by row. See RECONSTRUCTION.md and
+//! tools/full_model.py for what was taken from where and for regeneration.
 //! The functions below retain the OLD REDUCED MODEL as a before comparison.
 //! Section 4's logarithmic
 //! in-plane toy potential is extended with local exponential-disc slabs, using
@@ -31,6 +35,8 @@
 //! Reflect the paper's x axis: its (-8.275,0,.020), (-11.1,250.2,7.25)
 //! become (+8.275,0,.020), (+11.1,250.2,7.25) in the source's convention.
 pub mod full_model;
+pub mod published;
+pub mod series_comparison;
 
 use nalgebra::{Matrix3, Vector3};
 use p9_core::constants::{GM_SUN, KMS_TO_AUDAY, PC_AU, YEAR_DAYS};
