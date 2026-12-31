@@ -42,7 +42,7 @@ No row is assigned STATISTICAL: the small integer discrepancies here are determi
 | OURS-REDUCED | `p9-2024-siraj-orbit` | 6.962786 → 4.4 | One-point-calibrated forcing likelihood on the vetted 10-object sample has κ≈1.7 rather than the stable-21 sample’s κ≈1.09, moving the mass to roughly 7 Earth masses. [crates/p9-2024-siraj-orbit/src/lib.rs:29](../crates/p9-2024-siraj-orbit/src/lib.rs#L29) |
 | OURS-REDUCED | `p9-2025-ps1-holman` | 0.8636037 → 0.758 | Uniform stacked depth, declination footprint and logistic efficiency on the shared reference population replace the actual independent PS1 search’s spatial completeness. [crates/p9-2025-ps1-holman/src/survey_model.rs:1](../crates/p9-2025-ps1-holman/src/survey_model.rs#L1) |
 | OURS-REDUCED | `p9-2025-stacking` | 0.2106248 → 0.18 | Newly reachable probability is calculated from the simplified ZTF/DES/PS1 union plus a single stacked-depth/declination cut, rather than the paper’s Fig. 6 selection. [crates/p9-anim-data/src/papers/p9_2025_stacking.rs:95](../crates/p9-anim-data/src/papers/p9_2025_stacking.rs#L95) |
-| OURS-REDUCED | `p9-2026-iorio-precession` | 347.7958 → 560 | Coplanar doubly averaged quadrupole and a single Saturn precession bound replace the paper’s directional configuration; 348 AU is that simplified model’s bound. [crates/p9-2026-iorio-precession/src/lib.rs:66](../crates/p9-2026-iorio-precession/src/lib.rs#L66) |
+| RESOLVED (Round 11) | `p9-2026-iorio-precession` | 562.033873 → ~560 (was 347.7958) | All four fixed-direction rates and the paper’s explicit declination band replace the ring/single-bound proxy. The second sky band still gives 546.6/654.2 AU versus the prose’s rough 600/700; no full ephemeris refit. [Method and misses](../crates/p9-2026-iorio-precession/src/directional.rs) |
 | PAPER-INTERNAL | `p9-2009-iorio-saturn` | -1.435385e-26 → 2.1e-26 | At the printed Galactic Centre direction the tidal coefficient is positive, so the retrograde Saturn residual requires negative K; the positive printed value instead follows the paper’s −x-axis substitution. [crates/p9-2009-iorio-saturn/src/lib.rs:40](../crates/p9-2009-iorio-saturn/src/lib.rs#L40) |
 | PAPER-INTERNAL | `p9-2017-bimodal-nodes` | 40 → 41 | The printed rejection rule removes 2013 FS28 because 98.78/196.70 = 0.502 > 0.5; it is absent from the paper’s removed-object list, leaving 40 rather than 41. [crates/p9-2017-bimodal-nodes/tests/headline.rs:152](../crates/p9-2017-bimodal-nodes/tests/headline.rs#L152) |
 | PAPER-INTERNAL | `p9-2020-engineering-orbit` | 18.78351 → 18.93 | The stated H/G/distances/phase put the H–G magnitude at 18.78351 rather than 18.93; separately, the stated 10-degree phase is impossible at 84.4 AU (maximum 0.679 degrees). [crates/p9-2020-engineering-orbit/tests/headline.rs:14](../crates/p9-2020-engineering-orbit/tests/headline.rs#L14) |
@@ -112,3 +112,18 @@ than the removed ring-model substitution. No tolerance or target was adjusted.
 The combined Round 11 ledger stays at **45 match / 34 differ / 35 uncompared**;
 the remaining differs comprise 19 OURS-REDUCED, 7 PAPER-INTERNAL,
 6 UNPUBLISHED and 2 UNTRACED.
+
+## Round 11: four Saturn-rate bounds
+
+The 2026 Iorio result changes from differs to match: 562.033873 AU versus
+approximately 560 AU, replacing 347.7958 AU with the existing tolerance.
+The Brown–Batygin sky-band minimum for 8.4 Earth masses also agrees
+(672.651672 versus ~670 AU). The Holman–Payne band remains below the
+prose summary: 546.648128/654.237752 versus ~600/700 AU. Both misses are
+retained in the tests and film. Four EPM2017 rate bounds, inflated tenfold as
+in the paper, replace the single-bound coplanar proxy; the exact Saturn
+input state and a dedicated ephemeris fit remain outside this reproduction.
+
+After all three Round 11 changes, the ledger is **46 match / 33 differ /
+35 uncompared**. Remaining differs: 18 OURS-REDUCED, 7 PAPER-INTERNAL,
+6 UNPUBLISHED and 2 UNTRACED. Earlier tallies above are historical.

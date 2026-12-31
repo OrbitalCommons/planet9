@@ -1,8 +1,33 @@
-//! Reproduction of Iorio (2026), "On the effects of a distended Planet
-//! Nine/Planet X/Planet Y on the precession of the perihelion of Saturn"
-//! (arXiv:2602.00802).
+//! Reproduction of Iorio (2026), "Has Kronos devoured Planet Nine and its
+//! epigones?" (arXiv:2602.00802).
 //!
-//! # Headline
+//! # Four-rate directional constraints (Round 11)
+//!
+//! [`directional`] reproduces the Fig. 4 sky-window calculation: the shared
+//! Gauss quadrature computes e, I, node and perihelion rates in ICRF for a
+//! fixed perturber direction. All four absolute rates must be below ten
+//! times the Table 1 formal uncertainties. This replaces the film's
+//! direction-averaged ring and single 1-mas/cy perihelion allowance.
+//!
+//! On a 0.125-degree sky grid, within the Brown–Batygin declination band
+//! [-12, 12] degrees, minimum distances for 4.9/8.4 Earth masses are
+//! 562.033873/672.651672 AU (paper approximately 560/670). The old film
+//! headline was 347.7958 AU for 4.9 Earth masses. In the Holman–Payne window
+//! (RA 20–60, declination -35–5 degrees), the minima are 546.648128/654.237752
+//! AU versus the prose's approximate 600/700: both >5% misses remain. Fig. 4
+//! visibly extends below those coarse hundred-AU labels; we preserve the
+//! comparison rather than use it to tune the geometry. The 0.25-to-0.125
+//! degree refinement changes these minima by less than 2 AU.
+//!
+//! Saturn's exact input state is unprinted; we use the core DE440 J2000
+//! state transformed to equatorial coordinates. These are consistency limits,
+//! not a full ephemeris refit. The paper's Planet X/Y orbital-volume searches
+//! are not reproduced by this sky-band calculation. The legacy coplanar APIs
+//! below remain unchanged for other consumers, separately from Fig. 4.
+//!
+//! Source: <https://arxiv.org/abs/2602.00802>, Eqs. 1–7, Table 1, §4, Fig. 4.
+//!
+//! # Legacy direction-averaged proxy
 //!
 //! A distant perturber raises a tidal quadrupole at the location of the inner
 //! Solar System. Orbit-averaging that quadrupole over the perturber's orbit
@@ -79,6 +104,8 @@
 //!   anomalous perihelion precession (`SATURN_PRECESSION_BOUND_ARCSEC_PER_CY`);
 //!   see its docstring for provenance.
 
+pub mod directional;
+
 use p9_core::analysis::elements::mean_motion;
 use serde::{Deserialize, Serialize};
 
@@ -105,9 +132,8 @@ pub const E_SATURN: f64 = 0.0539;
 /// supplementary precession estimates tabulated by Pitjeva & Pitjev) constrain
 /// any extra apsidal precession of Saturn at the milliarcsecond-per-century
 /// level. We adopt a representative round bound of 1 mas/century =
-/// 1e-3 arcsec/century as the exclusion threshold. This is the magnitude Iorio
-/// (2026) uses to set his constraints; it is a *reference constant*, not a
-/// computed quantity, and tightening it only sharpens the exclusions.
+/// 1e-3 arcsec/century as the legacy proxy threshold. This is NOT the
+/// four-rate Table 1 criterion; use [`directional`] for the paper comparison.
 pub const SATURN_PRECESSION_BOUND_ARCSEC_PER_CY: f64 = 1.0e-3;
 
 /// A candidate distant perturber: mass (in Earth masses), semi-major axis (AU)

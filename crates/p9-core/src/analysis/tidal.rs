@@ -1,7 +1,7 @@
 //! Shared fixed-direction tidal quadrature from Iorio (2009),
 //! arXiv:0907.4514, also used by the Iorio (2014) VP113 bounds.
 //!
-//! Secular perihelion and node rates of a planet in the tidal field of a
+//! Secular eccentricity, inclination, perihelion and node rates in the field of a
 //! distant, fixed point mass (paper Section 2, eqs 3-9, and Section 3).
 //!
 //! The perturbing acceleration is eq. (3),
@@ -15,6 +15,9 @@
 //! symbolically and did not print the result ("extremely space-consuming");
 //! here it is a quadrature over the mean anomaly, which for a smooth periodic
 //! integrand converges to rounding error with a few hundred points.
+//!
+//! The added eccentricity/inclination rates also reproduce Iorio (2026),
+//! arXiv:2602.00802, Eqs. (2)–(3), tested against their closed forms.
 //!
 //! Everything is per unit K, in days when K is in day^-2: the paper's
 //! `F(a, e, I, Omega, omega; lambda_X, beta_X)` of eq. (8).
@@ -30,7 +33,7 @@ const N_QUAD: usize = 720;
 /// Milliarcseconds per radian.
 const MAS_PER_RAD: f64 = PC_AU * 1.0e3;
 
-/// Unit vector toward ecliptic longitude `lambda_deg`, latitude `beta_deg`.
+/// Unit vector at longitude `lambda_deg`, latitude `beta_deg` in the chosen frame.
 pub fn direction(lambda_deg: f64, beta_deg: f64) -> Vector3<f64> {
     let (l, b) = (lambda_deg * DEG2RAD, beta_deg * DEG2RAD);
     Vector3::new(b.cos() * l.cos(), b.cos() * l.sin(), b.sin())
@@ -46,10 +49,13 @@ pub fn lon_lat_deg(n: &Vector3<f64>) -> (f64, f64) {
     )
 }
 
-/// Orbit-averaged rates of the node and of the longitude of perihelion per
-/// unit tidal parameter K.
+/// Orbit-averaged element rates per unit tidal parameter K.
 #[derive(Debug, Clone, Copy)]
 pub struct SecularRates {
+    /// `<d e/dt> / K`, with eccentricity dimensionless (days).
+    pub eccentricity: f64,
+    /// `<d I/dt> / K`, inclination in radians (days).
+    pub inclination: f64,
     /// `<d varpi/dt> / K`, eq. (6) averaged: the paper's F of eq. (8).
     pub varpi: f64,
     /// `<d Omega/dt> / K`, eq. (7) averaged.
@@ -63,6 +69,8 @@ pub struct SecularRates {
 pub struct OrbitSamples {
     /// Coefficient of the bracket in eq. (6): `eta / (n a e)`.
     varpi_coeff: f64,
+    eccentricity_coeff: f64,
+    inclination_coeff: f64,
     /// Coefficient of eq. (7): `1 / (n a sin I eta)`.
     node_coeff: f64,
     /// `2 sin^2(I/2)`, the node's share of the longitude of perihelion.
@@ -77,6 +85,9 @@ struct Sample {
     t_hat: Vector3<f64>,
     h_hat: Vector3<f64>,
     cos_f: f64,
+    sin_f: f64,
+    eccentricity_lever: f64,
+    inclination_lever: f64,
     /// `(1 + r/p) sin f`
     sin_f_lever: f64,
     /// `(r/a) sin(omega + f)`
@@ -117,6 +128,10 @@ impl OrbitSamples {
                     t_hat: h_hat.cross(&r_hat),
                     h_hat,
                     cos_f,
+                    sin_f,
+                    eccentricity_lever: cos_f + (e + cos_f) / (1.0 + e * cos_f),
+                    inclination_lever: (r / a)
+                        * (orbit.omega.cos() * cos_f - orbit.omega.sin() * sin_f),
                     sin_f_lever: (1.0 + r / p) * sin_f,
                     node_lever: (r / a) * sin_u,
                 }
@@ -124,6 +139,8 @@ impl OrbitSamples {
             .collect();
         Self {
             varpi_coeff: eta / (n * a * e),
+            eccentricity_coeff: eta / (n * a),
+            inclination_coeff: 1.0 / (n * a * eta),
             node_coeff: 1.0 / (n * a * orbit.i.sin() * eta),
             dogleg: 2.0 * (0.5 * orbit.i).sin().powi(2),
             samples,
@@ -131,11 +148,12 @@ impl OrbitSamples {
     }
 
     /// Average the Gauss equations (6) and (7) over the orbit for a
-    /// perturber fixed in the direction `n_x` (ecliptic unit vector).
+    /// perturber fixed in the direction `n_x` (unit vector in the same frame as the orbit).
     ///
     /// Returned rates are in rad/day per (day^-2) of K, i.e. in days.
     pub fn rates_per_k(&self, n_x: &Vector3<f64>) -> SecularRates {
         let (mut varpi, mut node) = (0.0, 0.0);
+        let (mut eccentricity, mut inclination) = (0.0, 0.0);
         for s in &self.samples {
             // eq. (3) with K = 1
             let acc = -s.pos + 3.0 * s.pos.dot(n_x) * n_x;
@@ -146,9 +164,15 @@ impl OrbitSamples {
             varpi +=
                 self.varpi_coeff * (-a_r * s.cos_f + a_t * s.sin_f_lever) + self.dogleg * node_dot;
             node += node_dot;
+            // The other Gauss equations. Eccentricity is dimensionless;
+            // inclination is in radians. No perturber-orbit average is taken.
+            eccentricity += self.eccentricity_coeff * (a_r * s.sin_f + a_t * s.eccentricity_lever);
+            inclination += self.inclination_coeff * a_n * s.inclination_lever;
         }
         let count = self.samples.len() as f64;
         SecularRates {
+            eccentricity: eccentricity / count,
+            inclination: inclination / count,
             varpi: varpi / count,
             node: node / count,
         }
@@ -295,5 +319,40 @@ mod tests {
     fn distance_inverts_tidal_parameter() {
         let k = tidal_parameter_of(GM_SUN * 3.0e-6, 150.0);
         assert_relative_eq!(distance_au(GM_SUN * 3.0e-6, k), 150.0, max_relative = 1e-12);
+    }
+    /// Independent closed forms: Iorio (2026), arXiv:2602.00802, Eqs. 2–3.
+    /// Compare them with the numerical Gauss average in several orientations.
+    #[test]
+    fn eccentricity_and_inclination_match_analytic_fixed_tide() {
+        for (inc, ecc) in [(20.0, 0.05), (60.0, 0.3), (120.0, 0.7)] {
+            let o = OrbitalElements {
+                e: ecc,
+                omega_big: 47.0 * DEG2RAD,
+                ..orbit(inc)
+            };
+            let n = o.mean_motion(GM_SUN);
+            let eta = (1.0 - o.e * o.e).sqrt();
+            let om = o.omega_big;
+            let l = Vector3::new(om.cos(), om.sin(), 0.0);
+            let m = Vector3::new(-o.i.cos() * om.sin(), o.i.cos() * om.cos(), o.i.sin());
+            let h = l.cross(&m);
+            for (lon, lat) in [(10.0, 5.0), (200.0, -40.0), (300.0, 70.0)] {
+                let d = direction(lon, lat);
+                let (rl, rm, rh) = (d.dot(&l), d.dot(&m), d.dot(&h));
+                let (s2, c2) = (2.0 * o.omega).sin_cos();
+                let want_e =
+                    15.0 * o.e * eta / (4.0 * n) * (-2.0 * rl * rm * c2 + (rl * rl - rm * rm) * s2);
+                let want_i = 3.0 * rh / (4.0 * n * eta)
+                    * ((2.0 + 3.0 * o.e * o.e) * rl + 5.0 * o.e * o.e * (rl * c2 + rm * s2));
+                let got = secular_rates_per_k(&o, &d);
+                assert_relative_eq!(
+                    got.eccentricity,
+                    want_e,
+                    max_relative = 1e-9,
+                    epsilon = 1e-8
+                );
+                assert_relative_eq!(got.inclination, want_i, max_relative = 1e-9, epsilon = 1e-8);
+            }
+        }
     }
 }
