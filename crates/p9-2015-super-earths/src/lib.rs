@@ -12,13 +12,74 @@
 //! key ingredient is collisional damping of the small debris, which triggers a
 //! second runaway growth phase.
 //!
-//! The coagulation runs themselves (hundreds of calculations with δ = 2^(1/4)
-//! mass bins from 1 µm to 10⁴ km over 10 Gyr, with stochastic outcomes) are
-//! not reproduced here. What is reproduced are the closed-form numbers the
-//! paper derives from its stated set-up and uses to frame and scale those
-//! runs. Every published value below is quoted from the arXiv v2 text.
+//! Two things are reproduced here. The closed-form numbers the paper derives
+//! from its stated set-up (first table), and the coagulation calculations
+//! themselves, with a single-annulus code written from the paper's §3 and
+//! Appendix and the references it cites ([`coag`], [`rates`], [`stirring`];
+//! second table). Orchestra is not public, so the code follows the printed
+//! equations; each formula's source is named where it is used. Nothing is
+//! tuned to a published result. Every published value below is quoted from
+//! the arXiv v2 text.
 //!
-//! # Headline numbers reproduced
+//! # Coagulation runs: published against ours
+//!
+//! One run per case (the paper runs suites of 5–10 and quotes medians), so
+//! each of our numbers is one draw with a scatter of about 15%. "δ = 2" is a
+//! mass spacing four times coarser in the logarithm than the paper's
+//! δ = 2^(1/4); the 10 Gyr runs are only affordable at δ = 2. The tests in
+//! `tests/coagulation.rs` assert every "ours" value.
+//!
+//! | quantity | published | ours | verdict |
+//! |---|---|---|---|
+//! | equilibrium i/e, mono-disperse ring (App. A.2) | 0.55 | 0.546 | reproduced |
+//! | equilibrium e_eq (App. A.2) | 2.38 × 10⁻⁴ (R/1 km) | 5.28 × 10⁻⁴ (R/1 km) | ratio 2.22 |
+//! | time to e_eq/e from 10⁻² e_eq (Fig. 22) | 1.67 (R/1 km) Myr | 1.11 Myr | ratio 0.67 |
+//! | Levison–Morbidelli damping test, t_e, t_i (App. A.2) | 350, 400 yr | 410, 410 yr | ratios 1.17, 1.03 |
+//! | 1 cm → 10 cm (§4.1.1) | ∼10⁵ yr | 4.2 × 10⁴ yr (6.6 × 10⁴ at δ = 2) | reproduced (order of magnitude quoted) |
+//! | 10 cm → 1 m | another ∼10⁶ yr | 0.65 Myr (0.73 Myr at δ = 2) | reproduced |
+//! | r_max = 10 m | 1 Myr | 7.1 Myr (8.3 Myr at δ = 2) | ratio 7 |
+//! | r_max = 1 km | 3 Myr | 19.9 Myr (25 Myr at δ = 2) | ratio 7 |
+//! | r_max = 10 km | 30 Myr | 20.7 Myr (30 Myr at δ = 2) | ratio 0.7 |
+//! | r_max = 100 km | 200–300 Myr | 21.6 Myr (88 Myr at δ = 2) | ratio 0.09 (0.35) |
+//! | e_rel of small bodies at r_max = 1 km, 30 km (§4.1.2) | ≈10, ≈10 | 5.1, 0.39 (10.7, 4.7 at δ = 2) | not at 30 km |
+//! | r_max = 1000 km | "300–500 Myr", "roughly 1 Gyr" | 345 Myr at δ = 2 | in range at δ = 2 only |
+//! | r_max at 10 Gyr, q = 3.5, b = 9/8 | 3000–4500 km, median 3500 | 4470 km at δ = 2 | in range |
+//! | mass lost below 1 µm, r₀ = 1 cm | 80% | 84% at δ = 2 | reproduced |
+//! | b = 1 against b = 9/8, r_max | 10–15% smaller | 26% smaller (3330 km) | direction only |
+//! | q = 4.5, r_max at 10 Gyr | median 9000–12000 km | 6760 km (0.33 M⊕) | trend only; no super-Earth |
+//! | time to 1 M⊕ | 1–3 Gyr (abstract) | never reached | not reproduced |
+//! | r₀ = 1 km, r_max at 10 Gyr | median 6900 km | 2930 km | ratio 0.42 |
+//! | r₀ = 100 km, 1000 km, r_max at 10 Gyr | 500 km, 1500 km | 327 km, 2350 km | ratios 0.65, 1.57 |
+//! | formation time at 250 AU / at 125 AU (§4.2) | "roughly 3" | 14.8 (100 km), 13.0 (1000 km) | not reproduced |
+//!
+//! What blocks the misses:
+//!
+//! - **The first runaway and everything timed after it.** At the paper's
+//!   spacing our largest bodies detach from the swarm at ~20 Myr and grow
+//!   from 1 km to 100 km in under 2 Myr, because the small bodies are not
+//!   heated as fast as the largest grow (e_rel 0.4 at r_max = 30 km against
+//!   the published ≈10). In the paper the runaway ends at 0.1–0.3 km. The
+//!   stirring rates Orchestra uses, and how its singly tracked bodies stir
+//!   the swarm, are not printed. Our δ = 2 times sit closer to the paper only
+//!   because coarse bins smear the runaway; they are not converged in δ.
+//! - **e_eq.** Our stirring (Ohtsuki et al. 2002) balances our damping
+//!   (eqs. A3–A4) at 2.22 times the published eccentricity. The integrals
+//!   I_e, I_i of Hornung et al. (1985) in eqs. A3–A4 are not reprinted and
+//!   are set to their isotropic value here.
+//! - **250 AU.** The collision rate is n σ v ∝ Σ Ω and the same M₀ at twice
+//!   the distance has Σ Ω smaller by 2^3.5 = 11.3, which is the ratio the
+//!   code gives. The published factor 3 is the orbital-period ratio, which
+//!   holds at fixed Σ; the text does not say what makes its fixed-M₀ runs
+//!   scale that way.
+//! - **Super-Earths.** With b = 1 the printed eqs. 3–6 make every small
+//!   impactor on a body larger than 7120 km remove more mass than it brings
+//!   ([`accretion_limit_radius_km`]), yet
+//!   the paper's b = 1 planets reach 7500–10000 km, so Orchestra's outcome
+//!   rule differs from the printed one for large targets. With b = 9/8 our
+//!   cascade removes the small bodies within ~100 Myr of the first 1000 km
+//!   bodies, before the planets grow past 4500–6800 km.
+//!
+//! # Closed-form headline numbers
 //!
 //! | quantity | published | where |
 //! |---|---|---|
@@ -30,7 +91,8 @@
 //! | same, b = 9/8 | (0.23, 0.045) | §3.3 |
 //! | same at Q_c/Q*_D = 1.5, b = 1 | (0.75, 0.15) | §3.3 |
 //! | same at Q_c/Q*_D = 1.5, b = 9/8 | (0.79, 0.16) | §3.3 |
-//! | radius of the weakest planetesimal (min Q*_D, eq. 4) | "r ≈ 30 m" | §4.1.2 (also "10–100 m", §3.3) |
+//! | radius of the weakest planetesimal (min Q*_D, eq. 4) | "r ≈ 30 m" | §4.1.2 (also "10–100 m", §3.3); see below |
+//! | impact speed that shatters 30 m bodies (and with Q*_D/10) | 400 (125) cm s⁻¹ | §5.1 |
 //! | planet escape velocity, ρ = 1.5 g cm⁻³ | 9 (R/10⁴ km) km s⁻¹ | eq. 10 |
 //! | Solar-System escape speed at 125–250 AU | "roughly 2.5–4 km s⁻¹" | §4.3.4 |
 //! | radius above which 0.6 v_esc exceeds that | "R_p ≳ 5000 km" | §4.3.4 |
@@ -38,7 +100,7 @@
 //! | corresponding planet masses | ~20 M⊕ (3 M⊕) | §4.3.4 |
 //! | mass of R = 9000–12000 km planets, ρ = 1.5 | 0.75–1.8 M⊕ | §4.1.1 |
 //! | radius 10⁴ km ↔ mass | "m ≳ 1 M⊕" | §4.1.1 |
-//! | formation-time ratio 250 AU / 125 AU | "roughly 3 times" | §4.2, §5 |
+//! | formation-time ratio 250 AU / 125 AU, from eq. 11 | "roughly 3 times" | §4.2, §5 |
 //! | super-Earths within 3–4 Gyr with M0 ≈ 15 M⊕ | a ≲ 300 AU | §5.4, eq. 11 |
 //! | gravitational-stability eccentricity at 125–250 AU | e_s ≈ 10⁻⁴ | Appendix, eq. A6 |
 //!
@@ -49,6 +111,18 @@
 //!   law raises M0 by 0.13% for δa = 0.2a).
 //! - Q*_D = Q_b r^β_b + Q_g ρ_p r^β_g (eq. 4) with the paper's §3.3 parameters;
 //!   its minimum is found analytically.
+//! - The "30 m". The minimum of eq. 4 as printed is at 12.6 m, and at 16.0 m
+//!   if the ρ_p factor is dropped; neither is 30 m. The radius where the
+//!   strength and gravity terms are equal is 25.2 m as printed (32.0 m
+//!   without ρ_p). The paper's own §5.1 arithmetic, 400 cm s⁻¹ to shatter a
+//!   30 m body and 125 cm s⁻¹ with Q*_D/10, comes out at 390 and 123 cm s⁻¹
+//!   from eq. 4 as printed and at 351 and 111 cm s⁻¹ without ρ_p. So the
+//!   printed form and constants are the ones the paper used, and "r ≈ 30 m
+//!   have the smallest Q*_D" refers to the strength–gravity transition, not
+//!   to the exact minimum.
+//! - The coagulation model, its sources and the choices the text leaves open
+//!   are documented in [`coag`]; the stirring rates in [`stirring`]; cross
+//!   sections, focusing and collision outcomes in [`rates`].
 //! - Isolation (eqs. 1–2) is evaluated for n equal oligarchs on circular orbits
 //!   (e = 0), so n K a R_H = δa with K = 2√3. The conversion of R_H to a planet
 //!   mass uses the single-body Hill radius R_H = a (m / 3M⊙)^(1/3); with the
@@ -59,6 +133,10 @@
 //!   scaling of its runs; we evaluate it, we do not re-derive it.
 //! - Physical constants: G is derived from p9-core's DE440 GM☉ and the solar
 //!   mass in kg, so the cgs numbers here share p9-core's mass and length scale.
+
+pub mod coag;
+pub mod rates;
+pub mod stirring;
 
 use p9_core::constants::{AU_M, DAY_S, EARTH_MASS_SOLAR, GM_SUN};
 use p9_core::units::SOLAR_MASS_KG;
@@ -132,6 +210,36 @@ pub fn q_star_d(r_cm: f64) -> f64 {
 /// Radius (cm) at which Q*_D is smallest: dQ*_D/dr = 0 in eq. 4.
 pub fn weakest_radius_cm() -> f64 {
     (-BETA_B * Q_B / (BETA_G * Q_G * RHO_P)).powf(1.0 / (BETA_G - BETA_B))
+}
+
+/// Radius (cm) at which the bulk and gravity terms of eq. 4 are equal,
+/// Q_b r^β_b = Q_g ρ_p r^β_g: the strength–gravity transition. With
+/// `with_density = false` the gravity coefficient Q_g ρ_p is read as 0.22
+/// instead of 0.22 × 1.5.
+pub fn strength_gravity_crossover_cm(with_density: bool) -> f64 {
+    let qg = if with_density { Q_G * RHO_P } else { Q_G };
+    (Q_B / qg).powf(1.0 / (BETA_G - BETA_B))
+}
+
+/// Impact speed (cm s⁻¹) at which two equal bodies of radius `r_cm` reach
+/// Q_c = `q_scale` · Q*_D(r), i.e. lose half their mass (eq. 6), from eq. 3
+/// with μ/m_c = 1/4 and the escape-velocity term (2.7 cm s⁻¹ at 30 m) dropped:
+/// v = √(8 Q*_D).
+pub fn shatter_speed_cms(r_cm: f64, q_scale: f64) -> f64 {
+    (8.0 * q_scale * q_star_d(r_cm)).sqrt()
+}
+
+/// Radius (km) above which a body loses more mass than it gains from every
+/// small impactor when b = 1, even at zero approach speed.
+///
+/// For m₁ ≪ m₂ eqs. 3 and 6 with b = 1 give m_esc = 0.25 m₁ (V² + v_esc²)/Q*_D,
+/// so accretion needs v_esc² < 4 Q*_D. With eq. 4 that fails for
+/// r > [4 Q_g ρ_p / (8πGρ_p/3)]^(1/(2−β_g)), about 7100 km. The paper's b = 1
+/// runs nevertheless report planets of 7500–10000 km and 2–3 M⊕, so its code
+/// must treat such collisions differently from the printed equations.
+pub fn accretion_limit_radius_km() -> f64 {
+    let vesc2_per_r2 = 8.0 * std::f64::consts::PI * g_cgs() * RHO_P / 3.0;
+    (4.0 * Q_G * RHO_P / vesc2_per_r2).powf(1.0 / (2.0 - BETA_G)) / 1.0e5
 }
 
 /// Debris split for a collision, eqs. 5–6 and §3.3: returns

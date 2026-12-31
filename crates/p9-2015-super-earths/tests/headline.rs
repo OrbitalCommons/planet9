@@ -7,10 +7,11 @@
 //! own rounding implies, stated at each assertion.
 
 use p9_2015_super_earths::{
-    debris_split, ejecting_radius_km, hill_mass_earth, isolation_hill_fraction, max_a_for_time_au,
-    mmsn_sigma, planet_escape_velocity_kms, planet_mass_earth, ring_mass_earth,
-    ring_sigma_for_mass, solar_escape_speed_kms, stability_eccentricity, t_super_earth_gyr,
-    weakest_radius_cm,
+    accretion_limit_radius_km, debris_split, ejecting_radius_km, hill_mass_earth,
+    isolation_hill_fraction, max_a_for_time_au, mmsn_sigma, planet_escape_velocity_kms,
+    planet_mass_earth, ring_mass_earth, ring_sigma_for_mass, shatter_speed_cms,
+    solar_escape_speed_kms, stability_eccentricity, strength_gravity_crossover_cm,
+    t_super_earth_gyr, weakest_radius_cm,
 };
 
 fn assert_rel(ours: f64, published: f64, tol: f64, what: &str) {
@@ -78,11 +79,22 @@ fn debris_split_examples() {
 /// §4.1.2: "For our adopted parameters, particles with r ≈ 30 m have the
 /// smallest Q*_D"; §3.3 calls the "weakest objects" r ≈ 10–100 m.
 ///
-/// NOT reproduced to the quoted 30 m: the exact minimum of eq. 4 with the
-/// §3.3 parameters is r = 12.6 m (ratio 0.42). The minimum is shallow
-/// (Q*_D(30 m) is only 27% above Q*_D(12.6 m)), so "≈ 30 m" is presumably a
-/// loose reading of the Q*_D curve. We assert the exact minimum and that it
-/// sits inside the paper's own 10–100 m "weakest" range.
+/// The 30 m is not the minimum of eq. 4. With the constants exactly as
+/// printed (Q_b = 2 × 10⁵, β_b = −0.40, Q_g = 0.22, β_g = 1.30, ρ_p = 1.5):
+///
+/// | reading of eq. 4 | minimum of Q*_D | bulk term = gravity term |
+/// |---|---|---|
+/// | Q_b r^β_b + Q_g ρ_p r^β_g (as printed) | 12.6 m | 25.2 m |
+/// | Q_b r^β_b + Q_g r^β_g (ρ_p dropped) | 16.0 m | 32.0 m |
+///
+/// No reading puts the minimum at 30 m; it is the radius where the strength
+/// and gravity terms cross that is ≈ 30 m (25 m as printed, 32 m without
+/// ρ_p). The constants and the ρ_p factor are confirmed by the paper's own
+/// arithmetic in §5.1 (`shatter_speeds`), so "r ≈ 30 m have the smallest
+/// Q*_D" is the strength–gravity transition quoted loosely as the minimum.
+/// We assert the exact minimum (ratio 0.42 to the quoted 30 m), that it lies
+/// in the paper's 10–100 m "weakest" range, and that the crossover as
+/// printed is within 20% of 30 m.
 #[test]
 fn weakest_planetesimal_radius() {
     let r_m = weakest_radius_cm() / 100.0;
@@ -92,6 +104,46 @@ fn weakest_planetesimal_radius() {
     assert!(
         (ratio - 0.42).abs() < 0.01,
         "ratio to published 30 m: {ratio}"
+    );
+    let with_rho = strength_gravity_crossover_cm(true) / 100.0;
+    let without_rho = strength_gravity_crossover_cm(false) / 100.0;
+    assert_rel(with_rho, 25.2, 0.01, "crossover as printed");
+    assert_rel(without_rho, 32.0, 0.01, "crossover without rho_p");
+    assert_rel(with_rho, 30.0, 0.2, "crossover vs published 30 m");
+}
+
+/// §5.1: "collisions with impact velocities v ≳ 400 cm s⁻¹ shatter 30 m
+/// particles" and, with Q*_D a factor of ten smaller, "v ≳ 125 cm s⁻¹".
+///
+/// Reproduced from eqs. 3, 4 and 6 for equal 30 m bodies losing half their
+/// mass: ours 390 and 123 cm s⁻¹ (2.5%, 1.2%; the paper rounds). Without the
+/// ρ_p factor in eq. 4 the speeds would be 351 and 111 cm s⁻¹, so this
+/// sentence fixes the reading of eq. 4 as printed.
+#[test]
+fn shatter_speeds() {
+    assert_rel(shatter_speed_cms(3000.0, 1.0), 400.0, 0.03, "v_shatter");
+    assert_rel(
+        shatter_speed_cms(3000.0, 0.1),
+        125.0,
+        0.03,
+        "v_shatter, Q*/10",
+    );
+}
+
+/// §4.1.1 and Fig. 8: b = 1 calculations reach "r_max ≈ 7500–10000 km".
+///
+/// The printed eqs. 3–6 do not allow that. For a small impactor on a large
+/// target with b = 1, m_esc/m₁ = (V² + v_esc²)/(4 Q*_D), which exceeds 1 at
+/// any approach speed once v_esc² > 4 Q*_D, i.e. for r > 7120 km: every
+/// impact removes more mass than it brings. Ours asserts that limit; the
+/// coagulation runs with b = 1 stall below it (see `tests/coagulation.rs`).
+#[test]
+fn b1_accretion_limit() {
+    assert_rel(
+        accretion_limit_radius_km(),
+        7120.0,
+        0.01,
+        "b = 1 accretion limit",
     );
 }
 
