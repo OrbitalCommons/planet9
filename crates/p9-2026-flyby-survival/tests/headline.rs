@@ -994,7 +994,7 @@ fn paper_scale_author_code() {
 }
 
 /// Notebook scale, [`Setup::AUTHOR_CODE_SNAPSHOT`]: 1,024,985 flybys
-/// (3 min at 6 threads); the SNAPSHOT counts above, and SNAPSHOT_ABSOLUTE
+/// (4 min at 6 threads); the SNAPSHOT counts above, and SNAPSHOT_ABSOLUTE
 /// from the same ensemble.
 #[test]
 #[ignore]
@@ -1008,7 +1008,7 @@ fn notebook_scale_author_code_snapshot() {
 }
 
 /// The repository's four classes, which need the known planets integrated
-/// in every run: 50,000 flybys of the snapshot setup (19 min at 6
+/// in every run: 50,000 flybys of the snapshot setup (14 min at 6
 /// threads), compared with the notebook's shares of 1,024,985.
 #[test]
 #[ignore]
@@ -1032,8 +1032,8 @@ fn snapshot_four_classes() {
     }
 }
 
-/// Full scale, ASSUMED [`Population::STATED`]: 1,050,040 flybys (about an
-/// hour at 3–4 threads); the STATED counts above. Fig. 3 is 2.5–3.4× the
+/// Full scale, ASSUMED [`Population::STATED`]: 1,050,040 flybys (18 min
+/// at 6 threads); the STATED counts above. Fig. 3 is 2.5–3.4× the
 /// published curve.
 #[test]
 #[ignore]
@@ -1045,7 +1045,7 @@ fn paper_scale_stated_population() {
     }
 }
 
-/// Full scale, INFERRED [`Population::CAPPED_1MSUN`] (27 min at 3
+/// Full scale, INFERRED [`Population::CAPPED_1MSUN`] (9 min at 6
 /// threads); the CAPPED counts above. Its Fig. 3 is within 0.67–1.5× of
 /// the published curve at the three read-off points.
 #[test]
