@@ -743,6 +743,16 @@ The showcase is Table 1 run 43: m9 = 10, e9 = 0.5, i9 = 20°, a9,f = 445.4 AU, a
 
 **Use:** rerun with the 0.1-3 M_sun, 10-140 km/s population and cone aiming; our own inference (a cap near 1 M_sun) was in the right direction. Table 1's single-speed N column is not in the repository. Effort: 1 day.
 
+**Outcome (2026-12-31):** done; the repository was re-read at commit `5a153eaf` (2026-09-29) and its sampling is now the crate's headline (`Setup::AUTHOR_CODE`), chosen for its provenance. With the paper's stated 60,000 yr schedule and |Δe| >= 0.05 criterion it gives 2,680 ejections, 1,770 clean and 910 messy in 1,050,040 flybys against the published 2,756 / 1,848 / 908 (ratios 0.97 / 0.96 / 1.00, all within 3 sigma), and reproduces the messy share and the three Sect. 3.2 shares. Still missing: Table 2 (29.2% and 0.41% against 22.3% and 0.47%), Table 3 (70.2 / 27.6 / 2.1% against 59.4 / 32.3 / 8.4%), the resonance statement (281 clean ejections break it by our test; paper 0), Table 1 (0.57-0.60x) and Gamma (0.91x); the Eq. 6 test, the Sun's final velocity, Table 1 and Gamma are not in the repository. The snapshot as it stands (15,000 yr runs, 10% criterion, its resonance test) gives 805 clean ejections in 1,024,985 runs against its own notebook's 850 (1.1 sigma) and 0.45x the paper's clean rate, so the snapshot is not what produced the paper; the run length and the criterion account for the difference.
+
+Corrections to the list above, from the re-read:
+- The resonance test reads output indices 3501-3999 whatever the number of outputs (`p9Functions.py` line 91). That is the last eighth only for 4,000 outputs; the launcher passes 10,000 (`scriptRunner` line 14), which puts the window at 35-40% of the run, 1,500-2,250 yr after the star appears.
+- The launcher's 15,000 yr is the whole run; the star appears a quarter of the way through (line 349), at 3,750 yr. With the paper's 60,000 yr the same rule gives the paper's 15,000 yr.
+- The cone's largest straight-line impact parameter is 5,000 sin(atan 0.2) = 980.6 AU, not 1,000 AU.
+- Planet 9: when e < 0 only a is redrawn, the mass is kept (lines 58-63); the node is never set, so it is 0 (line 79).
+- The 10% criterion is applied to rebound's default (Jacobi) eccentricities against the unperturbed run's final values (line 430), and a run is filed as "perturbed" or "off resonance" before Planet 9's ejection is considered (`p9MassRun.py` lines 110-151), so the notebook's 25,669 and 40,428 count all runs, not ejections.
+- Not in the repository: the Eq. 6 cross-section test, the Sun's final position and velocity (the paper's step 5 says they are stored), Table 1 and Gamma. Closest approaches are sampled once per output, not continuously. The speed is assigned at 5,000 AU.
+
 ## p9-2026-orbit-disruption — Zeebe 2026
 
 **Missing:** how delta is read "across the CE", the Heisler+ 1987 Table I dispersions, the type-to-mass rule, and the encounter angles of Table 1.
