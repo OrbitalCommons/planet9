@@ -13,17 +13,23 @@ and empirical directional limits using Eqs. 1–6.
 
 The checked-in `data/million-draw.json` is an actually executed run: 1,000,000
 joint realizations, 2,048 equal-area Fibonacci directions, seed 20261231, and
-512 shared McMillan posterior parameter draws. Values are acceleration-equivalent
+4,096 shared McMillan posterior models drawn from the full published chain
+(see "Shared McMillan posterior"). Values are acceleration-equivalent
 angular rates, not proper motions of a hypothetical planet.
 
 | Quantity | Published | Before: diagonal Gaussian | After: source ensemble | After / paper |
 |---|---:|---:|---:|---:|
-| 50% sky, µas/yr | 0.198 | 0.252579 | 0.198026 | 1.00013 |
-| 75% sky, µas/yr | 0.262 | 0.338807 | 0.269647 | 1.02919 |
+| 50% sky, µas/yr | 0.198 | 0.252579 | 0.197732 | 0.99864 |
+| 75% sky, µas/yr | 0.262 | 0.338807 | 0.269726 | 1.02949 |
 | 100% sky, µas/yr | 0.693 | 0.641116 | 0.724391 | 1.04530 |
-| 10 solar masses, 50% sky, pc | 0.391 | 0.346147 | 0.390929 | 0.99982 |
-| 10 solar masses, 75% sky, pc | 0.338 | 0.298871 | 0.335013 | 0.99116 |
+| 10 solar masses, 50% sky, pc | 0.391 | 0.346147 | 0.391220 | 1.00056 |
+| 10 solar masses, 75% sky, pc | 0.338 | 0.298871 | 0.334964 | 0.99102 |
 | 10 solar masses, 100% sky, pc | 0.209 | 0.217266 | 0.204396 | 0.97797 |
+
+With the earlier 512-row third-party subset of the chain the source-ensemble
+column read 0.198026, 0.269647, 0.724391 µas/yr and 0.390929, 0.335013,
+0.204396 pc. The least-favourable direction is set by Gala2022, so it does not
+move with the McMillan draw.
 
 The first three targets are in the abstract/Fig. 1; the reaches are Table II.
 All six now pass the **unchanged** 5% limit / 3% reach tolerances. This does not
@@ -40,9 +46,20 @@ deviations (µas/yr) are:
 |---|---|---|---|
 | MW2014 | (-.072,.060,.300) | (.005953,.013851,.261796) | (.133850,.091925,.166174) |
 | Gala2022 | (-.152,.110,.313) | (-.179171,.121641,.331978) | (.131791,.090934,.166059) |
-| McMillan2017 | (-.058,.086,.254) | (-.092951,.103534,.274918) | (.151905,.096830,.167394) |
+| McMillan2017 | (-.058,.086,.254) | (-.096412,.104628,.275541) | (.153927,.097455,.167616) |
 
-All nine standard deviations agree within 5%; the means are **not** exact
+Published standard deviations are (.131,.092,.165), (.129,.091,.165) and
+(.147,.096,.167). The two fixed potentials do not use the chain and are
+unchanged. For McMillan2017 the 512-row subset gave mean
+(-.092951,.103534,.274918) and standard deviations (.151905,.096830,.167394);
+the full-chain draw moved the mean by (-.0035,+.0011,+.0006), slightly
+further from Table I in every component. The McMillan offset from the published
+mean is (-.038,+.019,+.022), or (.26,.19,.13) published standard deviations,
+against (.24,.18,.12) before. The posterior sample was therefore not the
+cause of the McMillan2017 offset.
+
+All nine standard deviations agree within 5% (the largest is McMillan X,
+4.7% high); the means are **not** exact
 matches (including the MW2014 X sign). The largest mean difference is about
 0.60 of the corresponding published standard deviation. The recovered vector
 covariances have substantial off-diagonal terms; they are included in the JSON,
@@ -60,25 +77,29 @@ exact attribution of these offsets:
   10% force rescaling changes the fitted MW X mean from .00145 to -.05627 in
   the 100,000-draw run. This identifies a material sensitivity; it is **not**
   adopted as a fitted normalization or claimed to recover the authors' setting.
-- The full McMillan chain could not be retrieved (Zenodo returned HTTP 429).
-  We use a public, residence-weighted 512-row subset with provenance and a
-  verified subset checksum. It is not the authors' exact potential ensemble.
 - The production random stream and exact adaptive angular tessellation are
   not published. Low-significance inverse-parallax tails make finite-ensemble
   moments sensitive to rare draws. We retain those tails rather than clipping
   distances or replacing them with Gaussian acceleration errors.
 
+A fourth cause listed here earlier, the 512-row third-party subset of the
+McMillan chain, is removed: the potentials are now drawn from the full chain,
+and Table I did not move toward the paper. How the paper sampled the chain (how
+many models, and whether one model is shared by all pulsars in a realization)
+is not stated, so the draw is still not the authors' exact potential ensemble.
+
 `data/convergence.json` records fixed-choice diagnostics at 100,000 draws:
 4097 versus 8193 force-grid points changes any headline by less than 0.000003
-µas/yr; 256 versus 512 posterior rows changes it by at most 0.00156; 512 to
-8192 sky directions changes it by at most 0.00161; a second seed changes it by
-at most 0.00297. Switching to the other published J0437 column changes the
+µas/yr; keeping every second posterior model (2048 of 4096) changes it by at
+most 0.00127; 512 to 8192 sky directions changes it by at most 0.00167 (0.00311
+at 2048); a second seed changes it by
+at most 0.00260. Switching to the other published J0437 column changes the
 least-favorable limit from .72716 to .71291. Using Kramer's 2.5PN correction
-instead changes the median from .19747 to .18746. These are sensitivity tests,
+instead changes the median from .19667 to .18796. These are sensitivity tests,
 not choices optimized against the targets. An additional million-draw,
 8192-direction independent-seed run is in `data/million-draw-independent.json`: limits
-(.197706,.270298,.725562), all still within 5%, with all three reaches within
-3%. Its largest change from the primary run is .00118 µas/yr.
+(.197569,.270562,.725562), all still within 5%, with all three reaches within
+3%. Its largest change from the primary run is .00117 µas/yr.
 
 ## Data and exact adoption choices
 
@@ -131,26 +152,73 @@ Wang's independent-scalar prescription.
 
 ### Shared McMillan posterior
 
-`data/mcmillan-draws.csv` and its original manifest are from
-[the public subset](https://github.com/itsalissonsilva/26million/blob/6cc26d28ca43d501d2e5a1989a8653486e5899a4/data/processed/galactic/mcmillan-draws.csv),
-commit `6cc26d28ca43d501d2e5a1989a8653486e5899a4`. The subset checksum is
-`f04b5a20fe970fbb7f483cf06b3ba589a754782c224f43d5ad7cc56feeefbc84`.
-The manifest records residence-weighted sampling (512 unique rows, seed 260013)
-from Paul J. McMillan's [original posterior](https://doi.org/10.5281/zenodo.6219842),
-licensed **CC BY 4.0**. Credit: Paul J. McMillan; subset extraction/unit conversion:
-GitHub user `itsalissonsilva`. The original-chain checksum is preserved in the
-manifest but could not independently be revalidated while Zenodo was unavailable.
+`data/mcmillan-draws.csv` holds 4,096 models drawn from the full posterior
+chain: Paul J. McMillan, "MCMC chain of Milky Way gravitational potential
+models from McMillan (2017)",
+[doi:10.5281/zenodo.6219842](https://doi.org/10.5281/zenodo.6219842), licensed
+**CC BY 4.0**. The chain itself (184 MB) is not archived here. Fetch it from
+`https://zenodo.org/records/6219842/files/McMillan2017MilkyWayMCMCOutput.csv?download=1`
+(183,998,622 bytes, md5 `8613698df17606134739fe669f204d46`, sha256
+`a8c2e6899eca0b4be80f13c9394be5912f8c3b447723e136cae63911d34dd780`; both
+checked on download, 2026-12-31) and run `tools/draw_chain.py`, which refuses a
+file with another md5. The derived table is 445,475 bytes, sha256
+`9e90668397a00ea76fc1b92405500689a90abcc0c13346acca7e61815dcdb498`;
+`data/mcmillan-manifest.json` repeats all of this with the chain statistics.
+Changes from the source: lines selected as below; the seven varied parameter
+columns, `N_chain`, `R0`, `v0` and `Kz` copied as text; other columns dropped.
 
-Disk central densities are converted from solar masses/pc² to /kpc², spheroid
-densities from /pc³ to /kpc³; scale lengths remain kpc. The four disks and two
+How the lines were drawn. The chain has 499,999 lines standing for 5,731,769
+Metropolis-Hastings steps; `N_chain` is the number of steps the walk stayed on
+a line, and the chain's README asks that a line be weighted by it and warns
+that the chain mixes slowly, so a small part of it should not be sampled. The
+draw is systematic in steps: draw k of N is the line holding step
+(k + u) S / N, with S the total step count and u = 0.6093856998658774 the first
+uniform number from numpy's `default_rng(20261231)` (the seed the ensemble
+already used). Each draw is weighted by `N_chain`, and no stretch of more than
+1,400 steps is skipped. All 4,096 lines are distinct. The first lines of the
+chain show no burn-in transient in the log posterior, and none were cut.
+
+How the size was chosen, from the chain alone and before any pulsar quantity
+was computed. Batch means over 64 stretches give an autocorrelation time of
+about 13,300 steps for the slowest of the seven parameters and R0, v0, Kz, so
+the chain holds only about 430 independent samples and its own means are
+uncertain by 1/sqrt(430) = 0.048 standard deviations. For each size on a
+doubling ladder, 64 evenly spaced offsets were tried and the worst shift of any
+mean from the whole chain was recorded:
+
+| Draws | Worst mean shift (sd) | Worst sd change | Worst correlation change |
+|---:|---:|---:|---:|
+| 256 | 0.192 | 13.5% | 0.219 |
+| 512 | 0.141 | 10.3% | 0.169 |
+| 1024 | 0.080 | 5.8% | 0.101 |
+| 2048 | 0.064 | 4.2% | 0.070 |
+| 4096 | 0.045 | 2.8% | 0.045 |
+| 8192 | 0.037 | 2.2% | 0.035 |
+| 16384 | 0.020 | 1.3% | 0.020 |
+
+The rule, fixed in `tools/draw_chain.py`, takes the smallest size whose worst
+mean shift is below the chain's own 0.048: 4,096. A larger draw would resolve
+the chain more finely than the chain resolves the posterior. The archived draw
+itself sits within 0.018 standard deviations of every chain mean and within
+2.1% of every chain standard deviation.
+
+The crate previously used a 512-row subset taken from a third-party repository
+(`itsalissonsilva/26million`, commit `6cc26d28`), because Zenodo was
+unreachable at the time. It is no longer used or archived. Its manifest's chain
+checksums and chain means agree with the chain as downloaded.
+
+Chain values are already in GalPot's units (solar masses per kpc² and kpc³,
+kpc) and are written to the potential file as text. The four disks and two
 spheroids, including fixed gas disks, are passed to the author's
 [GalPot](https://github.com/PaulMcMillan-Astro/GalPot), commit
 `bbb56db68f1a5c2de2259660e04c6a19e1898a4e`. GalPot implements the Dehnen & Binney
 (1998) axisymmetric density-to-potential solver; see McMillan (2017),
 [doi:10.1093/mnras/stw2759](https://doi.org/10.1093/mnras/stw2759).
 It is an external GPL-licensed preparation dependency, not vendored or linked
-into the Rust executable. Subset columns for Solar position/velocity are not
+into the Rust executable. The chain's Solar position and velocity are not
 used: Wang fixes the observer position independently of potential parameters.
+Regenerating the old 512 grids with this toolchain reproduced the archived
+file byte for byte before the draw was replaced.
 
 Each realization samples **one posterior row shared by all sources**. We do
 not sample each source's potential independently, invent a covariance, or
@@ -173,13 +241,15 @@ replace the posterior with independent Gaussian parameter errors.
 - Directional limits use the empirical centered 5th percentile and the
   nonnegative-mean boundary, followed by a pointwise maximum across potentials.
   No Gaussian-width substitution is made.
-- The 512 McMillan field grids are numerically compressed to 24 basis fields
+- The 4,096 McMillan field grids are numerically compressed to 24 basis fields
   with a coefficient row for each **actual joint posterior draw**. This is
   storage compression, not a Gaussian posterior approximation. Every original
   draw/node is checked: maximum combined truncation/f32 error is
-  `6.2653e-7` µas/yr. The binary format is documented in
-  `data/mcmillan-fields.json`, including its SHA-256; the mean and basis grids
-  are little-endian f32, coefficients f64. `tools/mcmillan.py` regenerates them.
+  `1.4002e-6` µas/yr. The binary formats are documented in
+  `data/mcmillan-fields.json`, with SHA-256 sums; the mean and basis grids
+  (`mcmillan-fields.f32`) are little-endian f32, the coefficients
+  (`mcmillan-coefficients.f64`) f64. `tools/mcmillan.py` regenerates them in
+  about 21 minutes and needs about 8 GB of memory and of temporary disk.
 
 From the repository root (set `CARGO_TARGET_DIR` to a worktree-specific cache):
 
@@ -201,9 +271,11 @@ and one assertion per headline number.
 
 To regenerate physical force grids, create an isolated Python 3.12 environment,
 install `tools/requirements.txt`, clone GalPot at the commit above and run
-`make -j1 obj/libPyGalPot.so` in its directory. Then:
+`make -j1 obj/libPyGalPot.so` in its directory. Then (the first line only to
+redraw the posterior models from a freshly downloaded chain):
 
 ```sh
+python -I crates/p9-2026-pulsar-accelerometer/tools/draw_chain.py /path/to/McMillan2017MilkyWayMCMCOutput.csv write
 OPENBLAS_NUM_THREADS=6 python crates/p9-2026-pulsar-accelerometer/tools/prepare.py
 OPENBLAS_NUM_THREADS=6 PYTHONPATH=/path/to/GalPot python crates/p9-2026-pulsar-accelerometer/tools/mcmillan.py
 ```

@@ -12,7 +12,8 @@
 //! The headline targets are 0.198/0.262/0.693 microarcsec/year (50/75/100% sky,
 //! abstract/Fig.1), and 0.391/0.338/0.209 pc for 10 solar masses (Table II).
 //! README documents the remaining discrepancies, adopted source columns,
-//! posterior-subset limitation and numerical convergence. Local mass horizons
+//! the draw from the full McMillan (2017) chain (Zenodo 10.5281/zenodo.6219842,
+//! CC BY 4.0) and numerical convergence. Local mass horizons
 //! neglect the tiny distant pulsar endpoint term, not a full 12-kpc source map.
 //!
 //! The functions below retain the earlier Table-I **diagonal Gaussian** audit
