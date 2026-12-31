@@ -1,5 +1,6 @@
 //! Reproduction of Batygin & Brown (2021)
 //! "Injection of Inner Oort Cloud Objects Into the Distant Kuiper Belt by Planet Nine"
+//! arXiv:2104.05799
 //!
 //! This paper investigates how Planet Nine shepherds inner Oort cloud (IOC) objects
 //! into the distant Kuiper belt (a > 250 AU). The key finding is that IOC objects

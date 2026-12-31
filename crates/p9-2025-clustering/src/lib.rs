@@ -1,5 +1,6 @@
 //! Reproduction of Pichierri & Batygin (2025)
 //! "Measuring the Degree of Clustering and Diffusion of Trans-Neptunian Objects"
+//! arXiv:2503.07146
 //!
 //! End-to-end pipeline (`pipeline::run_pipeline`): TNO clones sampled
 //! from the vetted `p9_core::data::etno` table with correlated (a, e)

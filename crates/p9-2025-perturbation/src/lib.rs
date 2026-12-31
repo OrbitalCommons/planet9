@@ -1,5 +1,6 @@
 //! Reproduction of Belyakov & Batygin (2025)
 //! "The Perturbation Theory Approach to Stability in the Scattered Disk"
+//! arXiv:2508.10119
 //!
 //! Extends the perturbative scattered disk model to octupole order and beyond.
 //! The 1:j and 3:j resonances from the octupole expansion do not individually
