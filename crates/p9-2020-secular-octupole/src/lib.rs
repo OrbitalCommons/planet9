@@ -93,10 +93,17 @@
 //!   MECHANISM (octupole -> libration island, octupole strength ~ e_9 alpha)
 //!   not the exact island geometry.
 
+pub mod backward;
+pub mod capture;
+pub mod clones;
+pub mod injection;
 pub mod libration;
+pub mod lyapunov;
 pub mod octupole;
 pub mod precession;
 pub mod published;
+pub mod report;
+pub mod sim;
 
 #[cfg(test)]
 mod integration_tests {
