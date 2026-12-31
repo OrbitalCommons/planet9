@@ -10,7 +10,7 @@ use p9_2026_flyby_evolution::reference::{
     NEAR_NEPTUNE_LOSS_10MYR, TABLE1_FRACTION_T0, TABLE1_FRACTION_T4_5GYR, TABLE1_RETENTION_T4_5GYR,
 };
 use p9_core::constants::{GM_SUN, RAD2DEG, TWO_PI, YEAR_DAYS};
-use p9_core::types::{OrbitalElements, elements_to_cartesian};
+use p9_core::types::{OrbitalElements, cartesian_to_elements, elements_to_cartesian};
 use serde_json::{Value, json};
 
 /// Tracers sent through the encounter.
@@ -153,6 +153,23 @@ pub fn export() -> Value {
         .iter()
         .map(|s| evolution.region_loss(s, near_neptune))
         .collect();
+    let loss_upper: Vec<f64> = evolution
+        .snapshots
+        .iter()
+        .map(|s| evolution.region_loss_upper(s, near_neptune))
+        .collect();
+    let unresolved: Vec<f64> = evolution
+        .snapshots
+        .iter()
+        .map(|s| evolution.unresolved_fraction(s, near_neptune))
+        .collect();
+    let unresolved_count = last.unresolved.iter().flatten().count();
+    let physical_removed_count = last
+        .elements
+        .iter()
+        .zip(&last.unresolved)
+        .filter(|(el, unknown)| el.is_none() && unknown.is_none())
+        .count();
     let removed: Vec<f64> = evolution
         .snapshots
         .iter()
@@ -164,10 +181,19 @@ pub fn export() -> Value {
         .iter()
         .zip(&last.elements)
         .zip(&evolution.initial_radii)
-        .filter_map(|((e0, e1), &r0)| {
+        .enumerate()
+        .filter_map(|(k, ((e0, e1), &r0))| {
             e0.as_ref().map(|e0| {
                 json!({
                     "r0_au": r0,
+                    "status": if last.unresolved[k].is_some() { "unresolved" }
+                        else if e1.is_none() { "physical_removal" } else { "resolved" },
+                    "unresolved_at": last.unresolved[k].map(|u| {
+                        let el = cartesian_to_elements(&u.state, GM_SUN);
+                        json!({"t_myr": u.t_days / (1e6 * YEAR_DAYS),
+                            "a_au": el.a, "q_au": perihelion(&el), "e": el.e,
+                            "i_deg": el.i * RAD2DEG})
+                    }),
                     "start": {"a_au": e0.a, "e": e0.e, "i_deg": e0.i * RAD2DEG, "q_au": perihelion(e0)},
                     "end": e1.as_ref().map(|e1| json!({
                         "a_au": e1.a, "e": e1.e, "i_deg": e1.i * RAD2DEG, "q_au": perihelion(e1),
@@ -210,6 +236,10 @@ pub fn export() -> Value {
             "span_myr": EVOLVE_MYR,
             "t_myr": t_myr,
             "loss": loss,
+            "loss_upper": loss_upper,
+            "unresolved": unresolved,
+            "unresolved_count": unresolved_count,
+            "physical_removed_count": physical_removed_count,
             "removed": removed,
             "tracers": followed,
             "loss_low_e": evolution.region_loss(last, |e| near_neptune(e) && e.e < 0.2),
@@ -220,6 +250,8 @@ pub fn export() -> Value {
             "published_loss_4_5gyr": NEAR_NEPTUNE_LOSS_4_5GYR,
         },
         "near_neptune_loss": evolution.region_loss(last, near_neptune),
+        "near_neptune_loss_upper": evolution.region_loss_upper(last, near_neptune),
+        "near_neptune_unresolved": evolution.unresolved_fraction(last, near_neptune),
         // evolution::near_neptune uses q in [30,40) AU; reference module
         // documents the early and Table 1 late comparison epochs.
         "near_neptune_band_au": [30.0, 40.0],

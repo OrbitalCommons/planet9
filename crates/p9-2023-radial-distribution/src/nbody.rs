@@ -262,7 +262,9 @@ fn advance_chunk(
     SlowField::at(env, t).kick(&mut planets, parts, 0.5 * slow_dt);
     for step in 1..=n_steps {
         migration_kick(&mut planets, t, s.dt_days);
-        failures += hybrid_step(&mut planets, parts, alive, s.dt_days, &config);
+        failures += hybrid_step(&mut planets, parts, alive, s.dt_days, &config)
+            .unresolved
+            .len();
         for (p, active) in parts.iter().zip(alive.iter_mut()) {
             if *active
                 && planets

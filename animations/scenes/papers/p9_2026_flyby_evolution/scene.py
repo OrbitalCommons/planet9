@@ -17,6 +17,7 @@ from manim import (
     RIGHT,
     UP,
     Create,
+    Cross,
     Dot,
     FadeIn,
     FadeOut,
@@ -277,15 +278,18 @@ class FlybyEvolution2026(Scene):
             if s["a_au"] > a_max:
                 continue
             dot = Dot(plot.p(s["a_au"], s["q_au"]), radius=0.045, color=P.GREEN)
-            e = tr["end"]
+            e = tr["unresolved_at"] or tr["end"]
+            dot.unresolved = tr["status"] == "unresolved"
             dot.end = None if e is None else plot.p(min(e["a_au"], a_max), max(e["q_au"], 0))
             dot.left_band = not tr["still_near_neptune"]
             movers.add(dot)
         tt = np.array(ev["t_myr"])
         loss = np.array(ev["loss"])
+        upper = np.array(ev["loss_upper"])
+        bracket = f"{pct(d['near_neptune_loss'])}–{pct(d['near_neptune_loss_upper'])}"
         t_plot = Plot((0, ev["span_myr"]), (0, 0.2), list(range(int(ev["span_myr"]) + 1)),
                       [0, 0.05, 0.1, 0.15, 0.2], "million years after the flyby",
-                      "share kicked out of the band", width=4.2, height=3.5, centre=(4.1, 0.5),
+                      "loss from the band", width=4.2, height=3.5, centre=(4.1, 0.5),
                       y_fmt=lambda v: f"{100 * v:.0f}%")
         tk = ValueTracker(0.0)
 
@@ -293,9 +297,15 @@ class FlybyEvolution2026(Scene):
             m = tt <= tk.get_value() + 1e-9
             if m.sum() < 2:
                 return VGroup()
-            return t_plot.curve(tt[m], loss[m], P.ORANGE)
+            curves = VGroup(t_plot.curve(tt[m], loss[m], P.ORANGE))
+            if np.any(upper[m] > loss[m]):
+                curves.add(t_plot.curve(tt[m], upper[m], P.PURPLE))
+            return curves
 
         loss_curve = always_redraw(traced)
+        bounds_key = layout.label("orange: excludes; purple: includes unresolved",
+                                  font_size=16, color=P.SUBTLE)
+        bounds_key.move_to([3.5, 2.65, 0])
         self.play(LaggedStart(
             FadeOut(VGroup(rows, ticks, heads, base, tick_key)),
             FadeIn(VGroup(plot, band, band_lab, movers, t_plot)), lag_ratio=0.5), run_time=1.0)
@@ -304,16 +314,34 @@ class FlybyEvolution2026(Scene):
             hold=False)
         self.wait(1.6)
         self.add(loss_curve)
+        if ev["unresolved_count"]:
+            self.add(bounds_key)
         anims = []
+        retired = VGroup()
         for dot in movers:
             if dot.end is not None:
                 anims.append(dot.animate.move_to(dot.end).set_color(
-                    P.ORANGE if dot.left_band else P.GREEN))
+                    P.PURPLE if dot.unresolved else P.ORANGE if dot.left_band else P.GREEN))
+                if dot.unresolved:
+                    retired.add(Cross(stroke_color=P.PURPLE, stroke_width=2)
+                                .scale(0.07).move_to(dot.end))
+            else:
+                anims.append(FadeOut(dot))
         cap = layout.say(
-            self, f"Neptune's kicks push {pct(d['near_neptune_loss'])} out of the band in "
+            self, f"The loss bracket is {bracket} after "
             f"{ev['span_myr']:.0f} million years", cap, hold=False)
         self.play(*anims, tk.animate.set_value(tt[-1]), run_time=4.0, rate_func=linear)
-        self.wait(0.6)
+        outcome_note = layout.label(
+            f"{ev['unresolved_count']} unresolved; last accepted orbits marked ×"
+            if ev["unresolved_count"] else f"{ev['unresolved_count']} unresolved encounters",
+            font_size=16, color=P.SUBTLE)
+        outcome_note.move_to([0, -2.4, 0])
+        self.play(FadeIn(retired), FadeIn(outcome_note), run_time=0.6)
+        cap = layout.say(
+            self, "Only the upper loss bound counts unresolved paths as lost",
+            cap, hold=False)
+        self.play(Indicate(outcome_note, color=P.PURPLE), run_time=3.0)
+        self.wait(1.5)
         pub_note = VGroup(
             layout.label(f"paper: {pct(ev['published_loss_10myr'])} by {d['published_early_epoch_myr']:g} Myr", font_size=16,
                          color=P.FG),
@@ -329,6 +357,6 @@ class FlybyEvolution2026(Scene):
         self.play(FadeOut(cap), run_time=0.3)
 
         layout.show_takeaway(
-            self, f"Neptune clears {pct(d['near_neptune_loss'])} of the band in "
-            f"{ev['span_myr']:.0f} Myr. Paper: {pct(ev['published_loss_10myr'])} by {d['published_early_epoch_myr']:g} Myr.",
+            self, f"The band loses {bracket} in "
+            f"{ev['span_myr']:.0f} Myr; paper: {pct(ev['published_loss_10myr'])} by {d['published_early_epoch_myr']:g} Myr.",
             settle=1.2)
