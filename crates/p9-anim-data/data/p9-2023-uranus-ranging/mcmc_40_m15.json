@@ -1,0 +1,23 @@
+{
+"provenance": {
+  "crate_commit": "1230e4742d1932656bc086a1ead4f14aeff79473",
+  "crate_dirty": false,
+  "generator": "P9_ANIM_ARCHIVE_WRITE=1 taskset -c 0-3 cargo test -p p9-anim-data --release -- --ignored --exact papers::p9_2023_uranus_ranging::tests::regenerate_mcmc_archive",
+  "inputs": {
+    "cadence_days": 1,
+    "call": "study::localise(40, -15, SIGMA_A_CASSINI, 1, &SamplerConfig::REDUCED)",
+    "dec_deg": -15.0,
+    "ra_deg": 40.0,
+    "seed": 2023,
+    "sigma_a": 3e-15,
+    "walkers": 32
+  },
+  "repo_commit": "81710b47f7a2ffef6f224e307ddef85181c14c13",
+  "threads": {
+    "cpus": 4,
+    "rayon_global_pool": 4
+  },
+  "wall_time_s": 15.1
+},
+"result": {"acceptance":0.29923333333333335,"converged":true,"delta_dec_deg":0.9728331719728365,"delta_ra_deg":0.4798208089953313,"r_hat":1.0962395444316724,"steps":7500}
+}

@@ -2,6 +2,7 @@
 //! manim film, so the visualisations are derived from data rather than
 //! hand-tuned constants. Writes `animations/data/anim.json`.
 
+mod archive;
 mod comparison;
 mod papers;
 mod preface;

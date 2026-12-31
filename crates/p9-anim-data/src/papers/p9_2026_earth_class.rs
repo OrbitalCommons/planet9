@@ -6,17 +6,89 @@
 //! crate's 4.5 Gyr run (56 particles per model) costs about 11 CPU-hours
 //! and is not repeated here, so every number below is a 100 Myr state set
 //! beside the published 4.5 Gyr values as context, not a reproduction.
+//!
+//! The five runs (one to two minutes at four threads) are archived particle
+//! by particle in `data/p9-2026-earth-class/table2_16p_100myr.json` (see
+//! [`crate::archive`]) and rebuilt into the crate's `NbodyResult`, whose
+//! `stats()` gives every number below.
 
+use crate::archive;
 use crate::comparison::Comparison;
-use p9_2026_earth_class::nbody::{Giants, run_models};
+use p9_2026_earth_class::nbody::{Fate, NbodyResult};
 use p9_2026_earth_class::published::ROWS;
-use p9_2026_earth_class::table2_configs;
+use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
 
 const N_PARTICLES: usize = 16;
 const T_YEARS: f64 = 1.0e8;
 /// Paper integration length (Section 2.3).
 const PAPER_T_YEARS: f64 = 4.5e9;
+const ARCHIVE: &str = include_str!("../../data/p9-2026-earth-class/table2_16p_100myr.json");
+
+type Aqi = (f64, f64, f64);
+
+/// How a particle's integration ended (the crate's `Fate`).
+#[derive(Serialize, Deserialize)]
+enum ArchivedFate {
+    Survived,
+    RemovedInner,
+    RemovedOuter,
+    Unresolved { t_years: f64, last_orbit: Aqi },
+}
+
+/// One model's run, as archived (the crate's `NbodyResult`).
+#[derive(Serialize, Deserialize)]
+struct Run {
+    initial: Vec<Aqi>,
+    final_orbits: Vec<Option<Aqi>>,
+    resonances: Vec<Option<(u32, u32)>>,
+    fates: Vec<ArchivedFate>,
+}
+
+impl Run {
+    #[cfg(test)]
+    fn of(r: &NbodyResult) -> Self {
+        let fate = |f: &Fate| match *f {
+            Fate::Survived => ArchivedFate::Survived,
+            Fate::RemovedInner => ArchivedFate::RemovedInner,
+            Fate::RemovedOuter => ArchivedFate::RemovedOuter,
+            Fate::Unresolved {
+                t_years,
+                last_orbit,
+            } => ArchivedFate::Unresolved {
+                t_years,
+                last_orbit,
+            },
+        };
+        Self {
+            initial: r.initial.clone(),
+            final_orbits: r.final_orbits.clone(),
+            resonances: r.resonances.clone(),
+            fates: r.fates.iter().map(fate).collect(),
+        }
+    }
+
+    fn result(self) -> NbodyResult {
+        let fate = |f: ArchivedFate| match f {
+            ArchivedFate::Survived => Fate::Survived,
+            ArchivedFate::RemovedInner => Fate::RemovedInner,
+            ArchivedFate::RemovedOuter => Fate::RemovedOuter,
+            ArchivedFate::Unresolved {
+                t_years,
+                last_orbit,
+            } => Fate::Unresolved {
+                t_years,
+                last_orbit,
+            },
+        };
+        NbodyResult {
+            initial: self.initial,
+            final_orbits: self.final_orbits,
+            resonances: self.resonances,
+            fates: self.fates.into_iter().map(fate).collect(),
+        }
+    }
+}
 
 /// A finite number, or null where the statistic has no objects.
 fn finite(x: f64) -> Value {
@@ -24,7 +96,9 @@ fn finite(x: f64) -> Value {
 }
 
 pub fn export() -> Value {
-    let results = run_models(&table2_configs(N_PARTICLES, T_YEARS, Giants::NeptuneDirect));
+    let runs: Vec<Run> = archive::result(ARCHIVE);
+    assert_eq!(runs.len(), ROWS.len(), "archive holds every Table 2 model");
+    let results: Vec<NbodyResult> = runs.into_iter().map(Run::result).collect();
     let models: Vec<Value> = ROWS
         .iter()
         .zip(&results)
@@ -72,4 +146,43 @@ pub fn export() -> Value {
         ),
         "scope":"16 particles per model for 100 Myr (2% of the paper's 4.5 Gyr); no grainy migration"
     })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::archive::regenerate::{Spec, check_or_write};
+    use p9_2026_earth_class::nbody::{Giants, run_models};
+    use p9_2026_earth_class::{SEED, table2_configs};
+
+    #[test]
+    fn export_reads_the_archive() {
+        assert_eq!(
+            export()["models"].as_array().map(Vec::len),
+            Some(ROWS.len())
+        );
+    }
+
+    /// Rerun the five 100 Myr models and compare them, particle by
+    /// particle, with the archive. Particles are integrated in fixed chunks
+    /// whose results are collected in order, so the comparison is exact.
+    #[test]
+    #[ignore = "reruns the archived 100 Myr models, one to two minutes"]
+    fn regenerate_models_archive() {
+        let spec = Spec {
+            paper_crate: "p9-2026-earth-class",
+            file: "table2_16p_100myr.json",
+            test: "papers::p9_2026_earth_class::tests::regenerate_models_archive",
+            inputs: json!({"call":"nbody::run_models(&table2_configs(16, 1e8, Giants::NeptuneDirect))",
+                           "models":ROWS.iter().map(|r| r.label).collect::<Vec<_>>(),
+                           "n_particles":N_PARTICLES,"t_years":T_YEARS,"seed":SEED}),
+            crate_pool_threads: None,
+            count_tolerance: 0,
+        };
+        check_or_write(spec, ARCHIVE, || {
+            let results = run_models(&table2_configs(N_PARTICLES, T_YEARS, Giants::NeptuneDirect));
+            serde_json::to_value(results.iter().map(Run::of).collect::<Vec<_>>())
+                .expect("serialises")
+        });
+    }
 }
