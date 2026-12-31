@@ -89,7 +89,8 @@ Each follow-up preserves an explicit miss where the source cannot settle it:
 After these changes, the regenerated ledger has **44 match / 35 differ /
 35 uncompared**. The remaining 35 differing entries comprise 21 OURS-REDUCED,
 7 PAPER-INTERNAL, 5 UNPUBLISHED, and 2 UNTRACED. This is not a claim that
-remaining matches independently validate each paper's complete model.
+remaining matches independently validate each paper's complete model; the
+matching entries are audited in [ledger-matches.md](ledger-matches.md).
 
 ## Round 11: ACT thermal inputs
 
