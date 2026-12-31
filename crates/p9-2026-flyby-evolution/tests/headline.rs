@@ -115,6 +115,11 @@ fn neptune_clears_the_near_neptune_low_eccentricity_tracers_first() {
     let fin = ev.final_snapshot();
     let loss10 = ev.region_loss(at10, near_neptune);
     let loss_final = ev.region_loss(fin, near_neptune);
+    let upper = ev.region_loss_upper(fin, near_neptune);
+    let unresolved = ev.unresolved_fraction(fin, near_neptune);
+    assert!((upper - loss_final - unresolved).abs() < 1e-12);
+    assert!(ev.ejected_fraction(fin, near_neptune) <= loss_final + 1e-12);
+    eprintln!("Loss bracket excluding/including unresolved: {loss_final:.6}–{upper:.6}; unresolved count {}", fin.unresolved.iter().flatten().count());
     let low_e = ev.region_loss(fin, |e| near_neptune(e) && e.e < 0.2);
     let high_e = ev.region_loss(fin, |e| near_neptune(e) && e.e > 0.4);
     let low_i = ev.region_loss(fin, |e| near_neptune(e) && e.i * RAD2DEG < 10.0);
@@ -229,4 +234,33 @@ fn paper_scale_table_1() {
         "30<q<40 loss {:.3} (paper {NEAR_NEPTUNE_LOSS_4_5GYR})",
         ev.region_loss(fin, near_neptune)
     );
+}
+
+#[test]
+fn film_encounters_resolve_without_numerical_removal() {
+    use p9_core::constants::YEAR_DAYS;
+    let out = run_flyby(&FlybyConfig::model_a1(1500));
+    let near: Vec<_> = out
+        .bound()
+        .into_iter()
+        .filter(|(_, el)| near_neptune(el))
+        .collect();
+    let ev = evolve(
+        &near,
+        &EvolutionConfig {
+            t_days: 5e6 * YEAR_DAYS,
+            n_particles: Some(96),
+            snapshot_every_days: 0.25e6 * YEAR_DAYS,
+            ..EvolutionConfig::reduced_scale()
+        },
+    );
+    let last = ev.final_snapshot();
+    assert_eq!(last.unresolved.iter().flatten().count(), 0);
+    assert_eq!(ev.ejected_fraction(last, near_neptune), 0.0);
+    assert_eq!(
+        ev.region_loss(last, near_neptune),
+        ev.region_loss_upper(last, near_neptune)
+    );
+    assert!((ev.region_loss(last, near_neptune) - 0.08984984305404886).abs() < 1e-10);
+    assert!(last.elements[5].is_some() && last.elements[10].is_some());
 }

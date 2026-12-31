@@ -128,10 +128,38 @@ fn kick_particles_changeover(
     }
 }
 
+/// A numerically unresolved particle, at its last accepted step-start state.
+#[derive(Debug, Clone, Copy)]
+pub struct UnresolvedEncounter {
+    pub particle_index: usize,
+    pub last_state: StateVector,
+}
+
+/// Physical distance boundary crossed by an accepted trajectory.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum RemovalBoundary {
+    Inner,
+    Outer,
+}
+
+#[derive(Debug, Clone, Copy)]
+pub struct BoundaryRemoval {
+    pub particle_index: usize,
+    pub boundary: RemovalBoundary,
+}
+
+/// Retirement reasons for this step. Indices refer to the input particle slice.
+/// Caller-specific collision tests remain physical removals in that caller;
+/// a failed numerical encounter must never be inferred to be a collision.
+#[derive(Debug, Default)]
+pub struct HybridStepReport {
+    pub unresolved: Vec<UnresolvedEncounter>,
+    pub boundary_removals: Vec<BoundaryRemoval>,
+}
+
 /// Perform one hybrid step: WHM for most particles, BS for close encounters.
 ///
-/// Returns the number of particles whose Bulirsch-Stoer step failed to
-/// converge even after the maximum number of halvings (0 = all clean).
+/// Returns unresolved encounters separately from physical boundary removals.
 /// Failed particles are deactivated before the second kick; their unresolved
 /// trajectories are not accepted or repeatedly retried on later steps.
 pub fn hybrid_step(
@@ -140,7 +168,7 @@ pub fn hybrid_step(
     active: &mut [bool],
     dt: f64,
     config: &SimConfig,
-) -> usize {
+) -> HybridStepReport {
     hybrid_step_with_forces(bodies, particles, active, dt, config, &[])
 }
 
@@ -168,7 +196,7 @@ pub fn hybrid_step_with_forces(
     dt: f64,
     config: &SimConfig,
     extra_forces: &[ExtraForce],
-) -> usize {
+) -> HybridStepReport {
     assert_timestep_resolves_orbits(bodies, dt);
     let half_dt = 0.5 * dt;
 
@@ -191,6 +219,14 @@ pub fn hybrid_step_with_forces(
     // predicted minimum separations over [t, t+dt].
     let r_crit = changeover_radii(bodies, config.hybrid_changeover_hill);
     let needs_bs = find_close_encounters(particles, active, bodies, &r_crit, dt);
+    // Preserve accepted states only for encounter candidates. Failed drifts
+    // restore these states, rather than exposing a half-kicked velocity.
+    let encounter_starts: Vec<_> = particles
+        .iter()
+        .enumerate()
+        .filter(|(i, _)| needs_bs[*i])
+        .map(|(i, p)| (i, *p))
+        .collect();
 
     // === KICK dt/2 ===
     kick::kick_bodies(bodies, half_dt);
@@ -210,7 +246,7 @@ pub fn hybrid_step_with_forces(
 
     // Particles: Kepler for most, BS (with the complementary force share and
     // moving planets) for close encounters.
-    let mut failed = 0;
+    let mut report = HybridStepReport::default();
     for (i, particle) in particles.iter_mut().enumerate() {
         if !active[i] {
             continue;
@@ -220,7 +256,16 @@ pub fn hybrid_step_with_forces(
             let (new_state, converged) =
                 bulirsch_stoer::bs_step(particle, &bodies_at_start, &r_crit, dt, config.bs_epsilon);
             if !converged {
-                failed += 1;
+                let last_state = encounter_starts
+                    .iter()
+                    .find(|(j, _)| *j == i)
+                    .expect("encounter start saved")
+                    .1;
+                report.unresolved.push(UnresolvedEncounter {
+                    particle_index: i,
+                    last_state,
+                });
+                *particle = last_state;
                 active[i] = false;
                 continue;
             }
@@ -241,12 +286,23 @@ pub fn hybrid_step_with_forces(
             continue;
         }
         let r = particle.pos.norm();
-        if r < config.removal_inner_au || r > config.removal_outer_au {
+        let boundary = if r < config.removal_inner_au {
+            Some(RemovalBoundary::Inner)
+        } else if r > config.removal_outer_au {
+            Some(RemovalBoundary::Outer)
+        } else {
+            None
+        };
+        if let Some(boundary) = boundary {
             active[i] = false;
+            report.boundary_removals.push(BoundaryRemoval {
+                particle_index: i,
+                boundary,
+            });
         }
     }
 
-    failed
+    report
 }
 
 #[cfg(test)]
@@ -323,7 +379,7 @@ mod tests {
 
         for _ in 0..100 {
             let failed = hybrid_step(&mut bodies, &mut particles, &mut active, config.dt, &config);
-            assert_eq!(failed, 0);
+            assert!(failed.unresolved.is_empty());
         }
 
         // Compare against pure Kepler + Jupiter perturbation: at 60 AU the
@@ -351,12 +407,39 @@ mod tests {
         let mut total_failed = 0;
         for _ in 0..500 {
             total_failed +=
-                hybrid_step(&mut bodies, &mut particles, &mut active, config.dt, &config);
+                hybrid_step(&mut bodies, &mut particles, &mut active, config.dt, &config)
+                    .unresolved
+                    .len();
         }
         assert_eq!(total_failed, 0, "BS should converge through encounters");
         assert!(active[0], "particle should survive");
         let r = particles[0].pos.norm();
         assert!(r.is_finite() && r > 0.1 && r < 1e4, "r = {r}");
+    }
+
+    #[test]
+    fn physical_boundaries_are_distinct_from_unresolved_encounters() {
+        let mut particles: Vec<_> = [0.5, 1.5, 3.0]
+            .iter()
+            .map(|&r| {
+                StateVector::new(
+                    Vector3::new(r, 0.0, 0.0),
+                    Vector3::new(0.0, (GM_SUN / r).sqrt(), 0.0),
+                )
+            })
+            .collect();
+        let mut active = vec![true; 3];
+        let mut config = test_config(1.0);
+        config.removal_inner_au = 1.0;
+        config.removal_outer_au = 2.0;
+        let report = hybrid_step(&mut [], &mut particles, &mut active, 1.0, &config);
+        assert!(report.unresolved.is_empty());
+        assert_eq!(report.boundary_removals.len(), 2);
+        assert_eq!(report.boundary_removals[0].particle_index, 0);
+        assert_eq!(report.boundary_removals[0].boundary, RemovalBoundary::Inner);
+        assert_eq!(report.boundary_removals[1].particle_index, 2);
+        assert_eq!(report.boundary_removals[1].boundary, RemovalBoundary::Outer);
+        assert_eq!(active, vec![false, true, false]);
     }
 
     #[test]
@@ -414,18 +497,27 @@ mod tests {
         let mut particles = vec![p];
         let mut active = vec![true];
         let mut config = test_config(182.625);
-        config.bs_epsilon = 1e-10;
-        assert_eq!(
-            hybrid_step(&mut bodies, &mut particles, &mut active, config.dt, &config),
-            1
-        );
+        // Force rejection with zero tolerance (the acceptance test is strict
+        // less-than); even a rounded-to-zero error cannot pass. The real
+        // captured encounter can now converge with deeper subdivision.
+        config.bs_epsilon = 0.0;
+        let report = hybrid_step(&mut bodies, &mut particles, &mut active, config.dt, &config);
+        assert_eq!(report.unresolved.len(), 1);
+        assert!(report.boundary_removals.is_empty());
+        assert_eq!(report.unresolved[0].particle_index, 0);
+        assert_eq!(report.unresolved[0].last_state.pos, p.pos);
+        assert_eq!(report.unresolved[0].last_state.vel, p.vel);
+        assert_eq!(particles[0].pos, p.pos);
+        assert_eq!(particles[0].vel, p.vel);
         assert!(
             !active[0],
             "an unconverged trajectory must not remain active"
         );
         let rejected = particles[0];
         assert_eq!(
-            hybrid_step(&mut bodies, &mut particles, &mut active, config.dt, &config),
+            hybrid_step(&mut bodies, &mut particles, &mut active, config.dt, &config)
+                .unresolved
+                .len(),
             0
         );
         assert_eq!(particles[0].pos, rejected.pos);
