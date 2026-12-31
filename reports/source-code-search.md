@@ -79,7 +79,7 @@ says which.
 | p9-2025-stacking | Geringer-Sameth+ 2025, arXiv:2509.25428 | UNDERLYING TOOL PUBLIC (SSAPy; search code promised, not released) | https://github.com/LLNL/SSAPy | partly |
 | p9-2026-cold-classical | Siraj+ 2026, arXiv:2612.08196 | DATA PUBLIC (free-element catalogue) | https://content.cld.iop.org/journals/2041-8205/994/2/L36/revision1/apjlae1ca4t1_mrt.txt | partly (not the M_CC arithmetic) |
 | p9-2026-earth-class | Lykawka+ 2026, arXiv:2611.39197 (MNRAS 553) | AVAILABLE ON REQUEST | https://doi.org/10.1093/mnras/stag2033 | no (without a request) |
-| p9-2026-flyby-evolution | Pfalzner+ 2026, arXiv:2609.03575 | DATA PUBLIC (post-flyby disc and 1 Gyr run; files not opened) | https://destiny.fz-juelich.de/datasets/ | partly |
+| p9-2026-flyby-evolution | Pfalzner+ 2026, arXiv:2609.03575 | DATA PUBLIC (post-flyby disc and 1 Gyr run; DOIs resolve, files and licence unverified: Jülich DATA 503/403 on 2026-12-31) | https://destiny.fz-juelich.de/datasets/ | partly |
 | p9-2026-flyby-survival | Dahlen+ 2026, arXiv:2611.41595 | CODE PUBLIC (earlier snapshot than the paper) | https://github.com/NickDahlen/Astro_Research | yes, mostly |
 | p9-2026-orbit-disruption | Zeebe 2026, arXiv:2612.02363 | UNDERLYING TOOL PUBLIC (orbitN) | https://github.com/rezeebe/orbitN | no |
 | p9-2026-pulsar-accelerometer | Wang+ 2026, arXiv:2609.29162 | DATA PUBLIC (full McMillan chain; Donlon table) | https://zenodo.org/records/6219842 | partly |
@@ -728,6 +728,16 @@ The showcase is Table 1 run 43: m9 = 10, e9 = 0.5, i9 = 20°, a9,f = 445.4 AU, a
 **Found:** the starting population and a 1 Gyr evolution, by the same authors. Not found: the 4.5 Gyr outputs. data.fz-juelich.de returned 403/503 to us, so file lists, sizes and licence are unverified ("openly available" per the metadata).
 
 **Use:** load their post-flyby particles as our initial conditions and compare our loss fractions with theirs at 1 Gyr before spending three weeks on 4.56 Gyr. Effort: 1-2 days once the files can be opened in a browser.
+
+**Re-checked 2026-12-31**
+- `https://doi.org/10.26165/JUELICH-DATA/9Z9K47` and `.../LGBORQ`: both HTTP 302 to `https://data.fz-juelich.de/citation?persistentId=doi:10.26165/JUELICH-DATA/<id>`. The DOIs are registered and resolve.
+- DataCite REST API (`https://api.datacite.org/dois/10.26165/juelich-data/<id>`): HTTP 200 for both. Verified fields: publisher "Jülich DATA", issued 2025, type Dataset, creators Wagner, F. W. and Pfalzner, S. (Forschungszentrum Jülich). 9Z9K47 title: "Simulation data on the effects of a stellar encounter on the protoplanetary disk of the early Solar System" (150 au disc, mass ratio 0.8, periastron 110 au, 70 deg inclination, 80 deg argument of periastron). LGBORQ title: "Simulation data on the long-term evolution of the Solar System following a stellar flyby" (starts 12,000 yr after periastron, Sun plus four giants, "several thousand massless test particles", 1 Gyr). Both descriptions say "The data can be used for visualising particle properties. The data are openly available via the DESTINY project." `rightsList`, `sizes`, `formats` and `relatedIdentifiers` are all empty, and `contentUrl` and `version` are null. DataCite therefore gives no licence, no file list and no link to the paper.
+- Jülich DATA landing pages (`/citation?...`, `/dataset.xhtml?persistentId=...`) and the site root: HTTP 503, a maintenance page ("This service is currently under maintenance ... We wish you all a pleasant Christmas and a Happy New Year!", `Retry-After: 3600`).
+- Dataverse API (`/api/datasets/:persistentId/?persistentId=doi:...` for both records, `/api/datasets/export?exporter=dataverse_json|schema.org`, `/api/search`, `/api/info/version`, `/oai?verb=Identify`): HTTP 403, body `Forbidden` (9 bytes).
+- https://destiny.fz-juelich.de/datasets/ (HTTP 200): it mirrors files only for 331BQM (eight `dataset_m*.hdf5`, 244-446 MB) and HWRH30 (eight `r3bp_m*.hdf5`, 80-106 MB). For 9Z9K47 and LGBORQ it says only "The dataset is available at the Forschungszentrum Jülich Dataverse"; no direct files are given, and the server serves no directory listing ("File not found").
+- Wayback Machine: no snapshot of either landing page or of the API record. The CDX query was rate-limited (HTTP 429). B2FIND has no entry for either DOI. arXiv still lists only v1 with no journal reference.
+
+**Outcome:** not used. Both records resolve as DOIs and their DataCite metadata is confirmed, but file names, sizes, formats and the licence remain **unverified**: the repository was down for maintenance (503) and its API refused access (403) on 2026-12-31. The metadata alone describes LGBORQ as "several thousand" particles over 1 Gyr, so it can at best supply the authors' post-flyby initial conditions and a 1 Gyr check (the Table 1 0.1 and 1 Gyr columns, already in `reference`). It cannot supply the 4.5 Gyr numbers or the 10 Myr 30-40 AU loss that the ledger grades. Nothing in the crate, ledger or film changed. Retry after the Jülich DATA maintenance window, then check the licence before downloading anything.
 
 ## p9-2026-flyby-survival — Dahlen, Edelman & Martin 2026
 
