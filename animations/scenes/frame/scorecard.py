@@ -7,6 +7,8 @@ the tally but do not imply a point prediction on that axis.
 Every value is ``ledger.agreement`` of a ledger entry: the same comparison each
 paper's Adds beat already showed.
 """
+from collections import Counter
+
 import numpy as np
 from manim import (
     DOWN,
@@ -140,6 +142,12 @@ class Scorecard(Scene):
         band_lab = layout.label(f"±{100 * ledger.DEFAULT_TOLERANCE:.0f}% guide", font_size=17,
                                 color=P.GREEN)
         band_lab.next_to(band.get_corner(UP + RIGHT), RIGHT, buff=0.15, aligned_edge=UP)
+        columns = Counter(round(np.log10(ledger.agreement(e)[0]) / BIN)
+                          for e in ratio_papers)
+        tallest = max(columns.values(), default=1)
+        # Fit even a crowded agreement column below the header. Text and
+        # ratio positions keep their sizes; only the plotted dots adapt.
+        dot_radius = min(DOT_R, (2.9 - AXIS_Y - 0.14) / (2.2 * (tallest - 1) + 1))
         gone, moves, dots, heights = [], [], {}, {}
         for sq, e in zip(squares, papers):
             agree = ledger.agreement(e)
@@ -149,8 +157,8 @@ class Scorecard(Scene):
             column = round(np.log10(agree[0]) / BIN)
             level = heights.get(column, 0)
             heights[column] = level + 1
-            dot = Dot([_x(10 ** (column * BIN)), AXIS_Y + 0.14 + 2.2 * DOT_R * level, 0],
-                      radius=DOT_R, color=acts.MARKS[acts.status(e)][1])
+            dot = Dot([_x(10 ** (column * BIN)), AXIS_Y + 0.14 + 2.2 * dot_radius * level, 0],
+                      radius=dot_radius, color=acts.MARKS[acts.status(e)][1])
             dots[e["crate"]] = dot
             moves.append(ReplacementTransform(sq, dot))
         self.play(*gone, FadeOut(heads), run_time=0.6)
