@@ -16,3 +16,7 @@ result:
   key: reach_luminous_coadd_au
   fmt: au
   published: 800
+  comparison:
+    kind: context_only
+    within: null
+    note: the paper's anchor magnitude rescaled to its depth

@@ -17,7 +17,11 @@ sample:
   n: '@paper_n_sample'
   what: distant objects on long-term stable orbits
 result:
-  label: 'significance after adding off-cluster objects (here 10 + 2 real, paper 21 + 4)'
+  label: significance after adding off-cluster objects
   key: sigma_real_plus_two_sided
   fmt: sigma
   published: 1.9
+  comparison:
+    kind: context_only
+    within: null
+    note: different samples, 10 + 2 objects here, 21 + 4 in the paper

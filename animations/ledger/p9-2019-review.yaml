@@ -18,6 +18,10 @@ orbit:
   i: '@i'
 result:
   label: orbits are confined beyond
-  key: a_c
+  # Onset of the anti-aligned island, bisected to 0.5 AU below the crate's 25 AU
+  # scan grid. Section 4.2 gives the clustering onset as a ≳ 250 AU and
+  # Section 5.1 maps it (Fig. 15, contours at 200, 250 and 300 AU); the paper
+  # prints no point value for this planet.
+  key: a_c_refined
   fmt: au
   published: 250.0

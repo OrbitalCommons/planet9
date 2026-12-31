@@ -11,6 +11,9 @@ adds: 'The paper’s millimetre search finds no source above 4–12 mJy at 150 G
 track: none
 result:
   # Table 1 nominal Fortney radius/temperature; monochromatic Planck flux.
+  # Section 2: the radius and temperature are Fortney et al.'s; the fluxes are
+  # the ACT authors' own blackbody evaluation of them, which this repeats. A
+  # radiative-flux check at the default 5%, not the search result.
   label: 150 GHz flux, 5 M⊕ at 500 AU
   key: flux_5me_150_mjy
   fmt: '{:.1f} mJy'

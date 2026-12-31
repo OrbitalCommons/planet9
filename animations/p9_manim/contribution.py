@@ -30,6 +30,8 @@ ADDS_TOP = 1.65
 # The free stage under the citation row; these beats carry no caption, so it
 # runs down to the frame margin.
 STAGE_TOP, STAGE_BOTTOM = 1.75, -3.65
+# Least clearance between the result readout and the text or gauge above it.
+READOUT_MIN_GAP = 0.1
 
 
 def timeline(entry):
@@ -229,13 +231,24 @@ def present_contribution(scene, entry):
         panel.move_to([3.0, 0, 0])
         panel.shift(UP * (ADDS_TOP - panel.get_top()[1]))
         if res is not None:
+            # A readout with a note is three rows tall. Where it would not fit
+            # under the gauge, the gauge gives up some of its enlargement.
+            room = ADDS_TOP - (STAGE_BOTTOM + res.height + READOUT_MIN_GAP)
+            if panel.height > room:
+                panel.scale(max(room / panel.height, 1 / 1.25), about_edge=UP)
             low = min(col.get_bottom()[1], panel.get_bottom()[1])
             res.move_to([0, low - 0.3 - res.height / 2, 0])
-            # Never into the frame margin: lift it, and squeeze it if lifting
-            # would run it into the text or the gauge.
+            # Never into the frame margin: lift it.
             lift = STAGE_BOTTOM - res.get_bottom()[1]
             if lift > 0:
                 res.shift(UP * lift)
+            # If the lift carried it up beside the last lines of a long text,
+            # it sits under the gauge instead, where there is width for that
+            # (the frame is 14.2 wide).
+            beside_text = res.get_top()[1] > col.get_bottom()[1] - READOUT_MIN_GAP
+            left, right = panel.get_x() - res.width / 2, panel.get_x() + res.width / 2
+            if beside_text and left >= col.get_right()[0] + 0.2 and right <= 6.8:
+                res.set_x(panel.get_x())
     else:
         # The readout sits under the text, and the two are centred together in
         # the stage, so no band is left empty between them.

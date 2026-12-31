@@ -24,6 +24,6 @@ class SmallSpacecraft2023(Scene):
         cap=layout.say(self,"Tracking noise and nongravitational forces compete with that signal.",cap)
         note=layout.label(f"at {d['reference_speed_au_year']:.1f} AU/year: {d['deflection_rad']:.2e} rad; paper: {d['published']:.1e}",font_size=18,color=P.SUBTLE).move_to([1.4,1.75,0])
         self.play(FadeIn(note),run_time=1)
-        cap=layout.say(self,"The reference signal roughly matches; a full mission design remains untested.",cap)
+        cap=layout.say(self,"This is the paper's own formula at its own values, not an independent test.",cap)
         self.play(FadeOut(cap),run_time=.3)
         layout.show_takeaway(self,f"Reference deflection: {d['deflection_rad']:.2e} rad; paper: {d['published']:.1e} rad.",settle=1)

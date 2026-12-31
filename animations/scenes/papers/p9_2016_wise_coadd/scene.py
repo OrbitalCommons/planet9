@@ -158,5 +158,5 @@ class WiseCoadd2016(Scene):
         self.play(FadeOut(cap), run_time=0.3)
 
         layout.show_takeaway(
-            self, f"The bright model is detectable to {d['reach_luminous_coadd_au']:.0f} AU "
-            f"at the paper's {100 * d['published_completeness']:.0f}% completeness.", settle=1.0)
+            self, f"Rescaled to the coadd depth, the paper's bright model reaches "
+            f"{d['reach_luminous_coadd_au']:.0f} AU.", settle=1.0)
