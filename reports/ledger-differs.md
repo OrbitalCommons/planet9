@@ -30,7 +30,7 @@ No row is assigned STATISTICAL: the small integer discrepancies here are determi
 | OURS-REDUCED | `p9-2018-secular-dynamics` | 218.5986 → 250 | Coplanar Gauss-ring Hamiltonian plus the J/S/U quadrupole omits the inclination sector and direct giant-planet dynamics of the paper’s threshold. [crates/p9-2018-secular-dynamics/src/secular_model.rs:378](../crates/p9-2018-secular-dynamics/src/secular_model.rs#L378) |
 | OURS-REDUCED | `p9-2018-wise-search` | 0.8263518 → 0.76 | A representative |b|<10-degree mask gives exactly 1−sin(10°)=0.82635; it is not the actual WISE search mask behind 76%. [crates/p9-2018-wise-search/src/survey_model.rs:23](../crates/p9-2018-wise-search/src/survey_model.rs#L23) |
 | OURS-REDUCED | `p9-2020-tess-shiftstack` | 886.6686 → 748 | A continuous Gaussian-PSF orbit metric, ±50 arcsec/day square and chosen 90% SNR retention replace the paper’s discrete 748-shift grid. [crates/p9-2020-tess-shiftstack/src/tracks.rs:25](../crates/p9-2020-tess-shiftstack/src/tracks.rs#L25) |
-| OURS-REDUCED | `p9-2021-act-mm` | 4.416757 → 5.3 | Neptune-anchored mass–radius relation and 40 K thermal floor replace the paper’s Fortney evolutionary radius/temperature; tests explicitly retain the consequent reach deficit. [crates/p9-2021-act-mm/src/detectability.rs:179](../crates/p9-2021-act-mm/src/detectability.rs#L179) |
+| RESOLVED (Round 11) | `p9-2021-act-mm` | 5.270676 → 5.3 (was 4.416757) | Exact Planck flux from Table 1 nominal radius/temperature now matches the ledger at 150 GHz; 229-GHz flux and the full spatial-search envelope remain unreproduced. [Model and scope](../crates/p9-2021-act-mm/src/fortney.rs) |
 | OURS-REDUCED | `p9-2021-oort-cloud` | 0.3191489 → 0.67 | Shortened, mass-boosted softened-ring evolution omits the paper’s full giant-planet/IOC ensemble; the published confinement fraction is explicitly not asserted. [crates/p9-2021-oort-cloud/src/lib.rs:15](../crates/p9-2021-oort-cloud/src/lib.rs#L15) |
 | OURS-REDUCED | `p9-2021-orbit` | 0.013385 → 0.004 | The vetted 10-object sample and analytic crossing-dip bias null replace the paper’s sample/full discovery-bias treatment. [crates/p9-2021-orbit/src/statistical_measures.rs:157](../crates/p9-2021-orbit/src/statistical_measures.rs#L157) |
 | OURS-REDUCED | `p9-2021-ztf` | 0.5212431 → 0.564 | Declination cut, logistic depth and aggregate linking replace per-field cadence/weather on a resampled posterior; the exclusion test documents that residual. [crates/p9-2021-ztf/src/exclusion.rs:103](../crates/p9-2021-ztf/src/exclusion.rs#L103) |
@@ -90,3 +90,11 @@ After these changes, the regenerated ledger has **44 match / 35 differ /
 35 uncompared**. The remaining 35 differing entries comprise 21 OURS-REDUCED,
 7 PAPER-INTERNAL, 5 UNPUBLISHED, and 2 UNTRACED. This is not a claim that
 remaining matches independently validate each paper's complete model.
+
+## Round 11: ACT thermal inputs
+
+The ACT result row changes from differs to match, with the existing default
+5% relative tolerance unchanged: 5.270676 vs 5.3 mJy. Current tally becomes
+**45 match / 34 differ / 35 uncompared**; 20 of the original 21 OURS-REDUCED
+result rows remain. The baseline counts above are historical. This resolves
+only the 150-GHz result row, not the full ACT moving-source search.

@@ -558,16 +558,27 @@ the initial mutual inclination i₀ ≈ i₉, and the test varies that.
 
 ---
 
-### p9-2021-act-mm — mm reach ~15–20% below the published 425–775 AU band
+### p9-2021-act-mm — Table 1 thermal inputs now reproduced
 
-The thermal model gives d_max(10 M⊕) ≈ 364 AU at 12 mJy and ≈ 631 AU at 4 mJy vs Naess et
-al.'s 425–775 AU — a uniform under-prediction from the Neptune-anchored mass–radius relation
-and the 40 K temperature floor, where the paper uses Fortney evolutionary radii/temperatures
-(larger and warmer at 10 M⊕). Survey constants (18,000 deg², 4–12 mJy, 98/150/229 GHz, 10
-candidates) verified correct. Untuned; the sub-band reaches are pinned tightly with the
-offset direction asserted.
-- Pinned: `crates/p9-2021-act-mm/src/detectability.rs`
-  (`mm_reach_band_offset_from_paper_is_pinned`).
+Round 11 supersedes the film's Neptune-scaled 40-K proxy with all six printed
+Fortney radius/temperature pairs from Naess et al. Table 1. Exact Planck flux
+at 150 GHz for 5 M⊕ / 500 AU is **5.270676 mJy** (paper 5.3; old 4.416757).
+The 10 M⊕ nominal case gives 8.448146 mJy (paper 8.5). All 98/150-GHz
+composition cases agree within 2%, without fitting any radius or temperature.
+At the printed 229-GHz centre, monochromatic fluxes remain 4–9% above the
+paper's bandpass values (nominal 5 M⊕: 11.725875 vs 11 mJy). No bandpass
+integration is performed, so this residual remains unresolved.
+
+Uniform 4–12 mJy thresholds give approximately 331–574 / 420–727 AU for
+5/10 M⊕. These are not the paper's spatial 325–625 / 425–775 AU envelopes:
+we do not reproduce map noise, motion loss, combined-band processing or the
+17%/9% population exclusions. The film now labels that distinction and uses
+only the two tabulated masses, with no mass interpolation or WISE comparison
+for a differently sized body. The old generic proxy API remains unchanged for
+other consumers; its pinned 364–631 AU result is a countermodel, not the film.
+
+Source: [Naess et al. (2021), §2 and Table 1](https://arxiv.org/abs/2104.10264).
+Implementation/tests: `crates/p9-2021-act-mm/src/fortney.rs`.
 
 ## Agreements within tolerance (for completeness)
 
