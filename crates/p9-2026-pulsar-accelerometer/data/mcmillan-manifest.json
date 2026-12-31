@@ -1,0 +1,137 @@
+{
+  "author": "Paul J. McMillan",
+  "doi": "10.5281/zenodo.6219842",
+  "file": "data/processed/galactic/mcmillan-draws.csv",
+  "fixed": {
+    "DiskPar02": 0.3,
+    "DiskPar03": 0,
+    "DiskPar04": 0,
+    "DiskPar12": 0.9,
+    "DiskPar13": 0,
+    "DiskPar14": 0,
+    "DiskPar20": 53131900.0,
+    "DiskPar21": 7,
+    "DiskPar22": -0.085,
+    "DiskPar23": 4,
+    "DiskPar24": 0,
+    "DiskPar30": 2179950000.0,
+    "DiskPar31": 1.5,
+    "DiskPar32": -0.045,
+    "DiskPar33": 12,
+    "DiskPar34": 0,
+    "SphrPar01": 0.5,
+    "SphrPar02": 0,
+    "SphrPar03": 1.8,
+    "SphrPar04": 0.075,
+    "SphrPar05": 2.1,
+    "SphrPar11": 1,
+    "SphrPar12": 1,
+    "SphrPar13": 3,
+    "SphrPar15": 0
+  },
+  "galpot_units": "https://github.com/PaulMcMillan-Astro/GalPot/blob/master/src/Units.h",
+  "license": "CC BY 4.0 https://creativecommons.org/licenses/by/4.0/",
+  "mean_sd_and_draw_mean": {
+    "H2": [
+      2179.9500000000207,
+      2.0918378140777288e-11,
+      2179.9500000000003
+    ],
+    "HI": [
+      53.13189999999993,
+      7.105427357601035e-14,
+      53.13189999999998
+    ],
+    "R": [
+      8.204170969597694,
+      0.09305873720821048,
+      8.204431484375
+    ],
+    "U": [
+      8.618697662743319,
+      0.8603941921570598,
+      8.61970586460911
+    ],
+    "V": [
+      13.941351808724718,
+      1.0391594512105529,
+      13.90779785362015
+    ],
+    "W": [
+      7.146981211173926,
+      0.9996279057247277,
+      7.1211875757548935
+    ],
+    "bulge": [
+      97.28053559192634,
+      9.721351248054573,
+      96.9007248046875
+    ],
+    "halo": [
+      0.01059109548735129,
+      0.0053392020905601,
+      0.011160877949218748
+    ],
+    "kz_chain": [
+      74.81924238914085,
+      4.927209716216643,
+      74.3396973929508
+    ],
+    "rd_thick": [
+      3.37557223820255,
+      0.537983674982923,
+      3.33679947265625
+    ],
+    "rd_thin": [
+      2.5277440347002824,
+      0.14358047546024755,
+      2.5233576953125003
+    ],
+    "rh": [
+      19.032549617939942,
+      4.917718737248521,
+      18.4684573046875
+    ],
+    "thick": [
+      156.70023575841935,
+      58.86180937069758,
+      157.518650390625
+    ],
+    "thin": [
+      886.683861833755,
+      116.21232485547233,
+      879.916091796875
+    ],
+    "v0": [
+      232.81580348527655,
+      2.9747471926160327,
+      232.91980664062498
+    ]
+  },
+  "modifications": "Residence-weighted random rows with replacement, converted units, external z_pc",
+  "n": 512,
+  "raw": [
+    {
+      "bytes": 3846,
+      "md5": "cebb4c09efc4300898f107d01de1529a",
+      "path": "data/raw/mcmillan-readme.txt",
+      "sha256": "25188759e81819c974ad8f255cb96d30143685e7d77b148f9a1fa06033dca0ee",
+      "source": "https://zenodo.org/records/6219842/files/README?download=1"
+    },
+    {
+      "bytes": 183998622,
+      "md5": "8613698df17606134739fe669f204d46",
+      "path": "data/raw/mcmillan-chain.csv",
+      "sha256": "a8c2e6899eca0b4be80f13c9394be5912f8c3b447723e136cae63911d34dd780",
+      "source": "https://zenodo.org/records/6219842/files/McMillan2017MilkyWayMCMCOutput.csv?download=1"
+    }
+  ],
+  "retrieved_utc": "2026-12-14",
+  "rows": 499999,
+  "seed": 260013,
+  "sha256": "f04b5a20fe970fbb7f483cf06b3ba589a754782c224f43d5ad7cc56feeefbc84",
+  "steps": 5731769,
+  "unique": 512,
+  "units": "Msun/pc^2 for disk columns and kz_chain, Msun/pc^3 for central densities, kpc, km/s",
+  "version": "v1"
+}
