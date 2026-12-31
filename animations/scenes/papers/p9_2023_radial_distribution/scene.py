@@ -1,4 +1,4 @@
-"""Recomputed encounter-window distribution against the observed DES sample."""
+"""Archived new-core cluster-stage distribution against the DES sample."""
 from manim import Scene, Create, FadeIn, FadeOut, Indicate, DOWN
 import p9_manim as P
 from p9_manim import dataio, layout, paper
@@ -21,7 +21,8 @@ class RadialDistribution2023(Scene):
         observed = curve("observed_cdf", P.GREEN)
         intrinsic = curve("intrinsic_cdf", P.ORANGE)
         biased = curve("model_cdf", P.BLUE)
-        scope = layout.label(f"Encounter at {d['encounter_distance_au']:g} AU; {d['n_geometries']} sampled geometries",
+        source = "Recomputed" if d["archived"]["rerun"] else "Archived new-core run"
+        scope = layout.label(f"{source}: {d['n_initial']} bodies, {d['end_myr']:g} Myr",
                              font_size=19, color=P.SUBTLE).move_to([0, 2.85, 0])
         self.play(FadeIn(pl), FadeIn(scope), run_time=1)
         cap = layout.say(self, "A passing star can lift scattered objects beyond Neptune's reach.")
@@ -34,13 +35,16 @@ class RadialDistribution2023(Scene):
         cap = layout.say(self, "Survey selection strongly changes the predicted radial distribution.", cap)
         key3 = layout.label(f"green: {d['n_observed']} DES objects", font_size=18, color=P.GREEN).move_to([4.5, 1.1, 0])
         self.play(Create(observed), FadeIn(key3), run_time=2)
-        box = paper.result_readout("short-run K–S probability", f"{d['ks_p']:.0%}", P.BLUE).move_to([4.5, .05, 0])
+        box = paper.result_readout("archived K–S probability", f"{d['ks_p']:.1%}", P.BLUE).move_to([4.5, .05, 0])
         pub = layout.label(f"paper: {d['published_ks_p']:.0%} at {d['published_end_gyr']:g} Gyr",
                            font_size=18, color=P.SUBTLE).next_to(box, DOWN, buff=.2)
-        window = layout.label(f"window: {d['checkpoint_myr']:g}–{d['end_myr']:g} Myr",
+        window = layout.label(f"{d['implanted_count']} implants; {d['confidence']:.0%} interval",
                               font_size=18, color=P.SUBTLE).next_to(pub, DOWN, buff=.2)
-        self.play(FadeIn(box), FadeIn(pub), FadeIn(window), run_time=1)
+        ci = layout.label(
+            f"{d['implanted_interval'][0]:.2%}–{d['implanted_interval'][1]:.2%}; paper: {d['published_implanted_fraction']:.2%}",
+            font_size=16, color=P.SUBTLE).next_to(window, DOWN, buff=.18)
+        self.play(FadeIn(box), FadeIn(pub), FadeIn(window), FadeIn(ci), run_time=1)
         cap = layout.say(self, "The paper's long evolution and survey simulator are not reproduced here.", cap)
         self.play(Indicate(biased, scale_factor=1.015), run_time=1)
         self.play(FadeOut(cap), run_time=.3)
-        layout.show_takeaway(self, "The encounter spreads the disk; the full survey comparison remains unfinished.", settle=1)
+        layout.show_takeaway(self, f"{d['implanted_count']} implants are a noisy count; the full survey comparison remains unfinished.", settle=1)

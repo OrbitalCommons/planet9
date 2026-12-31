@@ -1,0 +1,142 @@
+
+running 1 test
+test cluster_stage_models ... [Cluster1] t = 0.25 Myr, active 939, a_N = 24.19 au, lost 0, 65 s
+[Cluster1] t = 0.50 Myr, active 871, a_N = 24.30 au, lost 0, 122 s
+[Cluster1] t = 0.75 Myr, active 814, a_N = 24.57 au, lost 0, 169 s
+[Cluster1] t = 1.00 Myr, active 782, a_N = 24.51 au, lost 0, 216 s
+[Cluster1] t = 1.25 Myr, active 750, a_N = 24.66 au, lost 0, 263 s
+[Cluster1] t = 1.50 Myr, active 736, a_N = 24.81 au, lost 0, 307 s
+[Cluster1] t = 1.75 Myr, active 720, a_N = 24.98 au, lost 0, 352 s
+[Cluster1] t = 2.00 Myr, active 701, a_N = 25.21 au, lost 0, 392 s
+[Cluster1] t = 2.25 Myr, active 685, a_N = 25.33 au, lost 0, 434 s
+[Cluster1] t = 2.50 Myr, active 668, a_N = 25.33 au, lost 0, 481 s
+[Cluster1] t = 2.75 Myr, active 655, a_N = 25.38 au, lost 0, 521 s
+[Cluster1] t = 3.00 Myr, active 638, a_N = 25.69 au, lost 0, 561 s
+[Cluster1] t = 3.25 Myr, active 623, a_N = 25.78 au, lost 0, 600 s
+[Cluster1] t = 3.50 Myr, active 606, a_N = 25.66 au, lost 0, 638 s
+[Cluster1] t = 3.75 Myr, active 597, a_N = 25.94 au, lost 0, 676 s
+[Cluster1] t = 4.00 Myr, active 588, a_N = 25.87 au, lost 0, 712 s
+[Cluster1] t = 4.25 Myr, active 574, a_N = 26.08 au, lost 0, 748 s
+[Cluster1] t = 4.50 Myr, active 567, a_N = 26.26 au, lost 0, 780 s
+[Cluster1] t = 4.75 Myr, active 556, a_N = 26.21 au, lost 0, 812 s
+[Cluster1] t = 5.00 Myr, active 546, a_N = 26.29 au, lost 0, 844 s
+[Cluster1] t = 5.15 Myr, active 539, a_N = 26.43 au, lost 0, 19 s
+[Cluster2] t = 5.25 Myr, active 532, a_N = 26.65 au, lost 0, 32 s
+[Cluster2] t = 5.50 Myr, active 529, a_N = 26.62 au, lost 0, 63 s
+[Cluster2] t = 5.75 Myr, active 519, a_N = 26.74 au, lost 0, 94 s
+[Cluster2] t = 6.00 Myr, active 504, a_N = 26.63 au, lost 0, 124 s
+[Cluster2] t = 6.25 Myr, active 495, a_N = 26.82 au, lost 0, 155 s
+[Cluster2] t = 6.50 Myr, active 490, a_N = 27.06 au, lost 0, 183 s
+[Cluster2] t = 6.75 Myr, active 484, a_N = 26.94 au, lost 0, 213 s
+[Cluster2] t = 7.00 Myr, active 481, a_N = 26.97 au, lost 0, 251 s
+[Cluster2] t = 7.25 Myr, active 475, a_N = 27.16 au, lost 0, 281 s
+[Cluster2] t = 7.50 Myr, active 473, a_N = 27.08 au, lost 0, 312 s
+[Cluster2] t = 7.75 Myr, active 469, a_N = 27.43 au, lost 0, 342 s
+[Cluster2] t = 8.00 Myr, active 463, a_N = 27.28 au, lost 0, 370 s
+[Cluster2] t = 8.25 Myr, active 460, a_N = 27.34 au, lost 0, 399 s
+[Cluster2] t = 8.50 Myr, active 457, a_N = 27.40 au, lost 0, 429 s
+[Cluster2] t = 8.75 Myr, active 454, a_N = 27.70 au, lost 0, 458 s
+[Cluster2] t = 9.00 Myr, active 451, a_N = 27.47 au, lost 0, 486 s
+[Cluster2] t = 9.25 Myr, active 446, a_N = 27.60 au, lost 0, 514 s
+[Cluster2] t = 9.50 Myr, active 442, a_N = 27.61 au, lost 0, 542 s
+[Cluster2] t = 9.75 Myr, active 439, a_N = 27.77 au, lost 0, 569 s
+[Cluster2] t = 10.00 Myr, active 433, a_N = 27.85 au, lost 0, 597 s
+[Cluster1] t = 5.40 Myr, active 531, a_N = 26.41 au, lost 0, 31 s
+[Cluster1] t = 5.65 Myr, active 523, a_N = 26.59 au, lost 0, 62 s
+[Cluster1] t = 5.90 Myr, active 516, a_N = 26.70 au, lost 0, 99 s
+[Cluster1] t = 6.15 Myr, active 508, a_N = 26.76 au, lost 0, 136 s
+[Cluster1] t = 6.40 Myr, active 502, a_N = 26.86 au, lost 0, 173 s
+[Cluster1] t = 6.65 Myr, active 498, a_N = 27.01 au, lost 0, 210 s
+[Cluster1] t = 6.90 Myr, active 492, a_N = 27.19 au, lost 0, 240 s
+[Cluster1] t = 7.15 Myr, active 489, a_N = 27.16 au, lost 0, 270 s
+[Cluster1] t = 7.40 Myr, active 486, a_N = 27.25 au, lost 0, 300 s
+[Cluster1] t = 7.65 Myr, active 480, a_N = 27.13 au, lost 0, 329 s
+[Cluster1] t = 7.90 Myr, active 471, a_N = 27.44 au, lost 0, 357 s
+[Cluster1] t = 8.15 Myr, active 468, a_N = 27.53 au, lost 0, 391 s
+[Cluster1] t = 8.40 Myr, active 465, a_N = 27.41 au, lost 0, 418 s
+[Cluster1] t = 8.65 Myr, active 459, a_N = 27.38 au, lost 0, 444 s
+[Cluster1] t = 8.90 Myr, active 454, a_N = 27.56 au, lost 0, 471 s
+[Cluster1] t = 9.15 Myr, active 450, a_N = 27.76 au, lost 0, 498 s
+[Cluster1] t = 9.40 Myr, active 446, a_N = 27.58 au, lost 0, 525 s
+[Cluster1] t = 9.65 Myr, active 440, a_N = 27.71 au, lost 0, 549 s
+[Cluster1] t = 9.90 Myr, active 437, a_N = 27.68 au, lost 0, 576 s
+[Cluster1] t = 10.00 Myr, active 436, a_N = 27.86 au, lost 0, 585 s
+[Galaxy] t = 0.25 Myr, active 940, a_N = 24.19 au, lost 0, 55 s
+P9_UNRESOLVED count=1
+[Galaxy] t = 0.50 Myr, active 861, a_N = 24.31 au, lost 1, 106 s
+[Galaxy] t = 0.75 Myr, active 806, a_N = 24.39 au, lost 1, 157 s
+[Galaxy] t = 1.00 Myr, active 767, a_N = 24.53 au, lost 1, 209 s
+[Galaxy] t = 1.25 Myr, active 732, a_N = 24.83 au, lost 1, 256 s
+[Galaxy] t = 1.50 Myr, active 704, a_N = 24.82 au, lost 1, 293 s
+[Galaxy] t = 1.75 Myr, active 681, a_N = 25.00 au, lost 1, 344 s
+[Galaxy] t = 2.00 Myr, active 657, a_N = 25.08 au, lost 1, 395 s
+[Galaxy] t = 2.25 Myr, active 635, a_N = 25.34 au, lost 1, 435 s
+[Galaxy] t = 2.50 Myr, active 617, a_N = 25.43 au, lost 1, 473 s
+[Galaxy] t = 2.75 Myr, active 598, a_N = 25.41 au, lost 1, 511 s
+[Galaxy] t = 3.00 Myr, active 586, a_N = 25.54 au, lost 1, 549 s
+[Galaxy] t = 3.25 Myr, active 574, a_N = 25.75 au, lost 1, 582 s
+[Galaxy] t = 3.50 Myr, active 565, a_N = 25.80 au, lost 1, 614 s
+[Galaxy] t = 3.75 Myr, active 553, a_N = 25.82 au, lost 1, 646 s
+[Galaxy] t = 4.00 Myr, active 544, a_N = 25.92 au, lost 1, 675 s
+[Galaxy] t = 4.25 Myr, active 537, a_N = 26.07 au, lost 1, 704 s
+[Galaxy] t = 4.50 Myr, active 522, a_N = 26.29 au, lost 1, 732 s
+[Galaxy] t = 4.75 Myr, active 512, a_N = 26.32 au, lost 1, 760 s
+[Galaxy] t = 5.00 Myr, active 504, a_N = 26.35 au, lost 1, 788 s
+[Galaxy] t = 5.25 Myr, active 500, a_N = 26.42 au, lost 1, 823 s
+[Galaxy] t = 5.50 Myr, active 495, a_N = 26.54 au, lost 1, 851 s
+[Galaxy] t = 5.75 Myr, active 486, a_N = 26.56 au, lost 1, 879 s
+[Galaxy] t = 6.00 Myr, active 479, a_N = 26.64 au, lost 1, 906 s
+[Galaxy] t = 6.25 Myr, active 475, a_N = 26.87 au, lost 1, 932 s
+[Galaxy] t = 6.50 Myr, active 472, a_N = 26.77 au, lost 1, 959 s
+[Galaxy] t = 6.75 Myr, active 469, a_N = 27.09 au, lost 1, 983 s
+[Galaxy] t = 7.00 Myr, active 463, a_N = 27.04 au, lost 1, 1008 s
+[Galaxy] t = 7.25 Myr, active 458, a_N = 27.23 au, lost 1, 1032 s
+[Galaxy] t = 7.50 Myr, active 451, a_N = 27.25 au, lost 1, 1053 s
+[Galaxy] t = 7.75 Myr, active 446, a_N = 27.29 au, lost 1, 1074 s
+[Galaxy] t = 8.00 Myr, active 441, a_N = 27.28 au, lost 1, 1096 s
+[Galaxy] t = 8.25 Myr, active 439, a_N = 27.32 au, lost 1, 1118 s
+[Galaxy] t = 8.50 Myr, active 435, a_N = 27.55 au, lost 1, 1140 s
+[Galaxy] t = 8.75 Myr, active 430, a_N = 27.69 au, lost 1, 1166 s
+[Galaxy] t = 9.00 Myr, active 427, a_N = 27.52 au, lost 1, 1186 s
+[Galaxy] t = 9.25 Myr, active 424, a_N = 27.68 au, lost 1, 1207 s
+[Galaxy] t = 9.50 Myr, active 416, a_N = 27.66 au, lost 1, 1227 s
+[Galaxy] t = 9.75 Myr, active 413, a_N = 27.91 au, lost 1, 1247 s
+[Galaxy] t = 10.00 Myr, active 409, a_N = 27.97 au, lost 1, 1267 s
+run time 3312 s
+== galaxy: sources [1200, 251, 461, 488], surviving % [34.0, 4.0, 28.0, 55.1], a_N = 27.97 au
+  a     50-250    all q: [ 7.08,  0.00,  8.89,  9.02] %   q > 35 au: [ 0.00,  0.00,  0.00,  0.00] %
+  a    250-5000   all q: [ 2.08,  0.00,  2.82,  2.46] %   q > 35 au: [ 0.00,  0.00,  0.00,  0.00] %
+  a   5000-15000  all q: [ 0.33,  0.00,  0.43,  0.41] %   q > 35 au: [ 0.00,  0.00,  0.00,  0.00] %
+  a  15000-200000 all q: [ 1.17,  0.40,  1.30,  1.43] %   q > 35 au: [ 0.33,  0.00,  0.43,  0.41] %
+  detached 60-200: a = []; K-S p intrinsic NaN, biased NaN
+  detached 60-500: a = []; K-S p intrinsic NaN, biased NaN
+  Sedna-like (300 < a < 800 au, 60 < q < 100 au): 0
+== cluster1: sources [1200, 251, 461, 488], surviving % [35.9, 8.0, 27.3, 58.4], a_N = 27.86 au
+  a     50-250    all q: [ 8.92,  1.20,  6.07, 15.57] %   q > 35 au: [ 0.00,  0.00,  0.00,  0.00] %
+  a    250-5000   all q: [ 4.00,  1.99,  5.86,  3.28] %   q > 35 au: [ 3.00,  1.59,  4.56,  2.25] %
+  a   5000-15000  all q: [ 0.25,  0.40,  0.22,  0.20] %   q > 35 au: [ 0.25,  0.40,  0.22,  0.20] %
+  a  15000-200000 all q: [ 0.25,  0.00,  0.43,  0.20] %   q > 35 au: [ 0.25,  0.00,  0.43,  0.20] %
+  detached 60-200: a = []; K-S p intrinsic NaN, biased NaN
+  detached 60-500: a = [265, 409]; K-S p intrinsic 0.0218, biased 0.0798
+  Sedna-like (300 < a < 800 au, 60 < q < 100 au): 2
+== cluster2: sources [1200, 251, 461, 488], surviving % [35.7, 7.6, 27.3, 58.0], a_N = 27.85 au
+  a     50-250    all q: [ 8.67,  0.40,  6.29, 15.16] %   q > 35 au: [ 0.58,  0.00,  1.08,  0.41] %
+  a    250-5000   all q: [ 3.50,  1.99,  4.99,  2.87] %   q > 35 au: [ 3.00,  1.59,  4.34,  2.46] %
+  a   5000-15000  all q: [ 0.25,  0.00,  0.43,  0.20] %   q > 35 au: [ 0.25,  0.00,  0.43,  0.20] %
+  a  15000-200000 all q: [ 0.08,  0.40,  0.00,  0.00] %   q > 35 au: [ 0.08,  0.40,  0.00,  0.00] %
+  detached 60-200: a = [99, 116, 127, 139]; K-S p intrinsic 0.0138, biased 0.0428
+  detached 60-500: a = [99, 116, 127, 139, 268, 281, 355]; K-S p intrinsic 0.0021, biased 0.0725
+  Sedna-like (300 < a < 800 au, 60 < q < 100 au): 6
+
+thread 'cluster_stage_models' panicked at crates/p9-2023-radial-distribution/tests/paper_scale.rs:170:5:
+implant = 0.583%
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+FAILED
+
+failures:
+
+failures:
+    cluster_stage_models
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 1 filtered out; finished in 3311.86s
+

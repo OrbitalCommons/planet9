@@ -1,0 +1,7 @@
+
+running 1 test
+test simulation::tests::test_p9_drives_inclination_excursions ... reduced scale: P9 high-i 0.1 survival 0.77; control high-i 0 survival 0.94
+ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 41 filtered out; finished in 431.28s
+

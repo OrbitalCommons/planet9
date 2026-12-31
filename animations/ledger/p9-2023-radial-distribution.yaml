@@ -6,10 +6,10 @@ date: 2023-08
 kind: dynamics
 headline: A passing star spreads the distant disk
 claim: The paper links the extended distribution of detached objects to a close stellar encounter in the Sun's birth cluster.
-adds: A recomputed encounter detaches bodies and extends the disk, but the short run and simplified survey bias do not reproduce the paper's full evolution. The two goodness-of-fit probabilities are context, not a scored match.
+adds: The archived new-core run implants 7 of 1200 bodies in 10 Myr; its 95% Poisson interval includes the paper’s 0.34%. Its radial distribution still misses, and unequal run lengths keep the K–S comparison unscored.
 track: none
 result:
-  label: short-run K–S probability
+  label: archived 10 Myr K–S probability
   key: ks_p
   fmt: pct1
   published: '@published_ks_p'
