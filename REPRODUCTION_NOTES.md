@@ -457,12 +457,15 @@ reproduces those (`sim`, `clones`, `backward`, `injection`, `capture`, `lyapunov
 Findings:
 - **S1 (clones back-propagated 100 Ma) reproduces at the paper's 100-day step.** With 400 of the
   paper's 6200 clones: at 1 Ma 0.64 of the survivors are at 90–135° (0.63 by ink in the paper's
-  Fig. 1b) with median 122° (123°); at 100 Ma 0.95 are at 90–135° (0.86), 0.97 have q in 5–20 AU
-  (0.90) and 0.97 are beyond Neptune (0.92). The paper states these only in words; the
+  Fig. 1b) with median 122° (123°); at 100 Ma 0.73 are at 90–135° (0.86) with
+  median 97° (107°), 0.97 have q in 5–20 AU (0.90) and 0.97 are beyond Neptune (0.92). The 100 Ma
+  inclinations are loose: the 212 survivors descend from 33 refills in four sub-simulations, whose
+  own fractions at 90–135° are 1.00, 0.22, 0.71 and 0.93, and an earlier run of the same seed on
+  the previous `p9_core` hybrid step gave 0.95. The paper states these only in words; the
   "published" numbers are our ink-fraction measurements of its Fig. 1 (`published.rs` documents
   the method), good to about 0.1.
 - **That evolution is driven by the integration step.** At a 25-day step all 100 clones of a 1 Ma
-  test are still retrograde Jupiter co-orbitals (survival 1.00 against 0.75 at 100 days), and at
+  test are still retrograde Jupiter co-orbitals (survival 1.00 against 0.76 at 100 days), and at
   10 ka the cloud has not dispersed (inclination quartiles 0.04° apart against 9.9°). The paper's
   Fig. 1a shows a 13° interquartile range at 10 ka, which its own ~7 ka Lyapunov time cannot
   produce from clones 2e-5° apart. We match Fig. 1a at 100 days and only at 100 days. That

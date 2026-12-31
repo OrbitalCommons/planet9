@@ -161,23 +161,33 @@ fn s1_long_run() {
     // deg", "placing many of them firmly into the trans-Neptunian domain";
     // Section 2.1: "the outward path along q ~ 5-20 AU is even more
     // prominent"; the final state overlaps the Batygin & Brown (2016) regions.
-    // Tolerance 0.15 on fractions and 10 deg on the median: the figure's ink
-    // under-weights its saturated core, and our 222 survivors descend from
-    // 32 refills of 4 sub-simulations, so they are not 222 independent orbits.
+    //
+    // The inclination tolerances are two standard errors of the scatter
+    // between our four sub-simulations, because the survivors are not
+    // independent: each sub-simulation is refilled several times from the few
+    // particles it has left at a >= 100 AU. Their 100 Ma medians are 100.8,
+    // 84.0, 94.1 and 115.8 deg (standard error 6.6 deg) and their fractions at
+    // 90-135 deg are 1.00, 0.22, 0.71 and 0.93 (standard error 0.18). The
+    // pooled values are 0.73 against 0.86 and 97 deg against 107 deg: low by
+    // 0.13 and 10 deg, within those errors but not a sharp test. The
+    // perihelion and semi-major-axis fractions barely vary between
+    // sub-simulations and keep a 0.15 tolerance.
     let at_100ma = result.snapshot(1.0e8).expect("100 Ma").stats();
     assert!(at_100ma.live >= 100);
     close(
         "100 Ma fraction 90-135 deg",
         at_100ma.frac_i_90_135,
         FIG1C_FRAC_I_90_135,
-        0.15,
+        0.35,
     );
     close(
         "100 Ma median i (deg)",
         at_100ma.median_i_deg,
         FIG1C_MEDIAN_I_DEG,
-        10.0,
+        13.0,
     );
+    // Almost nothing is left in the retrograde plane the clones started in.
+    assert!(at_100ma.frac_i_above_135 < 0.05);
     close(
         "100 Ma fraction q 5-20 AU",
         at_100ma.frac_q_5_20,
@@ -194,7 +204,7 @@ fn s1_long_run() {
 
     // "the final number of particles at the last time step exceeds 50000"
     // from 6200 clones, i.e. more than 8.06 trajectories per clone. Ours:
-    // 7.09 per clone, 0.88 of that bound.
+    // 7.27 per clone, 0.90 of that bound.
     let ratio = result.trajectories as f64 / scaled_final_particles_min(result.originals);
     println!("trajectories / scaled published lower bound: {ratio:.2}");
     assert!((0.8..1.0).contains(&ratio), "ratio {ratio:.2}");
@@ -206,7 +216,7 @@ fn s1_long_run() {
         result.polar_ice_giant.mean_time_yr() > 10.0 * result.retrograde_ecliptic.mean_time_yr()
     );
 
-    // No original clone outlives the run; their median lifetime is ~2.5 Ma.
+    // No original clone outlives the run; their median lifetime is 2.4 Ma.
     assert_eq!(result.original_survivors, 0);
     let median = result.median_lifetime_yr().expect("all removed");
     assert!((1.5e6..4.0e6).contains(&median), "median lifetime {median}");
@@ -364,8 +374,8 @@ fn coorbital_lifetime_long() {
         );
         println!(
             "co-orbital, 350 clones, 100 ka backward, {steps_per_year} steps/yr: median \
-             {median:.0} yr, 10-90% {low:.0}-{high:.0} yr, still librating at 100 ka {}, BS \
-             failures {} [{:.0} s]",
+             {median:.0} yr, 10-90% {low:.0}-{high:.0} yr, still librating at 100 ka {}, \
+             unresolved encounters {} [{:.0} s]",
             times.iter().filter(|&&t| t >= 1.0e5).count(),
             result.bs_failures,
             start.elapsed().as_secs_f64()
@@ -440,7 +450,7 @@ fn coorbital_lifetime_reduced() {
         let median = result.median_initial_libration_yr().expect("clones");
         println!(
             "co-orbital, 24 clones, 20 ka backward, {steps_per_year} steps/yr: median {median:.0} \
-             yr in libration, BS failures {}",
+             yr in libration, unresolved encounters {}",
             result.bs_failures
         );
         assert!(result

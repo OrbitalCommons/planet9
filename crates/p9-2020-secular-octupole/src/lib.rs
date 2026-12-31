@@ -56,17 +56,17 @@
 //! | S1, 10 ka: inclination quartiles (Fig. 1a ink) | 152.9 / 159.3 / 166.0 deg | 157.1 / 163.1 / 168.1 deg | reproduced, at the paper's step only |
 //! | S1, 1 Ma: fraction at 90-135 deg (Sec. 2.1; Fig. 1b ink) | 0.63 | 0.64 | reproduced |
 //! | S1, 1 Ma: fraction above 135 deg (Fig. 1b ink) | 0.34 | 0.32 | reproduced |
-//! | S1, 1 Ma: fraction prograde ("some", Sec. 2.1; ink) | 0.03 | 0.045 | reproduced |
+//! | S1, 1 Ma: fraction prograde ("some", Sec. 2.1; ink) | 0.03 | 0.048 | reproduced |
 //! | S1, 1 Ma: median inclination (Fig. 1b ink) | 123 deg | 122 deg | reproduced |
 //! | S1, 1 Ma: "most clones follow q ~ 5-10 AU" (Sec. 2.1) | "most" | 0.21 | MISS as worded |
 //! | S1, 1 Ma: fraction at q 5-10 AU / below 5 AU (Fig. 1b ink) | 0.23 / 0.75 | 0.21 / 0.79 | reproduced |
-//! | S1, 100 Ma: fraction at 90-135 deg (abstract; Fig. 1c ink) | 0.86 | 0.95 | within 0.15 |
-//! | S1, 100 Ma: median inclination (Fig. 1c ink) | 107 deg | 100 deg | within 10 deg |
+//! | S1, 100 Ma: fraction at 90-135 deg (abstract; Fig. 1c ink) | 0.86 | 0.73 | 0.84x; within the 0.35 sub-simulation scatter allows |
+//! | S1, 100 Ma: median inclination (Fig. 1c ink) | 107 deg | 97 deg | 10 deg low; within the 13 deg that scatter allows |
 //! | S1, 100 Ma: fraction at q 5-20 AU (Sec. 2.1; Fig. 1c ink) | 0.90 | 0.97 | within 0.15 |
 //! | S1, 100 Ma: fraction beyond Neptune (abstract; Fig. 1c ink) | 0.92 | 0.97 | within 0.15 |
-//! | S1, 100 Ma: inside the Batygin & Brown (2016) regions | "overlaps" | 0.045 of survivors | no number to compare |
-//! | S1: particles generated (Sec. 2.1) | > 50000 from 6200, > 8.06 per clone | 2835 from 400, 7.09 per clone | 0.88x of the bound |
-//! | S1: time spent on polar ice-giant orbits (Fig. 3) | longer than retrograde ones | 6.4 Ma against 0.13 Ma per visitor | reproduced |
+//! | S1, 100 Ma: inside the Batygin & Brown (2016) regions | "overlaps" | 0.061 of survivors | no number to compare |
+//! | S1: particles generated (Sec. 2.1) | > 50000 from 6200, > 8.06 per clone | 2909 from 400, 7.27 per clone | 0.90x of the bound |
+//! | S1: time spent on polar ice-giant orbits (Fig. 3) | longer than retrograde ones | 3.3 Ma against 0.13 Ma per visitor | reproduced |
 //! | S2: mean time per trajectory | 39 Ma (2000 x 1 Ga / 51135) | 33 Ma (241 trajectories in 8e9 particle-years) | 0.85x, stand-in source |
 //! | S2: approaches per trajectory, Neptune | 432 / 51135 = 8.4e-3 | 1 of 241 (2.0 expected at the paper's rate) | consistent, not reproduced: 0.4% of the scale |
 //! | S2: Uranus | 186 / 51135 = 3.6e-3 | 0 of 241 (0.9 expected) | consistent, not reproduced: 0.4% of the scale |
@@ -76,7 +76,7 @@
 //! | S3: median libration time | 4500 yr | 4026 yr | 0.89x, stand-in seeds |
 //!
 //! Our own numbers with no published counterpart: the original S1 clones have
-//! a median lifetime of 2.45 Ma and none survives 100 Ma. Clones of the
+//! a median lifetime of 2.42 Ma and none survives 100 Ma. Clones of the
 //! Table 1 orbit integrated backward keep the 1:-1 angle librating for a
 //! median 4960 yr at the paper's step (10-90%: 2900-13200 yr, 350 clones)
 //! and for 9022 yr, all 350 together, at a quarter of that step.
@@ -86,8 +86,8 @@
 //! S1 is run here at the paper's 100-day step, and at that step it matches
 //! the paper's Fig. 1 closely (table above). At 25 days it does not happen:
 //! in a 1 Ma test all 100 clones are still retrograde Jupiter co-orbitals
-//! (survival 1.00 against 0.75; median inclination 158.5 deg against
-//! 124.5 deg), and at 10 ka the cloud has not dispersed at all (inclination
+//! (survival 1.00 against 0.76; median inclination 158.5 deg against
+//! 124.0 deg), and at 10 ka the cloud has not dispersed at all (inclination
 //! quartiles 0.04 deg apart against 9.9 deg). A 50-day step already agrees
 //! with 25 and 10 days. The Lyapunov time shows the same threshold: 0.45 ka
 //! at 100 days against 4.4-5.1 ka at 25, 10 and 5 days.
@@ -114,15 +114,21 @@
 //!   the same split (0.23 and 0.75 by ink): the band is the outer edge of the
 //!   cloud, along Saturn's line of constant perihelion, not where most of it
 //!   lies. We reproduce the figure and not the sentence.
-//! - **S1 particle count, 0.88x of the paper's lower bound.** Our four
-//!   sub-simulations generated 556, 861, 785 and 633 trajectories against
-//!   the paper's mean of more than 806; the shortfall is 1.4 standard errors
+//! - **S1 particle count, 0.90x of the paper's lower bound.** Our four
+//!   sub-simulations generated 556, 1012, 708 and 633 trajectories against
+//!   the paper's mean of more than 806; the shortfall is 0.8 standard errors
 //!   of a four-sample mean.
-//! - **S1 scale and the 100 Ma tolerances.** The long run is 400 clones, not
-//!   6200; the full run is 15.5 times that, about a week of CPU here. Its 222
-//!   survivors at 100 Ma descend from 32 refills, so they are fewer
-//!   independent orbits than they look, which is the likely reason our
-//!   100 Ma inclinations are more concentrated than the figure's.
+//! - **S1 scale and the 100 Ma inclinations.** The long run is 400 clones,
+//!   not 6200; the full run is 15.5 times that, about a week of CPU here.
+//!   Its 212 survivors at 100 Ma descend from 33 refills, so they are far
+//!   fewer independent orbits than they look. The four sub-simulations have
+//!   0.22, 0.71, 0.93 and 1.00 of their survivors at 90-135 deg and medians
+//!   of 84, 94, 101 and 116 deg: a standard error of 0.18 and 6.6 deg on the
+//!   pooled values. Pooled, 0.73 are at 90-135 deg and 0.27 are prograde,
+//!   against 0.86 by ink in Fig. 1c. The same run on the previous `p9_core`
+//!   hybrid step (same seed) gave 0.95 and 100 deg. The miss is therefore
+//!   not resolved at this scale; the paper's 62 sub-simulations would
+//!   resolve it.
 //! - **S2 source orbits.** The 119 Batygin et al. (2019) trajectories are
 //!   not published, only the box they were selected from, and Planet Nine's
 //!   parameters are inherited from that paper rather than stated.
@@ -144,9 +150,9 @@
 //!   particles, Section 2.1) and the S2 run without Planet Nine (footnote 5):
 //!   their initial conditions are the same unpublished sets.
 //! - **Integrator.** `p9_core`'s hybrid step does not detect collisions with
-//!   planets. At the 100-day step some Bulirsch-Stoer steps fail to converge
-//!   after the maximum number of halvings (4255 in the long S1 run; none at
-//!   25 days); they are counted in every result.
+//!   planets. A close encounter it cannot resolve after the maximum number of
+//!   step halvings removes the particle (1 in the long S1 run, against 2693
+//!   ejections; none at 25 days); they are counted in every result.
 //!
 //! # Supporting analysis: octupole secular theory (not from the paper)
 //!
