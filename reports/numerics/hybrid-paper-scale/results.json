@@ -1,0 +1,47 @@
+[
+  {
+    "name": "simulation::tests::test_p9_drives_inclination_excursions",
+    "exit_code": 0,
+    "status": "pass",
+    "wall_seconds": 431.31491498835385,
+    "unresolved": 0,
+    "log": "test_p9_drives_inclination_excursions.txt"
+  },
+  {
+    "name": "encounter_distance_scan",
+    "exit_code": 0,
+    "status": "pass",
+    "wall_seconds": 186.75482434220612,
+    "unresolved": 0,
+    "log": "encounter_distance_scan.txt"
+  },
+  {
+    "name": "cluster_stage_models",
+    "exit_code": 101,
+    "status": "fail",
+    "wall_seconds": 3311.8949249777943,
+    "unresolved": 1,
+    "log": "cluster_stage_models.txt"
+  },
+  {
+    "name": "simulation::tests::test_paper_scale_narrow_anti_aligned",
+    "initial_throughput_hours": 39.62597374320278,
+    "status": "not_run_budget",
+    "unresolved": null,
+    "wall_seconds": null
+  },
+  {
+    "name": "simulation::tests::test_paper_scale_high_i_fraction",
+    "initial_throughput_hours": 343.38944550425003,
+    "status": "not_run_budget",
+    "unresolved": null,
+    "wall_seconds": null
+  },
+  {
+    "name": "paper_scale_table_1",
+    "initial_throughput_hours": 513.154078703588,
+    "status": "not_run_budget",
+    "unresolved": null,
+    "wall_seconds": null
+  }
+]

@@ -1,0 +1,5 @@
+   Compiling p9-core v0.1.0 (/home/meawoppl/repos/planet9/.worktrees/astra-scenes/crates/p9-core)
+   Compiling p9-2017-dynamics v0.1.0 (/home/meawoppl/repos/planet9/.worktrees/astra-scenes/crates/p9-2017-dynamics)
+    Finished `release` profile [optimized] target(s) in 3.17s
+     Running `/home/meawoppl/.cache/p9-target-astra-scenes/release/examples/audit_prefix`
+PREFIX dynamics particles=6000 steps=10000 seconds=25.384024719 full_steps=487000000 linear_hours=343.38944550425003 surviving_fraction=1
