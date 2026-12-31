@@ -344,6 +344,9 @@ pub fn run(cfg: &RunConfig) -> Vec<SecularState> {
 pub struct DistantStats {
     /// Objects in the Table 2 domain.
     pub n: usize,
+    /// Stable resonant objects (class 1), outside the scattered and
+    /// detached counts.
+    pub n_resonant: usize,
     pub n_scattered: usize,
     pub n_detached: usize,
     /// r_sca/det: scattered (25 < q < 40 au) over detached (q > 40 au).
@@ -359,6 +362,25 @@ pub struct DistantStats {
     /// A_i25: median semimajor axis (au) of detached objects with i < 25°
     /// (NaN when there are none).
     pub a_i25: f64,
+    /// Number of detached objects with i < 25° (the A_i25 sample).
+    pub n_i25: usize,
+    /// Approximate 95% confidence interval of A_i25 from order statistics
+    /// (ranks n/2 ∓ √n of the sorted sample; NaN when n_i25 < 4).
+    pub a_i25_ci: (f64, f64),
+}
+
+impl DistantStats {
+    /// Binomial standard error of a fraction `p` measured on `n` objects,
+    /// evaluated at the reference fraction `p` (so a zero count still has a
+    /// non-zero width).
+    pub fn binomial_sigma(p: f64, n: usize) -> f64 {
+        (p * (1.0 - p) / n as f64).sqrt()
+    }
+
+    /// Poisson standard error of ln(r_sca/det): √(1/N_sca + 1/N_det).
+    pub fn ln_r_sigma(&self) -> f64 {
+        (1.0 / self.n_scattered as f64 + 1.0 / self.n_detached as f64).sqrt()
+    }
 }
 
 /// Extreme-orbit test of Section 2.3 (class 7): q > 60 au, i > 60°,
@@ -368,17 +390,24 @@ pub fn is_extreme(q: f64, i_deg: f64) -> bool {
 }
 
 /// Classify (a, q, i°) triples with the paper's scheme over the Table 2
-/// domain. Resonant objects are not separated out (this model has no
-/// resonances), so every object is scattered or detached by perihelion.
-pub fn distant_stats(orbits: &[(f64, f64, f64)]) -> DistantStats {
+/// domain. Objects flagged in `resonant` (stable resonant, class 1) are
+/// counted in the domain and in F_hi, F_ext and the Sednoids, but are
+/// neither scattered nor detached (classes 3 and 4), so they enter neither
+/// r_sca/det nor A_i25. The secular model has no resonances and passes all
+/// `false`.
+pub fn distant_stats(orbits: &[(f64, f64, f64)], resonant: &[bool]) -> DistantStats {
+    assert_eq!(orbits.len(), resonant.len());
     let (mut n, mut sca, mut det, mut hi, mut ext, mut sed, mut sed_lo) = (0, 0, 0, 0, 0, 0, 0);
+    let mut n_res = 0;
     let mut a_low_i_detached = Vec::new();
-    for &(a, q, i_deg) in orbits {
+    for (&(a, q, i_deg), &res) in orbits.iter().zip(resonant) {
         if a <= 50.0 || q <= 25.0 {
             continue;
         }
         n += 1;
-        if q < 40.0 {
+        if res {
+            n_res += 1;
+        } else if q < 40.0 {
             sca += 1;
         } else {
             det += 1;
@@ -399,6 +428,8 @@ pub fn distant_stats(orbits: &[(f64, f64, f64)]) -> DistantStats {
             }
         }
     }
+    // Sorts the sample in place, which `median_ci` below relies on.
+    let a_i25 = median(&mut a_low_i_detached);
     let frac = |k: usize| {
         if n > 0 {
             k as f64 / n as f64
@@ -408,6 +439,7 @@ pub fn distant_stats(orbits: &[(f64, f64, f64)]) -> DistantStats {
     };
     DistantStats {
         n,
+        n_resonant: n_res,
         n_scattered: sca,
         n_detached: det,
         r_sca_det: if det > 0 {
@@ -423,8 +455,25 @@ pub fn distant_stats(orbits: &[(f64, f64, f64)]) -> DistantStats {
         } else {
             f64::NAN
         },
-        a_i25: median(&mut a_low_i_detached),
+        a_i25,
+        n_i25: a_low_i_detached.len(),
+        a_i25_ci: median_ci(&a_low_i_detached),
     }
+}
+
+/// Distribution-free ~95% interval for the median of a sorted sample: the
+/// order statistics at ranks n/2 ∓ √n (normal approximation to the
+/// binomial rank distribution, 2σ = √n).
+fn median_ci(sorted: &[f64]) -> (f64, f64) {
+    let n = sorted.len();
+    if n < 4 {
+        return (f64::NAN, f64::NAN);
+    }
+    let half = 0.5 * n as f64;
+    let w = (n as f64).sqrt();
+    let lo = ((half - w).floor().max(0.0)) as usize;
+    let hi = ((half + w).ceil() as usize).min(n - 1);
+    (sorted[lo], sorted[hi])
 }
 
 fn median(xs: &mut [f64]) -> f64 {
@@ -446,7 +495,7 @@ pub fn survivor_stats(states: &[SecularState]) -> DistantStats {
         .iter()
         .map(|s| (s.a, s.perihelion(), s.inclination_deg()))
         .collect();
-    distant_stats(&orbits)
+    distant_stats(&orbits, &vec![false; orbits.len()])
 }
 
 #[cfg(test)]
