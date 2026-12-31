@@ -1,5 +1,6 @@
 pub mod galactic_tide;
 pub mod j2_secular;
+pub mod tidal_basis;
 
 use std::sync::Arc;
 
