@@ -2,7 +2,7 @@
 
 **Historical scope:** the 76 entries and 28 / 22 / 26 tally below describe
 that audit, not the expanded film. The 2026-12-31 source inventory has 114
-ledger papers, 406 clips, and a 43 match / 38 differ / 33 uncompared tally.
+ledger papers, 406 clips, and a 44 match / 35 differ / 35 uncompared tally.
 See the [computed inventory](film-inventory-2026-12-31.md). The historical
 measurements below are retained rather than relabelled as a fresh audit.
 
