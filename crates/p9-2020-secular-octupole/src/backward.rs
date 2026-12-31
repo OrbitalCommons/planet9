@@ -164,6 +164,10 @@ pub struct SnapshotStats {
     pub outer_frac_q_5_10: f64,
     /// 5 <= q <= 20 AU among those with a > a_Neptune.
     pub outer_frac_q_5_20: f64,
+    /// Median perihelion (AU) of those with a > a_Neptune.
+    pub outer_median_q_au: f64,
+    /// q < 10 AU: inside Saturn's line of constant perihelion in Fig. 1.
+    pub frac_q_below_10: f64,
     /// 90 <= i <= 135 deg.
     pub frac_i_90_135: f64,
     /// i < 90 deg (flipped prograde).
@@ -228,6 +232,8 @@ impl Snapshot {
             outer: outer.len(),
             outer_frac_q_5_10: outer_frac(S1_Q_BAND_1MA_AU),
             outer_frac_q_5_20: outer_frac(S1_Q_BAND_100MA_AU),
+            outer_median_q_au: quantile(&sorted_by(&outer, |o| o.q()), 0.5),
+            frac_q_below_10: frac(&|o| o.q() < S1_Q_BAND_1MA_AU.1),
             frac_i_90_135: frac(&|o| {
                 (S1_INCLINATION_BAND_DEG.0..=S1_INCLINATION_BAND_DEG.1).contains(&o.i_deg)
             }),

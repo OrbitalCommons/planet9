@@ -129,7 +129,7 @@ pub const P9_MASS_EARTH: f64 = 10.0;
 
 /// Prototype semi-major-axis ratio of the supporting analysis: a clustered
 /// distant object at a ~ 250 AU (alpha ~ 0.36), where the octupole strength
-/// epsilon_oct = (15/4) alpha e_9 / (1 - e_9^2) is ~1.4.
+/// epsilon_oct = 4 K_OCT alpha e_9 / (1 - e_9^2) is ~1.4.
 pub const PROTOTYPE_ALPHA: f64 = 250.0 / 700.0;
 
 /// Result of the supporting analysis (computed in [`crate::libration`]): the

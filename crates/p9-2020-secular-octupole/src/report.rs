@@ -73,8 +73,13 @@ pub fn s1_report(result: &S1Result) -> String {
         );
         let _ = writeln!(
             out,
-            "    of the {} with a > a_Neptune: q in 5-10 AU {:.3}   q in 5-20 AU {:.3}",
-            s.outer, s.outer_frac_q_5_10, s.outer_frac_q_5_20
+            "    q < 10 AU {:.3}; of the {} with a > a_Neptune: q in 5-10 AU {:.3}   q in 5-20 AU \
+             {:.3}   median q {:.2} AU",
+            s.frac_q_below_10,
+            s.outer,
+            s.outer_frac_q_5_10,
+            s.outer_frac_q_5_20,
+            s.outer_median_q_au
         );
         let _ = writeln!(
             out,
