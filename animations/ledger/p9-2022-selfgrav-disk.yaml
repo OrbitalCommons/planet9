@@ -1,0 +1,20 @@
+crate: p9-2022-selfgrav-disk
+cite: Emel'yanenko (2022)
+title: Dynamical evolution of a self-gravitating planetesimal disk in the distant
+  trans-Neptunian region
+arxiv: '2205.12297'
+date: 2022-05
+kind: alternative
+headline: Collective gravity can raise perihelia
+claim: Can the gravity of a distant planetesimal disk lift perihelia without a single
+  massive planet?
+adds: A reduced secular model produces perihelion lifting but falls short of the paper's
+  example. One imposed perturber is not the interacting disk ensemble, so the two
+  outputs remain a context comparison.
+track: none
+result:
+  label: reduced secular maximum perihelion
+  key: q_max_au
+  fmt: au
+  published: '@published'
+  comparison: '@comparison'

@@ -4,6 +4,14 @@ version = "0.1.0"
 edition = "2024"
 
 [dependencies]
+p9-2022-low-inclination = { version = "0.1.0", path = "../p9-2022-low-inclination" }
+p9-2022-messenger = { version = "0.1.0", path = "../p9-2022-messenger" }
+p9-2022-mirror-planet = { version = "0.1.0", path = "../p9-2022-mirror-planet" }
+p9-2022-selfgrav-disk = { version = "0.1.0", path = "../p9-2022-selfgrav-disk" }
+p9-2022-solar-barycentre = { version = "0.1.0", path = "../p9-2022-solar-barycentre" }
+p9-2022-tess-matched-filter = { version = "0.1.0", path = "../p9-2022-tess-matched-filter" }
+p9-2023-axion-star = { version = "0.1.0", path = "../p9-2023-axion-star" }
+p9-2023-dark-satellites = { version = "0.1.0", path = "../p9-2023-dark-satellites" }
 p9-2018-lsst-detectability = { version = "0.1.0", path = "../p9-2018-lsst-detectability" }
 p9-2018-similar-orbits = { version = "0.1.0", path = "../p9-2018-similar-orbits" }
 p9-2020-brute-force = { version = "0.1.0", path = "../p9-2020-brute-force" }

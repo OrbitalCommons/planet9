@@ -1,0 +1,19 @@
+crate: p9-2022-solar-barycentre
+cite: Edmonds (2022)
+title: The sunspot number record supports the existence of Planet 9 and the effect
+  of planetary motion on solar activity
+arxiv: '2201.06745'
+date: 2022-01
+kind: alternative
+headline: A barycentre spectrum is not solar forcing
+claim: Does adding the proposed planet change the periods in the Sun's distance from
+  the barycentre?
+adds: The mechanical spectrum reproduces the proposed period shift. No sunspot record,
+  statistical association or causal influence on solar activity is established by
+  this calculation.
+track: none
+result:
+  label: dominant distance period with proposed planet
+  key: period_years
+  fmt: '{:.2f} yr'
+  published: '@published'
