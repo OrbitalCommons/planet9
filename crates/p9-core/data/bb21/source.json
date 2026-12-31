@@ -1,0 +1,11 @@
+{
+  "source_url": "https://data.caltech.edu/records/0yypt-j3n93/files/reference_population.csv?download=1",
+  "source_sha256": "b5a2240f4aeeb5822c3501d7bea24eda46e5f1ea047f58be46f1b850731ad339",
+  "rows": 100000,
+  "validation_bits": {
+    "ZTF": 0,
+    "DES": 1
+  },
+  "inputs_sha256": "4221eaedb6f009feabd132c1a6ce9a98a6cd56658f90ce6303bd63dedfc6e13e",
+  "validation_sha256": "dbebaf8d9a39cca758a325ed9780884480be7db91e2b08072e3dfcd1e550f9ae"
+}

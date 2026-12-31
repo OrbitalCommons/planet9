@@ -1,0 +1,71 @@
+{
+  "seed": 2022,
+  "next_model_seed": 2023,
+  "n_objects": 100000,
+  "des": {
+    "true_positive": 9872,
+    "false_positive": 312,
+    "false_negative": 315,
+    "true_negative": 89501
+  },
+  "additional_beyond_ztf": {
+    "true_positive": 4851,
+    "false_positive": 192,
+    "false_negative": 182,
+    "true_negative": 94775
+  },
+  "model_seed_comparison": {
+    "true_positive": 9964,
+    "false_positive": 220,
+    "false_negative": 228,
+    "true_negative": 89588
+  },
+  "published_des": 10187,
+  "published_des_only": 5033,
+  "published_detected_but_outside_our_fields": 0,
+  "published_detected_but_misses_our_ccds": 0,
+  "false_positive_examples": [
+    148,
+    771,
+    1050,
+    1111,
+    1335,
+    1975,
+    2459,
+    2519,
+    2766,
+    2782,
+    3851,
+    4902,
+    5030,
+    5466,
+    5621,
+    5715,
+    6988,
+    7361,
+    7757,
+    7772
+  ],
+  "false_negative_examples": [
+    552,
+    639,
+    789,
+    901,
+    1171,
+    1178,
+    1212,
+    1348,
+    1471,
+    1746,
+    1950,
+    2095,
+    2222,
+    2254,
+    2378,
+    2552,
+    3554,
+    4311,
+    4605,
+    4698
+  ]
+}
