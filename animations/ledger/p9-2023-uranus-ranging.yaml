@@ -1,0 +1,15 @@
+crate: p9-2023-uranus-ranging
+cite: Bucko, Soyuer & Zwick (2023)
+title: Prospects for localising Planet 9 with a future Uranus mission
+arxiv: '2303.16830'
+date: 2023-03
+kind: forecast
+headline: Tracking a Uranus probe to find P9
+claim: Doppler tracking of the Uranus Orbiter and Probe on its nine-year cruise could pin Planet9's sky position to a fraction of a degree.
+adds: The cruise does feel Planet9, and the tracking pins Uranus's mass. Our posterior on the planet's position is about three times wider than published and narrows only linearly with a better radio link.
+track: none
+result:
+  label: right-ascension width, daily Cassini-grade tracking
+  key: mcmc_ra_deg
+  fmt: '{:.2f}°'
+  published: '@published_ra_deg'

@@ -1,0 +1,16 @@
+crate: p9-2026-earth-class
+cite: Lykawka, Bernardinelli & Horner (2026)
+title: Signatures of an Earth-class Planet in the Distant Solar System
+arxiv: '2611.39197'
+date: 2026-11
+kind: alternative
+headline: An Earth-mass planet instead of Planet9?
+claim: Can a 1-2 Earth-mass planet at a few hundred AU build the detached, high-inclination and extreme trans-Neptunian populations over 4.5 Gyr?
+adds: Neptune scatters the inner disk and the planet starts lifting perihelia, but this run is 2% of the paper's 4.5 Gyr. The crate's 4.5 Gyr run misses the 2 Earth-mass planets' extreme shares and scattered-to-detached ratios; its agreements rest on a few objects.
+track: none
+result:
+  label: 'extreme-orbit share, PX2 #7 (100 Myr here)'
+  key: px2_7_f_ext
+  fmt: pct0
+  published: '@published_px2_7_f_ext'
+  comparison: '@comparison'

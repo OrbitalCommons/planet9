@@ -1,0 +1,15 @@
+crate: p9-2026-orbit-disruption
+cite: Zeebe (2026)
+title: Disruptions of Planet Nine's Orbit due to Stellar Encounters
+arxiv: '2612.02363'
+date: 2026-12
+kind: dynamics
+headline: Passing stars jolt Planet9's orbit
+claim: Direct integrations with random passing stars over 4.4 Gyr count how often a single encounter shifts Planet9's orbit by more than a tenth of its size.
+adds: Close stellar encounters do shift Planet9's orbit abruptly and rarely eject it, but our ensembles count fewer such jolts than published, most of all for the 700 AU orbit. The paper does not say how the shift across an encounter is read.
+track: none
+result:
+  label: orbit-shifting encounters per run, four sets
+  key: f_pooled
+  fmt: '{:.2f}'
+  published: '@published_f_pooled'
