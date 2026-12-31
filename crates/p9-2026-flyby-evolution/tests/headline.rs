@@ -213,8 +213,14 @@ fn very_red_bodies_are_scarce_at_high_inclination_and_eccentricity() {
     assert!(lo_e.unwrap() > hi_e.unwrap());
 }
 
+/// Not run on the depth-20 core. The full-particle-count prefix (34,479
+/// bound tracers, 10,000 steps) took 27.73 s on six threads: about 513 h
+/// (21.4 days) at initial throughput, not a measured full-run duration.
+/// Later losses may change throughput. No completed full-scale result was
+/// found in the reviewed git/docs. This test reports statistics; it has no
+/// numerical assertion against the paper's Table 1.
 #[test]
-#[ignore = "paper scale: every bound tracer for 4.56 Gyr (hours)"]
+#[ignore = "unrun full scale: initial-throughput estimate 513 h on six threads"]
 fn paper_scale_table_1() {
     let out = run_flyby(&FlybyConfig::model_a1(50_000));
     let ev = evolve(&out.bound(), &EvolutionConfig::paper_scale());
@@ -231,8 +237,10 @@ fn paper_scale_table_1() {
         );
     }
     eprintln!(
-        "30<q<40 loss {:.3} (paper {NEAR_NEPTUNE_LOSS_4_5GYR})",
-        ev.region_loss(fin, near_neptune)
+        "30<q<40 loss bracket {:.6}–{:.6} (paper {NEAR_NEPTUNE_LOSS_4_5GYR}); unresolved count {}",
+        ev.region_loss(fin, near_neptune),
+        ev.region_loss_upper(fin, near_neptune),
+        fin.unresolved.iter().flatten().count()
     );
 }
 

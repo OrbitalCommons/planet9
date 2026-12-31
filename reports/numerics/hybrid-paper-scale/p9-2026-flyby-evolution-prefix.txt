@@ -1,0 +1,5 @@
+   Compiling p9-2026-flyby-evolution v0.1.0 (/home/meawoppl/repos/planet9/.worktrees/astra-scenes/crates/p9-2026-flyby-evolution)
+    Finished `release` profile [optimized] target(s) in 2.76s
+     Running `/home/meawoppl/.cache/p9-target-astra-scenes/release/examples/audit_prefix`
+SETUP flyby initial=50000 bound=34479 seconds=13.857909795
+PREFIX flyby particles=34479 steps=10000 seconds=27.729065098 full_steps=666216000 linear_hours=513.154078703588 survivors=33351 unresolved=0

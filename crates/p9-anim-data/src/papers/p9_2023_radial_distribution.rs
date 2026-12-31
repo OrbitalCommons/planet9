@@ -1,15 +1,17 @@
-//! Reintegrate the stored cluster checkpoint through the close encounter.
+//! Audited depth-20 cluster-stage end state, archived after a fresh integration.
 //! The paper's 4.6 Gyr DES comparison is context, not an equivalent run.
 
 use crate::comparison::Comparison;
-use p9_2023_radial_distribution::census::{Body, SDO_A_MIN_AU, detached_sdos};
+use p9_2023_radial_distribution::census::{SDO_A_MIN_AU, detached_sdos, select};
+use p9_2023_radial_distribution::counting::{
+    CONFIDENCE, PUBLISHED_CLUSTER2_IMPLANTED, poisson_mean_interval,
+};
 use p9_2023_radial_distribution::des::{des_detached_a, ks_test, weighted_a};
 use p9_2023_radial_distribution::encounter::CLUSTER2_STAR_D_AU;
 use p9_2023_radial_distribution::experiment::{
-    CHECKPOINT_T_MYR, FULL_RUN_STAR_SEED, WINDOW_END_MYR, cluster1_history, encounter_window,
-    geometry_ensemble, stored_checkpoint, window_ensemble,
+    ARCHIVED_STAGE_UNRESOLVED, archived_cluster_stage_models,
 };
-use p9_2023_radial_distribution::nbody::Settings;
+use p9_core::constants::YEAR_DAYS;
 use serde_json::{Value, json};
 
 /// Staircase CDF of the actual weighted sample, not a smoothed fit.
@@ -30,26 +32,14 @@ fn cdf(mut sample: Vec<(f64, f64)>, bounds: [f64; 2]) -> Vec<Value> {
 }
 
 pub fn export() -> Value {
-    // The same four-geometry, seed-7 fixture as tests/encounter_window.rs.
-    let checkpoint = stored_checkpoint();
-    let history = cluster1_history(FULL_RUN_STAR_SEED);
-    let settings = Settings::default();
-    let control = encounter_window(&checkpoint, &history, None, &settings);
-    let n_geometries = 4;
-    let scan = window_ensemble(
-        &checkpoint,
-        &history,
-        &[CLUSTER2_STAR_D_AU],
-        &geometry_ensemble(n_geometries, 7),
-        &settings,
-    );
-    // Fig. 8 box; the upper cut is a published selection, not a fit.
+    // Bit-exact end states from the audited d978b8b depth-20 run. Loading
+    // this archive avoids repeating a 55-minute integration at every export.
+    let [control, _, cluster2] = archived_cluster_stage_models();
     let bounds = [SDO_A_MIN_AU, 200.0];
-    let bodies: Vec<Body> = scan[0]
-        .1
-        .iter()
-        .flat_map(|s| detached_sdos(s, bounds[1]))
-        .collect();
+    let bodies = detached_sdos(&cluster2, bounds[1]);
+    let n_initial = cluster2.particles.len();
+    let implanted = select(&cluster2, (50.0, 250.0), (35.0, f64::INFINITY)).len();
+    let interval = poisson_mean_interval(implanted, CONFIDENCE).map(|n| n / n_initial as f64);
     let observed = des_detached_a(bounds[1]);
     let biased = weighted_a(&bodies, true);
     let ks = ks_test(&observed, &biased);
@@ -59,12 +49,19 @@ pub fn export() -> Value {
         "observed_cdf":cdf(observed.iter().map(|&a|(a,1.0)).collect(),bounds),
         "model_cdf":cdf(biased,bounds),"intrinsic_cdf":cdf(weighted_a(&bodies,false),bounds),
         "a_bounds_au":bounds,"n_observed":observed.len(),"n_model":bodies.len(),
-        "n_control":detached_sdos(&control,bounds[1]).len(),"n_geometries":n_geometries,
+        "n_control":detached_sdos(&control,bounds[1]).len(),
+        "n_initial":n_initial,"implanted_count":implanted,
+        "implanted_fraction":implanted as f64 / n_initial as f64,
+        "implanted_interval":interval,"confidence":CONFIDENCE,
+        "published_implanted_fraction":PUBLISHED_CLUSTER2_IMPLANTED,
+        "unresolved_counts":ARCHIVED_STAGE_UNRESOLVED,
         "encounter_distance_au":CLUSTER2_STAR_D_AU,"ks_p":ks.p,"ks_d":ks.d,
         "effective_sample":ks.n_eff,"published_ks_p":published_ks,
-        "checkpoint_myr":CHECKPOINT_T_MYR,"end_myr":WINDOW_END_MYR,
+        "end_myr":cluster2.t_days / (1e6 * YEAR_DAYS),
         "published_end_gyr":4.6,
-        "comparison":Comparison::ContextOnly.evaluate(ks.p,"short encounter window, not the full evolution"),
-        "scope":"recomputed encounter window from stored checkpoint, four geometries; DES-like bias, not DESTNOSIM"
+        "comparison":Comparison::ContextOnly.evaluate(ks.p,"10 Myr cluster stage, not the paper’s 4.6 Gyr"),
+        "scope":"archived depth-20 Cluster2 run, single seed, 10 Myr; DES-like bias, not DESTNOSIM",
+        "archived":{"rerun":false,"revision":"d978b8b","integrator":"depth-20 hybrid",
+            "supersedes":"four-geometry checkpoint-window film readout"}
     })
 }

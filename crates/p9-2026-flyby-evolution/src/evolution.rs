@@ -57,7 +57,11 @@ impl EvolutionConfig {
         }
     }
 
-    /// Every bound tracer for 4.56 Gyr, snapshots every 100 Myr (hours).
+    /// Every bound tracer for 4.56 Gyr, snapshots every 100 Myr.
+    /// Not run at this scale on the depth-20 core: a 34,479-bound-tracer,
+    /// 10,000-step prefix took 27.73 s on six threads, implying about 513 h
+    /// (21.4 days) at initial throughput. Later losses can alter that estimate.
+    /// No completed full-scale result was found in the reviewed git/docs.
     pub fn paper_scale() -> Self {
         Self {
             t_days: 4.56 * GYR_DAYS,
