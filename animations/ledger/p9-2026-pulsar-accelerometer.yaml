@@ -8,8 +8,8 @@ headline: Binary pulsars constrain acceleration
 claim: Can binary-pulsar timing constrain an unknown gravitational acceleration of
   the Solar System?
 adds: The archived source-level covariance calculation reproduces the headline limits.
-  Some fitted vector means still differ, and the Galactic-potential posterior is represented
-  by a documented subset.
+  Some fitted vector means still differ. Drawing the Galactic potential from the full
+  published posterior chain did not change that.
 track: none
 result:
   label: 10-solar-mass reach over half the sky

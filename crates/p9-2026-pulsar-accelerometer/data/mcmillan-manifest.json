@@ -1,7 +1,38 @@
 {
+  "title": "MCMC chain of Milky Way gravitational potential models from McMillan (2017)",
   "author": "Paul J. McMillan",
   "doi": "10.5281/zenodo.6219842",
-  "file": "data/processed/galactic/mcmillan-draws.csv",
+  "license": "CC BY 4.0 https://creativecommons.org/licenses/by/4.0/",
+  "source": {
+    "url": "https://zenodo.org/records/6219842/files/McMillan2017MilkyWayMCMCOutput.csv?download=1",
+    "bytes": 183998622,
+    "md5": "8613698df17606134739fe669f204d46",
+    "sha256": "a8c2e6899eca0b4be80f13c9394be5912f8c3b447723e136cae63911d34dd780"
+  },
+  "chain_lines": 499999,
+  "chain_steps": 5731769,
+  "autocorrelation_steps": 13338.733983300937,
+  "independent_samples": 429.7086220608141,
+  "method": "systematic sampling in chain steps: draw k is the line holding step (k + offset) * chain_steps / draws; a line is weighted by N_chain",
+  "modifications": "lines selected as described; seven varied parameter columns, N_chain, R0, v0 and Kz copied as text; other columns dropped",
+  "seed": 20261231,
+  "offset": 0.6093856998658774,
+  "draws": 4096,
+  "draw_size_rule": "smallest size in the convergence table whose worst mean shift is below sqrt(autocorrelation_steps / chain_steps), the chain's own uncertainty on a mean in standard deviations",
+  "draw_size_limit": 0.04824062946962013,
+  "unique_lines": 4096,
+  "file": "data/mcmillan-draws.csv",
+  "sha256": "9e90668397a00ea76fc1b92405500689a90abcc0c13346acca7e61815dcdb498",
+  "units": "chain units: Msun/kpc^2 (disc surface densities), Msun/kpc^3 (spheroid densities), kpc, km/s; chain_line counts data lines from 0",
+  "columns": {
+    "DiskPar00": "thin-disc central surface density, Msun/kpc^2",
+    "DiskPar01": "thin-disc scale length, kpc",
+    "DiskPar10": "thick-disc central surface density, Msun/kpc^2",
+    "DiskPar11": "thick-disc scale length, kpc",
+    "SphrPar00": "bulge scale density, Msun/kpc^3",
+    "SphrPar10": "halo scale density, Msun/kpc^3",
+    "SphrPar14": "halo scale radius, kpc"
+  },
   "fixed": {
     "DiskPar02": 0.3,
     "DiskPar03": 0,
@@ -29,109 +60,113 @@
     "SphrPar13": 3,
     "SphrPar15": 0
   },
-  "galpot_units": "https://github.com/PaulMcMillan-Astro/GalPot/blob/master/src/Units.h",
-  "license": "CC BY 4.0 https://creativecommons.org/licenses/by/4.0/",
-  "mean_sd_and_draw_mean": {
-    "H2": [
-      2179.9500000000207,
-      2.0918378140777288e-11,
-      2179.9500000000003
+  "chain_mean_sd_and_draw_mean_sd": {
+    "DiskPar00": [
+      886683861.833755,
+      116212324.85547231,
+      886366993.8964844,
+      116088243.53716925
     ],
-    "HI": [
-      53.13189999999993,
-      7.105427357601035e-14,
-      53.13189999999998
-    ],
-    "R": [
-      8.204170969597694,
-      0.09305873720821048,
-      8.204431484375
-    ],
-    "U": [
-      8.618697662743319,
-      0.8603941921570598,
-      8.61970586460911
-    ],
-    "V": [
-      13.941351808724718,
-      1.0391594512105529,
-      13.90779785362015
-    ],
-    "W": [
-      7.146981211173926,
-      0.9996279057247277,
-      7.1211875757548935
-    ],
-    "bulge": [
-      97.28053559192634,
-      9.721351248054573,
-      96.9007248046875
-    ],
-    "halo": [
-      0.01059109548735129,
-      0.0053392020905601,
-      0.011160877949218748
-    ],
-    "kz_chain": [
-      74.81924238914085,
-      4.927209716216643,
-      74.3396973929508
-    ],
-    "rd_thick": [
-      3.37557223820255,
-      0.537983674982923,
-      3.33679947265625
-    ],
-    "rd_thin": [
-      2.5277440347002824,
+    "DiskPar01": [
+      2.5277440347002385,
       0.14358047546024755,
-      2.5233576953125003
+      2.52579121826172,
+      0.14465373200496454
     ],
-    "rh": [
-      19.032549617939942,
-      4.917718737248521,
-      18.4684573046875
+    "DiskPar10": [
+      156700235.75841942,
+      58861809.370697595,
+      156292402.36816406,
+      58891665.091552906
     ],
-    "thick": [
-      156.70023575841935,
-      58.86180937069758,
-      157.518650390625
+    "DiskPar11": [
+      3.3755722382024564,
+      0.5379836749829229,
+      3.3769327294921916,
+      0.5404712063961258
     ],
-    "thin": [
-      886.683861833755,
-      116.21232485547233,
-      879.916091796875
+    "SphrPar00": [
+      97280535591.92603,
+      9721351248.05457,
+      97452785327.14844,
+      9755124130.111506
+    ],
+    "SphrPar10": [
+      10591095.487351287,
+      5339202.090560099,
+      10624780.485839844,
+      5330204.861827022
+    ],
+    "SphrPar14": [
+      19.03254961794018,
+      4.917718737248525,
+      18.972929599609373,
+      4.863160753873793
+    ],
+    "R0": [
+      8.204170969597982,
+      0.09305873720821042,
+      8.204143239746088,
+      0.09467743121912989
     ],
     "v0": [
-      232.81580348527655,
-      2.9747471926160327,
-      232.91980664062498
+      232.8158034852743,
+      2.9747471926160336,
+      232.7986428222654,
+      3.0264228986764263
+    ],
+    "Kz": [
+      0.002114833817685239,
+      0.000139272056251063,
+      0.002112643554687496,
+      0.00014208463489915002
     ]
   },
-  "modifications": "Residence-weighted random rows with replacement, converted units, external z_pc",
-  "n": 512,
-  "raw": [
-    {
-      "bytes": 3846,
-      "md5": "cebb4c09efc4300898f107d01de1529a",
-      "path": "data/raw/mcmillan-readme.txt",
-      "sha256": "25188759e81819c974ad8f255cb96d30143685e7d77b148f9a1fa06033dca0ee",
-      "source": "https://zenodo.org/records/6219842/files/README?download=1"
-    },
-    {
-      "bytes": 183998622,
-      "md5": "8613698df17606134739fe669f204d46",
-      "path": "data/raw/mcmillan-chain.csv",
-      "sha256": "a8c2e6899eca0b4be80f13c9394be5912f8c3b447723e136cae63911d34dd780",
-      "source": "https://zenodo.org/records/6219842/files/McMillan2017MilkyWayMCMCOutput.csv?download=1"
-    }
-  ],
-  "retrieved_utc": "2026-12-14",
-  "rows": 499999,
-  "seed": 260013,
-  "sha256": "f04b5a20fe970fbb7f483cf06b3ba589a754782c224f43d5ad7cc56feeefbc84",
-  "steps": 5731769,
-  "unique": 512,
-  "units": "Msun/pc^2 for disk columns and kz_chain, Msun/pc^3 for central densities, kpc, km/s",
-  "version": "v1"
+  "convergence": {
+    "description": "worst case over 64 evenly spaced offsets and the ten listed columns, systematic draw against the whole weighted chain: mean shift in chain standard deviations, fractional standard-deviation change, correlation-coefficient change",
+    "rows": [
+      {
+        "draws": 256,
+        "mean_sd": 0.19185806728250202,
+        "sd_fraction": 0.13544069521031932,
+        "correlation": 0.21899781034324411
+      },
+      {
+        "draws": 512,
+        "mean_sd": 0.14063984603289173,
+        "sd_fraction": 0.10297479341051463,
+        "correlation": 0.1690544203417758
+      },
+      {
+        "draws": 1024,
+        "mean_sd": 0.08005695038246265,
+        "sd_fraction": 0.05826957277284983,
+        "correlation": 0.10072226152622657
+      },
+      {
+        "draws": 2048,
+        "mean_sd": 0.06353590579312632,
+        "sd_fraction": 0.04201356926236466,
+        "correlation": 0.0700502819558701
+      },
+      {
+        "draws": 4096,
+        "mean_sd": 0.044853962338873274,
+        "sd_fraction": 0.027749202701187303,
+        "correlation": 0.04495517232733964
+      },
+      {
+        "draws": 8192,
+        "mean_sd": 0.03723116863531856,
+        "sd_fraction": 0.021583592901954662,
+        "correlation": 0.03514661347586828
+      },
+      {
+        "draws": 16384,
+        "mean_sd": 0.01954969959444989,
+        "sd_fraction": 0.01336251673124722,
+        "correlation": 0.0203184947933715
+      }
+    ]
+  }
 }

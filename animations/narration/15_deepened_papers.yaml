@@ -11,14 +11,14 @@
   say: Stars pass the Sun every few hundred million years. Would one have thrown Planet
     Nine out?
 - scene: FlybySurvival2026
-  say: Rarely, in either version. But the star population the paper states ejects
-    Planet Nine about three times as often as the paper reports. Even the share of
-    stars that pass close enough misses, and that depends only on the stars, not on
-    the dynamics. A cut-off near one solar mass would fit better, but the paper never
-    says so.
+  say: Rarely. With the stars sampled as in the first author's own code, a million
+    flybys eject Planet Nine as often as the paper reports, within counting noise.
+    But how often stars cross the paper's ejection cross section, which kind of
+    ejection wins, and the closed-form flyby rates do not come out the same. Our
+    earlier guess at the stars ejected it nearly three times too often.
 - scene: Adds_p9_2026_flyby_survival
-  say: The conclusion stands. The individual rates do not follow from the stated
-    stars.
+  say: The conclusion stands, and the headline rates reproduce. The tables behind
+    them do not.
 - scene: Claim_p9_2026_orbit_disruption
   say: A star passing within a few thousand A U can jolt Planet Nine's orbit in one
     go.
