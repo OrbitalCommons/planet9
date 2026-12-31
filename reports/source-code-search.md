@@ -800,6 +800,8 @@ The showcase is Table 1 run 43: m9 = 10, e9 = 0.5, i9 = 20°, a9,f = 445.4 AU, a
 
 **Use:** compare our orbit and G1-G6 with theirs row by row. Their G3 range is 3.2, so the abstract's "order 10" is not a nominal-orbit number and our 4.06 should be graded against 3.21; G1 and G2 match the abstract. Effort: half a day.
 
+**Outcome:** done. Every statement above was re-derived from a fresh download (same md5) and holds; the record has no axisymmetric-only or bar-only series. Both series are archived reduced (11 of 16 columns) in `crates/p9-2026-variable-galactic-tides/data/`. Evaluating our field at the authors' tabulated positions put the whole 4.06-versus-3.21 difference in the spiral arms: the paper evaluates Eq. 1 in closed form with a 0.5 kpc taper, and we had solved the arms from a truncated density with the linked example's taper widths. With those two inputs corrected our own integration gives G3 max/min 3.225 against the file's 3.208, all six nominal headlines within 1.6%, radius within 6.7 pc rms and vertical phase within 0.5 Myr after 1 Gyr; the alternative series is reproduced to 0.05%. The abstract's "order of magnitude" is the pooled range of the million-orbit ensemble (Sect. 6, Fig. 12), not a nominal-orbit number. The film ledger entry is now a point comparison against the authors' series and matches. Details in the crate's `RECONSTRUCTION.md`.
+
 ## Sites not reached
 
 - data.fz-juelich.de (Jülich Dataverse): 403 on the API, 503 on dataset pages. Metadata taken from DataCite and the DESTINY listing.
