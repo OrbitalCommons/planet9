@@ -5,7 +5,13 @@
 //! Section 2 gives the approximate displacement law 4000/d(AU) pixels, hence
 //! 80 pixels at 50 AU and 5 pixels at 800 AU. Table 1 gives nominal horizontal
 //! shifts 46,75,94 pixels for Sedna, BP519,TG422 at 86.2,54.4,36.8 AU.
-//! We test that approximate law against all three, reporting the TG422 miss.
+//! We retain that countermodel and its TG422 miss (108.6957 vs 94 pixels).
+//! [`geometry`] instead projects public JPL TESS-centred sky endpoints through
+//! the public Sector 5 detector WCS: horizontal shifts 46.5694, 75.5524,
+//! 94.1508 pixels, all within one pixel of Table 1. Its two components also
+//! agree with independently computed Astropy WCS results. See data/README.md
+//! for exact metadata queries and the unpublished time-mask/local-WCS limits.
+//! These are nominal track checks, not detections in actual image fluxes.
 //! Section 3.2 Eq. (5) supplies the dot-product matched filter. A small CPU
 //! synthetic trajectory bank checks its flux and trajectory recovery with
 //! seeded Gaussian noise; its SNR is an analytic white-noise significance,
@@ -13,6 +19,8 @@
 //! Not reproduced: real-TESS Table 1 significances, Fig.4 magnitude completeness,
 //! the full Huber/scattered-light fit, or GPU runtime claims. No synthetic
 //! result is presented as recovering an observed object or a limiting magnitude.
+pub mod geometry;
+
 use p9_core::constants::{GM_SUN, PC_AU};
 
 pub fn paper_displacement_px(distance_au: f64) -> f64 {

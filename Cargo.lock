@@ -2026,6 +2026,8 @@ version = "0.1.0"
 dependencies = [
  "approx",
  "p9-core",
+ "serde",
+ "serde_json",
 ]
 
 [[package]]
