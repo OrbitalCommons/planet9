@@ -1,18 +1,20 @@
-//! One stellar flyby acting on Planet Nine.
+//! One stellar flyby: its geometry, and a star-only reference integration.
 //!
 //! The star moves on the exact Sun–star hyperbola (asymptotic speed v∞,
-//! impact parameter b, isotropic orientation). P9 is a test particle in the
-//! heliocentric frame, feeling the Sun and the star, plus the indirect term
-//! from the star's pull on the Sun. Sun, star and P9 are integrated together
-//! with an adaptive Dormand–Prince 5(4) scheme from the moment the star is at
-//! distance D on the way in until it is at D on the way out, and P9's
-//! osculating heliocentric elements are compared across the encounter.
+//! impact parameter b). [`Encounter`] holds that geometry for both
+//! integrations in this crate:
 //!
-//! The giant planets are left out: over the few 10⁴ yr of a flyby they move
-//! P9 by nothing comparable with the stellar kick at a ≳ 500 AU.
+//! * [`crate::system::integrate_window`] — the paper's model: Sun, the four
+//!   giant planets and a massive P9 stepped with p9-core's Wisdom–Holman
+//!   map while the star passes.
+//! * [`integrate_flyby`] (here) — P9 as a test particle under Sun + star
+//!   only, with an adaptive Dormand–Prince 5(4) scheme. It plays the part of
+//!   the paper's Bulirsch–Stoer reruns (Section 3.2, Fig. 4): an independent
+//!   method to check the fixed-step map against, and a cheap one for
+//!   scanning the unpublished geometry of the Table 1 encounters.
 
 use nalgebra::{Matrix3, Vector3};
-use p9_core::constants::{GM_SUN, KMS_TO_AUDAY};
+use p9_core::constants::{AU_M, DAY_S, GM_SUN, KMS_TO_AUDAY};
 use p9_core::types::{cartesian_to_elements, OrbitalElements, StateVector};
 use rand::Rng;
 use std::f64::consts::PI;
@@ -50,6 +52,32 @@ impl Encounter {
         b_au: f64,
     ) -> Self {
         let s_hat = random_unit(rng);
+        Self::about_direction(rng, mass_solar, v_inf_kms, b_au, s_hat)
+    }
+
+    /// Random azimuths with the incoming velocity at angle `theta_deg` to
+    /// the ecliptic, θ = arcsin(v_z / v) as in Table 1.
+    pub fn with_ecliptic_angle<R: Rng>(
+        rng: &mut R,
+        mass_solar: f64,
+        v_inf_kms: f64,
+        b_au: f64,
+        theta_deg: f64,
+    ) -> Self {
+        let (sin_t, cos_t) = theta_deg.to_radians().sin_cos();
+        let az: f64 = rng.gen_range(0.0..2.0 * PI);
+        let s_hat = Vector3::new(cos_t * az.cos(), cos_t * az.sin(), sin_t);
+        Self::about_direction(rng, mass_solar, v_inf_kms, b_au, s_hat)
+    }
+
+    /// Given incoming direction, random azimuth of the impact vector.
+    pub fn about_direction<R: Rng>(
+        rng: &mut R,
+        mass_solar: f64,
+        v_inf_kms: f64,
+        b_au: f64,
+        s_hat: Vector3<f64>,
+    ) -> Self {
         let helper = if s_hat.x.abs() < 0.9 {
             Vector3::x()
         } else {
@@ -65,6 +93,17 @@ impl Encounter {
             s_hat,
             b_hat: e1 * phi.cos() + e2 * phi.sin(),
         }
+    }
+
+    /// Angle between the incoming velocity and the ecliptic (deg), Table 1's θ.
+    pub fn theta_deg(&self) -> f64 {
+        self.s_hat.z.clamp(-1.0, 1.0).asin().to_degrees()
+    }
+
+    /// Table 1's impulse J = 2Gm/(vb) (m/s).
+    pub fn impulse_ms(&self) -> f64 {
+        let gm_si = GM_SUN * AU_M.powi(3) / (DAY_S * DAY_S);
+        2.0 * gm_si * self.mass_solar / (self.v_inf_kms * 1e3 * self.b_au * AU_M)
     }
 
     /// G(M☉ + m) in AU³/day².
