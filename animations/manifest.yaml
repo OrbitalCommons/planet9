@@ -94,6 +94,7 @@ papers:
   - {file: scenes/papers/p9_2021_detached_inclinations/scene.py, scene: DetachedInclinations2021}  # 2021-09  Anderson & Kaib (2021)
   - {file: scenes/papers/p9_2021_stability/scene.py, scene: Stability2021}  # 2021-10  Batygin, Mardling & Nesvorny (2021)
   - {file: scenes/papers/p9_2022_low_inclination/scene.py, scene: LowInclination2022}  # 2022-09  Chen et al. (2022)
+  - {file: scenes/papers/p9_2023_radial_distribution/scene.py, scene: RadialDistribution2023}  # 2023-08  Nesvorný et al. (2023)
   - {file: scenes/papers/p9_2024_neptune_crossing/scene.py, scene: NeptuneCrossing2024}  # 2024-04  Batygin et al. (2024)
   - {file: scenes/papers/p9_2024_oort_selfgrav/scene.py, scene: OortSelfgrav2024}  # 2024-05  Batygin & Nesvorný (2024)
   - {file: scenes/papers/p9_2024_neptune_discovery/scene.py, scene: NeptuneDiscovery2024}  # 2024-05  Rodríguez-Moris & Docobo (2024)
@@ -163,6 +164,7 @@ papers:
     question: What other bodies or mechanisms could explain the proposed signals?
     leaves: Other bodies and mechanisms can explain parts of the pattern, but matching one
       calculation does not establish that its proposed source exists.
+  - {file: scenes/papers/p9_2015_super_earths/scene.py, scene: SuperEarths2015}  # 2015-01  Kenyon & Bromley (2015)
   - {file: scenes/papers/p9_2016_inclination_instability/scene.py, scene: InclinationInstability2016}  # 2015-09  Madigan & McCourt (2015)
   - {file: scenes/papers/p9_2015_periodic_extinctions/scene.py, scene: PeriodicExtinctions2015}  # 2015-10  Whitmire (2015)
   - {file: scenes/papers/p9_2017_planet_x_audit/scene.py, scene: PlanetXAudit2017}  # 2017-01  Cowley & Hughes (2017)

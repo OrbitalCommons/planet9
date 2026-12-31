@@ -4,6 +4,8 @@ version = "0.1.0"
 edition = "2024"
 
 [dependencies]
+p9-2015-super-earths = { version = "0.1.0", path = "../p9-2015-super-earths" }
+p9-2023-radial-distribution = { version = "0.1.0", path = "../p9-2023-radial-distribution" }
 p9-2023-small-spacecraft = { version = "0.1.0", path = "../p9-2023-small-spacecraft" }
 p9-2024-neptune-discovery = { version = "0.1.0", path = "../p9-2024-neptune-discovery" }
 p9-2024-occultation-network = { version = "0.1.0", path = "../p9-2024-occultation-network" }
