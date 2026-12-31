@@ -54,12 +54,15 @@ cadence/weather structure we don't model.
 - Pinned: `crates/p9-2021-ztf/src/exclusion.rs` (asserted within 0.05 of 0.564, fed by the
   seeded BB21-faithful reference population); `survey_model.rs` pins the 95% point at 20.5.
 
-### 4. p9-2021-orbit — clustering confidence: computed ≈0.989 vs published 0.996
+### 4. p9-2021-orbit — clustering confidence: computed 0.9906 vs published 0.996
 
-Two known input differences: the vetted `p9_core::data::etno` table carries 10 objects vs the
-paper's 11-object 2021 sample, and the survey-bias null uses our simplified longitude-suppression
-model rather than the paper's per-survey pointing histories.
-- Pinned: `crates/p9-2021-orbit/src/statistical_measures.rs:184-185` (within 0.01 of 0.996).
+The paper's own test, rerun: its 11-object Table 1 sample, each object's BB19 detection-ensemble
+bias B_j(i, ϖ, Ω) rebuilt from the MPC TNO list as archived on 2021-08-28 (Brown 2017 cuts,
+latitude correction, BB19 Sheppard weight computed from the list), 10⁶ draws, the 4-D Poincaré
+average's distance from the origin. Chance 0.94% against 0.4%; the documented readings of the bias
+keep it at 0.7–1.3%. The authors' bias maps are not published (their discovery positions and
+magnitudes come from MPC observation records; ours are propagated from the orbit and computed from H).
+- Pinned: `crates/p9-2021-orbit/tests/headline.rs` `clustering_significance` (0.0094 ± 0.0005).
 
 ### 5. p9-2016-constraints — observed 6-KBO R̄: 0.84 from catalog elements vs ~0.96 implied by the paper's quote
 
@@ -126,6 +129,14 @@ outbound arc, documented at the function site.
   mass/distance scaling tests).
 
 ### 10. p9-2021-orbit — full inference pipeline: Reduced scale validates machinery, not the posterior
+
+**Update (deepening):** the orbit posterior is now computed from the paper's published Table 2
+likelihoods (`published_grid.rs`): the paper's GP emulator form and MCMC priors give m₉ = 6.7
+(+2.8/−1.3) M⊕, a₉ = 427 (+254/−115) AU, i₉ = 16.3 ± 3.8°, q₉ = 301 (+103/−71) AU against
+6.2/380/16/300. The from-scratch pipeline below now uses the paper's 11 objects, their biases
+(normalised P × B likelihood) and, at `Paper` scale, the paper's 121 Table 2 grid points. Its
+paper-scale run remains out of reach (~3,000 CPU-days); the Reduced numbers below predate the
+change.
 
 The paper's models 1–4 are now implemented from scratch (issue #12): N-body simulation grid
 over (m₉, a₉, e₉, i₉) (`sim_grid.rs`), conditional KDE likelihood of the 10 vetted ETNOs with
@@ -630,8 +641,9 @@ derived quantities:
 - `p9-2017-bias` galactic-plane suppression (center crossing σ=40°/floor 0.02, anticenter
   σ=15°/floor 0.5) and north/south asymmetry — tuned so the combined bias-corrected p lands near
   the published 2.5e-4; the real quantity requires actual survey pointing histories.
-- `p9-2019-clustering` / `p9-2021-orbit` survey-bias null: longitude suppression near
-  λ ≈ 95°/275° + δ > −30° coverage — same caveat.
+- `p9-2019-clustering` survey-bias null: longitude suppression near
+  λ ≈ 95°/275° + δ > −30° coverage — same caveat. (`p9-2021-orbit` now builds the BB19
+  detection-ensemble bias from the archived MPC list instead.)
 - `p9-2025-clustering` selection weighting w(ϖ) = 1 + 0.3cos(ϖ − 60°) in the bias-resampling MC.
 - `p9-2025-simons-forecast` SO flux limits (deep 4.4 mJy / shallow 14.2 mJy at 280 GHz) — reverse-
   engineered from the paper's published 900/500 AU 5 M⊕ reaches under this thermal model (the
