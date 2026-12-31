@@ -184,11 +184,11 @@ fn write_abstract(html: &mut String) {
 <p class="subtitle">Synthesis of Numerical Models from the Planet Nine and Planet X Literature (__YEAR_LO__–__YEAR_HI__)</p>
 
 <div class="abstract">
-<strong>Abstract.</strong> We present a computational re-implementation and synthesis of all major
-numerical models from the Planet Nine literature, and the Planet X work that preceded it,
-spanning __YEAR_LO__–__YEAR_HI__. Through
-reproduction of __N_PAPERS__ studies and analyses, some at reduced scale, in a unified Rust
-codebase, we trace the evolution
+<strong>Abstract.</strong> We present selected computational models from the Planet Nine
+literature and the Planet X work that preceded it. The workspace contains
+__N_PAPERS__ paper and analysis crates spanning __YEAR_LO__–__YEAR_HI__, including
+reduced-scale calculations and documented misses; this article does not cover
+every crate. Through selected results from that Rust codebase, we trace the evolution
 of the Planet Nine hypothesis from its initial proposal (m&#8776;10 M<sub>&#8853;</sub>,
 a&#8776;700 AU) through successive refinements to current best estimates
 (m&#8776;6.2<sup>+2.2</sup><sub>&#8722;1.3</sub> M<sub>&#8853;</sub>,
@@ -221,9 +221,10 @@ exceeding 250 AU. Their proposal triggered an intensive multi-year campaign of
 theoretical modeling, statistical analysis, and observational searches that
 continues to the present day.</p>
 
-<p>This review synthesizes findings from __N_PAPERS__ papers and analyses spanning __YEAR_LO__–__YEAR_HI__, each of
-which has been computationally re-implemented as part of a unified numerical
-framework. We trace the evolution of the hypothesis through four phases:
+<p>The workspace contains __N_PAPERS__ paper and analysis crates spanning __YEAR_LO__–__YEAR_HI__.
+This review discusses a selected subset; the workspace count is not the number
+of papers discussed or successfully reproduced here. We trace the evolution of
+the hypothesis through four phases:
 initial evidence and parameter estimation (§2–3), exploration of dynamical
 consequences (§4), statistical refinement (§5–6), and observational search
 campaigns (§7–8). We conclude with an assessment of the current state of the
@@ -570,7 +571,7 @@ fn write_section_9_current_state(html: &mut String) {
     let svg = diagrams::hypothesis_synthesis_diagram();
     writeln!(
         html,
-        r#"<div class="figure">{}<p class="figure-caption"><strong>Figure 3.</strong> Synthesis of the Planet Nine hypothesis across all papers. Each row represents a paper's contribution, organized by type: dynamical evidence (blue), statistical analysis (green), parameter refinement (gold), and observational searches (red). The hypothesis has accumulated multiple independent lines of evidence while the predicted parameter space has been progressively narrowed.</p></div>"#,
+        r#"<div class="figure">{}<p class="figure-caption"><strong>Figure 3.</strong> Synthesis of selected papers on the Planet Nine hypothesis. Each row represents a paper's contribution, organized by type: dynamical evidence (blue), statistical analysis (green), parameter refinement (gold), and observational searches (red). The hypothesis has accumulated multiple independent lines of evidence while the predicted parameter space has been progressively narrowed.</p></div>"#,
         svg
     )
     .unwrap();
@@ -724,7 +725,7 @@ mod tests {
         assert!(!html.contains("15 peer-reviewed studies"));
         assert!(!html.contains("2016–2024"));
         assert!(!html.contains("First light is expected in 2025"));
-        assert!(html.contains(&format!("{n} studies and analyses")));
+        assert!(html.contains(&format!("{n} paper and analysis crates")));
         assert!(html.contains(&format!("({lo}–{hi})")));
     }
 
