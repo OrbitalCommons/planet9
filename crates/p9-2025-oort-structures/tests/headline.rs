@@ -31,7 +31,7 @@ use p9_2025_oort_structures::cluster::{
     imf_fraction_above, imf_mean_mass, sample_history, Passage, DURATION_MYR,
 };
 use p9_2025_oort_structures::cluster_run::{
-    run_ensemble, run_passages, Ensemble, Settings, SystemOutcome,
+    run_ensemble, run_passages, Ensemble, Fate, Settings, SystemOutcome,
 };
 use p9_2025_oort_structures::flyby::{worker_pool, Disk, Encounter, Outcome, V_INF_KMS};
 use p9_2025_oort_structures::planet_flyby::{run_with_planets, run_with_planets_from, StarOrigin};
@@ -781,9 +781,9 @@ const COMPACT_N_OURS: CompactNStatistics = CompactNStatistics {
 const COMPACT_N_PLANETS_LOST: usize = 15;
 /// Systems halted because a planet ended up inside about 2 au.
 const COMPACT_N_HALTED: usize = 1;
-/// Particle steps whose Bulirsch–Stoer close-encounter integration
-/// `hybrid_step` reported as not converged.
-const COMPACT_N_BS_FAILURES: usize = 1;
+/// Particles `hybrid_step` dropped in a close encounter with a planet that
+/// its Bulirsch–Stoer integration could not resolve.
+const COMPACT_N_UNRESOLVED: usize = 0;
 /// Measured by `extended_n_described_systems`: mean and largest ejected
 /// fraction over the orientations, for systems 100, 86, 157.
 const DESCRIBED_OURS: [(f64, f64); 3] = [(0.069, 0.312), (0.179, 0.312), (0.293, 0.438)];
@@ -851,7 +851,7 @@ fn cluster_run_reduced() {
     for model in [Model::Extended, Model::Compact] {
         let ens = run_ensemble(model, 2, 6, SEED, &settings);
         assert_eq!(ens.n_particles(), 12);
-        assert_eq!(ens.bs_failures(), 0, "{model:?}");
+        assert_eq!(ens.unresolved(), 0, "{model:?}");
         assert_eq!(ens.planets_lost(), 0, "{model:?}");
         let accounted =
             ens.ejected_fraction() + ens.collided_fraction() + ens.bound_fraction(|_| true);
@@ -870,7 +870,7 @@ fn cluster_run_reduced() {
 fn print_ensemble(label: &str, ens: &Ensemble) {
     for (i, s) in ens.systems.iter().enumerate() {
         println!(
-            "{label} system {i:>2}: r = {:.2} pc, {} passages, closest {:.0} au, ejected {:.3}, planets lost {}, max planet e {:.3}, planets forced a shorter step from {:?} Myr, halted at {:?} Myr, BS failures {}",
+            "{label} system {i:>2}: r = {:.2} pc, {} passages, closest {:.0} au, ejected {:.3}, planets lost {}, max planet e {:.3}, planets forced a shorter step from {:?} Myr, halted at {:?} Myr, unresolved {}",
             s.r_cluster_pc,
             s.passages.len(),
             s.closest_passage_au(),
@@ -879,12 +879,16 @@ fn print_ensemble(label: &str, ens: &Ensemble) {
             s.max_planet_eccentricity(),
             s.evolved.first_planet_substep_myr,
             s.evolved.halted_myr,
-            s.evolved.bs_failures
+            s.evolved
+                .fates
+                .iter()
+                .filter(|f| matches!(f, Fate::Unresolved))
+                .count()
         );
     }
     let v = ens.ejection_speeds_kms();
     println!(
-        "{label}: ejected {:.4} ± {:.4} (between systems), collided {:.4}, planets lost {}/{}, systems substepped {}, halted {}, BS failures {}, v_inf median {:?} km/s (16–84% {:?}–{:?}, max {:?}; published: typically {PUBLISHED_CLUSTER_VINF_KMS:?})",
+        "{label}: ejected {:.4} ± {:.4} (between systems), collided {:.4}, planets lost {}/{}, systems substepped {}, halted {}, particles dropped in unresolved encounters {}, v_inf median {:?} km/s (16–84% {:?}–{:?}, max {:?}; published: typically {PUBLISHED_CLUSTER_VINF_KMS:?})",
         ens.ejected_fraction(),
         ens.ejected_fraction_stderr(),
         ens.collided_fraction(),
@@ -892,7 +896,7 @@ fn print_ensemble(label: &str, ens: &Ensemble) {
         4 * ens.systems.len(),
         ens.substepped(),
         ens.halted(),
-        ens.bs_failures(),
+        ens.unresolved(),
         v.get(v.len() / 2),
         v.get(v.len() * 16 / 100),
         v.get(v.len() * 84 / 100),
@@ -943,7 +947,7 @@ fn extended_n_stand_in_ensemble() {
         "Extended N: ejected {ejected:.4} (published {}), inner OC {ioc:.4} ({}), e > 0.8 {e_high:.4} ({}), outer OC {ooc:.4} ({})",
         p.ejected, p.inner_oort_cloud, p.e_above_0p8, p.outer_oort_cloud
     );
-    assert_eq!(ens.bs_failures(), 0);
+    assert_eq!(ens.unresolved(), 0);
     assert!(
         (ejected - EXTENDED_N_OURS.ejected).abs() < 0.01,
         "{ejected}"
@@ -1041,7 +1045,7 @@ fn compact_n_stand_in_ensemble() {
     // and 137 au) keep their planets and lose 2 and 1 of 16 particles. The
     // agreement of the 0.1 < e < 0.7 fraction is a coincidence of 13
     // particles.
-    assert_eq!(ens.bs_failures(), COMPACT_N_BS_FAILURES);
+    assert_eq!(ens.unresolved(), COMPACT_N_UNRESOLVED);
     assert!(ejected - p.ejected > 3.0 * ens.ejected_fraction_stderr());
     assert!((ejected - COMPACT_N_OURS.ejected).abs() < 0.01, "{ejected}");
     assert!(

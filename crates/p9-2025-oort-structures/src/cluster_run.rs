@@ -38,8 +38,10 @@
 //! from the Sun with positive energy, or farther than [`STRIP_RADIUS_AU`] at
 //! all; its `v∞` is taken at that moment. A particle within
 //! [`COLLISION_RADIUS_AU`] of the Sun is removed by the integrator and
-//! counted as **collided**. Orbits of the survivors are osculating elements
-//! about the barycentre of the Sun and planets.
+//! counted as **collided**. A particle that `hybrid_step` drops because its
+//! close encounter with a planet did not converge is **unresolved**: it is
+//! counted as neither bound nor ejected. Orbits of the survivors are
+//! osculating elements about the barycentre of the Sun and planets.
 
 use nalgebra::Vector3;
 use rand::rngs::StdRng;
@@ -104,6 +106,10 @@ pub enum Fate {
     Ejected { v_inf_kms: f64, t_myr: f64 },
     /// Removed within [`COLLISION_RADIUS_AU`] of the Sun.
     Collided,
+    /// Dropped by `hybrid_step` during a close encounter with a planet that
+    /// its Bulirsch–Stoer integration could not resolve. Neither bound nor
+    /// ejected: the particle's later path is not known.
+    Unresolved,
 }
 
 /// One system after its run.
@@ -258,7 +264,8 @@ struct System {
     particles: Vec<StateVector>,
     active: Vec<bool>,
     config: SimConfig,
-    bs_failures: usize,
+    /// Fate of every particle that is no longer integrated.
+    removed: Vec<Option<Fate>>,
     /// Whether the planets have ever forced a shorter step.
     halved: bool,
 }
@@ -270,13 +277,21 @@ impl System {
     /// enough; the system has then been advanced by part of `h`.
     fn advance(&mut self, h: f64, halvings: u32) -> bool {
         if validate_timestep(&self.planets, h).is_ok() {
-            self.bs_failures += hybrid_step(
+            let report = hybrid_step(
                 &mut self.planets,
                 &mut self.particles,
                 &mut self.active,
                 h,
                 &self.config,
             );
+            // The outer removal radius is infinite, so a boundary removal
+            // is a particle inside `COLLISION_RADIUS_AU`.
+            for removal in &report.boundary_removals {
+                self.removed[removal.particle_index] = Some(Fate::Collided);
+            }
+            for encounter in &report.unresolved {
+                self.removed[encounter.particle_index] = Some(Fate::Unresolved);
+            }
             return true;
         }
         self.halved = true;
@@ -291,8 +306,6 @@ pub struct Evolved {
     pub fates: Vec<Fate>,
     /// The planets at the end (or at the halt).
     pub planets: Vec<MassiveBody>,
-    /// Bulirsch–Stoer steps that `hybrid_step` reported as not converged.
-    pub bs_failures: usize,
     /// First time the planets forced a shorter step [Myr].
     pub first_planet_substep_myr: Option<f64>,
     /// Time at which the run was stopped because a planet's orbit had
@@ -325,10 +338,9 @@ pub fn evolve(
         particles: particles.to_vec(),
         active: vec![true; particles.len()],
         config,
-        bs_failures: 0,
+        removed: vec![None; particles.len()],
         halved: false,
     };
-    let mut ejected: Vec<Option<(f64, f64)>> = vec![None; particles.len()];
     let mut sky = Sky::new(passages);
     let mut first_planet_substep_myr = None;
     let mut halted_myr = None;
@@ -374,8 +386,10 @@ pub fn evolve(
             let energy = 0.5 * p.vel.norm_squared() - GM_SUN / r;
             if (r > ACTIVE_RADIUS_AU && energy > 0.0) || r > STRIP_RADIUS_AU || !r.is_finite() {
                 system.active[k] = false;
-                let v_inf = (2.0 * energy).max(0.0).sqrt() / KMS_TO_AUDAY;
-                ejected[k] = Some((v_inf, t / myr));
+                system.removed[k] = Some(Fate::Ejected {
+                    v_inf_kms: (2.0 * energy).max(0.0).sqrt() / KMS_TO_AUDAY,
+                    t_myr: t / myr,
+                });
             }
         }
     }
@@ -390,16 +404,15 @@ pub fn evolve(
     let System {
         planets,
         particles: parts,
-        active,
-        bs_failures,
+        removed,
         ..
     } = system;
     let (bary, mu) = barycentre(&planets);
     let fates = parts
         .iter()
-        .enumerate()
-        .map(|(k, p)| match (active[k], ejected[k]) {
-            (true, _) => {
+        .zip(removed)
+        .map(|(p, removed)| {
+            removed.unwrap_or_else(|| {
                 let rel = StateVector::new(p.pos - bary.pos, p.vel - bary.vel);
                 let energy = 0.5 * rel.vel.norm_squared() - mu / rel.pos.norm();
                 if energy < 0.0 {
@@ -410,15 +423,12 @@ pub fn evolve(
                         t_myr: settings.duration_myr,
                     }
                 }
-            }
-            (false, Some((v_inf_kms, t_myr))) => Fate::Ejected { v_inf_kms, t_myr },
-            (false, None) => Fate::Collided,
+            })
         })
         .collect();
     Evolved {
         fates,
         planets,
-        bs_failures,
         first_planet_substep_myr,
         halted_myr,
     }
@@ -559,9 +569,11 @@ impl Ensemble {
             .fold(0.0, f64::max)
     }
 
-    /// Non-converged Bulirsch–Stoer steps over all systems.
-    pub fn bs_failures(&self) -> usize {
-        self.systems.iter().map(|s| s.evolved.bs_failures).sum()
+    /// Particles dropped in an unresolved close encounter ([`Fate::Unresolved`]).
+    pub fn unresolved(&self) -> usize {
+        self.fates()
+            .filter(|f| matches!(f, Fate::Unresolved))
+            .count()
     }
 
     /// Systems halted before the end (see [`Evolved::halted_myr`]).

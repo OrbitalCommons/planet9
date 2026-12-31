@@ -257,12 +257,12 @@ fn report(model: Model, ens: &Ensemble) {
         );
     }
     println!(
-        "  planets lost {} of {}; largest final planet eccentricity {:.3}; systems halted {}; Bulirsch-Stoer failures {}",
+        "  planets lost {} of {}; largest final planet eccentricity {:.3}; systems halted {}; particles dropped in unresolved encounters {}",
         ens.planets_lost(),
         4 * ens.systems.len(),
         ens.max_planet_eccentricity(),
         ens.halted(),
-        ens.bs_failures()
+        ens.unresolved()
     );
 }
 
