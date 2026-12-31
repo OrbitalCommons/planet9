@@ -5,13 +5,12 @@ arxiv: '1602.05963'
 date: 2016-02
 kind: forecast
 headline: A job for the CMB telescopes
-claim: 'The paper estimates about 30 mJy at 1 mm for a 40 K, Neptune-sized planet at 700 AU; our thermal model gives about 12 mJy.'
-adds: The first proposal to hunt Planet9 by its own heat at millimetre wavelengths, where
-  it fades only as distance squared. It would show a 5 arcmin yearly parallax; the obstacle
-  is confusion with thousands of asteroids of the same flux.
+claim: The paper scales measured Neptune emission to 30 mJy at 1 mm; our smaller blackbody gives 12 mJy.
+adds: Scaling Neptune's measured millimetre brightness recovers the paper's estimate. The smaller blackbody uses a different radius and emission model, explaining the apparent flux mismatch.
 track: none
 result:
-  label: flux at 1 mm from 700 AU
+  label: smaller blackbody flux at 1 mm
   key: flux_1mm_mjy
   fmt: '{:.0f} mJy'
   published: 30
+  comparison: '@comparison'

@@ -1,4 +1,10 @@
-# Literature Gap Analysis — Papers Not Yet Ingested
+# Historical Literature Gap Analysis — June 2026
+
+This is the original 21-crate survey, not the current ingestion backlog. Its
+"missing" and "absent" labels describe that historical snapshot. On
+2026-12-31 the workspace has 119 paper crates and the film covers 114 papers
+in 406 clips; see the [computed inventory](reports/film-inventory-2026-12-31.md).
+Use the paper-watch ledger and issues for current unimplemented papers.
 
 Three-way sweep (June 2026): full arXiv keyword sweep 2014–2026, a targeted hunt for
 critiques/alternatives/recent work, and a Semantic Scholar forward-citation crawl over the 21
@@ -113,7 +119,7 @@ estimates are all absent. These are also the most reproducible papers in the fie
 - Known noise: one S2 record ("Brito, f(R,T) cosmology", in-deg 5) is almost certainly
   reference-extraction error. Raw per-paper JSON cached in /tmp/s2cites/ (this machine).
 
-## Covered papers (the 21 crates)
+## Papers covered at the time of the sweep (21 crates)
 
 1601.05438 (evidence), 1603.05712 (constraints), 1607.03963 (obliquity), 1610.04992
 (inclined-tnos), 1706.04175 (bias), 1710.01804 (dynamics), 1804.11281 (kuiper-belt),

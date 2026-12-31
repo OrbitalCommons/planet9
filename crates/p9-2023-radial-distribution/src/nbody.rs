@@ -22,10 +22,9 @@
 //!
 //! The scheme of `p9_core::integrator::hybrid` (Wisdom–Holman with a
 //! Bulirsch–Stoer changeover inside 3 Hill radii of a planet, the role
-//! `swift_rmvs4` plays in the paper), assembled here from the core pieces
-//! (`changeover_radii`, `find_close_encounters`, `kick_bodies`,
-//! `kepler_drift`, `bs_step`) so that a planetesimal that hits a planet or
-//! whose Bulirsch–Stoer step does not converge is removed and counted. The
+//! `swift_rmvs4` plays in the paper), called directly from core. Core removes
+//! and counts unconverged Bulirsch–Stoer particles; this driver additionally
+//! removes and counts planet impacts at step endpoints. The
 //! step is 0.5 yr. The slowly varying forces (stars, cluster tide, Galactic
 //! tide) are applied as symmetric kicks every `slow_every` steps, and the
 //! migration force every step. Planetesimals closer than 2.5 au to the Sun
@@ -36,12 +35,10 @@
 use nalgebra::Vector3;
 use p9_core::constants::{GM_SUN, PC_AU, YEAR_DAYS};
 use p9_core::forces::galactic_tide::galactic_tide_acceleration;
-use p9_core::integrator::bulirsch_stoer::{bs_step, changeover_k};
-use p9_core::integrator::hybrid::{changeover_radii, find_close_encounters};
-use p9_core::integrator::kepler_step::kepler_drift;
-use p9_core::integrator::kick::kick_bodies;
+use p9_core::integrator::hybrid::hybrid_step;
 use p9_core::types::{
-    cartesian_to_elements, elements_to_cartesian, MassiveBody, OrbitalElements, StateVector,
+    cartesian_to_elements, elements_to_cartesian, MassiveBody, OrbitalElements, SimConfig,
+    StateVector,
 };
 use rand::rngs::StdRng;
 use rand::{Rng, SeedableRng};
@@ -236,82 +233,6 @@ impl SlowField {
 const CHANGEOVER_HILL: f64 = 3.0;
 const BS_EPSILON: f64 = 1.0e-10;
 
-/// Planet kick on the planetesimals with the Chambers force partition:
-/// `K(d)` of each planet's direct pull (the rest is integrated by
-/// Bulirsch–Stoer in the drift) plus the full indirect term.
-fn planet_kick(
-    parts: &mut [StateVector],
-    alive: &[bool],
-    planets: &[MassiveBody],
-    r_crit: &[f64],
-    dt: f64,
-) {
-    let indirect: Vector3<f64> = planets
-        .iter()
-        .map(|b| b.state.pos * (b.gm / b.state.pos.norm().powi(3)))
-        .sum();
-    for (p, _) in parts.iter_mut().zip(alive).filter(|(_, a)| **a) {
-        let mut acc = -indirect;
-        for (b, &rc) in planets.iter().zip(r_crit) {
-            let dr = p.pos - b.state.pos;
-            let d = dr.norm();
-            acc -= dr * (changeover_k(d, rc) * b.gm / (d * d * d));
-        }
-        p.vel += dt * acc;
-    }
-}
-
-/// One hybrid step of `dt` days: the scheme of
-/// `p9_core::integrator::hybrid::hybrid_step`, assembled from the same core
-/// pieces so that a planetesimal whose Bulirsch–Stoer step does not converge,
-/// or that is inside a planet, is removed (and counted) instead of being
-/// carried along. Returns the number removed that way.
-fn hybrid_step(
-    planets: &mut [MassiveBody],
-    parts: &mut [StateVector],
-    alive: &mut [bool],
-    s: &Settings,
-) -> usize {
-    let dt = s.dt_days;
-    let r_crit = changeover_radii(planets, CHANGEOVER_HILL);
-    let needs_bs = find_close_encounters(parts, alive, planets, &r_crit, dt);
-    kick_bodies(planets, 0.5 * dt);
-    planet_kick(parts, alive, planets, &r_crit, 0.5 * dt);
-    let at_start = planets.to_vec();
-    for b in planets.iter_mut() {
-        b.state = kepler_drift(&b.state, dt, GM_SUN + b.gm);
-    }
-    let mut lost = 0;
-    for (k, p) in parts.iter_mut().enumerate() {
-        if !alive[k] {
-            continue;
-        }
-        if needs_bs[k] {
-            let (new_state, converged) = bs_step(p, &at_start, &r_crit, dt, BS_EPSILON);
-            let hit = planets
-                .iter()
-                .any(|b| (new_state.pos - b.state.pos).norm() < b.radius_au);
-            if !converged || hit {
-                alive[k] = false;
-                lost += 1;
-                continue;
-            }
-            *p = new_state;
-        } else {
-            *p = kepler_drift(p, dt, GM_SUN);
-        }
-    }
-    kick_bodies(planets, 0.5 * dt);
-    planet_kick(parts, alive, planets, &r_crit, 0.5 * dt);
-    for (p, a) in parts.iter().zip(alive.iter_mut()) {
-        let r = p.pos.norm();
-        if r < s.removal_inner_au || r > s.removal_outer_au {
-            *a = false;
-        }
-    }
-    lost
-}
-
 /// Advance one chunk of (all active) planetesimals with its own copy of the
 /// planets. Returns the planets at the end and the count of planetesimals
 /// lost to planet impacts or failed Bulirsch–Stoer steps.
@@ -324,6 +245,16 @@ fn advance_chunk(
     n_steps: usize,
     s: &Settings,
 ) -> (Vec<MassiveBody>, usize) {
+    let config = SimConfig {
+        dt: s.dt_days,
+        t_start: t0,
+        t_end: t0 + n_steps as f64 * s.dt_days,
+        removal_inner_au: s.removal_inner_au,
+        removal_outer_au: s.removal_outer_au,
+        snapshot_interval_days: n_steps as f64 * s.dt_days,
+        hybrid_changeover_hill: CHANGEOVER_HILL,
+        bs_epsilon: BS_EPSILON,
+    };
     let slow_dt = s.slow_every as f64 * s.dt_days;
     let release = RELEASE_RADIUS_PC * PC_AU;
     let mut failures = 0;
@@ -331,7 +262,19 @@ fn advance_chunk(
     SlowField::at(env, t).kick(&mut planets, parts, 0.5 * slow_dt);
     for step in 1..=n_steps {
         migration_kick(&mut planets, t, s.dt_days);
-        failures += hybrid_step(&mut planets, parts, alive, s);
+        failures += hybrid_step(&mut planets, parts, alive, s.dt_days, &config)
+            .unresolved
+            .len();
+        for (p, active) in parts.iter().zip(alive.iter_mut()) {
+            if *active
+                && planets
+                    .iter()
+                    .any(|b| (p.pos - b.state.pos).norm() < b.radius_au)
+            {
+                *active = false;
+                failures += 1;
+            }
+        }
         t = t0 + step as f64 * s.dt_days;
         if step % s.slow_every == 0 {
             let w = if step == n_steps { 0.5 } else { 1.0 };

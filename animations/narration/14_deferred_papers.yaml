@@ -1,0 +1,12 @@
+- scene: Claim_p9_2015_super_earths
+  say: Could small icy debris grow into a planet far from its star?
+- scene: SuperEarths2015
+  say: Collisions can both grow bodies and break them apart. Damping of the debris can help the largest bodies grow again. Our reduced calculation follows that early history, but reaches kilometre size much later than the paper. The coarse mass bins and uncertain stirring prescription matter. This is an early growth calculation, not a successful reproduction of a super-Earth.
+- scene: Adds_p9_2015_super_earths
+  say: The proposed formation pathway is physically specific, but our early growth times miss. We have not established the paper's successful formation outcome.
+- scene: Claim_p9_2023_radial_distribution
+  say: A passing star in the Sun's birth cluster could spread the distant disk.
+- scene: RadialDistribution2023
+  say: This archived run follows the first ten million years in the birth cluster. The star leaves bodies beyond Neptune's reach, and the observed distribution depends strongly on survey selection. The green curve is the observed sample, while the blue curve includes our simplified detection bias. Seven implanted bodies are a noisy count, consistent with the published fraction at the stated Poisson confidence level. The full Solar System evolution is a different experiment. Their goodness-of-fit probabilities cannot be scored as a like-for-like reproduction.
+- scene: Adds_p9_2023_radial_distribution
+  say: The encounter can extend the disk. The paper's full evolutionary and survey comparison remains outside this reduced calculation.

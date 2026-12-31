@@ -1,0 +1,114 @@
+# Causes of the ledger’s differing results
+
+Audit baseline: `b443a49` (after #430 and #431), 2026-12-31. The resolved film ledger has **42 match / 39 differ / 33 uncompared**. This report covers every differing entry, using the reproduction code, tests, documentation and the export selected by its ledger key. It changes no model, comparison, or tolerance.
+
+Classification applies to the **specific result row**, not every claim in a paper. OURS-REDUCED identifies a documented model/input substitution; it does not claim that substitution quantitatively explains every residual. UNPUBLISHED identifies a specific unavailable input to the implemented method, not proof that supplying it would close the gap. PAPER-INTERNAL means inconsistent printed inputs/results, not misconduct. Plausible explanations without an established trace remain UNTRACED.
+
+The in-flight earth-class, oort-structures, uranus-ranging and secular-octupole crates are excluded from follow-up work; none is among these 39 rows. No new long simulation was run for this classification.
+
+| Class | Count |
+|---|---:|
+| OURS-ERROR | 3 |
+| OURS-REDUCED | 21 |
+| PAPER-INTERNAL | 6 |
+| STATISTICAL | 0 |
+| UNPUBLISHED | 5 |
+| UNTRACED | 4 |
+
+No row is assigned STATISTICAL: the small integer discrepancies here are deterministic catalogue cuts, and the identified Monte Carlo residuals exceed their stated counting errors. This does not imply all simulation results are seed-stable.
+
+| Class | Crate | Ours → paper (native units) | Evidence |
+|---|---|---|
+| OURS-ERROR | `p9-2013-iorio-new-horizons` | 0.1512974 → 10 | The ledger selects the free-falling-Sun countermodel (0.151 m), while the implemented pinned-Sun model reproduces the paper’s six Fig. A curves and approximately 10 m; this is a frame/model comparison, not a failed replication of those curves. The inference about the author’s implementation remains explicitly unconfirmed. [crates/p9-2013-iorio-new-horizons/tests/headline.rs:24](../crates/p9-2013-iorio-new-horizons/tests/headline.rs#L24) |
+| OURS-ERROR | `p9-2022-iras-candidate` | 176.8015 → 225 | The export inverts observed 0.57 Jy using an assumed temperature/mass, then grades it against the astrometrically fitted 225 AU; the latter is not a published thermal-inversion output. [crates/p9-anim-data/src/papers/p9_2022_iras_candidate.rs:138](../crates/p9-anim-data/src/papers/p9_2022_iras_candidate.rs#L138) |
+| OURS-ERROR | `p9-2026-stellar-companions` | 40 → 38 | Our anchor is 5 Earth masses at 500 AU (40 at 1000 AU), while the exported paper table identifies the INPOP19a anchor as 10.5 at 650 AU (38.234 at 1000 AU). A different normalization is being graded as replication. [crates/p9-anim-data/src/papers/p9_2026_stellar_companions.rs:17](../crates/p9-anim-data/src/papers/p9_2026_stellar_companions.rs#L17) |
+| OURS-REDUCED | `p9-2015-super-earths` | 24.59324 → 3 | Coarse mass bins and the replacement stirring prescription change the first runaway: small bodies are insufficiently heated; the δ=2 timing is explicitly not converged in bin spacing, with Orchestra’s singly tracked stirring rule unavailable. [crates/p9-2015-super-earths/src/lib.rs:55](../crates/p9-2015-super-earths/src/lib.rs#L55) |
+| OURS-REDUCED | `p9-2016-cassini-ranging` | 135.5 → 117.8 | A line-of-sight displacement with polynomial nuisance subtraction replaces the full INPOP ephemeris refit; its preferred anomaly is a proxy optimum. [crates/p9-2016-cassini-ranging/src/perturbation.rs:147](../crates/p9-2016-cassini-ranging/src/perturbation.rs#L147) |
+| OURS-REDUCED | `p9-2016-constraints` | 0.689 → 0.667 | Counts brightness-selected, uniformly sampled true anomalies at one approximate wide-survey depth; actual sky coverage is explicitly unimplemented. This is an angular-orbit proxy for the paper’s approximate searched share. [crates/p9-2016-constraints/src/detection_limits.rs:93](../crates/p9-2016-constraints/src/detection_limits.rs#L93) |
+| UNPUBLISHED | `p9-2016-iorio-precession` | 117 → ~130 (was 110.5321) | The fixed-direction tide and both INPOP10a bounds replace the ring proxy. Exact Saturn elements for Fig. 1 are unprinted; DE440 J2000 gives an envelope close to its drawn ~120-degree extension but wider than the approximate abstract summary. The missing input is not claimed to explain the entire residual. [Scope and method](../crates/p9-2016-iorio-precession/src/lib.rs) |
+| OURS-REDUCED | `p9-2017-bias` | 0.0379175 → 0.012 | Analytic latitude/brightness selection replaces the paper’s discovery-pointing and depth catalogue; the bias-null distribution therefore differs. [crates/p9-2017-bias/src/lib.rs:9](../crates/p9-2017-bias/src/lib.rs#L9) |
+| OURS-REDUCED | `p9-2018-secular-dynamics` | 218.5986 → 250 | Coplanar Gauss-ring Hamiltonian plus the J/S/U quadrupole omits the inclination sector and direct giant-planet dynamics of the paper’s threshold. [crates/p9-2018-secular-dynamics/src/secular_model.rs:378](../crates/p9-2018-secular-dynamics/src/secular_model.rs#L378) |
+| OURS-REDUCED | `p9-2018-wise-search` | 0.8263518 → 0.76 | A representative |b|<10-degree mask gives exactly 1−sin(10°)=0.82635; it is not the actual WISE search mask behind 76%. [crates/p9-2018-wise-search/src/survey_model.rs:23](../crates/p9-2018-wise-search/src/survey_model.rs#L23) |
+| OURS-REDUCED | `p9-2020-tess-shiftstack` | 886.6686 → 748 | A continuous Gaussian-PSF orbit metric, ±50 arcsec/day square and chosen 90% SNR retention replace the paper’s discrete 748-shift grid. [crates/p9-2020-tess-shiftstack/src/tracks.rs:25](../crates/p9-2020-tess-shiftstack/src/tracks.rs#L25) |
+| RESOLVED (Round 11) | `p9-2021-act-mm` | 5.270676 → 5.3 (was 4.416757) | Exact Planck flux from Table 1 nominal radius/temperature now matches the ledger at 150 GHz; 229-GHz flux and the full spatial-search envelope remain unreproduced. [Model and scope](../crates/p9-2021-act-mm/src/fortney.rs) |
+| OURS-REDUCED | `p9-2021-oort-cloud` | 0.3191489 → 0.67 | Shortened, mass-boosted softened-ring evolution omits the paper’s full giant-planet/IOC ensemble; the published confinement fraction is explicitly not asserted. [crates/p9-2021-oort-cloud/src/lib.rs:15](../crates/p9-2021-oort-cloud/src/lib.rs#L15) |
+| OURS-REDUCED | `p9-2021-orbit` | 0.013385 → 0.004 | The vetted 10-object sample and analytic crossing-dip bias null replace the paper’s sample/full discovery-bias treatment. [crates/p9-2021-orbit/src/statistical_measures.rs:157](../crates/p9-2021-orbit/src/statistical_measures.rs#L157) |
+| OURS-REDUCED | `p9-2021-ztf` | 0.5212431 → 0.564 | Declination cut, logistic depth and aggregate linking replace per-field cadence/weather on a resampled posterior; the exclusion test documents that residual. [crates/p9-2021-ztf/src/exclusion.rs:103](../crates/p9-2021-ztf/src/exclusion.rs#L103) |
+| OURS-REDUCED | `p9-2022-des` | 0.03214782 → 0.05 | Box-union footprint and synthetic observing epochs/recovery on the shared posterior replace the actual DES injection experiment; unique exclusion also inherits the ZTF approximation. [crates/p9-2022-des/src/survey_model.rs:4](../crates/p9-2022-des/src/survey_model.rs#L4) |
+| OURS-REDUCED | `p9-2022-tess-matched-filter` | 108.6957 → 94 | Uses the paper’s approximate 4000/d displacement law for an individual TNO’s horizontal shift, omitting its actual projected track geometry; it is not the full matched-filter TESS run. [crates/p9-2022-tess-matched-filter/src/lib.rs:5](../crates/p9-2022-tess-matched-filter/src/lib.rs#L5) |
+| OURS-REDUCED | `p9-2022-uranus-tilt` | 87.1824 → 103.49 | A smooth prescribed Colombo-top sweep replaces the full migrating N-body orbital forcing that overshoots 90 degrees. [crates/p9-2022-uranus-tilt/src/resonance_capture.rs:24](../crates/p9-2022-uranus-tilt/src/resonance_capture.rs#L24) |
+| OURS-REDUCED | `p9-2024-occultation-network` | 0.2062237 → 0.125 | Night-by-night reduced survey yields about 900 rather than 2000–3000 events/hour; doubling the network approximately recovers the map. Fixed giant orbits, synthetic targets and reduced nuisance model remain; the paper’s rate-producing code is unavailable. [crates/p9-2024-occultation-network/src/lib.rs:64](../crates/p9-2024-occultation-network/src/lib.rs#L64) |
+| OURS-REDUCED | `p9-2024-panstarrs` | 0.7196014 → 0.78 | Cumulative ZTF/DES/PS1 probability is computed using synthetic survey models and a resampled reference posterior, not the three archived injection/recovery experiments. [crates/p9-2024-panstarrs/src/combined_exclusion.rs:169](../crates/p9-2024-panstarrs/src/combined_exclusion.rs#L169) |
+| OURS-REDUCED | `p9-2024-siraj-orbit` | 6.962786 → 4.4 | One-point-calibrated forcing likelihood on the vetted 10-object sample has κ≈1.7 rather than the stable-21 sample’s κ≈1.09, moving the mass to roughly 7 Earth masses. [crates/p9-2024-siraj-orbit/src/lib.rs:29](../crates/p9-2024-siraj-orbit/src/lib.rs#L29) |
+| OURS-REDUCED | `p9-2025-ps1-holman` | 0.8636037 → 0.758 | Uniform stacked depth, declination footprint and logistic efficiency on the shared reference population replace the actual independent PS1 search’s spatial completeness. [crates/p9-2025-ps1-holman/src/survey_model.rs:1](../crates/p9-2025-ps1-holman/src/survey_model.rs#L1) |
+| OURS-REDUCED | `p9-2025-stacking` | 0.2106248 → 0.18 | Newly reachable probability is calculated from the simplified ZTF/DES/PS1 union plus a single stacked-depth/declination cut, rather than the paper’s Fig. 6 selection. [crates/p9-anim-data/src/papers/p9_2025_stacking.rs:95](../crates/p9-anim-data/src/papers/p9_2025_stacking.rs#L95) |
+| OURS-REDUCED | `p9-2026-iorio-precession` | 347.7958 → 560 | Coplanar doubly averaged quadrupole and a single Saturn precession bound replace the paper’s directional configuration; 348 AU is that simplified model’s bound. [crates/p9-2026-iorio-precession/src/lib.rs:66](../crates/p9-2026-iorio-precession/src/lib.rs#L66) |
+| PAPER-INTERNAL | `p9-2009-iorio-saturn` | -1.435385e-26 → 2.1e-26 | At the printed Galactic Centre direction the tidal coefficient is positive, so the retrograde Saturn residual requires negative K; the positive printed value instead follows the paper’s −x-axis substitution. [crates/p9-2009-iorio-saturn/src/lib.rs:40](../crates/p9-2009-iorio-saturn/src/lib.rs#L40) |
+| PAPER-INTERNAL | `p9-2017-bimodal-nodes` | 40 → 41 | The printed rejection rule removes 2013 FS28 because 98.78/196.70 = 0.502 > 0.5; it is absent from the paper’s removed-object list, leaving 40 rather than 41. [crates/p9-2017-bimodal-nodes/tests/headline.rs:152](../crates/p9-2017-bimodal-nodes/tests/headline.rs#L152) |
+| PAPER-INTERNAL | `p9-2020-engineering-orbit` | 18.78351 → 18.93 | The stated H/G/distances/phase put the H–G magnitude at 18.78351 rather than 18.93; separately, the stated 10-degree phase is impossible at 84.4 AU (maximum 0.679 degrees). [crates/p9-2020-engineering-orbit/tests/headline.rs:14](../crates/p9-2020-engineering-orbit/tests/headline.rs#L14) |
+| PAPER-INTERNAL | `p9-2020-ism-forces` | 39596.09 → 4800 | Eq. 15’s SNR threshold must enter cubically: the printed coefficient effectively uses 3 instead of 3³; Eq. 14 independently supports a mass near 4×10⁴ g. [crates/p9-2020-ism-forces/src/lib.rs:32](../crates/p9-2020-ism-forces/src/lib.rs#L32) |
+| PAPER-INTERNAL | `p9-2021-close-encounters` | 7 → 9 | Direct a(1+e) on printed Table B.1 gives 7/18/22 below 300/400/500 AU, versus text 9/18/23; this deterministic census mismatch is not Poisson noise. [crates/p9-2021-close-encounters/tests/headline.rs:77](../crates/p9-2021-close-encounters/tests/headline.rs#L77) |
+| PAPER-INTERNAL | `p9-2026-cold-classical` | 0.001733986 → 0.003 | Integrating printed Eq. 4 with quoted size-law/albedo/density gives 0.001734 Earth masses; widening 5–300 km to 0.1–3000 km gives only 0.00183, so the quoted 0.003 is not recovered by adding the tails. [crates/p9-2026-cold-classical/src/lib.rs:74](../crates/p9-2026-cold-classical/src/lib.rs#L74) |
+| UNPUBLISHED | `p9-2017-binary-stripping` | 0.002456 → 0.0019 | The stated uniform inclination/angle generator gives joint probability about 0.0025 even when the epoch selection is varied; the paper does not specify the generator detail needed for <0.0019. [crates/p9-2017-binary-stripping/src/lib.rs:46](../crates/p9-2017-binary-stripping/src/lib.rs#L46) |
+| UNPUBLISHED | `p9-2017-planet-x-audit` | 19.48607 → 31.7 | After correcting the start epoch and extending through closest approach, the result still depends on the unpublished AstroGrav GUI orientation and exact pre-collision stopping event; neither is fitted to Table 3. [crates/p9-2017-planet-x-audit/src/lib.rs:11](../crates/p9-2017-planet-x-audit/src/lib.rs#L11) |
+| UNPUBLISHED | `p9-2017-vn112-pair` | 4.064649 → 4.056 | The printed elements are at epochs 200 days apart; common-epoch elements and unrounded inputs used for the quoted 0.003-degree precision are unavailable. Epoch drift/rounding is a plausible explanation, not an independently measured correction. [crates/p9-2017-vn112-pair/tests/headline.rs:29](../crates/p9-2017-vn112-pair/tests/headline.rs#L29) |
+| UNPUBLISHED | `p9-2018-similar-orbits` | 0.0108904 → 0.009096 | Independent Gaussian clones replace the unpublished fit covariance matrices; the full-metric fraction differs by 20%, much larger than the paper’s roughly 3% counting error. [crates/p9-2018-similar-orbits/tests/headline.rs:122](../crates/p9-2018-similar-orbits/tests/headline.rs#L122) |
+| UNPUBLISHED | `p9-2022-gomes-tracking` | 3.689966 → 1.07 | Polar ring–planet degeneracy explains the maximum: ring priors alone are worth 3.3 Earth masses; missing per-point epochs/weights and H-derived asteroid masses prevent the same degeneracy breaking as the paper. [crates/p9-2022-gomes-tracking/src/lib.rs:82](../crates/p9-2022-gomes-tracking/src/lib.rs#L82) |
+| UNTRACED | `p9-2009-iorio-tidal` | 139.6195 → 147 | All six polar distances imply about 0.34 mas/cy, whereas the stated Mars allowance is 0.4; the inverse calculation locates the normalization gap but does not establish why the paper used it. [crates/p9-2009-iorio-tidal/tests/headline.rs:25](../crates/p9-2009-iorio-tidal/tests/headline.rs#L25) |
+| UNTRACED | `p9-2014-iorio-vp113` | 243.5954 → 350 | The computed weakest ecliptic direction is 244 AU; across/along apsidal directions give 346–425 AU and the median is 372 AU. The source does not settle which directional summary/allowance underlies the paper’s approximate 350–400 AU statement. [crates/p9-2014-iorio-vp113/tests/headline.rs:30](../crates/p9-2014-iorio-vp113/tests/headline.rs#L30) |
+| UNTRACED | `p9-2018-cmb-optical` | 2614.985 → 3300 | Planck flux at the stated 50 K and Table 1 flux limits gives a systematically smaller reach than the graph-read Fig. 4 crossings; the test records the gap but no normalization trace. [crates/p9-2018-cmb-optical/tests/headline.rs:51](../crates/p9-2018-cmb-optical/tests/headline.rs#L51) |
+| UNTRACED | `p9-2025-akari-refutation` | 22.91831 → 25 | 2/d at the assumed 300 AU near edge gives 22.918 arcmin; the ledger compares the approximate quoted 25 arcmin endpoint. Whether the difference is rounding or a different near-distance bound is not traced. [crates/p9-2025-akari-refutation/src/expected_motion.rs:36](../crates/p9-2025-akari-refutation/src/expected_motion.rs#L36) |
+
+## Follow-up order
+
+Open a separate PR per OURS-ERROR correction and per UNTRACED investigation, starting with the short calibration/comparison fixes. Preserve physical countermodels and explicit misses; do not normalize models to make the ledger green.
+
+1. Stellar-companion envelope: verify and use the paper’s anchor; retain an explicitly labelled alternative if useful.
+2. IRAS candidate: distinguish thermal inversion from the astrometric distance and remove the invalid point comparison.
+3. New Horizons: separate the curve reproduction from the free-fall countermodel; do not turn the inferred author implementation into a proven fact.
+4. AKARI endpoint: trace the stated distance range and numerical precision.
+5. Iorio tidal polar bound: trace the 0.34 versus 0.4 mas/cy allowance.
+6. VP113: trace the directional summary and uncertainty convention.
+7. CMB/optical: trace Fig. 4 radii/flux/depth normalization.
+
+## Round 10 follow-up outcomes
+
+The 39-row table above records the initial audit, not the remaining tally.
+Each follow-up preserves an explicit miss where the source cannot settle it:
+
+| Entry | Outcome | Evidence |
+|---|---|---|
+| Stellar companions | Correct Eq. 29 normalization; now matches the rounded mass limit | [trace](numerics/stellar-envelope-normalization.md) |
+| IRAS candidate | Thermal distance versus motion-fit distance is context-only | [trace](numerics/iras-distance-comparison.md) |
+| New Horizons | Free-fall countermodel versus pinned-Sun reconstruction is context-only | [trace](numerics/new-horizons-comparison.md) |
+| AKARI endpoint | Our comparator was wrong: §4 prints 22.9 arcmin, which matches | [trace](numerics/akari-parallax-endpoint.md) |
+| Iorio tidal | PAPER-INTERNAL normalization mismatch with the printed equations/allowance; historical cause unknown; miss retained | [trace](numerics/iorio-tidal-polar-normalization.md) |
+| VP113 | UNTRACED retained; source inputs verified, updated directional summary unspecified | [trace](numerics/vp113-directional-summary.md) |
+| CMB/optical | UNTRACED retained; plotted brightness normalization localized, its origin unconfirmed | [trace](numerics/cmb-optical-normalization.md) |
+
+After these changes, the regenerated ledger has **44 match / 35 differ /
+35 uncompared**. The remaining 35 differing entries comprise 21 OURS-REDUCED,
+7 PAPER-INTERNAL, 5 UNPUBLISHED, and 2 UNTRACED. This is not a claim that
+remaining matches independently validate each paper's complete model.
+
+## Round 11: ACT thermal inputs
+
+The ACT result row changes from differs to match, with the existing default
+5% relative tolerance unchanged: 5.270676 vs 5.3 mJy. Current tally becomes
+**45 match / 34 differ / 35 uncompared**; 20 of the original 21 OURS-REDUCED
+result rows remain. The baseline counts above are historical. This resolves
+only the 150-GHz result row, not the full ACT moving-source search.
+
+## Round 11: Iorio's fixed-direction tide
+
+The 2016 precession entry remains a ledger miss against the abstract's approximate
+130-degree lower edge: 117 degrees replaces 110.5321. Both INPOP10a signed
+rate intervals are now applied in the equatorial frame, using the shared core
+Gauss quadrature. Figure 1's full allowed region is exported, including holes;
+its visibly wider range is distinguished from the prose summary. Exact Saturn
+elements for that figure are unavailable, so the row is now UNPUBLISHED rather
+than the removed ring-model substitution. No tolerance or target was adjusted.
+
+The combined Round 11 ledger stays at **45 match / 34 differ / 35 uncompared**;
+the remaining differs comprise 19 OURS-REDUCED, 7 PAPER-INTERNAL,
+6 UNPUBLISHED and 2 UNTRACED.

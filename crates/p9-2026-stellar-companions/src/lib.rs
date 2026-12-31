@@ -19,18 +19,13 @@
 //!     M_max(d) = M_anchor · (d / d_anchor)³
 //! ```
 //!
-//! Calibrating the anchor to the Planet-Nine dynamical point —
-//! [`ANCHOR_MASS_EARTH`] = 5 M⊕ at [`ANCHOR_DISTANCE_AU`] = 500 AU, the Brown &
-//! Batygin (2019) revised best fit carried in
-//! [`p9_core::types::P9Params::revised_2019`] — the envelope permits:
-//!
-//! | distance | M_max          | regime           |
-//! |----------|----------------|------------------|
-//! | 300 AU   | ≈ 1.1 M⊕       | Earth-scale      |
-//! | 1000 AU  | ≈ 40 M⊕        | sub-Saturn       |
-//! | 2000 AU  | ≈ 320 M⊕ ≈ 1 M_J | Jovian         |
-//!
-//! exactly the Earth → sub-Saturn → Jovian window the paper documents.
+//! The normalization is the paper's Eq. (29),
+//! K = 1.15e-13 M_sun/AU^3, not an independent ephemeris fit.
+//! Multiplying K d^3 by the core solar/Earth mass conversion gives
+//! 1.03, 38.29 and 306.3 Earth masses at 300, 1000 and 2000 AU.
+//! Eq. (32) rounds the middle value to 38. The earlier 5-Earth-mass,
+//! 500-AU anchor instead gave 40; that alternate normalization is superseded.
+//! Source: <https://arxiv.org/html/2606.25190v1#S3.SS2>.
 //!
 //! # 2. A smooth dark-matter halo cannot do it ([`halo`])
 //!
@@ -45,8 +40,9 @@
 //!
 //! Unit conversions reuse [`p9_core::constants::PC_AU`] (parsec in AU) and
 //! [`p9_core::units::SOLAR_MASS_KG`] / [`p9_core::units::EARTH_MASS_KG`] rather
-//! than redefining them; the Planet-Nine anchor mirrors
-//! [`p9_core::types::P9Params::revised_2019`].
+//! than redefining them. The envelope normalization is imported from the paper.
+
+use p9_core::units::{EARTH_MASS_KG, SOLAR_MASS_KG};
 
 pub mod envelope;
 pub mod halo;
@@ -54,17 +50,19 @@ pub mod halo;
 pub use envelope::mass_envelope_earth;
 pub use halo::{dm_halo_mass_within_kg, dm_halo_mass_within_solar};
 
-/// Planet-Nine-like anchor mass for the tidal envelope, in Earth masses.
-///
-/// Brown & Batygin (2019) revised best fit (see
-/// [`p9_core::types::P9Params::revised_2019`], `mass_earth = 5.0`).
-pub const ANCHOR_MASS_EARTH: f64 = 5.0;
+/// Published illustrative normalization, Benakli (2026), Eq. (29), M_sun/AU^3.
+/// This is an adopted ephemeris constraint, not a fitted result of this crate.
+pub const PUBLISHED_TIDAL_ENVELOPE_SOLAR_PER_AU3: f64 = 1.15e-13;
 
-/// Planet-Nine-like anchor distance for the tidal envelope, in AU.
-///
-/// Brown & Batygin (2019) revised semi-major axis (see
-/// [`p9_core::types::P9Params::revised_2019`], `a = 500.0`).
+/// Reference distance used to display the envelope (AU), Eq. (30).
 pub const ANCHOR_DISTANCE_AU: f64 = 500.0;
+/// Mass on Eq. (29)'s envelope at the reference distance, in Earth masses.
+pub const ANCHOR_MASS_EARTH: f64 = PUBLISHED_TIDAL_ENVELOPE_SOLAR_PER_AU3
+    * ANCHOR_DISTANCE_AU
+    * ANCHOR_DISTANCE_AU
+    * ANCHOR_DISTANCE_AU
+    * SOLAR_MASS_KG
+    / EARTH_MASS_KG;
 
 /// Local dark-matter density in solar masses per cubic parsec.
 ///

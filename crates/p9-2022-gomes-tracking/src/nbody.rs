@@ -30,6 +30,7 @@
 use crate::bodies::SolarSystem;
 use nalgebra::Vector3;
 use p9_core::constants::{EARTH_MASS_SOLAR, GM_SUN, RADIUS_SUN_AU};
+use p9_core::forces::tidal_basis::canonical_directions;
 
 /// The Sun and the eight planets (planet-system barycentres).
 pub const N_MASSIVE: usize = 9;
@@ -65,18 +66,6 @@ pub const KUIPER_RING_MASS_EARTH: f64 = 1.0e-2;
 
 /// Points of the quadrature around a ring.
 const RING_POINTS: usize = 96;
-
-/// Table 1: unit vectors (ecliptic) toward the five canonical Planet X's.
-pub fn canonical_directions() -> [Vector3<f64>; N_TIDE] {
-    let s = 1.0 / 3.0_f64.sqrt();
-    [
-        Vector3::new(1.0, 0.0, 0.0),
-        Vector3::new(0.0, 1.0, 0.0),
-        Vector3::new(s, s, -s),
-        Vector3::new(s, -s, s),
-        Vector3::new(-s, s, s),
-    ]
-}
 
 /// The equatorial north pole in ecliptic coordinates.
 pub fn celestial_pole() -> Vector3<f64> {

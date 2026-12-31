@@ -3,7 +3,7 @@
 How massive could a dark companion of the Sun be, at a given distance, without
 the planetary ephemerides having noticed? The tidal pull on the planets scales
 as M/d^3, so the allowed mass grows as the cube of distance. The crate computes
-that envelope (anchored at 5 Earth masses, 500 AU) and the mass of smooth dark
+that envelope (using the published illustrative tidal normalization) and the mass of smooth dark
 matter enclosed within the same radius, which is tens of thousands of times too
 small. Everything is from anim.json -> papers -> p9-2026-stellar-companions.
 """
@@ -50,7 +50,6 @@ class StellarCompanions2026(Scene):
     def construct(self):
         d = (dataio.section("papers") or {})[CRATE]
         p9 = d["planet_nine"]
-        anchor = d["anchor"]
         table = d["table"]
         dist = np.array(d["distance_au"])
         env = np.array(d["envelope_earth"])
@@ -84,9 +83,9 @@ class StellarCompanions2026(Scene):
                           pl.p(x_lo, y_lo), stroke_width=0).set_fill(P.TEAL, opacity=0.12)
         barred = Polygon(*[pl.p(x, y) for x, y in inside], pl.p(inside[-1][0], y_hi),
                          pl.p(x_lo, y_hi), stroke_width=0).set_fill(P.RED, opacity=0.12)
-        allowed_lab = layout.label("could hide here", font_size=17, color=P.TEAL)
+        allowed_lab = layout.label("illustrative allowed region", font_size=17, color=P.TEAL)
         allowed_lab.move_to(pl.p(1500, 0.2))
-        barred_lab = layout.label("the planets would feel it", font_size=17, color=P.RED)
+        barred_lab = layout.label("above the illustrative limit", font_size=17, color=P.RED)
         barred_lab.move_to(pl.p(330, 2500))
 
         sweep = ValueTracker(np.log10(x_lo))
@@ -145,8 +144,7 @@ class StellarCompanions2026(Scene):
             Dot(pl.p(r["distance_au"], r["published_mass_earth"]), radius=0.05, color=P.FG)
             for r in table])
         cap = layout.say(
-            self, f"The limit is pinned near Planet9: {anchor['mass_earth']:.0f} Earth "
-            f"masses at {anchor['distance_au']:.0f} AU", cap, hold=False)
+            self, "This uses the paper’s illustrative limit, not a new orbit fit.", cap, hold=False)
         self.play(GrowFromCenter(nine), FadeIn(nine_lab), run_time=0.7)
         self.play(FadeIn(paper_pts, lag_ratio=0.2), FadeIn(key_paper), run_time=1.2)
         self.wait(1.8)

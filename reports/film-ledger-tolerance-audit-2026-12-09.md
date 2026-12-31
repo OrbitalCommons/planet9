@@ -1,6 +1,12 @@
 # Film ledger tolerance audit — 2026-12-09
 
-**Status (later the same day):** the proposal below was adopted in d39681e, so the "current rule" section describes the rule before that commit. `animations/p9_manim/ledger.py` `agreement()` now resolves an exported `comparison` first (upper_limit, lower_limit, range give a verdict without a ratio; context_only gives none), then `tolerance_absolute`, then the relative tolerance (default 0.05). Without an explicit tolerance, `sigma` results are compared absolutely at 0.2σ and percentages above 50% are compared on their complement. Three entries carry `tolerance_absolute`: Constraints 2016 (0.005), Clustering 2019 (0.0007) and Orbit 2021 (0.0011, now on the 0.004 tail probability rather than 99.6% confidence). The scorecard tally is 28 within, 22 outside, 26 not compared.
+**Historical scope:** the 76 entries and 28 / 22 / 26 tally below describe
+that audit, not the expanded film. The 2026-12-31 source inventory has 114
+ledger papers, 406 clips, and a 44 match / 35 differ / 35 uncompared tally.
+See the [computed inventory](film-inventory-2026-12-31.md). The historical
+measurements below are retained rather than relabelled as a fresh audit.
+
+**Status (later the same day):** the proposal below was adopted in d39681e, so the "current rule" section describes the rule before that commit. `animations/p9_manim/ledger.py` `agreement()` now resolves an exported `comparison` first (upper_limit, lower_limit, range give a verdict without a ratio; context_only gives none), then `tolerance_absolute`, then the relative tolerance (default 0.05). Without an explicit tolerance, `sigma` results are compared absolutely at 0.2σ and percentages above 50% are compared on their complement. Three entries carry `tolerance_absolute`: Constraints 2016 (0.005), Clustering 2019 (0.0007) and Orbit 2021 (0.0011, now on the 0.004 tail probability rather than 99.6% confidence). The scorecard tally at adoption was 28 within, 22 outside, 26 not compared.
 
 Proposal only: no result tolerances, comparison objects, rendering code or Rust exports changed here. Audited all 76 YAML entries against the local Rust-generated paper exports, including the corrected resonance/comparison exports from 9132bd6. The lead-owned DES entry was inspected but not edited.
 

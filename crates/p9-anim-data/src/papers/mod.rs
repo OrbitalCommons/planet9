@@ -9,6 +9,7 @@ pub mod p9_2009_iorio_tidal;
 pub mod p9_2013_iorio_new_horizons;
 pub mod p9_2014_iorio_vp113;
 pub mod p9_2015_periodic_extinctions;
+pub mod p9_2015_super_earths;
 pub mod p9_2017_bimodal_nodes;
 pub mod p9_2017_binary_stripping;
 pub mod p9_2017_planet_x_audit;
@@ -32,6 +33,7 @@ pub mod p9_2022_solar_barycentre;
 pub mod p9_2022_tess_matched_filter;
 pub mod p9_2023_axion_star;
 pub mod p9_2023_dark_satellites;
+pub mod p9_2023_radial_distribution;
 pub mod p9_2023_small_spacecraft;
 pub mod p9_2024_neptune_discovery;
 pub mod p9_2024_occultation_network;
@@ -121,6 +123,11 @@ pub mod p9_2026_stellar_companions;
 /// Every paper's export, keyed by crate name.
 pub fn all() -> BTreeMap<&'static str, Value> {
     BTreeMap::from([
+        ("p9-2015-super-earths", p9_2015_super_earths::export()),
+        (
+            "p9-2023-radial-distribution",
+            p9_2023_radial_distribution::export(),
+        ),
         (
             "p9-2023-small-spacecraft",
             p9_2023_small_spacecraft::export(),

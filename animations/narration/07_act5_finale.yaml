@@ -155,8 +155,9 @@
 - scene: Adds_p9_2026_flyby_evolution
   say: >-
     The paper loses thirteen percent of that region in its first ten million
-    years. We lose slightly less in half the time. Right neighbourhood,
-    different run length, so no score. Their cold belt mostly survives.
+    years. Our shorter run separates numerical failures from known losses.
+    The loss bracket excludes or includes those unresolved paths. Different
+    run lengths mean no score.
 
 - scene: ActRecap_V
   say: >-

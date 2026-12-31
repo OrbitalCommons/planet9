@@ -24,8 +24,8 @@
 //!
 //! 1. The rescaling, which is arithmetic: 350-400 au times `(2/0.7)^(1/3)`
 //!    and `(15/0.7)^(1/3)`. It gives 497-568 and 972-1111 au.
-//! 2. The 350-400 au itself, which the paper reads off a figure of Iorio
-//!    (2012) and does not derive. We rebuild it from the tidal-precession
+//! 2. The updated 350-400 au estimate, which the paper does not derive.
+//!    The cited Iorio (2012) figure uses older inputs, not these bounds. We rebuild it from the tidal-precession
 //!    model of the `p9-2009-iorio-saturn` crate (the Gauss-equation average
 //!    of Iorio's own papers) and the Pitjeva & Pitjev (2013) uncertainties,
 //!    which the letter cites but does not print; they are quoted in
@@ -47,6 +47,22 @@
 //! at 300 au is still excluded at every ecliptic longitude, by 1.5 sigma in
 //! the weakest direction and by 5 sigma or more in the favourable ones.
 //!
+//! # Directional-summary trace
+//!
+//! Pitjeva & Pitjev (2013), immediately after Table 4, explicitly suggest
+//! using the uncertainties as upper limits, so the sigma-only convention
+//! has a source. The 2014 letter does not define its approximate 350-400 AU
+//! interval as an extremum or quantile. At latitude 0/5/10 degrees the
+//! computed minima remain 243.60/243.82/244.98 AU, with medians
+//! 371.92/370.97/368.80 AU. Taking |central value| + sigma gives a 207.97 AU
+//! minimum; imposing the full signed central-value +/- sigma intervals gives
+//! the same minimum but a 500.06 AU median. Neither yields a uniform 350 AU
+//! floor. The original method of summarizing the updated directional map
+//! remains unspecified; changing to the median merely to match is unjustified.
+//! No numerical model or ledger verdict changes in this trace. Run
+//! `cargo run --release -p p9-2014-iorio-vp113 --example directional_summary`;
+//! see `reports/numerics/vp113-directional-summary.md`.
+//!
 //! The New Horizons figure is carried over from Iorio (2013), which says
 //! 4,500 au; see the `p9-2013-iorio-new-horizons` crate for why that number
 //! is the direct, not the tidal, pull of X.
@@ -56,7 +72,7 @@ use p9_core::analysis::tidal::{direction, distance_au, tidal_parameter, OrbitSam
 use p9_core::constants::{DEG2RAD, EARTH_MASS_SOLAR, GM_SUN};
 use p9_core::types::OrbitalElements;
 
-/// Mars's mean Keplerian elements at J2000, mean ecliptic and equinox of
+/// Mars's approximate Keplerian elements at J2000, mean ecliptic and equinox of
 /// J2000: JPL "Approximate Positions of the Planets", Table 1 (1800-2050),
 /// <https://ssd.jpl.nasa.gov/planets/approx_pos.html>:
 /// a = 1.52371034 au, e = 0.09339410, I = 1.84969142 deg, long. peri. =

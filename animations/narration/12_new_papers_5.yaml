@@ -1,0 +1,60 @@
+- scene: Claim_p9_2022_mirror_planet
+  say: A dark-sector planet might acquire a visible ordinary-matter envelope.
+- scene: MirrorPlanet2022
+  say: The assumed envelope expands and changes its reflected brightness with temperature.
+    The model’s full scan roughly recovers the paper’s bright edge. That is a conditional
+    consequence of the chosen matter model, not evidence that mirror matter exists
+    or that a planet has been found.
+- scene: Adds_p9_2022_mirror_planet
+  say: The conditional bright edge agrees. Existence of the proposed material and
+    object remains untested.
+- scene: Claim_p9_2022_gomes_tracking
+  say: Tracking known planets can measure an unseen mass through its tidal field.
+- scene: GomesTracking2022
+  say: A mass in one direction can be easier to constrain than the same mass in another.
+    The forecast includes adopted uncertainty from the Kuiper belt. Its weakest direction
+    still misses the paper’s result; unspecified observations and ring priors leave
+    a real reproducibility limit.
+- scene: Adds_p9_2022_gomes_tracking
+  say: Useful sensitivity survives, but the worst-direction mass uncertainty still
+    misses the paper.
+- scene: Claim_p9_2023_dark_satellites
+  say: A warm satellite might reveal a primary that emits no light.
+- scene: DarkSatellites2023
+  say: Tidal heating supplies the temperature in this conditional satellite model.
+    Its millimetre flux can rise above the quoted instrumental threshold. Reproducing
+    that flux does not show that such a satellite exists, that capture is likely or
+    that a survey has actually searched for it.
+- scene: Adds_p9_2023_dark_satellites
+  say: The benchmark flux agrees. It remains a conditional satellite model, not a
+    detection.
+- scene: Claim_p9_2023_axion_star
+  say: Could a planetary mass instead be a compact particle configuration?
+- scene: AxionStar2023
+  say: The calculation solves linked abundance and stability relations under a particular
+    particle hypothesis. Selecting a planetary mass then fixes a characteristic radius.
+    The radius reproduces, but a successful conditional calculation supplies no observational
+    evidence for the particles or the object.
+- scene: Adds_p9_2023_axion_star
+  say: The radius calculation agrees under the assumed particle model. There is no
+    detection claim.
+- scene: Claim_p9_2023_small_spacecraft
+  say: A probe’s encounter speed controls how much gravity can bend its trajectory.
+- scene: SmallSpacecraft2023
+  say: Moving more slowly strengthens the two-body deflection, but changing speed
+    also changes the mission and its exposure to other forces. The reference angular
+    estimate agrees at the paper’s stated precision. That one signal cannot establish
+    the feasibility of the full spacecraft proposal.
+- scene: Adds_p9_2023_small_spacecraft
+  say: The reference signal agrees. Environmental forces and mission feasibility require
+    separate tests.
+- scene: Claim_p9_2024_neptune_discovery
+  say: Historical planetary inference motivates another small-perturbation check.
+- scene: NeptuneDiscovery2024
+  say: Subtracting two otherwise paired integrations isolates Pluto’s effect on Neptune’s
+    apparent position. The plotted right-ascension displacement includes the projection
+    factor. Its extrema reproduce approximate figure values; this is not a reconstruction
+    of the historical orbit-fitting process that discovered Neptune.
+- scene: Adds_p9_2024_neptune_discovery
+  say: The projected perturbation agrees with the figure. The historical discovery
+    fit is not repeated.

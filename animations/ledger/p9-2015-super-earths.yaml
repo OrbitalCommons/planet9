@@ -1,0 +1,15 @@
+crate: p9-2015-super-earths
+cite: Kenyon & Bromley (2015)
+title: Formation of Super-Earth Mass Planets at 125-250 AU from a Solar-type Star
+arxiv: '1501.05659'
+date: 2015-01
+kind: physical
+headline: Can small debris build a distant planet?
+claim: The paper proposes that collisional damping lets small icy bodies grow into distant super-Earths.
+adds: The reduced coagulation model grows large bodies, but reaches kilometre size much later than the paper. Its early growth history misses; a successful super-Earth formation run is not established.
+track: none
+result:
+  label: time to a one-kilometre radius
+  key: time_1km_myr
+  fmt: '{:.1f} Myr'
+  published: '@published_time_1km_myr'

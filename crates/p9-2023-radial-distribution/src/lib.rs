@@ -51,26 +51,46 @@
 //! at 4–30 au, the four giant planets, Neptune migrating from 24 au
 //! (tau = 10 Myr), the Plummer tide, the Galactic tide, and stars drawn from
 //! the Sect. 2 encounter recipe as hyperbolae about the Sun. The step is a
-//! hybrid symplectic one assembled from `p9-core` (Kepler drift, planet
+//! shared hybrid symplectic step from `p9-core` (Kepler drift, planet
 //! kicks, changeover, Bulirsch–Stoer close encounters).
 //!
-//! The full run is behind `#[ignore]` (`tests/paper_scale.rs`, 47 min on 6
-//! threads). It leaves a Cluster1 checkpoint at t = 5.15 Myr in `data/`,
+//! The full run is behind `#[ignore]` (`tests/paper_scale.rs`, 55.2 min on 6
+//! threads). Its new end states are archived in `data/depth20_*_10myr.csv`.
+//! The historical Cluster1 checkpoint at t = 5.15 Myr remains in `data/`,
 //! which the default suite (`tests/encounter_window.rs`) re-integrates
 //! through the closest encounter for several distances and geometries.
 //!
 //! | quantity | paper | here |
 //! |---|---|---|
 //! | Fernández cloud, Galaxy, q > 35 au | 0.39% (at 4.6 Gyr) | 0 (at 10 Myr) |
-//! | Fernández cloud, Cluster1 | 7.4% | 3.83% (ratio 0.52) |
-//! | Fernández cloud, Cluster2 | 6.9% | 3.75% (ratio 0.54) |
-//! | detached SDOs implanted by the star, 50–250 au | 0.15–0.17% excess | 0.23–0.33% at 175 au; 0.17% at 220 au |
+//! | Fernández cloud, Cluster1 | 7.4% | 4.00% (48/1200; ratio 0.54) |
+//! | Fernández cloud, Cluster2 | 6.9% | 3.50% (42/1200; ratio 0.51) |
+//! | Cluster2 detached SDOs, 50–250 au | 0.34% total | 0.583% (7/1200); 95% Poisson interval 0.235–1.202% |
 //! | detached SDOs with no close star | too few at a > 100 au | none at 10 Myr |
-//! | K-S vs DES, Cluster2, 60–200 au | 84% | 40% (4 geometries); 6% (16); 6% (full run) |
-//! | K-S vs DES, Cluster2, 60–500 au | 82% | 49% (4 geometries); 10% (16); 10% (full run) |
+//! | K-S vs DES, Cluster2, 60–200 au | 84% | 4.28% (10 Myr full run); 4.73% (16-geometry window) |
+//! | K-S vs DES, Cluster2, 60–500 au | 82% | 7.25% (10 Myr full run); 7.84% (16-geometry window) |
 //! | best encounter distance | 175 au (the one tried) | 75–175 au not separated; 500 au excluded |
 //! | Cold Classical delta i | ∼ 1° | 0.78° |
 //! | P(d < 200 au), Monte Carlo of the recipe | 25% | 24.0% |
+//!
+//! The table uses the depth-20 integrator audit of 2026-12-31 (`d978b8b`).
+//! It supersedes the old full-run implantation count 3/1200 (0.25%), FC
+//! counts 46/45 (3.83%/3.75%), Sedna-like counts 3/1, and K-S probabilities
+//! 5.6%/9.6%. The old four-geometry checkpoint-window film readout (39.8%)
+//! is also superseded by the archived full 10 Myr run, not relabelled as one.
+//! There was one unresolved retirement in Galaxy and none in either cluster;
+//! that retirement is numerical, not evidence of physical clearing.
+//!
+//! Single-seed population values are not reproducible better than the Poisson
+//! counting level. The change from three implants to seven is of the same
+//! order as the signal. Central 95% Garwood intervals for both counts include
+//! the paper's 0.34% and exclude zero. The tests use these named intervals,
+//! and conditional equal-rate count diagnostics, instead of narrow fixed
+//! percentage windows. Independent-Poisson assumptions are a counting-scale
+//! approximation: common seeds and correlated tracer dynamics prevent these
+//! checks from proving integrator convergence. The FC deficit remains outside
+//! the 95% intervals. Sedna-like objects in Cluster1 still miss the paper's
+//! absence. Neither counting test repairs the 10 Myr versus 4.6 Gyr mismatch.
 //!
 //! What does not reproduce, and why:
 //!
@@ -86,7 +106,7 @@
 //!   orientation are not published. The paper's Galaxy and Cluster1
 //!   probabilities (1.3%, 2.9%) cannot be formed at all: those models have
 //!   no detached SDOs in the box at 10 Myr.
-//! - Footnote 6 (no Sedna-like orbits in Cluster1): ours has 3, Cluster2 1.
+//! - Footnote 6 (no Sedna-like orbits in Cluster1): ours has 2, Cluster2 6.
 //! - Oort cloud fractions need the 4.6 Gyr Galactic stage.
 //!
 //! # The DES sample
@@ -127,6 +147,7 @@
 
 pub mod census;
 pub mod cluster;
+pub mod counting;
 pub mod des;
 pub mod encounter;
 pub mod experiment;

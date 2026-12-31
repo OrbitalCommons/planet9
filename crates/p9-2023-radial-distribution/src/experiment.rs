@@ -387,3 +387,20 @@ pub fn checkpoint_file_text(system: &System) -> String {
 pub fn stored_checkpoint() -> System {
     checkpoint_from_str(CHECKPOINT_CSV)
 }
+
+/// Audited unresolved retirements in the archived Galaxy/Cluster1/Cluster2 run.
+/// The checkpoint format omits removal reasons; these counts come from the
+/// core report log, not `System::bs_failures` reconstructed by the loader.
+pub const ARCHIVED_STAGE_UNRESOLVED: [usize; 3] = [1, 0, 0];
+
+/// Fresh depth-20, 10 Myr end states recorded on 2026-12-31 (d978b8b).
+/// Supersedes the old three-model readout; the older checkpoint remains an
+/// explicitly historical input to the separate encounter-window experiment.
+pub fn archived_cluster_stage_models() -> [System; 3] {
+    [
+        include_str!("../data/depth20_galaxy_10myr.csv"),
+        include_str!("../data/depth20_cluster1_10myr.csv"),
+        include_str!("../data/depth20_cluster2_10myr.csv"),
+    ]
+    .map(checkpoint_from_str)
+}
