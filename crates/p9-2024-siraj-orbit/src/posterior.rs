@@ -20,8 +20,9 @@
 //! hard-coded; `k_cal` is the *only* calibration, fixed so that the observed
 //! ETNO confinement maps the ridge through the published reference orbit.
 
-use crate::confinement::observed_forcing;
+use crate::confinement::{kappa_from_angles, observed_forcing};
 use crate::forcing::forcing_strength;
+use crate::tables::clustered_sample;
 use p9_core::data::ephemeris_constraint::{SIRAJ_2024_A_AU, SIRAJ_2024_MASS_EARTH};
 use p9_core::units::{au, earth_masses, Length, Mass};
 
@@ -129,28 +130,32 @@ impl ForcingPosterior {
     }
 }
 
-/// Fixed calibration anchor: the von Mises concentration of the clustered
-/// ETNO ϖ sample AT THE PAPER'S EPOCH, frozen as a labelled constant
-/// (derived from the paper's own headline: 2.7σ Rayleigh significance at
-/// n = 21 means p = exp(−nR̄²) ≈ 0.0069, so R̄ ≈ 0.487 and the Mardia-Jupp
-/// inverse gives κ ≈ 1.09 — a number taken from the publication, not from
-/// this repo's sample).
+/// Calibration anchor: the von Mises concentration of the paper's own
+/// clustered sample, the 20 stable/metastable objects of Table 1 with
+/// a > 170 AU (see [`crate::tables`]). Their mean resultant length is 0.537,
+/// so the Mardia-Jupp inverse gives kappa = 1.275.
 ///
-/// This one-point calibration ties (κ_REF → the published reference orbit's
-/// forcing m_ref/a_ref³) once. Crucially it is NOT recomputed from the input
-/// angles: a previous version solved k_cal from the live sample's κ̂, which
-/// made κ̂ cancel identically out of S_obs — the "inference" returned the
-/// published orbit for ANY input angles. With the frozen anchor, S_obs = κ̂ ·
-/// (m_ref/a_ref³)/κ_REF moves with the data (see the falsifiability tests).
-pub const KAPPA_REFERENCE: f64 = 1.09;
+/// An earlier version froze this at 1.09, derived from a "2.7 sigma Rayleigh
+/// significance at n = 21", which is the later Siraj, Chyba & Tremaine (2026)
+/// result (`p9-2026-apsidal-clustering`), not in this paper (v1 or v2); Table 1 has
+/// 20 objects beyond 170 AU and their Rayleigh p is 0.0031.
+///
+/// This one-point calibration ties kappa_ref to the published orbit's forcing
+/// m_ref/a_ref^3 once. It is NOT recomputed from the input angles: solving it
+/// from the live sample would cancel the data identically and return the
+/// published orbit for any input. Fed the paper's own sample, the posterior
+/// returns the published orbit by construction, which is not a reproduction.
+pub fn kappa_reference() -> f64 {
+    kappa_from_angles(&clustered_sample())
+}
 
 /// Build the Siraj et al. (2024) posterior from the clustered-ETNO ϖ sample.
-/// The ridge scale is anchored by the frozen one-point calibration
-/// [`KAPPA_REFERENCE`] → (4.4 M⊕/290 AU³); the input sample's κ̂ then sets
+/// The ridge scale is anchored by the one-point calibration
+/// [`kappa_reference`] → (4.4 M⊕/290 AU³); the input sample's κ̂ then sets
 /// S_obs relative to that anchor, so a weaker-clustered sample infers a
 /// proportionally weaker perturber.
 pub fn calibrated_posterior(angles: &[f64]) -> ForcingPosterior {
-    let k_cal = KAPPA_REFERENCE * SIRAJ_2024_A_AU.powi(3) / SIRAJ_2024_MASS_EARTH;
+    let k_cal = kappa_reference() * SIRAJ_2024_A_AU.powi(3) / SIRAJ_2024_MASS_EARTH;
     // Independent a_p prior: centered on the paper's inclination/node-derived
     // semi-major-axis scale (a labelled paper input, distinct from the ridge
     // normalization), with a 20% width — broad enough that the forcing
@@ -203,6 +208,22 @@ mod tests {
             a_p: SIRAJ_2024_A_AU,
         };
         assert!(post.neg2_log_post(on) < post.neg2_log_post(off));
+    }
+
+    #[test]
+    fn kappa_reference_is_table1_beyond_170_au() {
+        // R = 0.537 on the Mardia-Jupp middle branch: -0.4 + 1.39R + 0.43/(1-R).
+        let k = kappa_reference();
+        assert!((k - 1.275).abs() < 2e-3, "kappa_ref = {k:.4}");
+    }
+
+    #[test]
+    fn paper_sample_returns_the_published_orbit_by_construction() {
+        // The calibration identity, not a reproduction: the anchor is the
+        // paper's sample, so feeding it back lands on 4.4 M_E at 290 AU.
+        let map = calibrated_posterior(&crate::tables::clustered_sample()).map_estimate();
+        assert!((map.mass_earth - SIRAJ_2024_MASS_EARTH).abs() < 0.02);
+        assert!((map.a_p - SIRAJ_2024_A_AU).abs() < 1.0);
     }
 
     #[test]

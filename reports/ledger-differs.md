@@ -47,7 +47,7 @@ No row is assigned STATISTICAL: the small integer discrepancies here are determi
 | OURS-REDUCED | `p9-2022-uranus-tilt` | 87.1824 → 103.49 | A smooth prescribed Colombo-top sweep replaces the full migrating N-body orbital forcing that overshoots 90 degrees. [crates/p9-2022-uranus-tilt/src/resonance_capture.rs:24](../crates/p9-2022-uranus-tilt/src/resonance_capture.rs#L24) |
 | OURS-REDUCED | `p9-2024-occultation-network` | 0.2062237 → 0.125 | Night-by-night reduced survey yields about 900 rather than 2000–3000 events/hour; doubling the network approximately recovers the map. Fixed giant orbits, synthetic targets and reduced nuisance model remain; the paper’s rate-producing code is unavailable. [crates/p9-2024-occultation-network/src/lib.rs:64](../crates/p9-2024-occultation-network/src/lib.rs#L64) |
 | OURS-REDUCED | `p9-2024-panstarrs` | 0.7196014 → 0.78 | Cumulative ZTF/DES/PS1 probability is computed using synthetic survey models and a resampled reference posterior, not the three archived injection/recovery experiments. [crates/p9-2024-panstarrs/src/combined_exclusion.rs:169](../crates/p9-2024-panstarrs/src/combined_exclusion.rs#L169) |
-| OURS-REDUCED | `p9-2024-siraj-orbit` | 6.962786 → 4.4 | One-point-calibrated forcing likelihood on the vetted 10-object sample has κ≈1.7 rather than the stable-21 sample’s κ≈1.09, moving the mass to roughly 7 Earth masses. [crates/p9-2024-siraj-orbit/src/lib.rs:29](../crates/p9-2024-siraj-orbit/src/lib.rs#L29) |
+| OURS-REDUCED | `p9-2024-siraj-orbit` | 5.950424 → 4.4 (was 6.962786) | One-point-calibrated forcing likelihood: the anchor is now the paper's own Table 1 sample beyond 170 AU (n = 20, κ = 1.275; was κ = 1.09 from "2.7σ at n = 21", the 2026 follow-up's numbers); the vetted 10-object sample has κ = 1.725, moving the mass to 5.95 Earth masses. On the paper's sample the result is 4.4 by construction. [crates/p9-2024-siraj-orbit/src/lib.rs:27](../crates/p9-2024-siraj-orbit/src/lib.rs#L27) |
 | OURS-REDUCED | `p9-2025-ps1-holman` | 0.8636037 → 0.758 | Uniform stacked depth, declination footprint and logistic efficiency on the shared reference population replace the actual independent PS1 search’s spatial completeness. [crates/p9-2025-ps1-holman/src/survey_model.rs:1](../crates/p9-2025-ps1-holman/src/survey_model.rs#L1) |
 | OURS-REDUCED | `p9-2025-stacking` | 0.2106248 → 0.18 | Newly reachable probability is calculated from the simplified ZTF/DES/PS1 union plus a single stacked-depth/declination cut, rather than the paper’s Fig. 6 selection. [crates/p9-anim-data/src/papers/p9_2025_stacking.rs:95](../crates/p9-anim-data/src/papers/p9_2025_stacking.rs#L95) |
 | RESOLVED (Round 11) | `p9-2026-iorio-precession` | 562.033873 → ~560 (was 347.7958) | All four fixed-direction rates and the paper’s explicit declination band replace the ring/single-bound proxy. The second sky band still gives 546.6/654.2 AU versus the prose’s rough 600/700; no full ephemeris refit. [Method and misses](../crates/p9-2026-iorio-precession/src/directional.rs) |
@@ -317,3 +317,30 @@ cause, the uncorrected K of v6. `n_X = -x` gives 2.09e-26 and cannot be
 excluded as the direction actually used; the four-figure distances prefer
 183.15, -5.61 (0.02% against 0.07%), weakly, because Saturn's elements are
 not printed. How 183.15 arose is not known.
+
+## Source follow-up: Siraj, Chyba & Tremaine's Tables 1 and 2
+
+The 2024 orbit row stays a miss, smaller: 5.95 against the published 4.4
+Earth masses (was 6.96). Tables 1 and 2 were read from the arXiv LaTeX
+source (v2; Table 1 is identical in v1) and archived in the crate as two
+small CSV files with checksums. The crate's input sample was never this
+paper's: it is the workspace's 10-object Brown (2017) set, of which eight
+are in Table 1. What the crate attributed to this paper was the calibration
+anchor, κ = 1.09 from "2.7σ at n = 21"; those are the 2026 follow-up's
+numbers (arXiv:2604.25990), not this paper's. Table 1 has 20 stable or metastable objects beyond the paper's
+a_sep = 170 AU; their mean resultant length is 0.537 (Rayleigh p = 0.0031),
+κ = 1.275. With that anchor the 10-object sample (κ = 1.725) gives 5.95
+Earth masses at 290 AU. Fed Table 1 itself, the posterior returns 4.4 by
+construction, so that is not counted as a match.
+
+Two published uncertainties in `p9-core` were also wrong: mass 1.0 (paper
+1.1) and inclination 1.7° (paper 5.0°). With 5.0° the crate's quadrature
+tension against Brown & Batygin (2021) falls from 2.11σ to 1.75σ; the old
+"> 2σ, incompatible" test passed only because of the 1.7°. Under the paper's
+covariance matrix (Sect. 4, now in the crate) the 2021 point lies at
+Mahalanobis distance 4.46. That is a point, not the paper's 0.06% of the
+2021 reference population. Table 2 shows the crate's ridge variable m/a_p³
+scattering by 0.22 in ln across the 58 plausible top-2σ runs, against 0.12
+for q_p/m_p, the combination the paper finds well confined. The 300
+simulations are not released, so the likelihood itself is still not
+reproduced.

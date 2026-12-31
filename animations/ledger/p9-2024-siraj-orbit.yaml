@@ -7,7 +7,7 @@ kind: evidence
 headline: A second fit, a different planet
 claim: Adding distant objects shown to be stable for billions of years, the clustering in
   perihelion longitude can be refitted for the unseen planet's mass and orbit.
-adds: 'The paper fits 4.4 ± 1.1 Earth masses at 290 ± 30 AU, e = 0.29 and i = 6.8°, with only 0.06% overlap with the 2021 posterior inside 1σ. Our reduced sample’s fit gives 7.0 Earth masses; it is not that published posterior.'
+adds: 'The paper fits 4.4 ± 1.1 Earth masses at 290 ± 30 AU, e = 0.29 ± 0.13 and i = 6.8 ± 5.0°; only 0.06% of the 2021 reference population fall within 1σ of its maximum. Anchored on the paper’s own 20 stable objects beyond 170 AU (Table 1), our reduced 10-object sample gives 6.0 Earth masses; it is not that published posterior.'
 track: orbit
 orbit:
   mass: '@mass'
