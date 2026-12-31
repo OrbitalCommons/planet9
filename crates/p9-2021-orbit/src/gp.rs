@@ -194,6 +194,234 @@ impl Matern32Gp {
     }
 }
 
+/// The paper's emulator kernel (Brown & Batygin 2021, Section 4.4):
+/// `amplitude * Matern_{3/2}(per-dimension length scales) + offset`, the
+/// scikit-learn `C * Matern(nu=1.5) + C` form, plus a white-noise variance.
+/// Hyperparameters are fit by maximum log marginal likelihood (Nelder-Mead
+/// over log-parameters, length scales confined to caller-given bounds, as
+/// the paper confines them). Targets are centred on their mean before the
+/// fit; the offset kernel then only carries the residual constant, which
+/// keeps the Cholesky well conditioned without changing the model.
+///
+/// The noise term is ours: the paper names no white-noise kernel, but its
+/// emulator "does not perfectly reproduce the simulation likelihoods",
+/// which an exact interpolator would.
+#[derive(Debug, Clone)]
+pub struct ArdMatern32Gp {
+    x: Vec<[f64; 4]>,
+    y_mean: f64,
+    pub length_scales: [f64; 4],
+    pub amplitude: f64,
+    pub offset: f64,
+    pub noise_var: f64,
+    pub log_marginal: f64,
+    chol: Cholesky<f64, Dyn>,
+    alpha: DVector<f64>,
+}
+
+fn ard_kernel(a: &[f64; 4], b: &[f64; 4], ell: &[f64; 4], amp: f64, offset: f64) -> f64 {
+    let mut s = 0.0;
+    for d in 0..4 {
+        let dx = (a[d] - b[d]) / ell[d];
+        s += dx * dx;
+    }
+    amp * matern32(s.sqrt()) + offset
+}
+
+/// Minimise `f` from `x0` with the Nelder-Mead simplex (initial step
+/// `step` per coordinate). Returns (argmin, min).
+fn nelder_mead<F: Fn(&[f64]) -> f64>(
+    f: F,
+    x0: &[f64],
+    step: f64,
+    max_iter: usize,
+) -> (Vec<f64>, f64) {
+    let n = x0.len();
+    let mut simplex: Vec<(Vec<f64>, f64)> = (0..=n)
+        .map(|k| {
+            let mut x = x0.to_vec();
+            if k > 0 {
+                x[k - 1] += step;
+            }
+            let v = f(&x);
+            (x, v)
+        })
+        .collect();
+    for _ in 0..max_iter {
+        simplex.sort_by(|a, b| a.1.total_cmp(&b.1));
+        if (simplex[n].1 - simplex[0].1).abs() < 1e-9 {
+            break;
+        }
+        let centroid: Vec<f64> = (0..n)
+            .map(|d| simplex[..n].iter().map(|p| p.0[d]).sum::<f64>() / n as f64)
+            .collect();
+        let along = |t: f64| -> Vec<f64> {
+            (0..n)
+                .map(|d| centroid[d] + t * (simplex[n].0[d] - centroid[d]))
+                .collect()
+        };
+        let xr = along(-1.0);
+        let fr = f(&xr);
+        if fr < simplex[0].1 {
+            let xe = along(-2.0);
+            let fe = f(&xe);
+            simplex[n] = if fe < fr { (xe, fe) } else { (xr, fr) };
+        } else if fr < simplex[n - 1].1 {
+            simplex[n] = (xr, fr);
+        } else {
+            let xc = along(if fr < simplex[n].1 { -0.5 } else { 0.5 });
+            let fc = f(&xc);
+            if fc < simplex[n].1.min(fr) {
+                simplex[n] = (xc, fc);
+            } else {
+                let best = simplex[0].0.clone();
+                for p in simplex.iter_mut().skip(1) {
+                    for (x, b) in p.0.iter_mut().zip(&best) {
+                        *x = b + 0.5 * (*x - b);
+                    }
+                    p.1 = f(&p.0);
+                }
+            }
+        }
+    }
+    simplex.sort_by(|a, b| a.1.total_cmp(&b.1));
+    simplex.swap_remove(0)
+}
+
+impl ArdMatern32Gp {
+    fn factor(
+        x: &[[f64; 4]],
+        y: &DVector<f64>,
+        ell: &[f64; 4],
+        amp: f64,
+        offset: f64,
+        noise: f64,
+    ) -> Option<(Cholesky<f64, Dyn>, DVector<f64>, f64)> {
+        let n = x.len();
+        let k = DMatrix::from_fn(n, n, |i, j| {
+            ard_kernel(&x[i], &x[j], ell, amp, offset) + if i == j { noise } else { 0.0 }
+        });
+        let chol = Cholesky::new(k)?;
+        let alpha = chol.solve(y);
+        let log_det: f64 = chol.l().diagonal().iter().map(|d| 2.0 * d.ln()).sum();
+        let lml = -0.5 * y.dot(&alpha)
+            - 0.5 * log_det
+            - 0.5 * n as f64 * (2.0 * std::f64::consts::PI).ln();
+        Some((chol, alpha, lml))
+    }
+
+    /// Fit to (input, target) pairs with length scales confined to
+    /// `ell_bounds` (per input dimension).
+    pub fn fit(inputs: &[[f64; 4]], targets: &[f64], ell_bounds: [(f64, f64); 4]) -> Self {
+        assert_eq!(inputs.len(), targets.len());
+        let n = inputs.len();
+        let y_mean = targets.iter().sum::<f64>() / n as f64;
+        let y = DVector::from_iterator(n, targets.iter().map(|t| t - y_mean));
+        let var = y.dot(&y) / n as f64;
+
+        // Parameters: 4 logit-mapped log length scales, then ln amplitude,
+        // ln offset, ln noise.
+        let unpack = |p: &[f64]| -> ([f64; 4], f64, f64, f64) {
+            let ell = std::array::from_fn(|d| {
+                let (lo, hi) = (ell_bounds[d].0.ln(), ell_bounds[d].1.ln());
+                (lo + (hi - lo) / (1.0 + (-p[d]).exp())).exp()
+            });
+            (ell, p[4].exp(), p[5].exp(), p[6].exp().max(1e-8 * var))
+        };
+        let objective = |p: &[f64]| -> f64 {
+            let (ell, amp, offset, noise) = unpack(p);
+            match Self::factor(inputs, &y, &ell, amp, offset, noise) {
+                Some((_, _, lml)) if lml.is_finite() => -lml,
+                _ => f64::INFINITY,
+            }
+        };
+        let starts = [
+            [
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                var.ln(),
+                (0.1 * var).ln(),
+                (0.01 * var).ln(),
+            ],
+            [
+                -1.5,
+                -1.5,
+                -1.5,
+                -1.5,
+                var.ln(),
+                (0.1 * var).ln(),
+                (0.1 * var).ln(),
+            ],
+            [
+                1.5,
+                1.5,
+                1.5,
+                1.5,
+                (2.0 * var).ln(),
+                var.ln(),
+                (0.001 * var).ln(),
+            ],
+        ];
+        let (best, _) = starts
+            .iter()
+            .map(|s| {
+                // A restart from the first optimum escapes a collapsed simplex.
+                let (p, _) = nelder_mead(objective, s, 1.0, 4000);
+                nelder_mead(objective, &p, 0.3, 4000)
+            })
+            .min_by(|a, b| a.1.total_cmp(&b.1))
+            .expect("at least one start");
+        let (ell, amp, offset, noise) = unpack(&best);
+        let (chol, alpha, lml) = Self::factor(inputs, &y, &ell, amp, offset, noise)
+            .expect("fitted kernel is positive definite");
+        Self {
+            x: inputs.to_vec(),
+            y_mean,
+            length_scales: ell,
+            amplitude: amp,
+            offset,
+            noise_var: noise,
+            log_marginal: lml,
+            chol,
+            alpha,
+        }
+    }
+
+    /// Predictive mean at `x` (target units).
+    pub fn predict_mean(&self, x: &[f64; 4]) -> f64 {
+        let s: f64 = self
+            .x
+            .iter()
+            .zip(self.alpha.iter())
+            .map(|(xi, a)| a * ard_kernel(xi, x, &self.length_scales, self.amplitude, self.offset))
+            .sum();
+        self.y_mean + s
+    }
+
+    /// Predictive variance at `x` (target units, noise-free latent).
+    pub fn predict_var(&self, x: &[f64; 4]) -> f64 {
+        let n = self.x.len();
+        let k_star = DVector::from_iterator(
+            n,
+            self.x
+                .iter()
+                .map(|xi| ard_kernel(xi, x, &self.length_scales, self.amplitude, self.offset)),
+        );
+        let v = self.chol.solve(&k_star);
+        (self.amplitude + self.offset - k_star.dot(&v)).max(0.0)
+    }
+
+    /// Leave-one-out residuals (target units).
+    pub fn loo_residuals(&self) -> Vec<f64> {
+        let k_inv = self.chol.inverse();
+        (0..self.x.len())
+            .map(|i| self.alpha[i] / k_inv[(i, i)])
+            .collect()
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

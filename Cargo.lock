@@ -1900,6 +1900,7 @@ version = "0.1.0"
 dependencies = [
  "approx",
  "nalgebra",
+ "p9-2019-clustering",
  "p9-core",
  "rand 0.8.5",
  "rand_distr",
