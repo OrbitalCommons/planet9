@@ -923,7 +923,7 @@ const EXTENDED_N_SYSTEMS: usize = 12;
 const EXTENDED_N_PARTICLES: usize = 8;
 
 /// Reduced "Extended N": 100 Myr of stand-in encounter histories applied to
-/// the present-day planets and the 40–1000 au disk (28 minutes on 6
+/// the present-day planets and the 40–1000 au disk (22 to 28 minutes on 6
 /// threads). The pinned values are those of one build on one machine; the
 /// systems are chaotic, so another compiler or CPU may move them.
 #[test]
@@ -1005,7 +1005,7 @@ const COMPACT_N_SYSTEMS: usize = 6;
 const COMPACT_N_PARTICLES: usize = 16;
 
 /// Reduced "Compact N": 100 Myr of stand-in encounter histories applied to
-/// the Nice-model planets and the 16–35 au disk (32 minutes on 6 threads;
+/// the Nice-model planets and the 16–35 au disk (30 minutes on 6 threads;
 /// the same caveat on the pinned values as for Extended N).
 #[test]
 #[ignore]
