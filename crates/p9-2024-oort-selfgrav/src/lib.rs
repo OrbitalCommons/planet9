@@ -1,5 +1,6 @@
 //! Reproduction of Batygin & Nesvorny (2024)
 //! "Self-Gravitational Dynamics Within the Inner Oort Cloud"
+//! arXiv:2405.15139
 //!
 //! Examines how the cumulative self-gravity of the Inner Oort Cloud (IOC),
 //! which may approach several Earth masses, drives secular oscillations akin
