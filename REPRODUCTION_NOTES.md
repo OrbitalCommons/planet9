@@ -54,12 +54,15 @@ cadence/weather structure we don't model.
 - Pinned: `crates/p9-2021-ztf/src/exclusion.rs` (asserted within 0.05 of 0.564, fed by the
   seeded BB21-faithful reference population); `survey_model.rs` pins the 95% point at 20.5.
 
-### 4. p9-2021-orbit — clustering confidence: computed ≈0.989 vs published 0.996
+### 4. p9-2021-orbit — clustering confidence: computed 0.9906 vs published 0.996
 
-Two known input differences: the vetted `p9_core::data::etno` table carries 10 objects vs the
-paper's 11-object 2021 sample, and the survey-bias null uses our simplified longitude-suppression
-model rather than the paper's per-survey pointing histories.
-- Pinned: `crates/p9-2021-orbit/src/statistical_measures.rs:184-185` (within 0.01 of 0.996).
+The paper's own test, rerun: its 11-object Table 1 sample, each object's BB19 detection-ensemble
+bias B_j(i, ϖ, Ω) rebuilt from the MPC TNO list as archived on 2021-08-28 (Brown 2017 cuts,
+latitude correction, BB19 Sheppard weight computed from the list), 10⁶ draws, the 4-D Poincaré
+average's distance from the origin. Chance 0.94% against 0.4%; the documented readings of the bias
+keep it at 0.7–1.3%. The authors' bias maps are not published (their discovery positions and
+magnitudes come from MPC observation records; ours are propagated from the orbit and computed from H).
+- Pinned: `crates/p9-2021-orbit/tests/headline.rs` `clustering_significance` (0.0094 ± 0.0005).
 
 ### 5. p9-2016-constraints — observed 6-KBO R̄: 0.84 from catalog elements vs ~0.96 implied by the paper's quote
 
@@ -126,6 +129,14 @@ outbound arc, documented at the function site.
   mass/distance scaling tests).
 
 ### 10. p9-2021-orbit — full inference pipeline: Reduced scale validates machinery, not the posterior
+
+**Update (deepening):** the orbit posterior is now computed from the paper's published Table 2
+likelihoods (`published_grid.rs`): the paper's GP emulator form and MCMC priors give m₉ = 6.7
+(+2.8/−1.3) M⊕, a₉ = 427 (+254/−115) AU, i₉ = 16.3 ± 3.8°, q₉ = 301 (+103/−71) AU against
+6.2/380/16/300. The from-scratch pipeline below now uses the paper's 11 objects, their biases
+(normalised P × B likelihood) and, at `Paper` scale, the paper's 121 Table 2 grid points. Its
+paper-scale run remains out of reach (~3,000 CPU-days); the Reduced numbers below predate the
+change.
 
 The paper's models 1–4 are now implemented from scratch (issue #12): N-body simulation grid
 over (m₉, a₉, e₉, i₉) (`sim_grid.rs`), conditional KDE likelihood of the 10 vetted ETNOs with
@@ -444,34 +455,51 @@ in their orbital angles AND near mean-motion commensurabilities. Computing both 
   `test_pairwise_commensurability_does_not_beat_random_control`,
   `test_planet_commensurability_localizes_but_not_significant`).
 
-### 21. p9-2020-secular-octupole — coplanar octupole libration center is aligned, not anti-aligned; K_OCT calibrated to the ring average
+### 21. p9-2020-secular-octupole — the cited paper did not exist; the real one is N-body, and its S1 depends on the 100-day step
 
-Köhne & Batygin (2020) extend the orbit-averaged ETNO–P9 secular theory to octupole order. This
-crate reproduces the MECHANISM on top of `p9_core::analysis::secular`: the coplanar quadrupole
-(reused `coplanar_quadrupole`) is a function of `e` alone (apsidal circulation, no Δϖ structure),
-and adding the octupole term `+C_oct e e₉ cos Δϖ` opens a Δϖ libration island. The headline test
-shows the SAME initial condition circulating under quadrupole-only and librating once the octupole
-is on. The dimensionless octupole strength ε_oct = 4·K_OCT·α·e₉/(1−e₉²) is ≈ 1.4 for the prototype
-ETNO (a = 250 AU, e₉ = 0.6), confirming the octupole is not a small correction for the relevant
-orbits.
+Until December 2026 this crate claimed to reproduce "Kohne & Batygin (2020), 'Secular dynamics of
+distant Kuiper belt objects under Planet Nine'". We can find no such paper (arXiv title search,
+Crossref). The only Köhne & Batygin paper on arXiv is arXiv:2008.11242, "On the Dynamical Origins of Retrograde Jupiter Trojans and their
+Connection to High-Inclination TNOs", which contains no secular theory: it is three N-body
+experiments on the retrograde Jupiter co-orbital 514107 Ka'epaoka'awela (2015 BZ509). The crate now
+reproduces those (`sim`, `clones`, `backward`, `injection`, `capture`, `lyapunov`) with
+`p9_core::integrator::hybrid`, and keeps the octupole modules as our own supporting analysis.
 
-Two honest residuals:
-- **Libration center is APSIDALLY ALIGNED (Δϖ = 0), not anti-aligned.** The coplanar octupole
-  elliptic fixed point is at Δϖ = 0, e* = ε_oct/3 (where −3C_quad e balances the octupole slope).
-  The observed ETNOs are ANTI-aligned with Planet Nine; that sign requires the inclined /
-  perihelion-detached / resonant dynamics, not the coplanar secular fixed point. Documented as out
-  of reach of the coplanar reduction (the same caveat as p9-2019-selfgrav-disk §11).
-- **K_OCT = 1.05 is calibrated, not textbook.** The analytic octupole coefficient is anchored to
-  the cos(Δϖ) Fourier amplitude of `p9_core`'s EXACT numerical ring average at small α (the
-  convergent regime): the fit gives K_OCT ≈ 1.05 in the e→0, e₉→0 limit, with the e₉ dependence
-  captured exactly by (1−e₉²)^(−5/2). The textbook pure-octupole multipole coefficient is 15/16 =
-  0.9375; the ~12% excess is the hexadecapole-and-higher contribution to the same harmonic that the
-  exact ring average folds in. Analytic vs ring-average agree to <6% at α ≈ 0.03 (the residual is
-  the O(e²) correction to the leading-in-e amplitude).
-- Pinned: `crates/p9-2020-secular-octupole/src/octupole.rs`
-  (`analytic_octupole_crosschecks_ring_average_at_small_alpha`, strength/scaling tests),
-  `src/libration.rs` (`octupole_produces_libration_island`, `quadrupole_only_circulates`,
-  `libration_center_is_aligned_apse`), `src/precession.rs` (quad-vs-octupole precession).
+Findings:
+- **S1 (clones back-propagated 100 Ma) reproduces at the paper's 100-day step.** With 400 of the
+  paper's 6200 clones: at 1 Ma 0.64 of the survivors are at 90–135° (0.63 by ink in the paper's
+  Fig. 1b) with median 122° (123°); at 100 Ma 0.73 are at 90–135° (0.86) with
+  median 97° (107°), 0.97 have q in 5–20 AU (0.90) and 0.97 are beyond Neptune (0.92). The 100 Ma
+  inclinations are loose: the 212 survivors descend from 33 refills in four sub-simulations, whose
+  own fractions at 90–135° are 1.00, 0.22, 0.71 and 0.93, and an earlier run of the same seed on
+  the previous `p9_core` hybrid step gave 0.95. The paper states these only in words; the
+  "published" numbers are our ink-fraction measurements of its Fig. 1 (`published.rs` documents
+  the method), good to about 0.1.
+- **That evolution is driven by the integration step.** At a 25-day step all 100 clones of a 1 Ma
+  test are still retrograde Jupiter co-orbitals (survival 1.00 against 0.76 at 100 days), and at
+  10 ka the cloud has not dispersed (inclination quartiles 0.04° apart against 9.9°). The paper's
+  Fig. 1a shows a 13° interquartile range at 10 ka, which its own ~7 ka Lyapunov time cannot
+  produce from clones 2e-5° apart. We match Fig. 1a at 100 days and only at 100 days. That
+  Mercury6 has the same step artefact is an inference; we cannot run it.
+- **Lyapunov time 3.5 ka against the published ~7 ka** (0.50×) at a converged 10-day step over
+  1 Ma in both directions; 0.45 ka at 100 days. The paper's span and estimator are not stated.
+- **"Most clones follow q ≈ 5–10 AU" at 1 Ma is not met as worded** (0.21 of ours), but the
+  paper's own figure has 0.23 of its ink there and 0.75 below 5 AU: the band is the edge of the
+  cloud.
+- **S2 and S3 are conditional on stand-ins.** The 119 source trajectories of S2 and the seed orbit
+  of S3 are unpublished, so both are sampled from the published selection criteria. S3 gives a
+  15.1% capture fraction against 4.0% (3.8×) and a median libration of 4026 yr against 4500 yr.
+  S2 at 0.4% of the paper's particle-years (100 slots, 80 Ma) gives 33 Ma per trajectory against
+  39 Ma and 1 / 0 / 0 / 0 approaches to Neptune / Uranus / Saturn / Jupiter where the paper's rates
+  predict 2.0 / 0.9 / 0.25 / 0.01: consistent, not a reproduction. The full S2 is ~60 CPU-days.
+- The octupole analysis keeps its two caveats: the coplanar libration centre is apsidally aligned
+  (Δϖ = 0, e* = ε_oct/3), not anti-aligned as observed, and K_OCT = 1.05 is calibrated to
+  `p9_core`'s exact ring average (textbook 15/16; agreement <6% at α ≈ 0.03).
+- Pinned: `crates/p9-2020-secular-octupole/tests/headline.rs` (default: `lyapunov_time_reduced`,
+  `s1_dispersal_at_10ka_depends_on_the_step`, `s1_reduced`, `s2_reduced`,
+  `s3_standin_candidates`, `coorbital_lifetime_reduced`; ignored: `s1_long_run`,
+  `s1_step_sensitivity`, `s2_long_run`, `lyapunov_time_long`, `coorbital_lifetime_long`), and the
+  octupole tests in `src/octupole.rs`, `src/libration.rs`, `src/precession.rs`.
 
 ### 22. p9-2016-secular-resonance — circulation is reached by detuning, not by raising e (the resonance is broad)
 
@@ -613,8 +641,9 @@ derived quantities:
 - `p9-2017-bias` galactic-plane suppression (center crossing σ=40°/floor 0.02, anticenter
   σ=15°/floor 0.5) and north/south asymmetry — tuned so the combined bias-corrected p lands near
   the published 2.5e-4; the real quantity requires actual survey pointing histories.
-- `p9-2019-clustering` / `p9-2021-orbit` survey-bias null: longitude suppression near
-  λ ≈ 95°/275° + δ > −30° coverage — same caveat.
+- `p9-2019-clustering` survey-bias null: longitude suppression near
+  λ ≈ 95°/275° + δ > −30° coverage — same caveat. (`p9-2021-orbit` now builds the BB19
+  detection-ensemble bias from the archived MPC list instead.)
 - `p9-2025-clustering` selection weighting w(ϖ) = 1 + 0.3cos(ϖ − 60°) in the bias-resampling MC.
 - `p9-2025-simons-forecast` SO flux limits (deep 4.4 mJy / shallow 14.2 mJy at 280 GHz) — reverse-
   engineered from the paper's published 900/500 AU 5 M⊕ reaches under this thermal model (the

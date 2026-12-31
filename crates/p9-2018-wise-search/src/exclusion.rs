@@ -7,7 +7,7 @@
 //! probability is the product of
 //!   * the W1 magnitude-efficiency at its thermal+reflected W1 magnitude
 //!     (`thermal_model` + `survey_model`), and
-//!   * the galactic-plane footprint mask (`sky`/`survey_model`).
+//!   * the actual tile footprint (`sky`/`survey_model`).
 //!
 //! The expected exclusion fraction is the mean of these probabilities over a
 //! seeded population sampled across the Batygin & Brown mass/distance/orbit
@@ -16,9 +16,10 @@
 use serde::{Deserialize, Serialize};
 
 use crate::detectability::detection_probability;
-use crate::sky::galactic_latitude_deg;
 use crate::survey_model::WiseSurvey;
 use crate::thermal_model::P9Thermal;
+use p9_core::constants::GM_SUN;
+use p9_core::coords::sky::ecliptic_vec_to_equatorial_deg;
 use p9_core::types::OrbitalElements;
 use p9_core::units::{au, earth_masses, Length, Mass};
 
@@ -63,8 +64,9 @@ pub fn compute_exclusion(survey: &WiseSurvey, population: &[ReferenceP9]) -> Exc
         .iter()
         .map(|p| {
             let p9 = P9Thermal::new(p.mass_earth, p.distance_au);
-            let b = galactic_latitude_deg(&p.elements);
-            detection_probability(survey, &p9, b)
+            let pos = p.elements.to_state_vector(GM_SUN).pos;
+            let (ra, dec) = ecliptic_vec_to_equatorial_deg(&pos);
+            detection_probability(survey, &p9, ra, dec)
         })
         .sum();
 
@@ -198,16 +200,16 @@ mod tests {
 
     #[test]
     fn footprint_matters() {
-        // Removing the galactic mask (all-sky) raises the exclusion fraction.
+        // Removing the tile mask (all-sky) raises the exclusion fraction.
         let pop = wise_population(3000, 11);
         let masked = WiseSurvey::default();
         let all_sky = WiseSurvey {
-            galactic_mask_deg: 0.0,
+            apply_footprint: false,
             ..WiseSurvey::default()
         };
         let f_masked = compute_exclusion(&masked, &pop).fraction_excluded;
         let f_all = compute_exclusion(&all_sky, &pop).fraction_excluded;
-        // The galactic mask removes ~17% of the sky, so all-sky exceeds the
+        // The actual tile mask removes roughly a quarter of the sky, so all-sky exceeds the
         // masked footprint by roughly that factor of the (small) exclusion.
         assert!(
             f_all > f_masked * 1.05,

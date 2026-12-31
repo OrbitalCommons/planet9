@@ -15,3 +15,7 @@ result:
   key: h_bright
   fmt: '{:.1f}'
   published: -6.1
+  comparison:
+    kind: context_only
+    within: null
+    note: from the paper's own radius and albedo

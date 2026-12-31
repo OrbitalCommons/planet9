@@ -15,5 +15,8 @@ result:
   key: parallax_max
   fmt: '{:.1f} arcmin'
   published: "@published_parallax_at_300_au_arcmin"
-  # Section 4 quotes 22.9 arcmin: half its last decimal place.
-  tolerance_absolute: 0.05
+  # Section 4 quotes 22.9 arcmin; ours is 2/d radians at the printed 300 AU.
+  comparison:
+    kind: context_only
+    within: null
+    note: geometry at the paper's printed distance

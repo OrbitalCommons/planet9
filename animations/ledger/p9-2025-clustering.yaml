@@ -16,3 +16,7 @@ result:
   key: mean_varpi_deg
   fmt: '{:.0f}°'
   published: 50
+  comparison:
+    kind: context_only
+    within: null
+    note: catalogue mean; the stability cut removed nothing

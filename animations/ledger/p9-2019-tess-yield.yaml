@@ -16,3 +16,7 @@ result:
   key: stacked_depth
   fmt: 'I = {:.1f}'
   published: 22.0
+  comparison:
+    kind: context_only
+    within: null
+    note: stacking arithmetic on the paper's single-image depth

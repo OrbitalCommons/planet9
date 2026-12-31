@@ -1,0 +1,18 @@
+crate: p9-2025-oort-structures
+cite: Torres (2025)
+title: Implications for the formation of Oort cloud-like structures and interstellar comets in dense environments
+arxiv: '2510.23653'
+date: 2025-10
+kind: dynamics
+headline: One passing star, many interstellar comets
+claim: A single passing star or a birth cluster reshapes a debris disk beyond the planets, throwing part of it into interstellar space and part into an inner Oort cloud.
+adds: With the giant planets included, one Sun-like star at 300 AU unbinds a fifth of a disk reaching 200 AU, as published. For a compact disk at 75 AU it unbinds several times too much, and the cluster histories are stand-ins, not the paper's.
+track: none
+result:
+  label: share of the extended disk unbound, 0° flyby
+  key: extended_f_ej_0deg
+  fmt: pct1
+  published: '@published_extended_f_ej_0deg'
+  # 3σ of the difference of two binomial samples at the published 20.2%:
+  # our 400 particles and the paper's 1000.
+  tolerance_absolute: 0.071
