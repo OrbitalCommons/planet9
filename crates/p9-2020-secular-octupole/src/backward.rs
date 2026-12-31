@@ -448,10 +448,13 @@ fn run_subsim(config: &S1Config, index: usize, planets: &[MassiveBody]) -> Subsi
         for k in 0..n {
             if live[k] && !system.active[k] {
                 live[k] = false;
-                if system.distance(k) > 1.0 {
-                    out.ejected += 1;
-                } else {
-                    out.hit_sun += 1;
+                // Unresolved encounters are counted by the system itself.
+                if !system.unresolved[k] {
+                    if system.distance(k) > 1.0 {
+                        out.ejected += 1;
+                    } else {
+                        out.hit_sun += 1;
+                    }
                 }
                 if original[k] {
                     out.removal_times_yr.push(time_yr);

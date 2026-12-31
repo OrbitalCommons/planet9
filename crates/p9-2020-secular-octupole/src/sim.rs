@@ -10,7 +10,10 @@
 //!
 //! - `p9_core`'s hybrid step keeps the 100-day step fixed outside the
 //!   changeover radius and does not detect collisions with planets, only
-//!   removal inside the solar radius or beyond the ejection distance.
+//!   removal inside the solar radius or beyond the ejection distance. A
+//!   particle whose Bulirsch-Stoer encounter step does not converge after 20
+//!   halvings is retired as unresolved; those are counted, not called
+//!   collisions.
 //! - The changeover radius (3 Hill radii, Mercury6's default) is not stated in
 //!   the paper.
 //! - Planet states come from `giant_planets_j2000` (DE440 at J2000) advanced
@@ -110,8 +113,12 @@ pub struct System {
     pub bodies: Vec<MassiveBody>,
     pub particles: Vec<StateVector>,
     pub active: Vec<bool>,
-    /// Bulirsch-Stoer steps that failed to converge (should stay 0).
+    /// Particles retired because a Bulirsch-Stoer encounter step failed to
+    /// converge (`p9_core`'s "unresolved encounters").
     pub bs_failures: usize,
+    /// Whether particle `k` was retired as unresolved (cleared when the slot
+    /// is reused).
+    pub unresolved: Vec<bool>,
     backward: bool,
     config: SimConfig,
     forces: Vec<ExtraForce>,
@@ -142,6 +149,7 @@ impl System {
             particles: vec![StateVector::zero(); particles.len()],
             active: vec![true; particles.len()],
             bs_failures: 0,
+            unresolved: vec![false; particles.len()],
             backward,
             config: sim_config(dt_days, sun_radius_au),
             forces,
@@ -155,7 +163,7 @@ impl System {
     /// Advance `n_steps` hybrid steps.
     pub fn advance(&mut self, n_steps: usize) {
         for _ in 0..n_steps {
-            self.bs_failures += hybrid_step_with_forces(
+            let report = hybrid_step_with_forces(
                 &mut self.bodies,
                 &mut self.particles,
                 &mut self.active,
@@ -163,6 +171,10 @@ impl System {
                 &self.config,
                 &self.forces,
             );
+            for encounter in &report.unresolved {
+                self.unresolved[encounter.particle_index] = true;
+                self.bs_failures += 1;
+            }
         }
     }
 
@@ -201,6 +213,7 @@ impl System {
             state
         };
         self.active[k] = true;
+        self.unresolved[k] = false;
     }
 }
 

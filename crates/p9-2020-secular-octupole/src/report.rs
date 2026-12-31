@@ -34,7 +34,7 @@ pub fn s1_report(result: &S1Result) -> String {
     let _ = writeln!(
         out,
         "    removed: {} ejected, {} hit the Sun; {} originals left; re-cloned {} times ({} \
-         starved outputs); BS failures {}",
+         starved outputs); unresolved encounters {}",
         result.ejected,
         result.hit_sun,
         result.original_survivors,
@@ -139,7 +139,7 @@ pub fn s2_report(result: &S2Result) -> String {
     );
     let _ = writeln!(
         out,
-        "    removed: {} ejected, {} inside 4 AU, {} with q > 30.1 AU; BS failures {}",
+        "    removed: {} ejected, {} inside 4 AU, {} with q > 30.1 AU; unresolved encounters {}",
         result.ejected, result.hit_sun, result.perihelion_lifted, result.bs_failures
     );
     let ours = result.approach_fractions();
@@ -178,7 +178,7 @@ pub fn capture_report(label: &str, result: &CaptureResult) -> String {
     format!(
         "{label}: {} of {} librate in 1:-1 for >= {} yr = {:.3} (paper {S3_CAPTURED} of \
          {S3_CLONES} = {:.3}); median {} yr (paper {S3_MEDIAN_LIBRATION_YR}); prograde 1:1 \
-         captures {}; censored {}; BS failures {}\n",
+         captures {}; censored {}; unresolved encounters {}\n",
         captured.len(),
         result.outcomes.len(),
         result.min_libration_yr,

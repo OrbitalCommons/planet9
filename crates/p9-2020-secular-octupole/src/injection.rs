@@ -235,10 +235,13 @@ fn run_group(config: &S2Config, index: usize, slots: usize) -> S2Result {
         for (k, flags) in approached.iter_mut().enumerate() {
             let mut replace = false;
             if !system.active[k] {
-                if system.distance(k) > S2_SUN_RADIUS_AU {
-                    result.ejected += 1;
-                } else {
-                    result.hit_sun += 1;
+                // Unresolved encounters are counted by the system itself.
+                if !system.unresolved[k] {
+                    if system.distance(k) > S2_SUN_RADIUS_AU {
+                        result.ejected += 1;
+                    } else {
+                        result.hit_sun += 1;
+                    }
                 }
                 replace = true;
             } else {
