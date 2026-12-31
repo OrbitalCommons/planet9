@@ -33,7 +33,17 @@
 //! of four of the five the paper lists; there is no separate peak at 0 deg.
 //! The z-axis values come out 5% low, because
 //! Table 2 corresponds to an allowance of 0.34 mas/cy rather than 0.4; the
-//! paper does not state the number it used. Two further differences:
+//! paper does not state the number it used. A literal evaluation of its printed
+//! Eqs. (20)+(37) gives 139.849 AU for Earth with 0.4 mas/cy, versus 147 AU
+//! in Table 2; using the uncertainty alone (0.5) gives 129.824 AU, and the
+//! maximum unsigned allowance (0.6) gives 122.169 AU. Thus neither the printed
+//! sign in Eq. (37) nor these uncertainty conventions closes the gap. The
+//! physical force average remains 139.620 AU. All six table rows imply
+//! 0.339–0.343 mas/cy, which is not printed. This establishes an internal
+//! normalization inconsistency, but not the historical cause in the author's
+//! unavailable calculation. No allowance is fitted to Table 2. Reproduce with
+//! `cargo run --release -p p9-2009-iorio-tidal --example polar_normalization`;
+//! see `reports/numerics/iorio-tidal-polar-normalization.md`. Two further differences:
 //!
 //! * The paper's floor of about 20 AU "for a few positions" is not a property
 //!   of the model. The precession coefficient changes sign across the sky, so
