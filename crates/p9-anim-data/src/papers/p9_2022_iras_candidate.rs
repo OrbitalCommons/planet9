@@ -1,5 +1,6 @@
 //! Film export for `p9-2022-iras-candidate`: the numbers its scene and ledger entry draw.
 
+use crate::comparison::Comparison;
 use p9_2022_iras_candidate::chance::{
     N_REJECT_SINGLE_HCON, N_UNIDENTIFIED_60UM, expected_chance_associations,
     surface_density_per_arcmin2,
@@ -141,6 +142,10 @@ pub fn export() -> Value {
         "model_temp_k": c.t_eff_k,
         "crate_reference_flux_jy": c.flux_60um_jy,
         "completeness_60um_jy": COMPLETENESS_60UM_JY,
+        "comparison": Comparison::ContextOnly.evaluate(
+            implied_distance_au(CANDIDATE_FLUX_60UM_JY, c.t_eff_k, c.mass_earth, LAMBDA_60UM_M),
+            "thermal model, not the astrometric fit",
+        ),
         "implied_distance_au":
             implied_distance_au(CANDIDATE_FLUX_60UM_JY, c.t_eff_k, c.mass_earth, LAMBDA_60UM_M),
         "parallax_semi_major_arcmin": (1.0 / c.distance_au).atan().to_degrees() * 60.0,
@@ -155,4 +160,20 @@ pub fn export() -> Value {
         "published_close_pairs": PUBLISHED_CLOSE_PAIRS,
         "survivors": 1,
     })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn thermal_distance_is_not_graded_as_the_astrometric_fit() {
+        let d = export();
+        assert_eq!(d["comparison"]["kind"], "context_only");
+        assert!(d["comparison"]["within"].is_null());
+        assert_eq!(d["candidate"]["flux_60um_jy"], 0.57);
+        assert_eq!(d["published_distance_au"], 225.0);
+        // Preserve the distinct thermal estimate; do not tune it to the fit.
+        assert!((d["implied_distance_au"].as_f64().unwrap() - 176.801513).abs() < 1e-5);
+    }
 }

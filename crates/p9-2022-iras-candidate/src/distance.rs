@@ -15,7 +15,8 @@
 //! Distance therefore falls as 1/√F at fixed (T, M) — a brighter source is
 //! closer — while the forward flux falls as 1/d² and rises with R² (hence
 //! with mass) and with the Planck factor B_ν(T) (hence with temperature).
-//! These are the scalings the paper's 225 AU / 3–5 M⊕ inference rests on.
+//! These thermal scalings constrain radius/temperature conditional on distance;
+//! the paper obtains 225 AU by fitting the candidate’s motion.
 
 use p9_2025_iras_akari::thermal_model::P9ThermalParams;
 use p9_core::analysis::photometry::mass_radius_neptunian;
@@ -115,9 +116,9 @@ mod tests {
     }
 
     #[test]
-    fn reference_candidate_implies_published_distance() {
-        // Headline reproduction: inverting the candidate's 60 µm flux at the
-        // assumed temperature/mass lands on the paper's fitted 225 ± 15 AU.
+    fn back_derived_flux_recovers_its_model_reference() {
+        // Arithmetic check only: this flux was back-derived from the model.
+        // A 0.2 AU allowance covers rounding that flux to 0.352 Jy.
         let d = implied_distance_au(
             REF_CANDIDATE.flux_60um_jy,
             REF_CANDIDATE.t_eff_k,
@@ -125,8 +126,8 @@ mod tests {
             crate::LAMBDA_60UM_M,
         );
         assert!(
-            (d - REF_CANDIDATE.distance_au).abs() <= REF_CANDIDATE.distance_err_au,
-            "implied distance {d:.1} AU outside published 225 ± 15 AU"
+            (d - REF_CANDIDATE.distance_au).abs() <= 0.2,
+            "distance {d:.3} AU does not recover the back-derived model reference"
         );
     }
 
@@ -202,13 +203,9 @@ mod tests {
     }
 
     #[test]
-    fn mass_range_distances_bracket_published_value() {
-        // Across the fitted 3–5 M⊕ range (radius, hence flux, varies), the
-        // implied distance from a fixed observed flux still lands within the
-        // published 225 ± 15 AU band when the temperature is co-fitted.
-        // Here we instead check the simpler monotone fact: a heavier body of
-        // the same observed flux is inferred to be *farther* (bigger emitter
-        // ⇒ must be more distant to give the same flux).
+    fn mass_range_distances_are_monotone() {
+        // At fixed input flux and temperature, larger radius implies larger
+        // distance. This is not a test of the astrometric distance interval.
         let d_light = implied_distance_au(
             REF_CANDIDATE.flux_60um_jy,
             REF_CANDIDATE.t_eff_k,
@@ -226,9 +223,9 @@ mod tests {
 
     #[test]
     fn candidate_60um_flux_near_iras_limit() {
-        // The candidate is a marginal detection: its 60 µm flux sits just
+        // The back-derived model reference is a faint source: its flux sits just
         // above the IRAS Faint Source limit (~0.2 Jy), consistent with the
-        // paper's tentative single-HCON survivor.
+        // model reference only; the observed candidate flux is 0.57 Jy.
         let iras = p9_2025_iras_akari::survey_model::IrasSurvey::default();
         assert!(iras.is_detectable(REF_CANDIDATE.flux_60um_jy));
         assert!(
