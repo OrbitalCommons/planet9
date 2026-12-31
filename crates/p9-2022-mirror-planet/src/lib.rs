@@ -13,15 +13,13 @@
 //! the mirror body. The returned radius is checked against that body radius.
 use p9_core::analysis::thermal::K_BOLTZ;
 use p9_core::constants::{AU_M, DAY_S, EARTH_MASS_SOLAR, GM_SUN, PC_AU};
+use p9_core::constants::{G_SI, PROTON_MASS_KG};
 use std::f64::consts::PI;
-/// CODATA 2018 gravitational constant and proton mass (SI).
-const G_SI: f64 = 6.67430e-11;
-const PROTON_KG: f64 = 1.67262192369e-27;
 const DENSITY_KG_M3: f64 = 1000.0;
 const OPTICAL_DENSITY_KG_M3: f64 = 1e-4;
 /// Eq.9 with lambda=1/T; molecular hydrogen is two proton masses.
 pub fn density_scale_m(temperature_k: f64) -> f64 {
-    (3.0 * K_BOLTZ * temperature_k / (4.0 * PI * PROTON_KG * G_SI * DENSITY_KG_M3)).sqrt()
+    (3.0 * K_BOLTZ * temperature_k / (4.0 * PI * PROTON_MASS_KG * G_SI * DENSITY_KG_M3)).sqrt()
 }
 #[derive(Debug)]
 pub struct Envelope {
