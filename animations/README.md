@@ -70,8 +70,8 @@ plays as `Claim_<crate>`, its scene, `Adds_<crate>`; each preface scene named
 in `content.PREFACE_LEARNING` is followed by its `Learn_<scene>` card; each act
 opens with `ActCard_<act>` and closes with `ActRecap_<act>`. All of these
 companions are generated in `scenes/companions.py`. The manifest holds 20
-preface scenes (17 with a Learn card), 88 papers (Act I 19, II 24, III 12, IV 24, V 9), 3 trend
-scenes, 5 synthesis and 5 finale scenes; with the companions the film is 328
+preface scenes (17 with a Learn card), 94 papers (Act I 20, II 25, III 14, IV 25, V 10), 3 trend
+scenes, 5 synthesis and 5 finale scenes; with the companions the film is 346
 scenes.
 
 ## What each paper contributes

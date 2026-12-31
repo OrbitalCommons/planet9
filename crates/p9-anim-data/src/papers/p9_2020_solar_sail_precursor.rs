@@ -13,5 +13,5 @@ pub fn export() -> Value {
             json!({"distance_au":r,"time_years":sail.travel_time_days(1.0,r)/YEAR_DAYS})
         })
         .collect();
-    json!({"pluto_years":sail.travel_time_days(1.0,A_PLUTO_AU)/YEAR_DAYS,"published":ABSTRACT_PLUTO_YR,"shell_m":0.0005,"critical_surface_density_kg_m2":critical_surface_density(),"trajectory":rows,"scope":"radial release at rest, no launch or payload model"})
+    json!({"pluto_distance_au":A_PLUTO_AU,"pluto_years":sail.travel_time_days(1.0,A_PLUTO_AU)/YEAR_DAYS,"published":ABSTRACT_PLUTO_YR,"shell_m":0.0005,"critical_surface_density_kg_m2":critical_surface_density(),"trajectory":rows,"scope":"radial release at rest, no launch or payload model"})
 }
