@@ -1,0 +1,20 @@
+crate: p9-2020-engineering-orbit
+cite: Finch & Galiazzo (2020)
+title: The Orbit of Planet Nine Derived from Engineering Physics
+arxiv: '2001.09150'
+date: 2020-01
+kind: alternative
+headline: The proposed phase angle is impossible
+claim: Do the proposed orbit's photometry and resonance claims pass independent consistency
+  checks?
+adds: The brightness calculation misses the quoted magnitude, and the assumed phase
+  angle is geometrically impossible. Near-integer periods alone do not establish resonant
+  motion.
+track: none
+result:
+  label: H-G magnitude under the stated assumptions
+  key: magnitude
+  fmt: mag
+  published: '@published'
+  # The headline audit uses a 0.05 mag allowance, not a relative magnitude error.
+  tolerance_absolute: 0.05
