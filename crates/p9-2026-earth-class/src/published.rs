@@ -32,6 +32,15 @@ pub const CONTROL_GM: Table2Row = Table2Row {
     f_ext: 0.005,
 };
 
+/// Table 2, row "Control-L7": r_sca/det. Lykawka & Ito (2023)'s control,
+/// the four giant planets on their current orbits and a primordial
+/// scattered disk from the CFEPS-L7 model, i.e. the set-up of this crate's
+/// N-body control (Table 2 gives no F_ext, F_Si30 or A_i25 for it).
+pub const CONTROL_L7_R_SCA_DET: f64 = 4.2;
+
+/// Table 2, row "Control-L7": F_hi (1.2%).
+pub const CONTROL_L7_F_HI: f64 = 0.012;
+
 /// Table 2, row "PX2 #5": 1 M⊕, a = 350 au, q = 200 au, i = 1°.
 pub const PX2_5: Table2Row = Table2Row {
     label: "PX2 #5",

@@ -8,4 +8,5 @@ description = "Reproduction of Lykawka, Bernardinelli & Horner (2026) 'Signature
 p9-core = { path = "../p9-core" }
 nalgebra = { workspace = true }
 rand = { workspace = true }
+rand_distr = { workspace = true }
 rayon = { workspace = true }

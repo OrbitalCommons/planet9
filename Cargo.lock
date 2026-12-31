@@ -1793,6 +1793,8 @@ dependencies = [
  "approx",
  "nalgebra",
  "p9-core",
+ "rand 0.8.5",
+ "rand_distr",
  "serde",
  "serde_json",
  "uom 0.38.0",
@@ -2407,6 +2409,7 @@ dependencies = [
  "nalgebra",
  "p9-core",
  "rand 0.8.5",
+ "rand_distr",
  "rayon",
 ]
 
