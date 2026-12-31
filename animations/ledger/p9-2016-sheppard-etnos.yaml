@@ -18,4 +18,9 @@ result:
   label: 2013 FT28 perihelion, away from the cluster
   key: ft28_offset_deg
   fmt: deg
+  # 180° is the paper's description of anti-alignment, not a measured value.
   published: 180.0
+  comparison:
+    kind: context_only
+    within: null
+    note: tabulated angles against the paper's "anti-aligned"

@@ -20,4 +20,6 @@ result:
   key: min_p_selection
   fmt: '{:.3f}'
   published: 0.03
+  # The paper's 0.03 has one significant figure; its rounding half-width,
+  # 0.005, is 17% of the value.
   tolerance: 0.15

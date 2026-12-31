@@ -15,4 +15,8 @@ result:
   key: p_total
   fmt: pct1
   published: 0.05
-  comparison: '@comparison'
+  # The export's upper-limit verdict is not used: any value below 5% passes.
+  comparison:
+    kind: context_only
+    within: null
+    note: order-of-magnitude estimate under an upper limit

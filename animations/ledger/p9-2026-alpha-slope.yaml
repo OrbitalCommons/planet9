@@ -17,3 +17,7 @@ result:
   key: alpha_reflected
   fmt: '{:.2f}'
   published: -4.0
+  comparison:
+    kind: context_only
+    within: null
+    note: the fit recovers the law that made its input
