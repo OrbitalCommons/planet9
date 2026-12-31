@@ -10,8 +10,8 @@ headline: A sample cut removes one more object
 claim: Do distant objects avoid a range of nodal distances that could indicate an
   unseen planet?
 adds: The tabulated nodal distances reproduce. Applying the stated uncertainty cut
-  literally removes one extra object; the comet significance cannot be checked without
-  the original catalogue.
+  literally removes one extra object. An archived comet catalogue reproduces the
+  Jupiter comparison, but the dip near 250 AU comes out at 3.6σ, not over 4σ.
 track: none
 result:
   label: objects passing the stated cut

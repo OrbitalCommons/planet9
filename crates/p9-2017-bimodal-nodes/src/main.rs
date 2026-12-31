@@ -4,6 +4,13 @@ use p9_2017_bimodal_nodes::analysis::{
     centaurs_passing_cut, counts_after_named_exclusions, etnos_passing_cut,
     freedman_diaconis_width, planet_for_interior_resonance, AVOIDED_RANGE_AU, PAPER_EXCLUDED,
 };
+use p9_2017_bimodal_nodes::comets::{
+    deepest_dip, fig1_bottom_bins, fig1_bottom_sample, fig1_top_bins, fig1_top_sample, fig5_bins,
+    fig5_first_dip_significance, fig5_sample, fig5_second_dip_significance, interquartile_range,
+    long_axis_comets, short_axis_comets, FEB_2017, FIG1_BOTTOM_BINS, FIG1_BOTTOM_CAPTION,
+    FIG1_TOP_BINS, FIG1_TOP_CAPTION, FIG5_BINS, FIG5_CAPTION, NOV_2017, PUBLISHED_COMETS_A_GT_150,
+    PUBLISHED_COMETS_A_LT_1000,
+};
 use p9_2017_bimodal_nodes::nodes::{elements, monte_carlo_nodes, nodal_distances, MC_INSTANCES};
 use p9_2017_bimodal_nodes::tables::{Published, TABLE1, TABLE2};
 
@@ -114,4 +121,72 @@ fn main() {
         freedman_diaconis_width(2.91, 1716),
         freedman_diaconis_width(2.33, 1002)
     );
+
+    println!("\nComet sample: JPL ELEMENTS.COMET, Wayback captures either side of 2017 June 5");
+    for snapshot in [FEB_2017, NOV_2017] {
+        let comets = snapshot.comets();
+        let top = fig1_top_sample(&comets);
+        let bottom = fig1_bottom_sample(&comets);
+        let top_bins = fig1_top_bins(&comets);
+        let fig5 = fig5_bins(&comets);
+        let all5 = fig5_sample(&comets);
+        let dip = deepest_dip(&top_bins);
+        println!(
+            "\n{} ({:+} d), {} comets with e < 1",
+            snapshot.date,
+            snapshot.days_from_paper,
+            comets.len()
+        );
+        println!(
+            "  comets a < 1000 au: {} (published {PUBLISHED_COMETS_A_LT_1000}); a > 150 au: {} (published {PUBLISHED_COMETS_A_GT_150})",
+            short_axis_comets(&comets).len(),
+            long_axis_comets(&comets).len()
+        );
+        println!(
+            "  Fig. 1 top:    n {} IQR {:.3} au (published {} and {})",
+            top.len(),
+            interquartile_range(&top),
+            FIG1_TOP_CAPTION.n,
+            FIG1_TOP_CAPTION.iqr_au
+        );
+        println!("    ours      {top_bins:?}");
+        println!("    published {FIG1_TOP_BINS:?}");
+        println!(
+            "    dip between the peaks: {} vs {} and {}: {:.2}σ (published > 8σ; published bars {:.2}σ)",
+            dip.dip,
+            dip.left_peak,
+            dip.right_peak,
+            dip.significance(),
+            deepest_dip(&FIG1_TOP_BINS).significance()
+        );
+        println!(
+            "  Fig. 1 bottom: n {} IQR {:.3} au (published {} and {})",
+            bottom.len(),
+            interquartile_range(&bottom),
+            FIG1_BOTTOM_CAPTION.n,
+            FIG1_BOTTOM_CAPTION.iqr_au
+        );
+        println!("    ours      {:?}", fig1_bottom_bins(&comets));
+        println!("    published {FIG1_BOTTOM_BINS:?}");
+        println!(
+            "  Fig. 5 as described: {} objects, {} inside 1000 au, IQR {:.1} au (published n {} and IQR {})",
+            all5.len(),
+            fig5.iter().sum::<usize>(),
+            interquartile_range(&all5),
+            FIG5_CAPTION.n,
+            FIG5_CAPTION.iqr_au
+        );
+        println!("    ours      {fig5:?}");
+        println!("    published {FIG5_BINS:?}");
+        println!(
+            "    150 vs 250 au: {:.2}σ (published over 4σ; published bars {:.2}σ)",
+            fig5_first_dip_significance(&fig5),
+            fig5_first_dip_significance(&FIG5_BINS)
+        );
+        println!(
+            "    350 vs 550 au: {:.2}σ (published about 3.7σ; published bars {:.2}σ)",
+            fig5_second_dip_significance(&fig5),
+            fig5_second_dip_significance(&FIG5_BINS)
+        );
+    }
 }

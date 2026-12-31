@@ -241,6 +241,8 @@ says which.
 
 **Use:** (a) reproduce Fig. 1 and the comet bins of Figs 4-5 and their sigma values from either snapshot; counts will be within about 1.5% of the paper's. One day. (b) stays PAPER-INTERNAL; nothing published addresses it.
 
+**Outcome:** done in `crates/p9-2017-bimodal-nodes/src/comets.rs`. The CDX listing was read this time: the two captures above are the only 2017 ones with content (2017-02-02, 123 days before June 5, and 2017-11-08, 156 days after; the rest are redirects). Both are archived reduced to e < 1 (79 kB and 81 kB) with URL, commands and sha256. From the February capture, November in brackets: comets with a < 1000 au 1,103 (1,130) against 1,120; with a > 150 au 386 (398) against 389; Fig. 1 top n 1,690 (1,729) against 1,716 and IQR 2.917 au against 2.91; bottom n 986 (1,009) against 1,002 and IQR 2.336 au against 2.33; every Fig. 1 bar within 9 nodes of the published one; "> 8σ" 8.2σ (8.8σ) under our reading of which bins are meant; Fig. 5 "about 3.7σ" 3.75σ. Two misses: Fig. 5 "over 4σ" comes out 3.61σ (bars 30 and 13 against 31 and 12, the same in both captures), and the 118-object Fig. 5 sample is not recoverable from the stated selection, which gives 427 objects (330 inside 100 au against the paper's 37). The published bars were read from the gnuplot vector figures in the arXiv source; the 6 au limit of Fig. 1 was inferred from that figure, not from the text. (b) is unchanged.
+
 ## p9-2017-binary-stripping (de la Fuente Marcos, de la Fuente Marcos & Aarseth, 1709.06813)
 
 **Missing:** generator detail behind the "< 0.0019" joint probability; the Sect. 4-5 N-body ensembles (encounter geometry, covariance matrices).
