@@ -21,10 +21,32 @@ pub fn tension_sigma(x1: f64, sigma1: f64, x2: f64, sigma2: f64) -> f64 {
     (x1 - x2).abs() / comb
 }
 
+/// Mahalanobis distance of `x` from the Gaussian with mean `mean` and
+/// 4x4 covariance `cov`: sqrt((x − μ)ᵀ C⁻¹ (x − μ)). `None` if `cov` is singular.
+pub fn mahalanobis(x: &[f64], mean: &[f64], cov: &[[f64; 4]; 4]) -> Option<f64> {
+    use nalgebra::{Matrix4, Vector4};
+    let c = Matrix4::from_fn(|r, k| cov[r][k]);
+    let d = Vector4::from_fn(|r, _| x[r] - mean[r]);
+    let sol = c.lu().solve(&d)?;
+    Some(d.dot(&sol).sqrt())
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
     use approx::assert_relative_eq;
+
+    #[test]
+    fn test_mahalanobis_diagonal_is_quadrature() {
+        let cov = [
+            [4.0, 0.0, 0.0, 0.0],
+            [0.0, 9.0, 0.0, 0.0],
+            [0.0, 0.0, 1.0, 0.0],
+            [0.0, 0.0, 0.0, 1.0],
+        ];
+        let d = mahalanobis(&[2.0, 3.0, 0.0, 0.0], &[0.0; 4], &cov).unwrap();
+        assert_relative_eq!(d, 2.0_f64.sqrt(), epsilon = 1e-12);
+    }
 
     #[test]
     fn test_tension_basic() {
