@@ -37,7 +37,10 @@
 //!   `(Δϖ, action)` and classify a trajectory as libration or circulation
 //!   ([`libration`]);
 //! * show the resonance/island strengthens with Planet Nine's mass;
-//! * cross-check the Hamiltonian against the p9-core ring average.
+//! * cross-check the Hamiltonian against the p9-core ring average;
+//! * evaluate the multipole coefficients h_k of the paper's Table 1, whose
+//!   growth with k shows the series diverging for crossing orbits
+//!   ([`multipole`]).
 //!
 //! No published number is hard-coded as an answer — the libration center and
 //! amplitude are read off the computed portrait. The paper's qualitative
@@ -45,6 +48,7 @@
 
 pub mod hamiltonian;
 pub mod libration;
+pub mod multipole;
 pub mod portrait;
 pub mod published;
 

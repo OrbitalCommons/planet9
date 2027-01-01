@@ -67,8 +67,10 @@
 - scene: Adds_p9_2016_sheppard_etnos
   say: >-
     The sample grows from six to eight and gains its first anti-aligned orbit.
-    Our angle for F T 28 matches the paper. And note that exactly opposite is
-    not the same as random. Opposite is still a pattern.
+    And note that exactly opposite is not the same as random. Opposite is
+    still a pattern. The paper also correlates the two angles across fifteen
+    objects, but never says which fifteen. Every reasonable guess is
+    consistent with its number, within the noise of fifteen points. None of them is its sample, so no score.
 
 - scene: Claim_p9_2017_bias
   say: >-
@@ -382,8 +384,9 @@
 - scene: Adds_p9_2026_apsidal_clustering
   say: >-
     The paper's clustering falls from two point seven sigma to one point nine
-    as its stable sample grows. Ours, on a smaller frozen sample, lands on the
-    same final figure, with the direction poorly pinned down. More orbits,
+    as its stable sample grows. Ours, on a smaller frozen sample and a simpler
+    fit, lands near that final figure, with the direction poorly pinned down.
+    Different objects, so it goes unscored. More orbits,
     less certainty.
 
 - scene: ActRecap_I

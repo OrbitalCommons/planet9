@@ -9,10 +9,13 @@
 //! 345.194 degrees, R=0.78354, but unimodal varpi Rayleigh p=0.31288 (formerly
 //! 0.0477 for the duplicated 16). This is not a reproduction of the paper's
 //! bimodal/correlated-angle significance or its survey selection analysis.
+//! [`correlation`] evaluates the Section 4.1 ϖ-ω Pearson coefficient on
+//! every reading of the paper's unlisted 15-object sample.
 //!
 //! All circular statistics use p9-core. See sample for exact provenance.
 
 pub mod clustering;
+pub mod correlation;
 pub mod discoveries;
 pub mod sample;
 
