@@ -19,8 +19,9 @@ scenes, five finale scenes, and three framing clips (`HowWeReproduce`,
 material placed in that manifest group; they are not 21 physics lessons.
 
 The resolved ledger tally, computed from a fresh `anim.json` with the
-Scorecard's own `acts.tally(ledger.entries())`, is **37 match (within) /
-28 differ (outside) / 54 uncompared** over 119 entries:
+Scorecard's own `acts.tally(ledger.entries())`, is **38 match (within) /
+30 differ (outside) / 51 uncompared** over 119 entries (main at 081b4ad,
+after the round-14 ledger conversions #477 to #488):
 `PYTHONPATH=animations ~/.cache/p9-manim-env/bin/python3 -c "from p9_manim import acts, ledger; print(acts.tally(ledger.entries()))"`.
 The Cowan flux trace moved one former miss to context-only: it compared a
 smaller blackbody with measured Neptune emission scaled to Planet Nine.
