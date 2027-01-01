@@ -384,10 +384,11 @@
 - scene: Adds_p9_2026_apsidal_clustering
   say: >-
     The paper's clustering falls from two point seven sigma to one point nine
-    as its stable sample grows. Ours, on a smaller frozen sample and a simpler
-    fit, lands near that final figure, with the direction poorly pinned down.
-    Different objects, so it goes unscored. More orbits,
-    less certainty.
+    as its stable sample grows. Its survey-aware fit needs inputs the paper
+    does not print, so we cannot run it. A plain von Mises fit on our smaller
+    frozen sample lands near that final figure, and the paper's simpler test
+    on its own samples gives its printed numbers. Different method, different
+    objects, so it goes unscored. More orbits, less certainty.
 
 - scene: ActRecap_I
   say: >-

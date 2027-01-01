@@ -2386,6 +2386,7 @@ name = "p9-2026-apsidal-clustering"
 version = "0.1.0"
 dependencies = [
  "approx",
+ "p9-2024-siraj-orbit",
  "p9-core",
  "rand 0.8.5",
  "rand_distr",
