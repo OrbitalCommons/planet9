@@ -13,10 +13,10 @@
 //! convention |Δϖ − 180°| < 90°.
 //!
 //! Reduced scale: the ring mass is boosted by `mass_boost` and the
-//! integration time shortened by the same factor. All P9-induced secular
-//! rates scale linearly with its mass, so the secular phase-space structure
-//! is preserved; `mass_boost = 1` recovers the paper's full-scale 4 Gyr
-//! problem (CPU-prohibitive in tests).
+//! integration time shortened by the same factor. Linear secular-rate scaling
+//! is a heuristic here, not an equivalence for close encounters or injection; `mass_boost = 1` removes the mass boost but
+//! does not restore the missing Neptune, Galactic tide, stars or initial cloud.
+//! The legacy duration is 4 Gyr, versus the paper's 4.5 Gyr.
 //!
 //! The control is a genuine P9-free run of the same initial population
 //! (previously the "scattered disk control" drew Bernoulli trials with an
