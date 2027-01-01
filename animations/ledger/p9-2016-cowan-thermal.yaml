@@ -5,14 +5,20 @@ arxiv: '1602.05963'
 date: 2016-02
 kind: forecast
 headline: A job for the CMB telescopes
-claim: A Neptune-sized Planet Nine at 40 K glows brightest in the far-infrared, so millimetre
-  CMB surveys could pick up its heat, about 30 mJy at 1 mm from 700 AU.
-adds: The first proposal to hunt Planet Nine by its own heat at millimetre wavelengths, where
-  it fades only as distance squared. It would show a 5 arcmin yearly parallax; the obstacle
-  is confusion with thousands of asteroids of the same flux.
+claim: The paper scales measured Neptune emission to 30 mJy at 1 mm; our smaller blackbody gives 12 mJy.
+adds: Scaling Neptune's measured millimetre brightness recovers the paper's estimate. The smaller blackbody uses a different radius and emission model, explaining the apparent flux mismatch.
 track: none
+# Context only, reviewed 2026-12-31 (reports/ledger-uncompared.md). The abstract's
+# "~30 mJy source at 1 mm with an annual parallax of ~5 arcmin" is matched by the
+# export's flux_trace.neptune_scaled_mjy (30.6 mJy; 7.65 mJy against 8 at 2 mm), but
+# that number is the paper's own scaling of the measured 25 Jy Neptune flux
+# re-evaluated: arithmetic, not an independent model, so under the verdict rule in
+# reports/ledger-matches.md it cannot be a match. The number shown below, our
+# smaller Planck blackbody (12 mJy), uses a different radius and emission model and
+# is not the same quantity either.
 result:
-  label: flux at 1 mm from 700 AU
+  label: smaller blackbody flux at 1 mm
   key: flux_1mm_mjy
   fmt: '{:.0f} mJy'
   published: 30
+  comparison: '@comparison'

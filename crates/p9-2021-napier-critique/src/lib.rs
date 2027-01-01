@@ -14,7 +14,7 @@
 //! p-value lands in the published ~17%–94% range.
 //!
 //! Pipeline (`critique`):
-//!   - ϖ sample from the vetted `p9_core::data::etno::BROWN_2017_SAMPLE`.
+//!   - ϖ sample from the reference `p9_core::data::etno::BROWN_2017_SAMPLE`.
 //!   - composite first+second-harmonic selection weight w(ϖ) for the
 //!     OSSOS+DES+S&T union (amplitude/phase documented in
 //!     `critique::SelectionFunction`).
@@ -27,12 +27,13 @@
 //!   1. naive Rayleigh p < 0.05 (clustered under the wrong null);
 //!   2. debiased consistency p ∈ [0.17, 0.94] (consistent with isotropy);
 //!   3. the debiased p ≫ the naive p (debiasing flips the conclusion).
+//!
 //! The published 17%–94% band is kept as the labelled reference constant
 //! `critique::NAPIER_2021_CONSISTENCY_BAND`.
 //!
 //! Residual: the selection function is a smooth two-harmonic stand-in for
 //! the surveys' full pointing/depth histories (documented in
-//! `SelectionFunction`), and the ϖ sample is the 10-object vetted
+//! `SelectionFunction`), and the ϖ sample is the 10-object reference
 //! `BROWN_2017_SAMPLE` rather than Napier's exact OSSOS-debiased set. The
 //! qualitative reproduction — the conclusion flips from "clustered" to
 //! "consistent with isotropy" under debiasing — is CONTINGENT on the

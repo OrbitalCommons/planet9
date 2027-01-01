@@ -1,7 +1,8 @@
 //! Film export for `p9-2025-simons-forecast`: the numbers its scene and ledger entry draw.
 
 use p9_2025_simons_forecast::bands::{
-    ACT_SENSITIVITY, MmSensitivity, SO_SENSITIVITY, SO_SENSITIVITY_SHALLOW,
+    ACT_SENSITIVITY, MmSensitivity, SO_280_COADDED_1SIGMA_BASELINE_MJY,
+    SO_280_COADDED_1SIGMA_GOAL_MJY, SO_SENSITIVITY, SO_SENSITIVITY_SHALLOW, so_280_from_table3,
 };
 use p9_2025_simons_forecast::forecast::{
     ReferenceBox, detection_significance, max_detectable_distance,
@@ -16,6 +17,8 @@ use serde_json::{Value, json};
 
 /// Reference-population members drawn on the mass-distance plane.
 const N_POP: usize = 500;
+/// Mass used by the forecast's `snr_5` and `reach_5` calculations.
+const REFERENCE_MASS_EARTH: f64 = 5.0;
 
 fn reach_au(mass_earth: f64, sens: &MmSensitivity) -> f64 {
     (max_detectable_distance(mass_earth, sens) / au(1.0)).value
@@ -59,24 +62,56 @@ pub fn export() -> Value {
                 "label": sens.survey,
                 "nu_ghz": sens.nu_hz / 1e9,
                 "flux_limit_mjy": sens.flux_limit_mjy,
-                "reach_5": reach_au(5.0, sens),
+                "reference_mass_earth": REFERENCE_MASS_EARTH,
+                // forecast.rs defines the published flux limit as ~2 sigma.
+                "snr_threshold": detection_significance(
+                    REFERENCE_MASS_EARTH, reach_au(REFERENCE_MASS_EARTH, sens), sens,
+                ),
+                "reach_5": reach_au(REFERENCE_MASS_EARTH, sens),
                 "reach_10": reach_au(10.0, sens),
                 "reach_au": masses.iter().map(|&m| reach_au(m, sens)).collect::<Vec<_>>(),
                 "snr_5": distances
                     .iter()
-                    .map(|&d| detection_significance(5.0, d, sens))
+                    .map(|&d| detection_significance(REFERENCE_MASS_EARTH, d, sens))
                     .collect::<Vec<_>>(),
                 "box_fraction": bx.detectable_fraction(sens),
             }),
         );
     }
 
-    let body = P9Thermal::new(5.0, 500.0);
+    let body = P9Thermal::new(REFERENCE_MASS_EARTH, 500.0);
     out.insert(
         "so_deep_reach_5".into(),
-        json!(reach_au(5.0, &SO_SENSITIVITY)),
+        json!(reach_au(REFERENCE_MASS_EARTH, &SO_SENSITIVITY)),
     );
-    out.insert("act_reach_5".into(), json!(reach_au(5.0, &ACT_SENSITIVITY)));
+    out.insert(
+        "act_reach_5".into(),
+        json!(reach_au(REFERENCE_MASS_EARTH, &ACT_SENSITIVITY)),
+    );
+    // Reach from the paper's own printed depth (Table 3, co-added 280 GHz 1σ
+    // point-source noise) instead of the calibrated limits above. The flux
+    // limit is n_sigma times that noise; 2σ is the crate's 95% convention
+    // (the ACT limits it uses are 95% upper limits), 5σ a detection.
+    let table3 = |sigma: f64, n_sigma: f64| {
+        reach_au(REFERENCE_MASS_EARTH, &so_280_from_table3(sigma, n_sigma))
+    };
+    let (goal, baseline) = (
+        SO_280_COADDED_1SIGMA_GOAL_MJY,
+        SO_280_COADDED_1SIGMA_BASELINE_MJY,
+    );
+    out.insert(
+        "table3".into(),
+        json!({
+            "sigma_goal_mjy": goal,
+            "sigma_baseline_mjy": baseline,
+            "reach_5_goal_2sigma": table3(goal, 2.0),
+            "reach_5_goal_5sigma": table3(goal, 5.0),
+            "reach_5_baseline_2sigma": table3(baseline, 2.0),
+            "reach_5_baseline_5sigma": table3(baseline, 5.0),
+        }),
+    );
+    out.insert("so_table3_reach_5".into(), json!(table3(goal, 2.0)));
+    out.insert("reference_mass_earth".into(), json!(REFERENCE_MASS_EARTH));
     out.insert("mass_earth".into(), json!(masses));
     out.insert("distance_au".into(), json!(distances));
     out.insert(
@@ -85,7 +120,7 @@ pub fn export() -> Value {
             "temp_k": body.effective_temp(),
             "radius_earth": body.radius_m() / p9_core::analysis::thermal::R_EARTH_M,
             "flux_500_mjy": body.flux_mjy(SO_SENSITIVITY.nu_hz),
-            "flux_900_mjy": P9Thermal::new(5.0, 900.0).flux_mjy(SO_SENSITIVITY.nu_hz),
+            "flux_900_mjy": P9Thermal::new(REFERENCE_MASS_EARTH, 900.0).flux_mjy(SO_SENSITIVITY.nu_hz),
         }),
     );
     out.insert(

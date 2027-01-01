@@ -2,11 +2,13 @@
 name = "p9-2020-secular-octupole"
 version = "0.1.0"
 edition = "2021"
-description = "Reproduction of Kohne & Batygin (2020) 'Secular dynamics of distant Kuiper belt objects under Planet Nine' (octupole-level theory)"
+description = "Reproduction of Köhne & Batygin (2020), arXiv:2008.11242, 'On the Dynamical Origins of Retrograde Jupiter Trojans and their Connection to High-Inclination TNOs' (N-body clone integrations), plus a supporting octupole secular analysis"
 
 [dependencies]
 p9-core = { path = "../p9-core" }
 nalgebra = { workspace = true }
+rand = { workspace = true }
+rand_distr = { workspace = true }
 serde = { workspace = true }
 serde_json = { workspace = true }
 uom = "0.38.0"

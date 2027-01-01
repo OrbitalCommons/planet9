@@ -15,7 +15,26 @@ sample:
   n: '@n_after'
   what: distant objects behind the clustering claim
 result:
-  label: 2013 FT28 perihelion, away from the cluster
-  key: ft28_offset_deg
-  fmt: deg
-  published: 180.0
+  # Sect. 4.1: "Using a linear Pearson correlation, we find a Pearson
+  # correlation coefficient of 0.82 using a sample size of 15 ETNOs with
+  # a > 150 AU and q > 35 AU", about 99.99% significant (also Conclusions 5).
+  # Context only, for two reasons. The paper lists neither the 15 objects nor
+  # where it cuts the angles. Table 3 (MPC, July 2016) has 14 objects with
+  # a > 150 AU and q > 35 AU as printed; the 15th is either 2014 FE72
+  # (Table 2, meets the cut but is not in Table 3, and its ω = 134° conflicts
+  # with the Conclusions' "all 15 objects ... having arguments of perihelion
+  # between 290 and 40 degrees") or 2013 UH15 (Table 3 prints q = 35.0, but
+  # Sect. 6.3 puts it below 35 AU). And a Pearson r of the paper's own
+  # tabulated angles is arithmetic on its inputs, not an independent
+  # computation. Shown: Table 3 plus FE72, angles as printed, |r| = 0.89
+  # (r = −0.89; Fisher-z 95% 0.70 to 0.96). The other 15-object readings:
+  # Table 3 plus FE72 with ω cut at ±180°, r = +0.59 (0.11 to 0.85); plus
+  # UH15 as printed, −0.91 (0.73 to 0.97); plus UH15 at ±180°, +0.81 (0.50 to
+  # 0.93). The 14 alone give −0.91 and +0.85. Every interval contains 0.82.
+  # The old number, 2013 FT28's 173.8° offset in ϖ from the earlier six, is
+  # still shown in the scene; the paper only says "about 180 degrees".
+  label: strength |r| of the ϖ-ω correlation, 15 objects
+  key: varpi_omega_abs_r
+  fmt: '{:.2f}'
+  published: 0.82
+  comparison: '@comparison'

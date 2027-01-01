@@ -1,5 +1,5 @@
-//! Reproduction of Khain, Becker, Adams et al. (2020),
-//! "Dynamical classification of distant TNOs in the presence of Planet Nine"
+//! Reproduction of Khain, Becker & Adams (2020),
+//! "The Resonance Hopping Effect in the Neptune-Planet Nine System"
 //! (resonance hopping II; arXiv:2010.02234).
 //!
 //! Headline: distant trans-Neptunian objects sort into dynamical CLASSES —
@@ -31,10 +31,16 @@
 //! It then reports the fraction of the population in each class and shows
 //! that the hopping fraction RISES with semimajor axis (more overlap), while
 //! clean resonant sticking dominates at smaller a.
+//!
+//! Separately, [`scattering`] reruns the paper's Neptune-scattering
+//! experiment (Sect. 3.2: four giant planets, no Planet Nine, 100 particles,
+//! 500 orbits) with the p9-core integrator. At a = 500 AU, q = 50 AU it gives
+//! Δa/a = 0.0022 (barycentric a) against the paper's 0.008.
 
 pub mod classification;
 pub mod population;
 pub mod published;
+pub mod scattering;
 
 pub use classification::{
     classify, resonance_overlap_k, Class, Classification, ResonanceLandscape,

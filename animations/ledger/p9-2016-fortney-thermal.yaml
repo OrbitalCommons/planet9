@@ -5,13 +5,26 @@ arxiv: '1604.07424'
 date: 2016-04
 kind: physical
 headline: A cold, blue, methane-poor world
-claim: Interior and atmosphere models in the Uranus-Neptune tradition predict Planet Nine's
+claim: Interior and atmosphere models in the Uranus-Neptune tradition predict Planet9's
   temperature, radius, albedo and spectrum.
-adds: Planet Nine is at most 35-50 K. Methane freezes out, leaving a bright Rayleigh-scattering
+adds: Planet9 is at most 35-50 K. Methane freezes out, leaving a bright Rayleigh-scattering
   atmosphere (albedo near 0.75) that leaks 3-5 µm light some 20 orders of magnitude above
   a blackbody, enough to put it on the edge of WISE's reach.
 track: none
+# Skipped, round 16 (reports/ledger-uncompared.md). Published: upper limits on the
+# intrinsic T_eff "from ~35-50 K for masses of 5-20 M⊕" (abstract; Table 1 gives
+# 36.7-50.6 K at 4.5 Gyr over its 5-20 M⊕ models). Our T_eff is not a reproduction:
+# the crate's internal luminosity L_INT_REF_W is calibrated to put 10 M⊕ mid-band,
+# and other masses follow an assumed L_int ∝ M. A like-for-like number needs an
+# ice-giant interior cooling model (multi-day work), so it is skipped. The only
+# printed cooling output we could use instead is Linder & Mordasini (2016), Sect. 4
+# (T_eff 40, 47, 54 K at 5, 10, 20 M⊕); that would restate their model, not ours,
+# and Fortney et al. already compare with it (Sect. 2.2).
 result:
-  label: 'intrinsic temperature, 10 M⊕ (paper: 35-50 K)'
+  label: 'effective temperature, 10 M⊕ (paper: 35-50 K)'
   key: teff_10me
   fmt: '{:.0f} K'
+  comparison:
+    kind: context_only
+    within: null
+    note: calibrated, not reproduced; we set the heat flow to land in the paper's band

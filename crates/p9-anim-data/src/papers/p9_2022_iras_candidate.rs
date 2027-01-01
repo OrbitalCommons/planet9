@@ -1,5 +1,10 @@
 //! Film export for `p9-2022-iras-candidate`: the numbers its scene and ledger entry draw.
 
+use crate::comparison::Comparison;
+use p9_2022_iras_candidate::astrometry::{
+    DEFAULT_GRID, Drift, OrbitFit, PUBLISHED_FIT, fit_orbit, lon_lat_deg, table1_observations,
+    table3_observations, table3_offset_at_published_fit,
+};
 use p9_2022_iras_candidate::chance::{
     N_REJECT_SINGLE_HCON, N_UNIDENTIFIED_60UM, expected_chance_associations,
     surface_density_per_arcmin2,
@@ -58,8 +63,54 @@ fn temperature_for_flux(mass_earth: f64, distance_au: f64, flux_jy: f64) -> f64 
     0.5 * (lo + hi)
 }
 
+fn fit_json(fit: &OrbitFit) -> Value {
+    json!({
+        "distance_au": fit.best.distance_au,
+        "distance_lo_au": fit.d_lo_au,
+        "distance_hi_au": fit.d_hi_au,
+        "theta_deg": fit.best.theta_deg,
+        "centre_lon_deg": fit.best.lon0_deg,
+        "centre_lat_deg": fit.best.lat0_deg,
+        "sigma_arcmin": fit.sigma_arcmin,
+        "rms_arcmin": (fit.ss_min_arcmin2 / fit.residuals_arcmin.len() as f64).sqrt(),
+        "residuals_arcmin": fit.residuals_arcmin,
+    })
+}
+
+/// The Sect. 6.5 orbit fit redone on the Table 1 positions, graded against
+/// 225 ± 15 AU. The interval is our profile 68% interval with the published
+/// 15 AU added in quadrature on each side, so the grade asks whether the two
+/// fits agree within their combined 1σ.
+fn orbit_fit() -> Value {
+    let fit = fit_orbit(&table1_observations(), Drift::OrbitalRate, DEFAULT_GRID);
+    let literal = fit_orbit(&table1_observations(), Drift::LiteralRadians, DEFAULT_GRID);
+    let t3 = table3_observations();
+    let t3_orbital = fit_orbit(&t3, Drift::OrbitalRate, DEFAULT_GRID);
+    let t3_literal = fit_orbit(&t3, Drift::LiteralRadians, DEFAULT_GRID);
+    let d = fit.best.distance_au;
+    let pub_err = REF_CANDIDATE.distance_err_au;
+    let lower = d - (d - fit.d_lo_au).hypot(pub_err);
+    let upper = d + (fit.d_hi_au - d).hypot(pub_err);
+    let (lon1, lat1) = lon_lat_deg(&table1_observations()[0].direction);
+    json!({
+        "fit": fit_json(&fit),
+        "literal_radians_fit": fit_json(&literal),
+        "table3_refit_orbital_rate": fit_json(&t3_orbital),
+        "table3_refit_literal_radians": fit_json(&t3_literal),
+        "table3_offset_at_published_fit_arcmin": table3_offset_at_published_fit(Drift::OrbitalRate),
+        "first_sighting_ecliptic_deg": [lon1, lat1],
+        "combined_interval_au": [lower, upper],
+        "comparison": Comparison::Interval { lower, upper }.evaluate(
+            PUBLISHED_FIT.distance_au,
+            "our refit of the Sect. 6.5 model to the Table 1 positions; \
+             68% profile interval with the published ±15 AU added in quadrature",
+        ),
+    })
+}
+
 pub fn export() -> Value {
     let c = REF_CANDIDATE;
+    let orbit = orbit_fit();
     let masses = [c.mass_lo_earth, c.mass_earth, c.mass_hi_earth];
 
     let distances: Vec<f64> = (0..=70).map(|k| 100.0 + 5.0 * k as f64).collect();
@@ -141,6 +192,9 @@ pub fn export() -> Value {
         "model_temp_k": c.t_eff_k,
         "crate_reference_flux_jy": c.flux_60um_jy,
         "completeness_60um_jy": COMPLETENESS_60UM_JY,
+        "orbit_fit_distance_au": orbit["fit"]["distance_au"],
+        "comparison": orbit["comparison"],
+        "orbit_fit": orbit,
         "implied_distance_au":
             implied_distance_au(CANDIDATE_FLUX_60UM_JY, c.t_eff_k, c.mass_earth, LAMBDA_60UM_M),
         "parallax_semi_major_arcmin": (1.0 / c.distance_au).atan().to_degrees() * 60.0,
@@ -155,4 +209,38 @@ pub fn export() -> Value {
         "published_close_pairs": PUBLISHED_CLOSE_PAIRS,
         "survivors": 1,
     })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn orbit_refit_is_graded_and_the_thermal_distance_is_not() {
+        let d = export();
+        // Graded: our refit of the Sect. 6.5 model to the Table 1 positions.
+        let o = &d["orbit_fit"];
+        assert_eq!(d["comparison"]["kind"], "interval");
+        assert_eq!(d["comparison"]["within"], true);
+        assert_eq!(d["orbit_fit_distance_au"], 233.0);
+        assert_eq!(o["fit"]["distance_lo_au"], 192.5);
+        assert_eq!(o["fit"]["distance_hi_au"], 247.0);
+        assert!((o["fit"]["sigma_arcmin"].as_f64().unwrap() - 0.868).abs() < 1e-3);
+        // The literal reading of the drift rate gives 219.5 AU: the grade
+        // does not hinge on that choice.
+        assert_eq!(o["literal_radians_fit"]["distance_au"], 219.5);
+        // The orbital-rate model reproduces the paper's Table 3 orbit
+        // (222 AU, rms under 0.1 arcmin).
+        assert_eq!(o["table3_refit_orbital_rate"]["distance_au"], 222.0);
+        assert!(
+            o["table3_refit_orbital_rate"]["rms_arcmin"]
+                .as_f64()
+                .unwrap()
+                < 0.1
+        );
+        assert_eq!(d["candidate"]["flux_60um_jy"], 0.57);
+        assert_eq!(d["published_distance_au"], 225.0);
+        // Preserve the distinct thermal estimate; do not tune it to the fit.
+        assert!((d["implied_distance_au"].as_f64().unwrap() - 176.801513).abs() < 1e-5);
+    }
 }

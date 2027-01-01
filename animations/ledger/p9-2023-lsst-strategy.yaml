@@ -9,10 +9,28 @@ headline: Tuning the survey that could win
 claim: Simulated ten-year LSST schedules show how cadence, filters and footprint change what
   Rubin discovers among the solar system's small and distant bodies.
 adds: Most cadence choices move the discovery metrics by under 5%; the footprint moves them
-  far more. Scored against the predicted Planet Nines, every one inside the baseline footprint
-  is linked, so the reach is set by sky coverage, about half the orbits.
+  far more. Rubin's own pipeline cannot detect anything beyond about 150 AU, so Planet9 needs
+  a dedicated search of the images. Scored against the predicted Planet9s, nearly every one
+  inside the baseline footprint is imaged often enough for that, about half the orbits.
 track: none
 result:
-  label: predicted orbits within LSST's baseline reach
+  # No published value; reviewed for a like-for-like grade and left ungraded.
+  # Sect. 4.1.1: "TNO discoveries suffer nearly a 30% loss with the exclusion
+  # of the NES mini-survey", read from Fig. 4 as baseline_v1.5_10yrs (with the
+  # NES) against filterdist_indx2_v1.5_10yrs (without). The metric is MAF
+  # discovery completeness, pairs of detections on three nights within 15
+  # (Sect. 2.3.1, Table 2), for 5,000 TNOs drawn from the CFEPS L7 model
+  # (Sect. 2.2), at H <= 6 and H <= 8, run through each OpSim visit history.
+  # The NES is ~604 pointings, ~5800 deg2 from 0 deg declination to +10 deg
+  # ecliptic latitude, with ~250 griz visits per field against the WFD's
+  # median 825. Our model has none of these: its footprint is one
+  # declination band (to +12 deg, so it already takes in part of the NES),
+  # one coverage factor and no visit history, and its population is the
+  # Planet Nine reference draw, not L7. The no-NES run is also from the
+  # filter-distribution family and has no deep-drilling fields (Fig. 10
+  # caption), so the 30% is not a pure NES difference either. A rough
+  # with/without-NES number from the band model would be a proxy, so none
+  # is computed.
+  label: predicted orbits imaged often enough for a slow-mover search
   key: fraction
   fmt: pct0

@@ -1,0 +1,32 @@
+{
+  "name": "McMillan2017",
+  "coefficients_sha256": "f4eaa055a14e6edb546a575cfd371f29c77ac876c67951347ebc05bcd8430ff3",
+  "coefficients_format": "little-endian f64; [posterior draw][basis field], draws in the order of mcmillan-draws.csv",
+  "rank": 24,
+  "sources": 26,
+  "grid_points": 8193,
+  "max_compression_error": 1.4002294630166556e-06,
+  "compression_checks": [
+    [
+      8,
+      0.01859768404144052
+    ],
+    [
+      12,
+      0.0022011775907178066
+    ],
+    [
+      16,
+      4.722220545616551e-05
+    ],
+    [
+      24,
+      1.2350930498131185e-06
+    ]
+  ],
+  "posterior_draws": 4096,
+  "galpot_commit": "bbb56db68f1a5c2de2259660e04c6a19e1898a4e",
+  "posterior_sha256": "9e90668397a00ea76fc1b92405500689a90abcc0c13346acca7e61815dcdb498",
+  "fields_sha256": "8026b586be90eb3bfb5bd2084919b35ffd7e026e286a9c685db1e6da6baaaad1",
+  "format": "little-endian f32; [mean then rank basis fields][source][log-distance]; microarcsec/year"
+}

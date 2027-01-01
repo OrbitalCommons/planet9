@@ -7,13 +7,26 @@ kind: indirect
 headline: Cassini points at a patch of sky
 claim: Fitting the Cassini range residuals with a tidal perturber free in direction and strength
   constrains the sky position, distance and mass of a distant planet.
-adds: Turned ranging into a place to look. Combined with the orbits the clustering allows, the
-  fit leaves a region centred on RA 40°, Dec -15° reaching about 20° each way, and favours a tide
-  2.3-11.4 times that of 10 M⊕ at 700 AU.
+adds: 'The paper favors RA 40°, Dec −15° (±20°), with a tide 2.3–11.4 times that of 10 Earth masses at 700 AU. It fitted residuals read off Fienga et al.''s plots, which we do not redo; our reduced model, searching only the half orbit that holds the patch, gives RA 47° and tests nothing.'
 track: none
+# Skipped, round 16 (reports/ledger-uncompared.md). Published: abstract, region
+# centred on (RA, Dec) = (40°, -15°), ~20° in all directions; tide 2.3 < (M/10 M⊕)
+# (r/700 AU)^-3 < 11.4 (Eq. 11). The fitted data are the range residuals of the
+# unperturbed Fienga et al. (2016) model, "extract[ed] ... directly from the plots
+# in Figure 1 of F16" (Sect. 4), so a like-for-like refit needs a figure digitised
+# by eye: skipped under the verdict rule. The INPOP19a normal points in p9-core
+# (Di Ruscio et al. 2020) are a later reduction against a later ephemeris, not the
+# data the paper fitted. The (40°, -15°) region is also not the Cassini-only
+# optimum (that is (170°, -57°), Sect. 5.1) but the combined MCMC over the Brown &
+# Batygin (2016b) orbit swath (Sect. 6, Fig. 9). Our number below scans only
+# true anomalies 0-180° on one reference orbit, the half holding the published
+# window, so it cannot test the region.
 result:
   label: preferred region centre, RA
   key: favored_ra_deg
   fmt: deg
   published: 40.0
-  tolerance: 0.2
+  comparison:
+    kind: context_only
+    within: null
+    note: not a test; we scan only the half orbit holding the paper's region, and its fit used residuals read off another paper's plots

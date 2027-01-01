@@ -1,0 +1,9 @@
+[package]
+name = "p9-2022-selfgrav-disk"
+version = "0.1.0"
+edition = "2021"
+description = "Reproduction of Emel'yanenko (2022) 'Dynamical evolution of a self-gravitating planetesimal disk in the distant trans-Neptunian region' (arXiv:2205.12297)"
+
+[dependencies]
+p9-core = { path = "../p9-core" }
+rand = { workspace = true }

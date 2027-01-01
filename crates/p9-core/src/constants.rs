@@ -93,6 +93,18 @@ pub const PC_AU: f64 = 206_264.806;
 /// km/s to AU/day
 pub const KMS_TO_AUDAY: f64 = DAY_S / AU_KM;
 
+/// Gravitational constant (m³ kg⁻¹ s⁻²), CODATA 2018.
+pub const G_SI: f64 = 6.674_30e-11;
+/// Proton mass (kg), CODATA 2018.
+pub const PROTON_MASS_KG: f64 = 1.672_621_923_69e-27;
+/// Proton mass (g), CODATA 2018. Keep the published cgs literal to preserve
+/// the existing reproductions' floating-point value across unit systems.
+pub const PROTON_MASS_G: f64 = 1.672_621_923_69e-24;
+/// Electron mass (g), CODATA 2018.
+pub const ELECTRON_MASS_G: f64 = 9.109_383_701_5e-28;
+/// Elementary charge (esu), CODATA 2018 Gaussian-unit convention.
+pub const ELEMENTARY_CHARGE_ESU: f64 = 4.803_204_712_6e-10;
+
 #[cfg(test)]
 mod tests {
     use super::*;

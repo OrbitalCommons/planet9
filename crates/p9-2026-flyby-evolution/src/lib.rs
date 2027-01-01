@@ -2,6 +2,16 @@
 //! Object dynamics even better explained by a stellar flyby after 4.5 Gyr of
 //! evolution" (arXiv:2609.03575).
 //!
+//! # Numerical outcomes
+//!
+//! Unresolved encounters are a separate category, never physical ejections.
+//! The reported regional loss has two bounds: known physical loss excluding
+//! unresolved trajectories, and that loss plus their weight. The comparison
+//! with the paper is bracketed by these two values; equal bounds mean that
+//! no selected trajectory remains numerically unresolved. Retirement records
+//! preserve the last accepted state and epoch, rather than inventing an end
+//! orbit. Core allows deeper encounter subdivision at the same error tolerance.
+//!
 //! # The claim
 //!
 //! Pfalzner et al. (2024) found that a single stellar flyby — 0.8 M☉,
@@ -34,7 +44,14 @@
 //!
 //! The default tests run 4096 tracers through the flyby and 512 of the
 //! bound ones for 20 Myr; the 4.56 Gyr paper-scale run is behind
-//! `#[ignore]`.
+//! `#[ignore]`. That full-scale run has not been run on the depth-20 core,
+//! and no completed full-scale result was found in the reviewed git/docs.
+//! Of 50,000 initial tracers, 34,479 were bound; their 10,000-step evolution
+//! prefix took 27.73 s on six threads, implying about 513 h (21.4 days) at
+//! initial throughput. Later losses can change that estimate. The flyby setup
+//! itself took another 13.86 s. Published 4.5 Gyr Table 1 numbers remain
+//! labelled reference targets; the film runs only 5 Myr.
+//! See reports/numerics/hybrid-paper-scale-audit.md.
 
 pub mod colours;
 pub mod evolution;

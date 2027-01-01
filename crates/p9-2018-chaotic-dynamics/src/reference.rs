@@ -6,15 +6,17 @@
 //! computation, never used as computed outputs. Residuals against them are
 //! documented in the test modules.
 
-/// Fiducial Planet Nine parameters used throughout the paper's resonance maps:
-/// a₉ ≈ 500 AU, m₉ ≈ 10 M⊕, moderate eccentricity. The paper explores the
-/// resonance web for "appropriate choices of planet mass and orbit"; the
-/// 500 AU / 10 M⊕ point is the canonical illustration.
+/// Fiducial Planet Nine of the paper's Sect. 2.1 ("Fiducial Simulation"):
+/// a₉ = 500 AU, e₉ = 0.6, m₉ = 10 M⊕ (also the Planet-Nine-only
+/// stability map of Fig. 6).
 pub const FIDUCIAL_A9_AU: f64 = 500.0;
-/// Fiducial Planet Nine mass (Earth masses).
+/// Fiducial Planet Nine mass (Earth masses), Sect. 2.1.
 pub const FIDUCIAL_M9_EARTH: f64 = 10.0;
-/// Fiducial Planet Nine eccentricity.
-pub const FIDUCIAL_E9: f64 = 0.2;
+/// Fiducial Planet Nine eccentricity, Sect. 2.1. (A previous version carried
+/// 0.2, which the paper does not use.) The first-order overlap criterion and
+/// the leading multipole width in this crate do not depend on e₉, so this
+/// value only labels the export.
+pub const FIDUCIAL_E9: f64 = 0.6;
 
 /// The paper's qualitative headline, stated as a checkable proposition rather
 /// than a number: chaotic motion driven by mean-motion-resonance overlap

@@ -44,7 +44,8 @@ impl SurveyResult {
 
 /// Find the Planet Nine inclination that produces a target obliquity.
 ///
-/// Uses bisection search over i₉ ∈ [5°, 50°].
+/// Uses bisection over the mutual P9–giant-planet inclination in [5°, 50°].
+/// A missing bracket is not proof that a non-monotonic curve has no interior root.
 pub fn find_required_inclination(
     mass_earth: f64,
     a9: f64,
@@ -53,7 +54,7 @@ pub fn find_required_inclination(
     tolerance_deg: f64,
 ) -> Option<(f64, f64)> {
     let q = a9 * (1.0 - e9);
-    if q < 150.0 || q > 350.0 {
+    if !(150.0..=350.0).contains(&q) {
         return None;
     }
 
@@ -66,8 +67,7 @@ pub fn find_required_inclination(
 
     let target = target_obliquity_deg;
     if (obl_low - target) * (obl_high - target) > 0.0 {
-        // Target not bracketed in [5°, 50°]: there is NO required
-        // inclination in the search range. (A previous version returned the
+        // Target not bracketed at the endpoints of [5°, 50°]. (A previous version returned the
         // nearest endpoint as if it were a solution, and the survey plot
         // colored those cells as valid — misrepresenting the boundary.)
         return None;
@@ -97,7 +97,7 @@ pub fn find_required_inclination(
 fn make_initial_state(m9_solar: f64, a9: f64, e9: f64, i9: f64) -> SpinOrbitState {
     let l_gp_mag = giant_planets::giant_planet_angular_momentum();
     let l_9_mag = giant_planets::p9_angular_momentum(m9_solar, a9, e9);
-    SpinOrbitState::from_inclinations(i9, std::f64::consts::PI, l_gp_mag, l_9_mag)
+    SpinOrbitState::from_mutual_inclination(i9, std::f64::consts::PI, l_gp_mag, l_9_mag)
 }
 
 /// Run a single obliquity integration and return final obliquity in degrees.
@@ -127,7 +127,7 @@ pub fn parameter_survey(mass_earth: f64) -> Vec<SurveyResult> {
     for &a9 in &a_values {
         for &e9 in &e_values {
             let q = a9 * (1.0 - e9);
-            if q < 150.0 || q > 350.0 {
+            if !(150.0..=350.0).contains(&q) {
                 continue;
             }
 

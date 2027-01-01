@@ -1,0 +1,19 @@
+crate: p9-2022-tess-matched-filter
+cite: Ganapathi (2022)
+title: Maximum Likelihood Systematic Effect Modeling and Matched Filtering to Detect
+  Trans-Neptunian Objects with TESS
+arxiv: '2209.09848'
+date: 2022-09
+kind: search
+headline: The detector geometry matters
+claim: Can matched filtering separate moving distant objects from TESS systematic
+  noise?
+adds: Public TESS timing and detector geometry give TG422 a 94.15-pixel shift, versus the paper's nominal 94. The scalar rule gave 108.70. This checks track geometry, not real-image detections or survey completeness.
+track: none
+result:
+  label: TG422 projected horizontal displacement
+  key: tg422_pixels
+  fmt: '{:.1f} px'
+  published: '@published'
+  # Keep the existing two-pixel allowance; exact paper time mask is unpublished.
+  tolerance_absolute: 2.0

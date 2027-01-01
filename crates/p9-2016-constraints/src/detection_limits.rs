@@ -1,4 +1,4 @@
-//! Detection limit assessment from Brown & Batygin (2016) Section 4.
+//! Brightness and native-band survey limits from Brown & Batygin (2016), Sections IV–V.
 //!
 //! Predicts Planet Nine's apparent brightness and maps which regions of
 //! its orbit have been surveyed to sufficient depth.
@@ -23,12 +23,11 @@ pub fn predicted_v_magnitude(p9: &P9Params, true_anomaly: f64, albedo: f64, radi
     photometry::apparent_magnitude(h, r, photometry::opposition_delta(r))
 }
 
-/// Planet Nine's physical radius from mass, via the shared Neptune-anchored
-/// mass-radius relation (the previous local 3.0 R⊕ · M^0.27 fit made a
-/// 10 M⊕ planet larger than Neptune, ~40% too big, skewing detectability
-/// optimistic).
+/// Section IV's approximate Fortney relation, extended by the paper to 20 M⊕.
+/// Source: https://arxiv.org/html/1603.05712v2, Section IV.
+/// This paper-specific physical prior is not the modern Neptune scaling.
 pub fn estimate_radius(mass_earth: f64) -> Length {
-    km(photometry::mass_radius_neptunian(mass_earth) * EARTH_RADIUS_KM)
+    km((2.4 + 0.1 * mass_earth) * EARTH_RADIUS_KM)
 }
 
 /// Compute the sky position (ecliptic longitude, latitude) of Planet Nine
@@ -77,19 +76,54 @@ pub fn brightness_curve(p9: &P9Params, albedo: f64, n_points: usize) -> Vec<(f64
         .collect()
 }
 
-/// Survey depth limits (approximate, from the paper's analysis).
-/// Returns the limiting V magnitude for each survey.
-pub fn survey_depths() -> Vec<(&'static str, f64)> {
+/// A printed survey limit in its native passband. No implicit colour conversion.
+#[derive(Clone, Copy, Debug, serde::Serialize)]
+pub struct SurveyDepth {
+    pub name: &'static str,
+    pub band: &'static str,
+    pub depth: f64,
+    pub selection: &'static str,
+}
+
+/// Brown & Batygin (2016), Sections V.2–V.4. WISE is deliberately absent:
+/// Section V.1 says its thermal/IR limit supplies no Planet Nine constraint.
+pub fn survey_depths() -> Vec<SurveyDepth> {
     vec![
-        ("WISE W1", 16.5),
-        ("WISE W2", 15.5),
-        ("CRTS", 19.5),
-        ("Pan-STARRS 3π", 21.5),
-        ("DES", 23.5),
+        SurveyDepth {
+            name: "CRTS north",
+            band: "V",
+            depth: 19.1,
+            selection: "historical northern fields",
+        },
+        SurveyDepth {
+            name: "CRTS south",
+            band: "V",
+            depth: 18.6,
+            selection: "historical southern fields",
+        },
+        SurveyDepth {
+            name: "PS1 transient",
+            band: "g",
+            depth: 21.0,
+            selection: "declination > -30 deg; outside Galactic plane",
+        },
+        SurveyDepth {
+            name: "PS1 moving",
+            band: "r",
+            depth: 22.5,
+            selection: "current analysis limited to 600 AU",
+        },
+        SurveyDepth {
+            name: "DES planned",
+            band: "r",
+            depth: 23.8,
+            selection: "planned 2018 depth, partial footprint",
+        },
     ]
 }
 
-/// Fraction of the orbit brighter than a given V magnitude limit.
+/// Fraction of true-anomaly angle brighter than a hypothetical V limit.
+/// Not a time fraction, footprint integral, or actual detection probability.
 pub fn detectable_fraction(p9: &P9Params, v_limit: f64, albedo: f64) -> f64 {
     let n = 1000;
     let radius_km = (estimate_radius(p9.mass_earth) / km(1.0)).value;
@@ -106,6 +140,17 @@ pub fn detectable_fraction(p9: &P9Params, v_limit: f64, albedo: f64) -> f64 {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn native_bands_cannot_be_silently_used_as_v_limits() {
+        let rows = survey_depths();
+        assert!(!rows.iter().any(|r| r.name.contains("WISE")));
+        assert_eq!(rows.iter().filter(|r| r.band == "V").count(), 2);
+        assert!(rows
+            .iter()
+            .filter(|r| r.name.starts_with("PS1"))
+            .all(|r| r.band != "V"));
+    }
 
     #[test]
     fn test_brightness_at_perihelion_vs_aphelion() {
@@ -137,7 +182,7 @@ mod tests {
         for &m in &[1.0, 10.0, 20.0] {
             assert_relative_eq!(
                 (estimate_radius(m) / km(1.0)).value,
-                photometry::mass_radius_neptunian(m) * EARTH_RADIUS_KM,
+                (2.4 + 0.1 * m) * EARTH_RADIUS_KM,
                 max_relative = 1e-12
             );
         }

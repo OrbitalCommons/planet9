@@ -12,10 +12,13 @@
 //! Chen et al. (§3.2) decompose the sky motion of a bound Planet Nine into
 //! **parallax** (the geocentric reflex of Earth's orbit) and **proper
 //! motion** (the object's own heliocentric orbital drift). Reproducing
-//! their Cowan, Holder & Kaib (2016) numbers:
+//! their Cowan, Holder & Kaib (2016) parallax geometry:
 //!
-//! - over **six months**, the parallactic swing is **10–25′** across the
-//!   ~300–800 AU search range, while the proper motion is only **0.6–3.2′** —
+//! - §3.2 quotes a broad **10–25′** six-month parallactic range, while
+//!   §4 explicitly uses **22.9′** as the maximum (Figure 3, 300 AU). Our
+//!   `2/d` geometry gives **22.9183′** there. The broad upper endpoint 25′
+//!   is not the paper’s precise 300 AU prediction. Proper motion is quoted
+//!   as **0.6–3.2′** —
 //!   so on the half-year timescale *parallax dominates* (this is the basis of
 //!   the Chen et al. AKARI-only search strategy).
 //! - the parallax amplitude is `(1 AU / d)` rad; at **d = 600 AU** that is
@@ -40,8 +43,8 @@
 //! ## What is computed (no hard-coded answers)
 //!
 //! - [`expected_motion`]: the bound-object half-year parallax and proper
-//!   motion as functions of distance, pinned to the Chen et al. 10–25′ /
-//!   0.6–3.2′ ranges and the 5.73′ parallax half-amplitude at 600 AU.
+//!   motion as functions of distance, compared with the broad textual ranges
+//!   and the explicit 22.9′ endpoint; no normalization is fitted.
 //! - [`consistency`]: the bound-object two-epoch separation envelope at the
 //!   *real* IRAS/AKARI epochs (parallax orientation fixed by Earth, only the
 //!   object's orbit scanned), the Phan candidate's implied motion (reusing
@@ -57,11 +60,14 @@ pub mod expected_motion;
 /// Published reference numbers from Chen et al. (2025), kept as labelled
 /// constants so the reproductions below can be pinned against them.
 pub mod published {
+    /// Chen et al. §4, candidate-pair discussion: maximum allowed parallax;
+    /// matches the 300 AU endpoint in Figure 3, quoted to 0.1 arcminute.
+    pub const PARALLAX_AT_300_AU_ARCMIN: f64 = 22.9;
     /// Chen et al. §3.2: lower end of the bound-object six-month parallax
-    /// range (arcmin), reached near the far end (~700–800 AU) of the search.
+    /// broad textual range (arcmin), not a precisely specified distance endpoint.
     pub const PARALLAX_6MO_MIN_ARCMIN: f64 = 10.0;
     /// Chen et al. §3.2: upper end of the six-month parallax range (arcmin),
-    /// reached near the near end (~300 AU) of the search.
+    /// broad textual endpoint, distinct from the explicit 22.9 arcmin in §4.
     pub const PARALLAX_6MO_MAX_ARCMIN: f64 = 25.0;
     /// Chen et al. §3.2: lower end of the bound-object six-month proper
     /// motion range (arcmin).

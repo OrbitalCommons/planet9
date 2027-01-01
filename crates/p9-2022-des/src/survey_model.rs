@@ -1,3 +1,6 @@
+//! LEGACY CALIBRATED FORECAST: retained for downstream forecast compatibility.
+//! The independent paper reproduction is in `crate::observed`.
+//!
 //! DES survey characteristics for the Planet Nine search of
 //! Belyakov, Bernardinelli & Brown (2022), AJ 163, 216 (arXiv:2203.07642).
 //!

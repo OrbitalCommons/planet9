@@ -6,13 +6,14 @@ arxiv: '1706.06609'
 date: 2017-06
 kind: dynamics
 headline: Objects hop between overlapping resonances
-claim: In N-body runs of eight distant objects under many Planet Nines, some sit in one resonance
+claim: In N-body runs of eight distant objects under many Planet9s, some sit in one resonance
   while others hop between neighbouring ones yet stay anti-aligned.
-adds: 'Staying in one resonance is not needed for stability: Sedna and 2012 VP113 stay put while
-  2007 TG422 and 2013 RF98 hop. Resonances overlapping beyond ~590 AU explain the hopping, and
-  stability yields a posterior on a₉ and e₉.'
+adds: 'Staying in one resonance is not needed for stability: Sedna and 2012 VP113 tend to stay
+  put while 2007 TG422 and 2013 RF98 may hop, and stability yields a posterior on a₉ and e₉.
+  The paper does not say why they hop; our reading is that neighbouring resonances overlap
+  beyond ~590 AU.'
 track: none
 result:
-  label: resonance overlap begins (a₉ = 700 AU)
+  label: our resonance-overlap onset (a₉ = 700 AU)
   key: a_hop
   fmt: au

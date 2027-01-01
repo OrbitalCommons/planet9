@@ -6,13 +6,16 @@ arxiv: '2008.11242'
 date: 2020-08
 kind: dynamics
 headline: A retrograde Trojan from the far disk
-claim: Jupiter's retrograde co-orbital Ka'epaoka'awela (i = 163°) and the high-inclination
-  Centaurs come from one source, distant orbits tilted and sent inward by Planet Nine.
-adds: Clones of the retrograde Trojan run back 100 Myr settle at i = 90–135° beyond Neptune,
-  among the high-inclination Centaurs that Planet Nine produces. Forward runs take scattered-disk
-  objects all the way into Jupiter's 1:−1 resonance.
+claim: Clones of Jupiter's retrograde co-orbital Ka'epaoka'awela, run back 100 Myr with the giant
+  planets alone, end on steep orbits beyond Neptune.
+adds: At the paper's 100-day step our clones tilt to 90–135° by 1 Myr as in its figure; at 25 days
+  none leave Jupiter, so the dispersal is set by the step. Our 100 Myr run lands below the figure.
 track: none
 result:
-  label: octupole strength at a = 250 AU (secular model)
-  key: epsilon_oct
-  fmt: '{:.2f}'
+  label: clones at 90–135° after 1 Myr (paper's Fig. 1b read by ink)
+  key: frac_i_90_135_1ma
+  fmt: pct0
+  published: '@published_frac_i_90_135_1ma'
+  # The published value is an ink-fraction reading of Fig. 1b, good to
+  # about 0.1 (published.rs); our 1 Ma snapshot has about 80 clones.
+  tolerance_absolute: 0.1

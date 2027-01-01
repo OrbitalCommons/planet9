@@ -4,15 +4,15 @@
 //! Two claims, both recomputed (never hard-coded):
 //!
 //! 1. The tidal mass–distance envelope grows as M_max(d) ∝ d³, and with the
-//!    Planet-Nine-like anchor (5 M⊕ at 500 AU) opens the documented window:
+//!    published Eq. (29) normalization opens the documented window:
 //!    Earth-scale at 300 AU, sub-Saturn at 1000 AU, ~1 Jupiter near 2000 AU.
 //! 2. A smooth dark-matter halo holds only a sub-Pluto mass within 1000 AU, so
 //!    it cannot supply a nearby planet-scale companion.
 //!
 //! Computed values (this build):
-//!   M_max(300)  ≈ 1.08 M⊕      (Earth-scale)
-//!   M_max(1000) ≈ 40 M⊕        (sub-Saturn, 30–95 M⊕)
-//!   M_max(2000) ≈ 320 M⊕ ≈ 1.006 M_J  (Jovian)
+//!   M_max(300)  ≈ 1.03 M⊕      (Earth-scale)
+//!   M_max(1000) ≈ 38.29 M⊕        (sub-Saturn, 30–95 M⊕)
+//!   M_max(2000) ≈ 306.3 M⊕ ≈ 0.964 M_J  (Jovian)
 //!   M_DM(<1000 AU) ≈ 9.5e21 kg < M_Pluto ≈ 1.3e22 kg (sub-Pluto, ~0.73 M_P)
 
 use p9_2026_stellar_companions::{
@@ -82,4 +82,11 @@ fn dark_matter_within_1000_au_is_sub_pluto() {
         (0.5..1.0).contains(&fraction),
         "DM(<1000 AU) = {fraction:.3} M_Pluto, expected sub-Pluto (< 1)"
     );
+}
+
+/// Eq. (32) prints 38 Earth masses, rounded to an integer. This would fail
+/// with the old 40-Earth-mass normalization; no tolerance fitted to our output.
+#[test]
+fn published_normalization_matches_rounded_equation_32() {
+    assert!((mass_envelope_earth(1000.0) - 38.0).abs() <= 0.5);
 }

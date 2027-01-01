@@ -1,0 +1,19 @@
+crate: p9-2026-pulsar-accelerometer
+cite: Wang et al. (2026)
+title: 'Binary-pulsar Timing: A 3D Solar-System Accelerometer and Unknown-Source Probe'
+arxiv: '2609.29162'
+date: 2026-09
+kind: indirect
+headline: Binary pulsars constrain acceleration
+claim: Can binary-pulsar timing constrain an unknown gravitational acceleration of
+  the Solar System?
+adds: The archived source-level covariance calculation reproduces the headline limits.
+  Some fitted vector means still differ. Drawing the Galactic potential from the full
+  published posterior chain did not change that.
+track: none
+result:
+  label: 10-solar-mass reach over half the sky
+  key: reach_pc
+  fmt: '{:.3f} pc'
+  published: '@published'
+  tolerance: 0.03

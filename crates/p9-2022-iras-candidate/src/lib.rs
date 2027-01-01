@@ -21,7 +21,8 @@
 //!
 //! From the candidate's far-IR flux and an assumed effective temperature we
 //! invert the blackbody + inverse-square law to recover the implied
-//! heliocentric distance, reproducing the published ~225 AU. The forward
+//! distance conditional on that thermal model, not the paper’s astrometric
+//! orbit-fit distance of 225 ± 15 AU. The forward
 //! direction (flux from distance) reuses
 //! [`p9_2025_iras_akari::thermal_model::P9ThermalParams`] verbatim — the
 //! same Planck function, the same Neptune-anchored mass-radius relation from
@@ -32,20 +33,26 @@
 //!   `d`, given a flux, temperature and mass.
 //! - [`distance::CandidateInversion`] bundles the implied distance with the
 //!   cross-check flux a P9 at that distance would emit in each IRAS band.
+//! - [`astrometry::fit_orbit`] redoes the paper's Sect. 6.5 orbit fit
+//!   (parallactic ellipse plus linear drift) on the Table 1 positions: 233 AU,
+//!   68% interval 192.5-247 AU, against the published 225 ± 15 AU.
 //! - [`chance::chance_alignment_probability`] estimates the probability that
 //!   a single-HCON association arises by chance given the IRAS source
 //!   surface density.
 //!
 //! # Reference values
 //!
-//! The paper publishes the *fitted* distance (225 ± 15 AU) and mass
-//! (3–5 M⊕) but not an explicit candidate flux in Jy. The reference flux in
-//! [`REF_CANDIDATE`] is therefore the value *self-consistent* with the
-//! published distance/mass under this crate's blackbody model at the assumed
-//! temperature — it is labelled as such, and the regression tests pin the
-//! round-trip (flux → distance → flux) and the published 225 AU, not a flux
-//! the paper never stated.
+//! The paper publishes the fitted distance (225 ± 15 AU) and mass range
+//! (3–5 Earth masses), and explicitly gives a 0.57 Jy candidate flux in
+//! Section 6.5 / Figure 9. At that observed flux, our assumed 4-Earth-mass,
+//! 40 K blackbody implies 176.8 AU. This is a different estimator, not a
+//! failed reproduction of the astrometric fit.
+//!
+//! [`REF_CANDIDATE`]'s 0.352 Jy is a back-derived model input retained only
+//! for round-trip tests at 225 AU; it is not the observed candidate flux.
+//! Source: <https://arxiv.org/html/2111.03831v2#S6.SS5>.
 
+pub mod astrometry;
 pub mod chance;
 pub mod distance;
 

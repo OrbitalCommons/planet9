@@ -1,4 +1,4 @@
-//! Statistical clustering tests from Brown (2017).
+//! Supplementary joint-Rayleigh control, not Brown (2017)'s headline statistic.
 //!
 //! Implements the Monte Carlo framework for testing whether the observed
 //! clustering of distant KBO orbital angles is statistically significant
@@ -15,7 +15,7 @@ use p9_core::analysis::circular::mean_resultant_length;
 use rand::Rng;
 
 use crate::bias_function::{self, BiasParams};
-use crate::kbo_sample::Etno;
+use p9_core::data::etno::Etno;
 
 /// Result of a clustering test.
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
@@ -42,7 +42,8 @@ pub fn rayleigh_z(angles: &[f64]) -> f64 {
     n * r_bar * r_bar
 }
 
-/// Run the bias-corrected Monte Carlo clustering test.
+/// Run the supplementary joint-Rayleigh control (randomizes both angles).
+/// Brown's paper comparison uses `paper_statistic::paper_gap_test` instead.
 ///
 /// For each iteration, draw each object's (ϖ, ω) from its own bias density
 /// (rejection sampling against the raw bias with a true maximum bound), then
@@ -213,24 +214,5 @@ mod tests {
 
         // ω clustering should also be detectable
         assert!(z > 1.0, "Observed z_ω = {:.2} should be > 1", z);
-    }
-
-    /// Paper-number regression (Brown 2017): the combined ϖ + ω clustering
-    /// probability is 0.025% (2.5e-4). This simplified bias model is not the
-    /// paper's full MPC pointing model, so we require agreement within a
-    /// factor of ~3. Needs ≥ 10⁶ iterations to resolve p ~ 1e-4; run with
-    /// `cargo test -- --ignored`.
-    #[test]
-    #[ignore]
-    fn test_paper_combined_probability() {
-        let kbos = kbo_sample::paper_sample_a230();
-        let result = monte_carlo_clustering_test(&kbos, 1_000_000, 42);
-        let paper = 2.5e-4;
-        assert!(
-            result.p_combined > paper / 3.0 && result.p_combined < paper * 3.0,
-            "p_combined = {:.2e} not within a factor of 3 of the paper's {:.1e}",
-            result.p_combined,
-            paper
-        );
     }
 }

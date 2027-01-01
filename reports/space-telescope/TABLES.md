@@ -55,7 +55,7 @@ The reference plan, scored as if each other solution were the truth, against the
 | Truth | Left for this telescope | Reference plan captures | Best plan captures | Kept |
 |---|---|---|---|---|
 | Brown & Batygin 2021 | 9.7% | 2.9% | 2.9% | 100% |
-| Siraj, Chyba & Tremaine 2024 | 4.7% | 1.2% | 1.3% | 95% |
+| Siraj, Chyba & Tremaine 2024 | 4.9% | 1.3% | 1.4% | 93% |
 | Batygin et al. 2019 | 18.9% | 4.1% | 4.8% | 86% |
 | Batygin & Brown 2016 | 20.5% | 2.1% | 2.7% | 77% |
 

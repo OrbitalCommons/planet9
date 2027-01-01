@@ -7,11 +7,14 @@
 //! ETNO's (a, e), a 3-D kernel density estimate over (i, delta_varpi,
 //! delta_Omega) gives the likelihood of that object's observed angles.
 //!
-//! Bandwidth law (Brown & Batygin 2021, Section 3): the distributions are
-//! smoothed with a fractional bandwidth of 5% below a = 230 AU, rising
-//! linearly to 30% at a = 730 AU. The paper does not spell out how the
-//! fraction maps onto each coordinate; here it multiplies the natural domain
-//! width of each dimension (documented interpretation):
+//! Bandwidths: the paper's fractional smoothing (5% below a = 230 AU,
+//! rising linearly to 30% at a = 730 AU) is its *selection* range in a
+//! (with q_j +/- 10 AU, floor 42 AU, both as Gaussian weights of half that
+//! width), and its angular kernels are sigma = 2 deg in pole position and
+//! 10 deg in delta_varpi (Section 4.2). This reduced module keeps its
+//! earlier form instead, (a, e) bins with the fraction applied to each
+//! angle's domain width; at reduced simulation scale the paper's 2 deg
+//! kernel would leave nearly every bin empty:
 //!
 //! - delta_varpi, delta_Omega: von Mises kernels with sigma = f(a) * 2 pi,
 //!   concentration kappa = 1/sigma^2 (the small-angle Gaussian limit);
@@ -29,6 +32,7 @@ use serde::{Deserialize, Serialize};
 use p9_core::constants::{DEG2RAD, TWO_PI};
 use p9_core::data::etno::Etno;
 
+use crate::bias::BiasMap;
 use crate::sim_grid::ElementSample;
 use p9_core::analysis::circular::bessel_i0;
 
@@ -188,6 +192,19 @@ impl GridPointKde {
         self.bins[ia][ie].len()
     }
 
+    /// The (i, delta_varpi, delta_Omega) samples a lookup at (a, e) uses:
+    /// the matched bin, or every sample when the bin holds fewer than
+    /// `MIN_BIN_SAMPLES`.
+    pub fn samples_for(&self, a: f64, e: f64) -> &[(f64, f64, f64)] {
+        let (ia, ie) = self.spec.bin_index(a, e);
+        let bin = &self.bins[ia][ie];
+        if bin.len() >= MIN_BIN_SAMPLES {
+            bin
+        } else {
+            &self.all
+        }
+    }
+
     /// Log-density of observed (i, delta_varpi, delta_Omega) given the
     /// observation's (a, e) bin. Falls back to the full sample set when the
     /// bin holds fewer than `MIN_BIN_SAMPLES` samples; floored at
@@ -200,14 +217,7 @@ impl GridPointKde {
         delta_varpi: f64,
         delta_omega_big: f64,
     ) -> f64 {
-        let (ia, ie) = self.spec.bin_index(a_obs, e_obs);
-        let bin = &self.bins[ia][ie];
-        let samples = if bin.len() >= MIN_BIN_SAMPLES {
-            bin
-        } else {
-            &self.all
-        };
-        match ConditionalKde::new(samples.clone(), a_obs) {
+        match ConditionalKde::new(self.samples_for(a_obs, e_obs).to_vec(), a_obs) {
             Some(kde) => kde
                 .density(i, delta_varpi, delta_omega_big)
                 .ln()
@@ -224,24 +234,46 @@ impl GridPointKde {
 /// The simulations record particle angles *relative* to Planet Nine, so the
 /// observed relative angles are delta_varpi = varpi_etno - varpi9 and
 /// delta_Omega = Omega_etno - Omega9.
+///
+/// With `biases` (one map per object, same order) the per-object density is
+/// the paper's biased distribution P' = P x B_j (Section 4.3, Eq. 5),
+/// normalised over (i, varpi, Omega): ln P + ln B_j(observed) - ln Z_j,
+/// where Z_j is the expectation of B_j under the model's distribution,
+/// estimated from the same simulation samples rotated by (varpi9, Omega9).
+/// The normalisation is required for the bias to matter at all: without
+/// it B_j(observed) is the same constant for every model and drops out.
 pub fn etno_log_likelihood(
     kde: &GridPointKde,
     etnos: &[Etno],
+    biases: Option<&[BiasMap]>,
     varpi9: f64,
     omega_big9: f64,
 ) -> f64 {
     etnos
         .iter()
-        .map(|etno| {
-            let delta_varpi = (etno.longitude_of_perihelion() - varpi9).rem_euclid(TWO_PI);
-            let delta_omega_big = (etno.omega_big_deg * DEG2RAD - omega_big9).rem_euclid(TWO_PI);
-            kde.log_density(
-                etno.a,
-                etno.e,
-                etno.i_deg * DEG2RAD,
-                delta_varpi,
-                delta_omega_big,
-            )
+        .enumerate()
+        .map(|(j, etno)| {
+            let varpi = etno.longitude_of_perihelion();
+            let omega_big = etno.omega_big_deg * DEG2RAD;
+            let i = etno.i_deg * DEG2RAD;
+            let delta_varpi = (varpi - varpi9).rem_euclid(TWO_PI);
+            let delta_omega_big = (omega_big - omega_big9).rem_euclid(TWO_PI);
+            let ln_p = kde.log_density(etno.a, etno.e, i, delta_varpi, delta_omega_big);
+            let Some(maps) = biases else {
+                return ln_p;
+            };
+            let map = &maps[j];
+            let samples = kde.samples_for(etno.a, etno.e);
+            if samples.is_empty() {
+                return ln_p;
+            }
+            let z = samples
+                .iter()
+                .map(|&(si, sv, so)| map.relative_at(si, sv + varpi9, so + omega_big9))
+                .sum::<f64>()
+                / samples.len() as f64;
+            let floor = LOG_DENSITY_FLOOR.exp();
+            ln_p + map.relative_at(i, varpi, omega_big).max(floor).ln() - z.max(floor).ln()
         })
         .sum()
 }
@@ -258,6 +290,7 @@ pub fn etno_log_likelihood(
 pub fn profiled_log_likelihood(
     kde: &GridPointKde,
     etnos: &[Etno],
+    biases: Option<&[BiasMap]>,
     n_scan: usize,
 ) -> (f64, f64, f64) {
     let mut best = (f64::NEG_INFINITY, 0.0, 0.0);
@@ -265,7 +298,7 @@ pub fn profiled_log_likelihood(
         let varpi9 = TWO_PI * jv as f64 / n_scan as f64;
         for jo in 0..n_scan {
             let omega_big9 = TWO_PI * jo as f64 / n_scan as f64;
-            let ll = etno_log_likelihood(kde, etnos, varpi9, omega_big9);
+            let ll = etno_log_likelihood(kde, etnos, biases, varpi9, omega_big9);
             if ll > best.0 {
                 best = (ll, varpi9, omega_big9);
             }
@@ -399,14 +432,36 @@ mod tests {
             });
         }
         let kde = GridPointKde::from_samples(&samples, BinSpec::default());
-        let (ll_best, varpi9, _) = profiled_log_likelihood(&kde, &BROWN_2017_SAMPLE, 24);
+        let (ll_best, varpi9, _) = profiled_log_likelihood(&kde, &BROWN_2017_SAMPLE, None, 24);
         assert!(ll_best.is_finite());
 
         // The clustered ETNO varpi values sit near ~50 deg (circular mean of
         // the 8-object cluster); anti-alignment puts the preferred varpi9
         // roughly opposite. The profile maximum must beat a deliberately
         // orthogonal orientation.
-        let ll_off = etno_log_likelihood(&kde, &BROWN_2017_SAMPLE, varpi9 + PI / 2.0, 0.0);
+        let ll_off = etno_log_likelihood(&kde, &BROWN_2017_SAMPLE, None, varpi9 + PI / 2.0, 0.0);
         assert!(ll_best >= ll_off);
+    }
+
+    /// A flat bias changes nothing (B / Z = 1).
+    #[test]
+    fn test_bias_normalisation() {
+        use crate::bias::{BiasMap, N_ANG, N_I};
+        use crate::sample::BB21_SAMPLE;
+        use crate::sim_grid::ElementSample;
+        let samples: Vec<ElementSample> = (0..200)
+            .map(|k| ElementSample {
+                a: 300.0,
+                e: 0.85,
+                i: 0.3,
+                delta_varpi: (PI + 0.01 * (k % 20) as f64).rem_euclid(TWO_PI),
+                delta_omega_big: 0.02 * (k % 10) as f64,
+            })
+            .collect();
+        let kde = GridPointKde::from_samples(&samples, BinSpec::default());
+        let flat = vec![BiasMap::new("flat", vec![1.0; N_I * N_ANG * N_ANG]); BB21_SAMPLE.len()];
+        let plain = etno_log_likelihood(&kde, &BB21_SAMPLE, None, 4.3, 1.7);
+        let biased = etno_log_likelihood(&kde, &BB21_SAMPLE, Some(&flat), 4.3, 1.7);
+        assert!((plain - biased).abs() < 1e-9, "{plain} vs {biased}");
     }
 }

@@ -1,0 +1,54 @@
+- scene: Claim_p9_2023_uranus_ranging
+  say: A spacecraft on its way to Uranus is also a very slow, very expensive accelerometer.
+- scene: UranusRanging2023
+  say: Planet Nine tugs the probe by a few kilometres over the cruise, and daily Doppler
+    tracking can see it. Our fit pins the planet's direction about three times more
+    loosely than the paper, and it tightens only in step with a better radio link,
+    not faster. The paper does not print enough of its set-up to find the difference.
+- scene: Adds_p9_2023_uranus_ranging
+  say: The signal is there. The published precision is not reproduced.
+- scene: Claim_p9_2026_flyby_survival
+  say: Stars pass the Sun every few hundred million years. Would one have thrown Planet
+    Nine out?
+- scene: FlybySurvival2026
+  say: Rarely. With the stars sampled as in the first author's own code, a million
+    flybys eject Planet Nine as often as the paper reports, within counting noise.
+    But how often stars cross the paper's ejection cross section, which kind of
+    ejection wins, and the closed-form flyby rates do not come out the same. Our
+    earlier guess at the stars ejected it nearly three times too often.
+- scene: Adds_p9_2026_flyby_survival
+  say: The conclusion stands, and the headline rates reproduce. The tables behind
+    them do not.
+- scene: Claim_p9_2026_orbit_disruption
+  say: A star passing within a few thousand A U can jolt Planet Nine's orbit in one
+    go.
+- scene: OrbitDisruption2026
+  say: Each dot is an encounter that shifted the orbit by more than a tenth of its
+    size. Our ensembles find fewer of them than the paper in every set, and in two
+    of the three seven hundred A U sets by far more than the noise. How the shift
+    is read across an encounter is not stated, and that choice moves the count by
+    as much as the miss.
+- scene: Adds_p9_2026_orbit_disruption
+  say: Encounters do reshape the orbit. The published rate of them is not reproduced.
+- scene: Claim_p9_2025_oort_structures
+  say: Stars are born in crowds, and a crowd is hard on a debris disk.
+- scene: OortStructures2025
+  say: One passing star, with the giant planets in place, unbinds about a fifth of a
+    disk reaching two hundred A U, and tilting its path reduces that just as the
+    paper finds. Move the star closer to a smaller disk and our flyby unbinds several
+    times too much. The paper's cluster histories are not published, so ours are
+    stand-ins and are not scored.
+- scene: Adds_p9_2025_oort_structures
+  say: The extended-disk flyby reproduces. The compact one does not.
+- scene: Claim_p9_2026_earth_class
+  say: Perhaps the distant planet is smaller than Planet Nine, about the mass of the
+    Earth.
+- scene: EarthClass2026
+  say: Neptune scatters the inner disk, and the distant planet slowly lifts perihelia
+    clear of it. Run for the paper's full four and a half billion years, only sixteen
+    objects remain, and four of them are on extreme orbits. With so few, the share
+    could lie anywhere from about seven to fifty-two percent. The paper's fifty-nine
+    percent is outside that range.
+- scene: Adds_p9_2026_earth_class
+  say: A real miss, not counting noise. Our starting disk keeps too many objects close
+    in, where the planet cannot reach them.

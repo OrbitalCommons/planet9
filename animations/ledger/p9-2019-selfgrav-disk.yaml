@@ -7,11 +7,11 @@ kind: alternative
 headline: Maybe it's the disk itself
 claim: A massive, eccentric disk of trans-Neptunian objects can cancel the planets' apsidal precession
   and hold eccentric orbits anti-aligned with itself.
-adds: About 10 Earth masses spread from 40 to 750 AU shepherd distant orbits into apsidal confinement
-  within a few hundred Myr, so clustering need not mean a planet. That much mass has to survive out
-  there.
+adds: About 10 Earth masses spread from 40 to 750 AU hold distant orbits in apsidal confinement
+  over the age of the Solar System, so clustering need not mean a planet. That much mass has to
+  survive out there.
 track: none
 result:
-  label: 'apsidal period, 10 M⊕ disc at 250 AU (paper: 100-1000 Myr)'
+  label: 'apsidal period, 10 M⊕ disk at 250 AU (paper: ~10¹⁰ yr for 1 M⊕, circular)'
   key: period_myr
   fmt: '{:.0f} Myr'

@@ -1,8 +1,9 @@
 //! Headline reproduction of Siraj, Chyba & Tremaine (2026), "Measuring
 //! Apsidal Clustering" (arXiv:2604.25990).
 //!
-//! The conditional-likelihood estimator applied to the seeded stable samples
-//! reproduces the paper's central qualitative claim: the tightly clustered
+//! The crate's von Mises likelihood-ratio statistic (not the paper's
+//! conditional likelihood) applied to the seeded, tuned stable samples
+//! illustrates the paper's central qualitative claim: the tightly clustered
 //! n = 21 stable-ETNO sample yields ≈2.7σ, and adding 4 less-aligned stable
 //! objects (n = 25) DILUTES the signal to ≈1.9σ — the SAME estimator on the
 //! larger sample returns a lower significance.

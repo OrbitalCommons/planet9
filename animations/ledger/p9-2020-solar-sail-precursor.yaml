@@ -1,0 +1,18 @@
+crate: p9-2020-solar-sail-precursor
+cite: Heller et al. (2020)
+title: Low-cost precursor of an interstellar mission
+arxiv: '2007.12814'
+date: 2020-07
+kind: forecast
+headline: Sunlight can drive an ultralight sail
+claim: Can an aerographite shell escape the Solar System under radiation pressure
+  alone?
+adds: The radial sail model reproduces the published Pluto travel time. Launch escape,
+  engineering feasibility and instrument sensitivity are separate questions not established
+  by this calculation.
+track: none
+result:
+  label: radial travel time to Pluto
+  key: pluto_years
+  fmt: '{:.2f} yr'
+  published: '@published'

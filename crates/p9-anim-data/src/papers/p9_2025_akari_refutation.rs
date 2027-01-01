@@ -1,7 +1,7 @@
 //! Film export for `p9-2025-akari-refutation`: the numbers its scene and ledger entry draw.
 
 use p9_2025_akari_refutation::expected_motion::{
-    parallax_range_arcmin, parallax_six_month_arcmin, proper_motion_range_arcmin,
+    HALF_YEAR, parallax_range_arcmin, parallax_six_month_arcmin, proper_motion_range_arcmin,
     proper_motion_six_month_arcmin, proper_motion_six_month_circular_arcmin,
 };
 use p9_2025_akari_refutation::published;
@@ -12,7 +12,8 @@ use serde_json::{Value, json};
 /// Search region of Chen et al. (2025), Sec. 3.3 (degrees).
 const REGION_RA_DEG: (f64, f64) = (30.0, 50.0);
 const REGION_DEC_DEG: (f64, f64) = (-20.0, 20.0);
-/// Distance range over which Chen et al. quote the six-month motion (AU).
+/// Display range (AU), ending at §5’s approximate 800 AU reach at 53 K.
+/// Figure 3 itself extends to 900 AU; §3.2 gives a broad textual motion range.
 const SEARCH_DISTANCE_AU: (f64, f64) = (300.0, 800.0);
 /// Eccentricity of the fastest orbit in the quoted proper-motion range.
 const FAST_ECCENTRICITY: f64 = 0.6;
@@ -42,6 +43,10 @@ const CANDIDATES: [Candidate; 2] = [
         epoch: "2006-07-30",
     },
 ];
+
+/// The funnel's "six months" names the AKARI rescan interval the motion model
+/// uses; this fails to compile if `HALF_YEAR` changes without the label.
+const _: () = assert!(HALF_YEAR * 12.0 == 6.0);
 
 /// Source counts after each selection step (Chen et al. 2025, Secs. 3.3-3.7).
 const FUNNEL: [(&str, u64); 6] = [
@@ -108,10 +113,12 @@ pub fn export() -> Value {
             "pm_perihelion_arcmin": pm_perihelion,
             "eccentricity": FAST_ECCENTRICITY,
         },
+        "rescan_interval_months": HALF_YEAR * 12.0,
         "search_distance_au": [SEARCH_DISTANCE_AU.0, SEARCH_DISTANCE_AU.1],
         "parallax_range_arcmin": [par_lo, par_hi],
         "proper_motion_range_arcmin": [pm_lo, pm_hi],
         "parallax_max": par_hi,
+        "published_parallax_at_300_au_arcmin": published::PARALLAX_AT_300_AU_ARCMIN,
         "published": {
             "parallax_arcmin": [
                 published::PARALLAX_6MO_MIN_ARCMIN,

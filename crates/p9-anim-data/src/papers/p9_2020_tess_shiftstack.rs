@@ -7,8 +7,13 @@ use p9_2020_tess_shiftstack::published::{
     SENSITIVITY_DISTANCE_AU, SENSITIVITY_V_LIMIT, TESS_SINGLE_DEPTH, TESS_SINGLE_DEPTH_EFFECTIVE,
     V_BP519, V_SEDNA, V_TG422,
 };
+use p9_2020_tess_shiftstack::search::{
+    PUBLISHED_SECTOR18_TRIALS, SECTOR18_X, SECTOR18_Y, injection_demo,
+};
 use p9_2020_tess_shiftstack::tess::{PIXEL_SCALE_ARCSEC, SECTOR_DAYS, frames_per_sector};
-use p9_2020_tess_shiftstack::tracks::{n_trial_tracks, rate_cell_arcsec_per_day};
+use p9_2020_tess_shiftstack::tracks::{
+    RATE_RANGE_ARCSEC_PER_DAY, SNR_TOLERANCE, n_trial_tracks, rate_cell_arcsec_per_day,
+};
 use p9_core::analysis::stacking::orbit_metric::apparent_sky_rate_at_opposition;
 use p9_core::types::P9Params;
 use serde_json::{Value, json};
@@ -19,10 +24,10 @@ const ALBEDO: f64 = 0.4;
 /// Distance range searched (AU) and the number of shift vectors per sector
 /// (Rice & Laughlin 2020).
 const SEARCH_DISTANCE_AU: (f64, f64) = (70.0, 800.0);
-const PUBLISHED_SHIFT_VECTORS: f64 = 748.0;
 
 pub fn export() -> Value {
     let p9 = P9Params::mcmc_2021();
+    let injection = injection_demo();
 
     let log_sectors: Vec<f64> = (0..=60).map(|k| -2.0 + 3.2 * k as f64 / 60.0).collect();
     let depth: Vec<f64> = log_sectors
@@ -31,15 +36,20 @@ pub fn export() -> Value {
         .collect();
 
     let tnos: Vec<Value> = [
-        ("Sedna", V_SEDNA),
-        ("2015 BP519", V_BP519),
-        ("2007 TG422", V_TG422),
+        // Rice & Laughlin (2020), Table 2 nominal geocentric distances:
+        // https://arxiv.org/html/2010.13791v1 . Not blind-fit distances.
+        // TG422 was recovered along its known path, not in the blind image.
+        ("Sedna", V_SEDNA, 86.2, true),
+        ("2015 BP519", V_BP519, 54.4, true),
+        ("2007 TG422", V_TG422, 36.8, false),
     ]
     .iter()
-    .map(|&(name, v)| {
+    .map(|&(name, v, distance, blind_recovered)| {
         json!({
             "name": name,
             "v_mag": v,
+            "published_distance_au": distance,
+            "published_blind_recovered": blind_recovered,
             "sectors_needed": sectors_to_reach_depth(TESS_SINGLE_DEPTH_EFFECTIVE, v),
         })
     })
@@ -94,8 +104,12 @@ pub fn export() -> Value {
                 p9_apparent_magnitude_at(&p9, ALBEDO, p9.a),
             ),
         },
-        "trial_tracks": n_trial_tracks(1.0),
-        "published_trial_tracks": PUBLISHED_SHIFT_VECTORS,
+        "trial_tracks": injection.trials_executed,
+        "legacy_metric_trial_tracks": n_trial_tracks(1.0),
+        "integer_search": {"dx_bounds": SECTOR18_X, "dy_bounds": SECTOR18_Y, "injection": injection},
+        "rate_range_arcsec_per_day": RATE_RANGE_ARCSEC_PER_DAY,
+        "snr_tolerance": SNR_TOLERANCE,
+        "published_trial_tracks": PUBLISHED_SECTOR18_TRIALS,
         "rate_cell_arcsec_per_day": rate_cell_arcsec_per_day(1.0),
         "search_distance_au": [SEARCH_DISTANCE_AU.0, SEARCH_DISTANCE_AU.1],
     })

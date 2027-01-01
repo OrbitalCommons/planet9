@@ -202,7 +202,9 @@ pub fn run_simulation(config: &InclinedTnoConfig, seed: u64) -> SimulationResult
             &mut active,
             config.dt,
             &sim_config,
-        );
+        )
+        .unresolved
+        .len();
         t += config.dt;
 
         if t >= next_snapshot {

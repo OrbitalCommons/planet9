@@ -1,0 +1,172 @@
+{
+  "title": "MCMC chain of Milky Way gravitational potential models from McMillan (2017)",
+  "author": "Paul J. McMillan",
+  "doi": "10.5281/zenodo.6219842",
+  "license": "CC BY 4.0 https://creativecommons.org/licenses/by/4.0/",
+  "source": {
+    "url": "https://zenodo.org/records/6219842/files/McMillan2017MilkyWayMCMCOutput.csv?download=1",
+    "bytes": 183998622,
+    "md5": "8613698df17606134739fe669f204d46",
+    "sha256": "a8c2e6899eca0b4be80f13c9394be5912f8c3b447723e136cae63911d34dd780"
+  },
+  "chain_lines": 499999,
+  "chain_steps": 5731769,
+  "autocorrelation_steps": 13338.733983300937,
+  "independent_samples": 429.7086220608141,
+  "method": "systematic sampling in chain steps: draw k is the line holding step (k + offset) * chain_steps / draws; a line is weighted by N_chain",
+  "modifications": "lines selected as described; seven varied parameter columns, N_chain, R0, v0 and Kz copied as text; other columns dropped",
+  "seed": 20261231,
+  "offset": 0.6093856998658774,
+  "draws": 4096,
+  "draw_size_rule": "smallest size in the convergence table whose worst mean shift is below sqrt(autocorrelation_steps / chain_steps), the chain's own uncertainty on a mean in standard deviations",
+  "draw_size_limit": 0.04824062946962013,
+  "unique_lines": 4096,
+  "file": "data/mcmillan-draws.csv",
+  "sha256": "9e90668397a00ea76fc1b92405500689a90abcc0c13346acca7e61815dcdb498",
+  "units": "chain units: Msun/kpc^2 (disc surface densities), Msun/kpc^3 (spheroid densities), kpc, km/s; chain_line counts data lines from 0",
+  "columns": {
+    "DiskPar00": "thin-disc central surface density, Msun/kpc^2",
+    "DiskPar01": "thin-disc scale length, kpc",
+    "DiskPar10": "thick-disc central surface density, Msun/kpc^2",
+    "DiskPar11": "thick-disc scale length, kpc",
+    "SphrPar00": "bulge scale density, Msun/kpc^3",
+    "SphrPar10": "halo scale density, Msun/kpc^3",
+    "SphrPar14": "halo scale radius, kpc"
+  },
+  "fixed": {
+    "DiskPar02": 0.3,
+    "DiskPar03": 0,
+    "DiskPar04": 0,
+    "DiskPar12": 0.9,
+    "DiskPar13": 0,
+    "DiskPar14": 0,
+    "DiskPar20": 53131900.0,
+    "DiskPar21": 7,
+    "DiskPar22": -0.085,
+    "DiskPar23": 4,
+    "DiskPar24": 0,
+    "DiskPar30": 2179950000.0,
+    "DiskPar31": 1.5,
+    "DiskPar32": -0.045,
+    "DiskPar33": 12,
+    "DiskPar34": 0,
+    "SphrPar01": 0.5,
+    "SphrPar02": 0,
+    "SphrPar03": 1.8,
+    "SphrPar04": 0.075,
+    "SphrPar05": 2.1,
+    "SphrPar11": 1,
+    "SphrPar12": 1,
+    "SphrPar13": 3,
+    "SphrPar15": 0
+  },
+  "chain_mean_sd_and_draw_mean_sd": {
+    "DiskPar00": [
+      886683861.833755,
+      116212324.85547231,
+      886366993.8964844,
+      116088243.53716925
+    ],
+    "DiskPar01": [
+      2.5277440347002385,
+      0.14358047546024755,
+      2.52579121826172,
+      0.14465373200496454
+    ],
+    "DiskPar10": [
+      156700235.75841942,
+      58861809.370697595,
+      156292402.36816406,
+      58891665.091552906
+    ],
+    "DiskPar11": [
+      3.3755722382024564,
+      0.5379836749829229,
+      3.3769327294921916,
+      0.5404712063961258
+    ],
+    "SphrPar00": [
+      97280535591.92603,
+      9721351248.05457,
+      97452785327.14844,
+      9755124130.111506
+    ],
+    "SphrPar10": [
+      10591095.487351287,
+      5339202.090560099,
+      10624780.485839844,
+      5330204.861827022
+    ],
+    "SphrPar14": [
+      19.03254961794018,
+      4.917718737248525,
+      18.972929599609373,
+      4.863160753873793
+    ],
+    "R0": [
+      8.204170969597982,
+      0.09305873720821042,
+      8.204143239746088,
+      0.09467743121912989
+    ],
+    "v0": [
+      232.8158034852743,
+      2.9747471926160336,
+      232.7986428222654,
+      3.0264228986764263
+    ],
+    "Kz": [
+      0.002114833817685239,
+      0.000139272056251063,
+      0.002112643554687496,
+      0.00014208463489915002
+    ]
+  },
+  "convergence": {
+    "description": "worst case over 64 evenly spaced offsets and the ten listed columns, systematic draw against the whole weighted chain: mean shift in chain standard deviations, fractional standard-deviation change, correlation-coefficient change",
+    "rows": [
+      {
+        "draws": 256,
+        "mean_sd": 0.19185806728250202,
+        "sd_fraction": 0.13544069521031932,
+        "correlation": 0.21899781034324411
+      },
+      {
+        "draws": 512,
+        "mean_sd": 0.14063984603289173,
+        "sd_fraction": 0.10297479341051463,
+        "correlation": 0.1690544203417758
+      },
+      {
+        "draws": 1024,
+        "mean_sd": 0.08005695038246265,
+        "sd_fraction": 0.05826957277284983,
+        "correlation": 0.10072226152622657
+      },
+      {
+        "draws": 2048,
+        "mean_sd": 0.06353590579312632,
+        "sd_fraction": 0.04201356926236466,
+        "correlation": 0.0700502819558701
+      },
+      {
+        "draws": 4096,
+        "mean_sd": 0.044853962338873274,
+        "sd_fraction": 0.027749202701187303,
+        "correlation": 0.04495517232733964
+      },
+      {
+        "draws": 8192,
+        "mean_sd": 0.03723116863531856,
+        "sd_fraction": 0.021583592901954662,
+        "correlation": 0.03514661347586828
+      },
+      {
+        "draws": 16384,
+        "mean_sd": 0.01954969959444989,
+        "sd_fraction": 0.01336251673124722,
+        "correlation": 0.0203184947933715
+      }
+    ]
+  }
+}

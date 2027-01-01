@@ -14,8 +14,8 @@ const ITERS: usize = 30_000;
 
 #[test]
 fn reference_constants_match_paper() {
-    assert_eq!(reference::N_TNOS, 815);
-    assert_eq!(reference::N_NEW_TNOS, 461);
+    assert_eq!(reference::N_TNOS, 812);
+    assert_eq!(reference::N_NEW_TNOS, 458);
     assert_eq!(reference::N_EXTREME_TNOS, 16);
     assert_eq!(reference::FOOTPRINT_DEG2, 5000.0);
     assert_eq!(reference::DEPTH_R, 23.8);
@@ -30,7 +30,7 @@ fn footprint_depth_is_shared_table_value() {
 
 #[test]
 fn varpi_clustering_consistent_with_des_selection() {
-    // Headline reproduction: the Planet-9 alignment angle ϖ on the DES
+    // Legacy box-model regression, not a paper reproduction: the Planet-9 alignment angle ϖ on the DES
     // extreme-TNO subset is consistent with azimuthal isotropy once the DES
     // selection function is folded in (Rayleigh p reported, MC p > 0.05).
     let r = clustering_for_angle(

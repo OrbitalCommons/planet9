@@ -1,0 +1,15 @@
+crate: p9-2018-similar-orbits
+cite: Khain et al. (2018)
+title: Dynamical Analysis of Three Distant Trans-Neptunian Objects with Similar Orbits
+arxiv: '1810.10084'
+date: 2018-10
+kind: dynamics
+headline: Three similar orbits need a control sample
+claim: How unusual is the orbital similarity of three distant trans-Neptunian objects?
+adds: 'Our control gives 1.089% similar triplets versus the paper’s 0.910%. A real later covariance for one object barely changes this; the other two fits remain unavailable, and cross-element correlations alone cannot explain the gap.'
+track: none
+result:
+  label: control triplets at least as similar
+  key: fraction
+  fmt: pct2
+  published: '@published'

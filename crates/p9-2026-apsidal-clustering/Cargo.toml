@@ -6,6 +6,7 @@ description = "Reproduction of Siraj, Chyba & Tremaine (2026) 'Measuring Apsidal
 
 [dependencies]
 p9-core = { path = "../p9-core" }
+p9-2024-siraj-orbit = { path = "../p9-2024-siraj-orbit" }
 rand = { workspace = true }
 rand_distr = { workspace = true }
 serde = { workspace = true }

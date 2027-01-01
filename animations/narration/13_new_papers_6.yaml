@@ -1,0 +1,58 @@
+- scene: Claim_p9_2024_occultation_network
+  say: A network of small telescopes could turn occultations into gravitational measurements.
+- scene: OccultationNetwork2024
+  say: The forecast combines many brief events and then accounts for shared uncertainties.
+    The modeled event rate is lower than the paper quotes, leaving a weaker mass constraint.
+    Published asteroid albedos barely change that shortfall, which remains unresolved.
+- scene: Adds_p9_2024_occultation_network
+  say: The event-rate shortfall propagates into a weaker mass forecast. The headline
+    remains a miss.
+- scene: Claim_p9_2026_forced_planes
+  say: A mean plane depends on which gravitational plane it is compared with.
+- scene: ForcedPlanes2026
+  say: 'The observed mean planes are taken from the paper. What we compute is the
+    reference geometry supplied by the giant planets. That distinction matters: reproducing
+    a plane separation would not remeasure the sky sample. The first comparison differs
+    from print but stays within the model allowance.'
+- scene: Adds_p9_2026_forced_planes
+  say: The reference-plane geometry is computed, but the measured planes remain inputs.
+- scene: Claim_p9_2026_pulsar_accelerometer
+  say: Pulsars can serve as accelerometers for the observer’s neighbourhood.
+- scene: PulsarAccelerometer2026
+  say: The source-level ensemble is archived, while the local reach is computed again
+    from its acceleration limits. The plotted mass is much larger than a planet and
+    the model acts on the observer alone. Its reach is therefore not an orbital constraint
+    on Planet Nine.
+- scene: Adds_p9_2026_pulsar_accelerometer
+  say: The archived ensemble and recomputed reach are labelled separately. This is
+    a local-mass forecast.
+- scene: Claim_p9_2026_variable_galactic_tides
+  say: The Solar System’s Galactic environment changes along its orbit.
+- scene: VariableGalacticTides2026
+  say: We integrate the Sun back a billion years through the bar and the spiral arms.
+    The authors published their own table of the same orbit, and it sits on our
+    curve the whole way. The order of magnitude in the abstract belongs to a million
+    other possible orbits, not to this one.
+- scene: Adds_p9_2026_variable_galactic_tides
+  say: Our curve and the authors' table agree. An earlier version of ours missed,
+    because it built the spiral arms differently from the paper.
+- scene: Claim_p9_2026_pulsar_orbit
+  say: Pulsar timing can encode more than a single acceleration.
+- scene: PulsarOrbit2026
+  say: The acceleration weakens with orbital radius, while its time derivatives carry
+    additional information about motion. The reference circular amplitude reproduces.
+    This export does not repeat the observational noise ensemble, so synthetic signal
+    agreement cannot be turned into an observational mass limit.
+- scene: Adds_p9_2026_pulsar_orbit
+  say: The reference signal amplitude agrees. The observational mass limits are not
+    reproduced here.
+- scene: Claim_p9_2026_cold_classical
+  say: A cold belt’s size distribution sets the mass available to stir its orbits.
+- scene: ColdClassical2026
+  say: Most of the mass is carried by a restricted range of sizes, so the adopted
+    distribution matters. Integrating it gives less mass than the paper quotes. The
+    associated stirring estimate is shown, while the large grid of external-perturber
+    simulations remains outside this calculation.
+- scene: Adds_p9_2026_cold_classical
+  say: The mass integral misses the paper’s adopted mass. The full perturber grid
+    is not rerun.

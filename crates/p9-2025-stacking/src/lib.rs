@@ -8,7 +8,7 @@
 //! - [`p9_core::analysis::stacking::matched_filter`] — the matched-filter stack: co-adding N background-
 //!   limited frames along the correct track grows the signal-to-noise as √N
 //!   (limiting magnitude as 1.25·log₁₀N), turning a ~20.5-mag single ZTF
-//!   exposure into a mid-20s / ~27-mag effective depth.
+//!   exposure into a mid-20s effective depth under ideal independent noise.
 //! - [`p9_core::analysis::stacking::orbit_metric`] — the heart of the paper: a trial orbit that misses the
 //!   true track loses SNR *quadratically* in the parameter error, defining a
 //!   Fisher **metric** on orbit space. The metric sets the grid spacing (and
@@ -22,10 +22,17 @@
 //!   magnitudes while the billions-of-trials penalty costs only a few tenths of
 //!   a magnitude.
 //!
-//! All computed quantities are pinned in seeded tests; the paper's headline
-//! claims (ZTF: thousands of images over six years, ~10⁹ trial orbits, ~27th
-//! magnitude reach) are kept as labelled reference constants.
+//! Primitive identities and fixed-sample geometry are tested; the paper's headline
+//! claims (ZTF: thousands of images over six years and billions of trial orbits)
+//! are kept as labelled reference constants. The 27th-magnitude forecast
+//! belongs to one night of dense Rubin observations, not ZTF.
+//!
+//! [`metadata`] adds actual public ZTF science-image observing histories for
+//! a seeded sample of original BB21 survivors. Its weighted-depth forecast
+//! uses real epochs and WCS intersections, with sampling uncertainty, but
+//! does not reproduce the paper's difference-image pixel-noise calculation.
 
+pub mod metadata;
 pub mod significance;
 
 /// Labelled reference numbers from the paper (for regression comparison only;
@@ -34,10 +41,11 @@ pub mod published {
     use p9_core::constants::YEAR_DAYS;
     use p9_core::units::{days, Time};
 
-    /// ZTF single-exposure r-band limiting magnitude (Bellm et al. 2019).
+    /// Illustrative single-image depth for the ideal equal-noise scaling;
+    /// the metadata forecast uses each exposure's own measured limit.
     pub const ZTF_SINGLE_DEPTH: f64 = 20.5;
-    /// Headline stacked depth reached for TNOs (~27th magnitude).
-    pub const STACKED_DEPTH_REACH: f64 = 27.0;
+    /// Section VIII.2: dense Rubin observations in a single night, not ZTF.
+    pub const RUBIN_ONE_NIGHT_DEPTH: f64 = 27.0;
     /// Order of magnitude of trial orbits in the multi-year ZTF search.
     pub const TRIAL_ORBITS_ORDER: f64 = 1.0e9;
     /// Survey baseline of the ZTF validation (six years).

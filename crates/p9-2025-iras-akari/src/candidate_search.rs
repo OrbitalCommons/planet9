@@ -195,8 +195,10 @@ pub fn search_candidates(
     }
 }
 
-/// The paper's published per-source and per-pair cuts (Phan et al. 2025
-/// §3.3 / Fig. 4), verbatim:
+/// Partial per-source and per-pair cut kernel (Phan et al. 2025 §3.3 / Fig. 4).
+/// This does not supply MUSL, catalogue-specific lower limits or association
+/// rejection. The default upper limit is a model choice, not a recovered author
+/// threshold. See reports/numerics/iras-akari/README.md for the input audit.
 ///
 /// per source —
 ///  - flux-quality rejection (quality 1 in any of 60/65/90/100 µm)
@@ -316,8 +318,9 @@ pub fn passes_pair_cuts(iras: &FirSource, akari: &FirSource, cuts: &PaperCuts) -
     Some(sep)
 }
 
-/// The paper's published pipeline end to end: per-source cuts, un-inflated
-/// separation window, cross-survey and colour-consistency cuts.
+/// Partial selection kernel: source cuts, un-inflated separation window,
+/// cross-survey and colour-consistency cuts. Callers must supply the correct
+/// catalogues and missing preprocessing; this is not an end-to-end replay.
 pub fn search_candidates_paper(
     iras_sources: &[FirSource],
     akari_sources: &[FirSource],
@@ -799,8 +802,12 @@ mod tests {
         assert!(passes_pair_cuts(&good, &off_colour, &cuts).is_none());
 
         // End to end: the good pair is found by the paper pipeline.
-        let res =
-            search_candidates_paper(&[good.clone(), hot, plane], &[akari.clone()], &cuts, 23.5);
+        let res = search_candidates_paper(
+            &[good.clone(), hot, plane],
+            std::slice::from_ref(&akari),
+            &cuts,
+            23.5,
+        );
         assert_eq!(res.n_iras, 1, "only the good IRAS source survives");
         assert_eq!(res.candidates.len(), 1);
     }

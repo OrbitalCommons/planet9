@@ -1,6 +1,9 @@
-//! Conditional-likelihood estimator for apsidal clustering.
+//! Von Mises fit on ϖ with a likelihood-ratio significance.
 //!
-//! The estimator compares two models for the longitude of perihelion ϖ:
+//! This is NOT the paper's conditional-likelihood estimator (Sects. 2-3);
+//! it is the plain von Mises likelihood on ϖ alone, the paper's Appendix A
+//! "naïve" form (Eq. A4), which ignores survey geometry. It compares two
+//! models for the longitude of perihelion ϖ:
 //!
 //! - H1 (clustered): ϖ ~ von Mises(µ, κ), with (µ, κ) maximum-likelihood
 //!   fitted from the sample — µ = circular mean, κ = A⁻¹(R̄).

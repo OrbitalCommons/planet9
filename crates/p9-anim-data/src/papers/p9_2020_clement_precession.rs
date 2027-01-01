@@ -3,6 +3,7 @@
 use p9_2020_clement_precession::precession::{
     giant_planet_precession_rate, p9_precession_rate, precession_period_gyr,
 };
+use p9_2020_clement_precession::sample::CLONE_PARENTS;
 use p9_core::analysis::circular::mean_resultant_length;
 use p9_core::constants::{GYR_DAYS, TWO_PI};
 use p9_core::data::etno::BROWN_2017_SAMPLE;
@@ -126,7 +127,16 @@ pub fn export() -> Value {
     json!({
         "p9": {"mass_earth": p9.mass_earth, "a_au": p9.a, "e": p9.e},
         "objects": objects,
+        "sample_provenance": "Brown 2017 reference control; not the paper's 17-object comparison or eight clone parents",
+        "clone_parents": CLONE_PARENTS.iter().map(|o| json!({
+            "name": o.name, "a_au": o.a_au, "q_au": o.q_au, "i_deg": o.i_deg,
+            "giant_period_gyr": precession_period_gyr(giant_planet_precession_rate(o.a_au, 1.0-o.q_au/o.a_au)),
+        })).collect::<Vec<_>>(),
         "n_objects": BROWN_2017_SAMPLE.len(),
+        // Clement & Kaib (2020), abstract, https://arxiv.org/html/2005.05326v1:
+        // >=~60% of DETECTABLE survivors after 4 Gyr, not of the initial disk.
+        "published_detectable_antialigned_fraction_lower_bound": 0.60,
+        "published_survivor_epoch_gyr": 4.0,
         "giant_period_fastest_gyr": fastest,
         "giant_period_slowest_gyr": slowest,
         "drift": {"t_gyr": t_gyr, "r_bar": r_bar_t},

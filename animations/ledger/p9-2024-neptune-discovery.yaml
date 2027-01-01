@@ -1,0 +1,19 @@
+crate: p9-2024-neptune-discovery
+cite: Rodríguez-Moris & Docobo (2024)
+title: The Discovery of Neptune Revisited
+arxiv: '2405.06310'
+date: 2024-05
+kind: review
+headline: Pluto barely shifts Neptune on the sky
+claim: How much does Pluto alter Neptune's apparent position over a full orbit?
+adds: Paired N-body integrations reproduce the milliarcsecond-scale shift plotted
+  in the paper. This checks Pluto's perturbation, not the historical reconstruction
+  or a new distant-planet mass limit.
+track: none
+result:
+  label: largest projected RA residual
+  key: ra_mas
+  fmt: '{:.2f} mas'
+  published: '@published'
+  # Figure 5 RA extrema carry a 1 mas graphical/model allowance in headline tests.
+  tolerance_absolute: 1.0

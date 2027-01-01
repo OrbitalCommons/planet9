@@ -54,12 +54,15 @@ cadence/weather structure we don't model.
 - Pinned: `crates/p9-2021-ztf/src/exclusion.rs` (asserted within 0.05 of 0.564, fed by the
   seeded BB21-faithful reference population); `survey_model.rs` pins the 95% point at 20.5.
 
-### 4. p9-2021-orbit — clustering confidence: computed ≈0.989 vs published 0.996
+### 4. p9-2021-orbit — clustering confidence: computed 0.9906 vs published 0.996
 
-Two known input differences: the vetted `p9_core::data::etno` table carries 10 objects vs the
-paper's 11-object 2021 sample, and the survey-bias null uses our simplified longitude-suppression
-model rather than the paper's per-survey pointing histories.
-- Pinned: `crates/p9-2021-orbit/src/statistical_measures.rs:184-185` (within 0.01 of 0.996).
+The paper's own test, rerun: its 11-object Table 1 sample, each object's BB19 detection-ensemble
+bias B_j(i, ϖ, Ω) rebuilt from the MPC TNO list as archived on 2021-08-28 (Brown 2017 cuts,
+latitude correction, BB19 Sheppard weight computed from the list), 10⁶ draws, the 4-D Poincaré
+average's distance from the origin. Chance 0.94% against 0.4%; the documented readings of the bias
+keep it at 0.7–1.3%. The authors' bias maps are not published (their discovery positions and
+magnitudes come from MPC observation records; ours are propagated from the orbit and computed from H).
+- Pinned: `crates/p9-2021-orbit/tests/headline.rs` `clustering_significance` (0.0094 ± 0.0005).
 
 ### 5. p9-2016-constraints — observed 6-KBO R̄: 0.84 from catalog elements vs ~0.96 implied by the paper's quote
 
@@ -69,15 +72,31 @@ tightly clustered core rather than the full six-object circular dispersion. Acce
 the data-derived 0.84.
 - Pinned: `crates/p9-2016-constraints/src/clustering_metric.rs:83,213-216`.
 
-### 6. p9-2021-oort-cloud — 67%/88% ϖ-confinement fractions: deliberately NOT asserted
+### 6. p9-2021-oort-cloud — compare time footprints, not surviving end states
 
-The reduced-scale secular model (P9 as a static dwell-time-weighted Gauss ring) produces the
-qualitative result — the P9 run confines the distant belt more than the P9-free control, robust
-across 5 seeds — but the injected-IOC subset trends *aligned* rather than the paper's 67%
-*anti-aligned*. Reproducing the sign of the IOC confinement requires the apsidal precession of
-P9 and the giants (full N-body), which the static-ring model cannot represent. The published
-numbers are documented as out of reach of this model rather than asserted.
-- Documented: `crates/p9-2021-oort-cloud/src/injection_simulation.rs:437-443`.
+The old mass-boosted static-ring result (31.9%/62.2%) counted selected surviving
+end states. Batygin & Brown's 67%/88% describes dynamical time footprints after
+2 Gyr with a > 250 AU, 40 < q < 100 AU and i < 40 degrees. Those are different
+observables, so the old comparison is superseded, not a quantitative failure
+of the paper's footprint calculation. The earlier claim that adding apsidal
+precession would fix its sign was not established by a controlled experiment.
+
+`footprints` integrates Neptune and Planet Nine directly at physical mass/time,
+with the core JSU J2/J4 field and vertical Galactic tide. It applies the paper's
+orbital/time cuts and retains counts for each contributing body. Multiple time
+samples of one body are correlated, not additional independent evidence.
+The initial IOC is still synthetic and field-star encounters are omitted; this
+is a bounded reduced-population experiment, not the paper's cluster-generated
+ensemble. The crate README and archived run provenance record the actual
+integration length, counts, cost and remaining limitations.
+
+The completed synthetic cloud yields 145/212 anti-aligned footprints (68.3962%)
+from just 14 bodies, versus the paper's 67%. Removing one contributing body at
+a time gives 50.0%–77.1%; that is not a confidence interval. This is context-only,
+not a MATCH. The disk gives 2963/4264 = 69.4887% from 42 bodies against
+88%, retaining an 18.5-point shortfall. The paper's 21-point population contrast
+is not reproduced (ours is only 1.1 points). Both 4.5 Gyr runs finished within
+46 minutes on six threads, with zero unresolved numerical retirements.
 
 ### 7. p9-2025-iras-akari — expected chance pairs: λ ≈ 22 vs the paper's 22 raw window pairs
 
@@ -127,6 +146,14 @@ outbound arc, documented at the function site.
 
 ### 10. p9-2021-orbit — full inference pipeline: Reduced scale validates machinery, not the posterior
 
+**Update (deepening):** the orbit posterior is now computed from the paper's published Table 2
+likelihoods (`published_grid.rs`): the paper's GP emulator form and MCMC priors give m₉ = 6.7
+(+2.8/−1.3) M⊕, a₉ = 427 (+254/−115) AU, i₉ = 16.3 ± 3.8°, q₉ = 301 (+103/−71) AU against
+6.2/380/16/300. The from-scratch pipeline below now uses the paper's 11 objects, their biases
+(normalised P × B likelihood) and, at `Paper` scale, the paper's 121 Table 2 grid points. Its
+paper-scale run remains out of reach (~3,000 CPU-days); the Reduced numbers below predate the
+change.
+
 The paper's models 1–4 are now implemented from scratch (issue #12): N-body simulation grid
 over (m₉, a₉, e₉, i₉) (`sim_grid.rs`), conditional KDE likelihood of the 10 vetted ETNOs with
 the paper's 5%→30% bandwidth law (`kde.rs`), Matérn-3/2 GP emulator with grid-searched
@@ -173,7 +200,9 @@ forcing requires the disk's eccentricity/density gradients (sign of the cross-te
 minimal model omits. The shepherding-into-a-libration-island mechanism itself reproduces; the
 sign is documented rather than asserted.
 
-The ~10⁸–10⁹ yr secular period (paper Sec. 3) is recovered for a fiducial disk softening of ~0.2·a
+The ~10⁸–10⁹ yr secular period (not printed by the paper; scaled from its Sect. 4 timescale of
+~10¹⁰ yr for a circular orbit in a 1 M⊕ disk, ∝ 1/M_d, and at least 10× shorter with
+eccentricities, footnote 7) is recovered for a fiducial disk softening of ~0.2·a
 (a dynamically warm disk's finite radial/vertical thickness); a razor-thin disk precesses ~10×
 faster. The softening is a labelled disk-thickness parameter.
 - Pinned: `crates/p9-2019-selfgrav-disk/src/secular.rs` (linear-mass scaling, period order of
@@ -275,15 +304,15 @@ Applying the paper's own clustering thresholds (a > 150 AU and q > 35 AU, with t
 cloud body 2014 FE72 treated separately) to the six newly discovered objects leaves only two in
 the clustering sample: 2014 SR349 (ω = 341.3°, aligned ~1° from the published 340° center) and
 2013 FT28 (ω = 40.2°, the anti-aligned object). Two angles is too thin for a standalone Rayleigh
-test (computed p ≈ 0.25 despite R̄ = 0.87), so the headline ω/ϖ statistics are pinned on the
-combined sample (new discoveries + `p9_core::data::etno::BROWN_2017_SAMPLE`), where the new
-objects act as corroborating data points exactly as the paper frames them. The combined ω mean is
-344.4° (R̄ 0.45, Rayleigh p 0.036) and the combined ϖ mean is 41.8° (R̄ 0.43, Rayleigh p 0.048).
-Caveat documented in code: 2014 SR349 and 2013 FT28 also appear in the Brown (2017) table, so the
-16-object concatenation double-counts them; `combined_sample_dedup()` (14 objects) confirms the
-ϖ clustering and the ~340° ω center survive deduplication.
-- Pinned: `crates/p9-2016-sheppard-etnos/src/clustering.rs` (`computed_headline_values_are_pinned`,
-  `dedup_combined_still_clusters`, `combined_omega_clusters_near_published_340`).
+test (computed p ≈ 0.25 despite R̄ = 0.87). The former combined statistic
+concatenated six discoveries and a mislabeled later ten, double-counting objects.
+Its omega 344.4° / varpi p=0.0477 are superseded. The contemporaneous Table 3
+with the strict Section 4.3.1 q>35 AU cut gives 14 unique objects: omega mean
+345.193966°, R=0.783542, but pooled unimodal varpi p=0.312881. The latter is
+not significant; it does not reproduce the paper's bimodal/correlated-angle
+analysis. [Input audit](reports/brown-2017-sample-audit.md).
+- Pinned: `computed_table3_statistics_match_independent_trigonometric_sum`,
+  `pooled_varpi_is_not_a_significant_unimodal_detection`, and unique membership.
 
 ### 16. p9-2017-resonance-hopping — the analytic n:1 chain overlaps only near P9; hopping at 300–500 AU is an N-body/penetration effect
 
@@ -415,21 +444,21 @@ drives the spin near 90°.
 ### 20. p9-2016-commensurabilities — angle grouping is significant; the commensurability statistic does NOT beat a random control
 
 de la Fuente Marcos, de la Fuente Marcos & Aarseth (2016) argue the ETNOs are dynamically grouped
-in their orbital angles AND near mean-motion commensurabilities. Computing both from the vetted
-`p9_core::data::etno` sample against a seeded uniform control splits the claim cleanly:
+in their orbital angles AND near mean-motion commensurabilities. Computing both from the paper's six Table 1 objects
+(`p9-2016-commensurabilities::sample::INTEGRATED_SIX`) against a seeded uniform control splits the claim cleanly:
 
 - **Angle grouping reproduces and is strong.** Using `p9_core::analysis::circular`, the longitude
-  of perihelion ϖ has R̄ ≈ 0.45 and a small-n-corrected Rayleigh p ≈ 0.02; the node Ω is the
-  weaker grouping (p < 0.2). A seeded uniform-angle Monte Carlo gives an exceedance of a few
+  of perihelion ϖ has R̄ ≈ 0.80188 and a small-n-corrected Rayleigh p ≈ 0.01379; the node Ω is the
+  stronger grouping (p ≈ 0.00497). A seeded uniform-angle Monte Carlo gives an exceedance of a few
   percent, agreeing with the analytic Rayleigh p to within a factor of ~3. This is the robust,
   distribution-free signal.
 
 - **The commensurability statistic does NOT survive a random control.** The observed ETNO period
   ratios sit close to small-integer ratios in absolute terms (mean pairwise distance to nearest
-  p/q ≈ 0.04 at max integer 9, planet-scan best ≈ 0.03 at a₉ ≈ 600 AU), but a uniform random
+  p/q ≈ 0.04 at max integer 9, planet-scan best ≈ 0.01698 at a₉ = 594.4 AU), but a uniform random
   population drawn over the same semi-major-axis range is *at least as commensurate* ~97% of the
   time (pairwise), and the a₉ scan finds a comparably commensurate planet for random sets too
-  (exceedance ≈ 0.53 at max integer 9, worse at low order). This is the Bailey, Brown & Batygin
+  (exceedance ≈ 0.416 at max integer 9, worse at low order). This is the Bailey, Brown & Batygin
   (2018) degeneracy made quantitative: the small-integer ratio grid is dense enough that "near a
   commensurability" is not a rare event. The tests assert the honest direction — observed small in
   absolute terms, random control NOT beaten — rather than manufacture significance.
@@ -444,34 +473,51 @@ in their orbital angles AND near mean-motion commensurabilities. Computing both 
   `test_pairwise_commensurability_does_not_beat_random_control`,
   `test_planet_commensurability_localizes_but_not_significant`).
 
-### 21. p9-2020-secular-octupole — coplanar octupole libration center is aligned, not anti-aligned; K_OCT calibrated to the ring average
+### 21. p9-2020-secular-octupole — the cited paper did not exist; the real one is N-body, and its S1 depends on the 100-day step
 
-Köhne & Batygin (2020) extend the orbit-averaged ETNO–P9 secular theory to octupole order. This
-crate reproduces the MECHANISM on top of `p9_core::analysis::secular`: the coplanar quadrupole
-(reused `coplanar_quadrupole`) is a function of `e` alone (apsidal circulation, no Δϖ structure),
-and adding the octupole term `+C_oct e e₉ cos Δϖ` opens a Δϖ libration island. The headline test
-shows the SAME initial condition circulating under quadrupole-only and librating once the octupole
-is on. The dimensionless octupole strength ε_oct = 4·K_OCT·α·e₉/(1−e₉²) is ≈ 1.4 for the prototype
-ETNO (a = 250 AU, e₉ = 0.6), confirming the octupole is not a small correction for the relevant
-orbits.
+Until December 2026 this crate claimed to reproduce "Kohne & Batygin (2020), 'Secular dynamics of
+distant Kuiper belt objects under Planet Nine'". We can find no such paper (arXiv title search,
+Crossref). The only Köhne & Batygin paper on arXiv is arXiv:2008.11242, "On the Dynamical Origins of Retrograde Jupiter Trojans and their
+Connection to High-Inclination TNOs", which contains no secular theory: it is three N-body
+experiments on the retrograde Jupiter co-orbital 514107 Ka'epaoka'awela (2015 BZ509). The crate now
+reproduces those (`sim`, `clones`, `backward`, `injection`, `capture`, `lyapunov`) with
+`p9_core::integrator::hybrid`, and keeps the octupole modules as our own supporting analysis.
 
-Two honest residuals:
-- **Libration center is APSIDALLY ALIGNED (Δϖ = 0), not anti-aligned.** The coplanar octupole
-  elliptic fixed point is at Δϖ = 0, e* = ε_oct/3 (where −3C_quad e balances the octupole slope).
-  The observed ETNOs are ANTI-aligned with Planet Nine; that sign requires the inclined /
-  perihelion-detached / resonant dynamics, not the coplanar secular fixed point. Documented as out
-  of reach of the coplanar reduction (the same caveat as p9-2019-selfgrav-disk §11).
-- **K_OCT = 1.05 is calibrated, not textbook.** The analytic octupole coefficient is anchored to
-  the cos(Δϖ) Fourier amplitude of `p9_core`'s EXACT numerical ring average at small α (the
-  convergent regime): the fit gives K_OCT ≈ 1.05 in the e→0, e₉→0 limit, with the e₉ dependence
-  captured exactly by (1−e₉²)^(−5/2). The textbook pure-octupole multipole coefficient is 15/16 =
-  0.9375; the ~12% excess is the hexadecapole-and-higher contribution to the same harmonic that the
-  exact ring average folds in. Analytic vs ring-average agree to <6% at α ≈ 0.03 (the residual is
-  the O(e²) correction to the leading-in-e amplitude).
-- Pinned: `crates/p9-2020-secular-octupole/src/octupole.rs`
-  (`analytic_octupole_crosschecks_ring_average_at_small_alpha`, strength/scaling tests),
-  `src/libration.rs` (`octupole_produces_libration_island`, `quadrupole_only_circulates`,
-  `libration_center_is_aligned_apse`), `src/precession.rs` (quad-vs-octupole precession).
+Findings:
+- **S1 (clones back-propagated 100 Ma) reproduces at the paper's 100-day step.** With 400 of the
+  paper's 6200 clones: at 1 Ma 0.64 of the survivors are at 90–135° (0.63 by ink in the paper's
+  Fig. 1b) with median 122° (123°); at 100 Ma 0.73 are at 90–135° (0.86) with
+  median 97° (107°), 0.97 have q in 5–20 AU (0.90) and 0.97 are beyond Neptune (0.92). The 100 Ma
+  inclinations are loose: the 212 survivors descend from 33 refills in four sub-simulations, whose
+  own fractions at 90–135° are 1.00, 0.22, 0.71 and 0.93, and an earlier run of the same seed on
+  the previous `p9_core` hybrid step gave 0.95. The paper states these only in words; the
+  "published" numbers are our ink-fraction measurements of its Fig. 1 (`published.rs` documents
+  the method), good to about 0.1.
+- **That evolution is driven by the integration step.** At a 25-day step all 100 clones of a 1 Ma
+  test are still retrograde Jupiter co-orbitals (survival 1.00 against 0.76 at 100 days), and at
+  10 ka the cloud has not dispersed (inclination quartiles 0.04° apart against 9.9°). The paper's
+  Fig. 1a shows a 13° interquartile range at 10 ka, which its own ~7 ka Lyapunov time cannot
+  produce from clones 2e-5° apart. We match Fig. 1a at 100 days and only at 100 days. That
+  Mercury6 has the same step artefact is an inference; we cannot run it.
+- **Lyapunov time 3.5 ka against the published ~7 ka** (0.50×) at a converged 10-day step over
+  1 Ma in both directions; 0.45 ka at 100 days. The paper's span and estimator are not stated.
+- **"Most clones follow q ≈ 5–10 AU" at 1 Ma is not met as worded** (0.21 of ours), but the
+  paper's own figure has 0.23 of its ink there and 0.75 below 5 AU: the band is the edge of the
+  cloud.
+- **S2 and S3 are conditional on stand-ins.** The 119 source trajectories of S2 and the seed orbit
+  of S3 are unpublished, so both are sampled from the published selection criteria. S3 gives a
+  15.1% capture fraction against 4.0% (3.8×) and a median libration of 4026 yr against 4500 yr.
+  S2 at 0.4% of the paper's particle-years (100 slots, 80 Ma) gives 33 Ma per trajectory against
+  39 Ma and 1 / 0 / 0 / 0 approaches to Neptune / Uranus / Saturn / Jupiter where the paper's rates
+  predict 2.0 / 0.9 / 0.25 / 0.01: consistent, not a reproduction. The full S2 is ~60 CPU-days.
+- The octupole analysis keeps its two caveats: the coplanar libration centre is apsidally aligned
+  (Δϖ = 0, e* = ε_oct/3), not anti-aligned as observed, and K_OCT = 1.05 is calibrated to
+  `p9_core`'s exact ring average (textbook 15/16; agreement <6% at α ≈ 0.03).
+- Pinned: `crates/p9-2020-secular-octupole/tests/headline.rs` (default: `lyapunov_time_reduced`,
+  `s1_dispersal_at_10ka_depends_on_the_step`, `s1_reduced`, `s2_reduced`,
+  `s3_standin_candidates`, `coorbital_lifetime_reduced`; ignored: `s1_long_run`,
+  `s1_step_sensitivity`, `s2_long_run`, `lyapunov_time_long`, `coorbital_lifetime_long`), and the
+  octupole tests in `src/octupole.rs`, `src/libration.rs`, `src/precession.rs`.
 
 ### 22. p9-2016-secular-resonance — circulation is reached by detuning, not by raising e (the resonance is broad)
 
@@ -558,16 +604,27 @@ the initial mutual inclination i₀ ≈ i₉, and the test varies that.
 
 ---
 
-### p9-2021-act-mm — mm reach ~15–20% below the published 425–775 AU band
+### p9-2021-act-mm — Table 1 thermal inputs now reproduced
 
-The thermal model gives d_max(10 M⊕) ≈ 364 AU at 12 mJy and ≈ 631 AU at 4 mJy vs Naess et
-al.'s 425–775 AU — a uniform under-prediction from the Neptune-anchored mass–radius relation
-and the 40 K temperature floor, where the paper uses Fortney evolutionary radii/temperatures
-(larger and warmer at 10 M⊕). Survey constants (18,000 deg², 4–12 mJy, 98/150/229 GHz, 10
-candidates) verified correct. Untuned; the sub-band reaches are pinned tightly with the
-offset direction asserted.
-- Pinned: `crates/p9-2021-act-mm/src/detectability.rs`
-  (`mm_reach_band_offset_from_paper_is_pinned`).
+Round 11 supersedes the film's Neptune-scaled 40-K proxy with all six printed
+Fortney radius/temperature pairs from Naess et al. Table 1. Exact Planck flux
+at 150 GHz for 5 M⊕ / 500 AU is **5.270676 mJy** (paper 5.3; old 4.416757).
+The 10 M⊕ nominal case gives 8.448146 mJy (paper 8.5). All 98/150-GHz
+composition cases agree within 2%, without fitting any radius or temperature.
+At the printed 229-GHz centre, monochromatic fluxes remain 4–9% above the
+paper's bandpass values (nominal 5 M⊕: 11.725875 vs 11 mJy). No bandpass
+integration is performed, so this residual remains unresolved.
+
+Uniform 4–12 mJy thresholds give approximately 331–574 / 420–727 AU for
+5/10 M⊕. These are not the paper's spatial 325–625 / 425–775 AU envelopes:
+we do not reproduce map noise, motion loss, combined-band processing or the
+17%/9% population exclusions. The film now labels that distinction and uses
+only the two tabulated masses, with no mass interpolation or WISE comparison
+for a differently sized body. The old generic proxy API remains unchanged for
+other consumers; its pinned 364–631 AU result is a countermodel, not the film.
+
+Source: [Naess et al. (2021), §2 and Table 1](https://arxiv.org/abs/2104.10264).
+Implementation/tests: `crates/p9-2021-act-mm/src/fortney.rs`.
 
 ## Agreements within tolerance (for completeness)
 
@@ -577,7 +634,7 @@ offset direction asserted.
 | DES per-color-model recoveries | within 0.052 | Table 1 | `p9-2022-des/src/color_models.rs` (tolerance 0.12) |
 | Neptune-crossing ζ null moments | −7.38 / σ 1.79 | −7.2 / 1.8 | `p9-2024-neptune-crossing/src/hypothesis_test.rs` |
 | B&B 2019 combined clustering p | 0.0026 (MC σ ≈ 4e-4) | 0.002 | `p9-2019-clustering/src/clustering_analysis.rs:273-283` |
-| Brown 2017 combined bias p | ≈2.3e-4 | 2.5e-4 | `p9-2017-bias` `#[ignore]`d 10⁶-iteration test (within 3×) |
+| Brown 2017 gap / independent-test product | 0.013248 / 0.000284625 | 0.012 / 0.00025 | `p9-2017-bias::paper_statistic`, 1M seed 42; both miss. Supersedes the invalid factor-of-three joint-Rayleigh comparison. |
 | B&B 2016 joint significance | order 7e-5 band | 0.007% | `p9-2016-evidence` `#[ignore]`d 10⁷-trial MC (5e-6–1e-3 band) |
 | F5 resonance implied-a₉ peak | ~661 AU | 660 AU | `p9-2018-resonance/src/probability_analysis.rs` |
 | Critical period ratio (2017 dynamics) | in 0.1–0.15 | 0.1–0.15 | `p9-2017-dynamics/src/resonance.rs` |
@@ -585,7 +642,7 @@ offset direction asserted.
 | Review-paper critical a (5 M⊕, 500 AU, e=0.25) | 250 AU | 200–300 AU band | `p9-2019-review/src/parameter_survey.rs` |
 | IRAS/AKARI candidate 47.46′ → distance | ~694 AU (DE421 ephemeris), ~675 AU (circular fallback) | 500–700 AU | `p9-2025-iras-akari/src/orbital_constraints.rs` |
 | vZLK evolutionary timescale (nominal IOC) | > 4.5 Gyr | ≫ 4.5 Gyr | `p9-2024-oort-selfgrav/src/vzlk.rs` |
-| S&T 2016 combined ω cluster center | 344.4° | ~340° | `p9-2016-sheppard-etnos/src/clustering.rs` (within published spread) |
+| S&T 2016 Table 3 q>35 ω center | 345.194° | ~340° | `p9-2016-sheppard-etnos/src/clustering.rs` (within published spread) |
 | S&T 2016 combined ϖ Rayleigh p | 0.048 | significant | `p9-2016-sheppard-etnos/src/clustering.rs` (< 0.1) |
 
 ---
@@ -601,9 +658,12 @@ derived quantities:
   weather/chip-gap/masking losses we don't model per-exposure.
 - `p9-2017-bias` galactic-plane suppression (center crossing σ=40°/floor 0.02, anticenter
   σ=15°/floor 0.5) and north/south asymmetry — tuned so the combined bias-corrected p lands near
-  the published 2.5e-4; the real quantity requires actual survey pointing histories.
-- `p9-2019-clustering` / `p9-2021-orbit` survey-bias null: longitude suppression near
-  λ ≈ 95°/275° + δ > −30° coverage — same caveat.
+  the published 2.5e-4 under the old joint-Rayleigh statistic. The corrected gap test
+  inherits these parameters unchanged and still misses; actual discovery circumstances
+  are needed for the paper null (see the crate README).
+- `p9-2019-clustering` survey-bias null: longitude suppression near
+  λ ≈ 95°/275° + δ > −30° coverage — same caveat. (`p9-2021-orbit` now builds the BB19
+  detection-ensemble bias from the archived MPC list instead.)
 - `p9-2025-clustering` selection weighting w(ϖ) = 1 + 0.3cos(ϖ − 60°) in the bias-resampling MC.
 - `p9-2025-simons-forecast` SO flux limits (deep 4.4 mJy / shallow 14.2 mJy at 280 GHz) — reverse-
   engineered from the paper's published 900/500 AU 5 M⊕ reaches under this thermal model (the
@@ -622,7 +682,9 @@ derived quantities:
   `p9_core::analysis::surveys::DES_FOOTPRINT_BANDS` (consumed by p9-2022-des, both DES catalog
   crates, the isotropy null and — as an areal-coverage summary tied by test to the union's
   ~4,980 deg² — the DesSgc box in p9-survey/p9-search-hull); the p9-2021-des-catalog clustering
-  null switched from the old Gaussian-band × 0.25-RA soft model to hard box-union membership.
+  legacy Rayleigh null switched from the old Gaussian-band × 0.25-RA soft model to hard
+  box-union membership. Its film now uses a separate exploratory exposure-level Kuiper replay
+  of all 16 journal objects; see `crates/p9-2021-des-catalog/data/README.md`.
   ZTF's dec limit is −31° everywhere (`ZTF_DEC_LIMIT_DEG`, Brown & Batygin 2022) vs PS1's −30°.
   The ϖ-selection stand-ins are one labeled family (`p9_core::analysis::selection`), with a
   core test pinning that the clustering verdict flips between the cluster-aligned lobe
@@ -709,18 +771,33 @@ derived quantities:
 - No shared simulation snapshot driver in p9-core; the 2016-crate run loops were harmonized in
   place but remain three copies.
 
-### 23b. p9-2024-siraj-orbit — MAP 7.0 M⊕ from the vetted 10-object sample vs the published 4.4 M⊕ (stable-21)
+### 23b. p9-2024-siraj-orbit — MAP 5.53 M⊕ from the Brown 10-object reference sample vs the published 4.4 M⊕
 
-The ridge normalization is a one-point calibration frozen to the paper's own headline
-(κ_REF ≈ 1.09 from 2.7σ at n = 21 → the published 4.4 M⊕/290 AU³); the input sample's von Mises
-κ̂ then sets S_obs relative to that anchor. The vetted `p9_core::data::etno` 10-object ϖ sample
-is more concentrated than Siraj, Chyba & Tremaine's stable-21 (κ̂ ≈ 1.7), so the inferred MAP is
-κ̂/κ_REF ≈ 1.6× heavier at the same a_p — a sample difference, not a modeling residual. A
-previous version calibrated from the live sample's κ̂, which cancelled the data identically and
-returned the published orbit for any input; falsifiability tests (uniform input ⇒ collapsed
-mass, tighter input ⇒ heavier MAP) now pin the corrected behavior.
+The ridge normalization is a one-point calibration: the von Mises κ of the paper's own
+clustered sample, the 20 Table 1 objects beyond a_sep = 170 AU (R = 0.537, κ_REF = 1.275;
+Table 1 archived in the crate), is mapped to the published 4.4 M⊕/290 AU³. Until 2026-12-31
+the anchor was κ_REF ≈ 1.09 from "2.7σ at n = 21", numbers that belong to the later Siraj,
+Chyba & Tremaine (2026) paper (`p9-2026-apsidal-clustering`), not to this one. The Brown reference
+`p9_core::data::etno` 10-object ϖ sample is more concentrated (κ̂ = 1.603), so the inferred
+MAP is κ̂/κ_REF = 1.26× heavier at the same a_p (was 6.96 M⊕ with the old anchor) — a sample
+difference, not an independent posterior reproduction. The old incorrect
+CR105/RX245 ten gave 5.95 M⊕; corrected Brown membership gives 5.53093 M⊕.
+Fed Table 1 itself, the posterior returns 4.4 M⊕ by
+construction. A previous version calibrated from the live sample's κ̂, which cancelled the
+data identically and returned the published orbit for any input; falsifiability tests
+(uniform input ⇒ collapsed mass, tighter input ⇒ heavier MAP) pin the behavior.
 - Pinned: `crates/p9-2024-siraj-orbit/src/lib.rs` (`test_map_tracks_sample_concentration`),
-  `src/posterior.rs` (`test_inference_is_falsifiable`).
+  `src/posterior.rs` (`test_inference_is_falsifiable`,
+  `paper_sample_returns_the_published_orbit_by_construction`), `src/tables.rs`.
+
+The separate `fit_step` check now recovers the paper's Gaussian means and
+covariance from its own 58 plausible Table 2 likelihoods: 4.38463 Earth masses,
+287.217 AU, e = 0.294976 and i = 6.83645°. This verifies the final fitting step,
+not the likelihood calculation, and is not the graded result. Its mean squared
+log-likelihood residual is 0.380720 versus the printed 0.39 (not identical at
+printed precision), or 0.280535 versus 0.28 after removing simulation 237.
+The graded 5.53093 versus 4.4 remains DIFFERS. See the crate README for the
+weighting convention, covariance and remaining limitations.
 
 ### 23c. p9-2016-inclination-instability — C_GROWTH is an ansatz, not a derived eigenvalue
 
@@ -795,7 +872,8 @@ reference Planet Nine population (the `p9-2021-orbit` posterior emulator +
 `p9_core::analysis::photometry`) through a real LSST detection model built on
 the reused `p9-survey` Rubin/LSST footprint preset (δ ∈ [−75°, +12°], |b| > 10°,
 coverage 0.85) and the shared single-visit (r ≈ 24.5) / ten-year-stack
-(r ≈ 27.0) depths kept as labelled `published::` constants. The per-orbit
+(r ≈ 27.0) depths kept as labelled `published::` constants (with the
+ten-year baseline as `published::SURVEY_YEARS`). The per-orbit
 discovery probability is `footprint(δ, b) · coverage · P(link | V)`, with the
 linking probability the binomial survival of ≥ N detections out of the field's
 visits at the single-visit recovery efficiency.

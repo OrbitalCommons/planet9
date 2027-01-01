@@ -1,0 +1,10 @@
+[package]
+name = "p9-2017-binary-stripping"
+version = "0.1.0"
+edition = "2021"
+description = "Reproduction of de la Fuente Marcos, de la Fuente Marcos & Aarseth (2017) 'Binary stripping as a plausible origin of correlated pairs of extreme trans-Neptunian objects' (arXiv:1709.06813)"
+
+[dependencies]
+p9-core = { path = "../p9-core" }
+nalgebra = { workspace = true }
+rand = { workspace = true }

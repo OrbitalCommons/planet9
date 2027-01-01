@@ -1,0 +1,22 @@
+crate: p9-2026-pulsar-orbit
+cite: Taylor, Fonseca & Glaser (2026)
+title: Constraining Planet Nine with Pulsar Timing
+arxiv: '2611.28471'
+date: 2026-11
+kind: forecast
+headline: Timing derivatives can recover an orbit
+claim: Could acceleration and its time derivatives reveal the state of an unseen Solar
+  System body?
+adds: The reference amplitude is Newtonian arithmetic, and a synthetic orbit is recovered
+  by the inversion. The original pulsar-noise ensemble and observational timing mass
+  limits are not reconstructed.
+track: none
+result:
+  label: reference acceleration divided by light speed
+  key: acceleration_over_c
+  fmt: '{:.2e} Hz'
+  published: '@published'
+  comparison:
+    kind: context_only
+    within: null
+    note: Newtonian reference amplitude, not the inversion

@@ -10,6 +10,7 @@
 //! population's orbital-pole statistics match the observed KBO sample.
 
 use p9_core::constants::*;
+use p9_core::data::etno::BB2016_FIGURE1_SEVEN_REFERENCE;
 use p9_core::initial_conditions::scattered_disk_sim::{run_scattered_disk, DiskSimConfig};
 use p9_core::types::P9Params;
 use p9_core::units::{radians, Angle};
@@ -86,13 +87,13 @@ pub struct InclinationResult {
     pub accepted: bool,
 }
 
-/// Observed orbital-pole statistics of the vetted ETNO sample
-/// (`p9_core::data::etno`): returns (mean pole tilt from the ecliptic pole,
+/// Observed orbital-pole statistics of the seven objects in Section II /
+/// Figure 1 (frozen reference elements, not the later Brown 2017 sample): returns (mean pole tilt from the ecliptic pole,
 /// RMS angular scatter of the poles about their mean direction), both in
 /// degrees. These are the comparison values for the inclination survey,
 /// replacing previously invented thresholds (20°, 6.2°).
 pub fn observed_pole_stats() -> (f64, f64) {
-    let poles: Vec<[f64; 3]> = p9_core::data::etno::BROWN_2017_SAMPLE
+    let poles: Vec<[f64; 3]> = BB2016_FIGURE1_SEVEN_REFERENCE
         .iter()
         .map(|k| pole_vector(k.i_deg * DEG2RAD, k.omega_big_deg * DEG2RAD))
         .collect();
@@ -110,8 +111,8 @@ pub fn observed_pole_stats() -> (f64, f64) {
 }
 
 /// Acceptance criteria for the inclination survey, recast as a comparison
-/// against the observed ETNO sample (`observed_pole_stats`; tilt ≈ 13.8°,
-/// RMS ≈ 15.8°):
+/// against the observed ETNO sample (`observed_pole_stats`; tilt ≈ 19.52°,
+/// RMS ≈ 11.58°):
 /// 1. the simulated mean pole tilt is consistent with the observed mean
 ///    tilt to within the observed sample scatter;
 /// 2. the simulated poles scatter no more than the observed RMS (the
@@ -217,13 +218,6 @@ pub fn run_inclination_grid(
         .collect()
 }
 
-/// Compute the pole angle of an orbit relative to the ecliptic.
-///
-/// The orbital pole is at (sin(i)sin(Ω), -sin(i)cos(Ω), cos(i)) in ecliptic coords.
-/// The pole angle is arccos(cos(i)) = i for inclination.
-/// But the paper's "pole angle" refers to the angular distance between the
-/// orbital pole and a reference direction.
-
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -293,11 +287,12 @@ mod tests {
 
     #[test]
     fn test_observed_pole_stats() {
-        // Mean pole tilt ≈ 13.8° (sample inclinations 12–30° with widely
-        // spread nodes) and RMS scatter ≈ 15.8°.
+        // Independent Cartesian pole sum for the Figure 1 seven reference
+        // orbits, not a tolerance against the paper's different 22±6° metric.
+        // Supersedes the unrelated ten-object 13.8° / 15.8° comparison.
         let (tilt, rms) = observed_pole_stats();
-        assert!((tilt - 13.8).abs() < 0.5, "mean tilt = {tilt:.1}°");
-        assert!((rms - 15.8).abs() < 0.5, "pole RMS = {rms:.1}°");
+        assert!((tilt - 19.52112525303144).abs() < 1e-9);
+        assert!((rms - 11.585674546010498).abs() < 1e-9);
     }
 
     #[test]

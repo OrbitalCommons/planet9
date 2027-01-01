@@ -1,0 +1,388 @@
+{
+  "seed": 20270101,
+  "trials": 20000,
+  "reference_draws": 200000,
+  "training_seed": 2021,
+  "holdout_seed": 22021,
+  "holdout_sha256": "d3796efd03b672e95612b97322fa124ae110b0731afdb0bbcfae566aeb0ecb80",
+  "results": [
+    {
+      "angle": "omega",
+      "observed_V": 0.20728654682345668,
+      "asymptotic_p": 0.9290767561429125,
+      "observed_p": 0.9258753706231468,
+      "holdout_observed_p": 0.9041554792226039,
+      "same_distribution": {
+        "mean": 0.501044104779476,
+        "fraction_below_005": 0.0472,
+        "decile_counts": [
+          1987,
+          1968,
+          1985,
+          2068,
+          1986,
+          1970,
+          1984,
+          2056,
+          1986,
+          2010
+        ],
+        "ks_D": 0.004626336868315706,
+        "ks_p": 0.7835441404703777
+      },
+      "heldout_replay": {
+        "mean": 0.49562514662426693,
+        "fraction_below_005": 0.04975,
+        "decile_counts": [
+          2011,
+          2087,
+          2049,
+          2046,
+          1952,
+          1966,
+          1973,
+          1995,
+          1939,
+          1982
+        ],
+        "ks_D": 0.011217106164469193,
+        "ks_p": 0.012940999088747594
+      },
+      "one_per_object": {
+        "mean": 0.5079305155974221,
+        "fraction_below_005": 0.04525,
+        "decile_counts": [
+          1854,
+          1934,
+          1980,
+          1996,
+          2047,
+          2012,
+          1987,
+          2030,
+          2117,
+          2043
+        ],
+        "ks_D": 0.012628693856530704,
+        "ks_p": 0.0033634639747910752
+      },
+      "ignoring_footprint": {
+        "mean": 0.11365039574802124,
+        "fraction_below_005": 0.54095,
+        "decile_counts": [
+          13631,
+          2643,
+          1341,
+          850,
+          547,
+          364,
+          255,
+          184,
+          107,
+          78
+        ],
+        "ks_D": 0.6158059047204764,
+        "ks_p": 0.0
+      },
+      "max_wrap_error": 1.0269562977782698e-15,
+      "max_train_holdout_cdf_gap": 0.016588385201705663,
+      "occupied_node_bins_per_object": null
+    },
+    {
+      "angle": "Omega",
+      "observed_V": 0.3648644853388777,
+      "asymptotic_p": 0.13654535302454057,
+      "observed_p": 0.14520427397863012,
+      "holdout_observed_p": 0.13125434372828135,
+      "same_distribution": {
+        "mean": 0.5015843395783022,
+        "fraction_below_005": 0.04685,
+        "decile_counts": [
+          1953,
+          1984,
+          2061,
+          1991,
+          1972,
+          1981,
+          2023,
+          2047,
+          1988,
+          2000
+        ],
+        "ks_D": 0.0045370715646421145,
+        "ks_p": 0.8030537332419252
+      },
+      "heldout_replay": {
+        "mean": 0.4956906457967711,
+        "fraction_below_005": 0.0499,
+        "decile_counts": [
+          2005,
+          2046,
+          2013,
+          2044,
+          1987,
+          2009,
+          2071,
+          1967,
+          1973,
+          1885
+        ],
+        "ks_D": 0.009423485132574405,
+        "ks_p": 0.05696764023522294
+      },
+      "one_per_object": {
+        "mean": 0.5087875013124934,
+        "fraction_below_005": 0.04525,
+        "decile_counts": [
+          1900,
+          1912,
+          1890,
+          2027,
+          2024,
+          2022,
+          2049,
+          2093,
+          1999,
+          2084
+        ],
+        "ks_D": 0.01648841630791842,
+        "ks_p": 3.742778812801587e-05
+      },
+      "ignoring_footprint": {
+        "mean": 0.04369129329353354,
+        "fraction_below_005": 0.7769,
+        "decile_counts": [
+          17589,
+          1391,
+          485,
+          234,
+          156,
+          61,
+          40,
+          26,
+          18,
+          0
+        ],
+        "ks_D": 0.7815455860220699,
+        "ks_p": 0.0
+      },
+      "max_wrap_error": 3.885780586188048e-16,
+      "max_train_holdout_cdf_gap": 0.01625498870734221,
+      "occupied_node_bins_per_object": [
+        256,
+        224,
+        216,
+        248,
+        225,
+        100,
+        114,
+        151,
+        267,
+        253,
+        193,
+        186,
+        272,
+        81,
+        240,
+        277
+      ]
+    },
+    {
+      "angle": "varpi",
+      "observed_V": 0.20328548895883258,
+      "asymptotic_p": 0.9413352768459303,
+      "observed_p": 0.9378903105484473,
+      "holdout_observed_p": 0.887280563597182,
+      "same_distribution": {
+        "mean": 0.49982506387468056,
+        "fraction_below_005": 0.0495,
+        "decile_counts": [
+          2025,
+          1995,
+          2059,
+          1938,
+          1966,
+          2047,
+          1917,
+          2031,
+          1959,
+          2063
+        ],
+        "ks_D": 0.0054763498682506295,
+        "ks_p": 0.5842214640716675
+      },
+      "heldout_replay": {
+        "mean": 0.49151409417952907,
+        "fraction_below_005": 0.0526,
+        "decile_counts": [
+          2097,
+          2061,
+          2098,
+          1970,
+          2011,
+          1993,
+          1995,
+          1942,
+          1895,
+          1938
+        ],
+        "ks_D": 0.015091747541262246,
+        "ks_p": 0.0002187221526383644
+      },
+      "one_per_object": {
+        "mean": 0.5100866875665622,
+        "fraction_below_005": 0.0421,
+        "decile_counts": [
+          1765,
+          1911,
+          2049,
+          2031,
+          1966,
+          2057,
+          2059,
+          2044,
+          2030,
+          2088
+        ],
+        "ks_D": 0.017469160404197992,
+        "ks_p": 9.869563694620193e-06
+      },
+      "ignoring_footprint": {
+        "mean": 0.0008431962840185799,
+        "fraction_below_005": 0.99815,
+        "decile_counts": [
+          19987,
+          12,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "ks_D": 0.9747750681246593,
+        "ks_p": 0.0
+      },
+      "max_wrap_error": 0.0,
+      "max_train_holdout_cdf_gap": 0.026485826071345198,
+      "occupied_node_bins_per_object": null
+    }
+  ],
+  "frames": [
+    {
+      "name": "2013 RC156",
+      "catalogue_node_deg": 349.16760137,
+      "equatorial_node_deg": 352.7105588603816,
+      "ecliptic_node_deg": 349.1675983794604,
+      "error_deg": 2.9905395990681427e-06
+    },
+    {
+      "name": "2016 SD106",
+      "catalogue_node_deg": 219.42425373,
+      "equatorial_node_deg": 351.01531256935056,
+      "ecliptic_node_deg": 219.42416991167954,
+      "error_deg": 8.381832046211457e-05
+    },
+    {
+      "name": "2013 SL102",
+      "catalogue_node_deg": 94.73207264,
+      "equatorial_node_deg": 16.278144255059726,
+      "ecliptic_node_deg": 94.73216974137193,
+      "error_deg": 9.710137192087132e-05
+    },
+    {
+      "name": "2015 SO20",
+      "catalogue_node_deg": 33.63424309,
+      "equatorial_node_deg": 18.22050488034784,
+      "ecliptic_node_deg": 33.63425730182344,
+      "error_deg": 1.421182344074623e-05
+    },
+    {
+      "name": "2003 SS422",
+      "catalogue_node_deg": 151.05968679,
+      "equatorial_node_deg": 43.223980600126254,
+      "ecliptic_node_deg": 151.0597046006288,
+      "error_deg": 1.7810628804681983e-05
+    },
+    {
+      "name": "2013 RA109",
+      "catalogue_node_deg": 104.80029371,
+      "equatorial_node_deg": 31.546007083038823,
+      "ecliptic_node_deg": 104.8003425721794,
+      "error_deg": 4.8862179397701766e-05
+    },
+    {
+      "name": "2016 SG58",
+      "catalogue_node_deg": 118.97938134,
+      "equatorial_node_deg": 35.0148615058828,
+      "ecliptic_node_deg": 118.97942270032958,
+      "error_deg": 4.136032958967917e-05
+    },
+    {
+      "name": "2016 QV89",
+      "catalogue_node_deg": 173.21507944,
+      "equatorial_node_deg": 48.47907006605806,
+      "ecliptic_node_deg": 173.21508279690178,
+      "error_deg": 3.3569017716672533e-06
+    },
+    {
+      "name": "2015 BP519",
+      "catalogue_node_deg": 135.21334352,
+      "equatorial_node_deg": 117.28302807474456,
+      "ecliptic_node_deg": 135.21334917974588,
+      "error_deg": 5.659745880848277e-06
+    },
+    {
+      "name": "2016 QU89",
+      "catalogue_node_deg": 102.89849485,
+      "equatorial_node_deg": 41.59122389380449,
+      "ecliptic_node_deg": 102.89853033207723,
+      "error_deg": 3.548207723724772e-05
+    },
+    {
+      "name": "2016 SA59",
+      "catalogue_node_deg": 174.71798451,
+      "equatorial_node_deg": 44.14363106035876,
+      "ecliptic_node_deg": 174.71798709799648,
+      "error_deg": 2.58799647667729e-06
+    },
+    {
+      "name": "2014 SX403",
+      "catalogue_node_deg": 149.21707448,
+      "equatorial_node_deg": 125.17311862084854,
+      "ecliptic_node_deg": 149.21708059179136,
+      "error_deg": 6.111791350349449e-06
+    },
+    {
+      "name": "2014 TS115",
+      "catalogue_node_deg": 164.51002467,
+      "equatorial_node_deg": 39.64188059695809,
+      "ecliptic_node_deg": 164.51003366723555,
+      "error_deg": 8.997235539709436e-06
+    },
+    {
+      "name": "2014 TU115",
+      "catalogue_node_deg": 192.34123359,
+      "equatorial_node_deg": 274.5786903100466,
+      "ecliptic_node_deg": 192.34122813472922,
+      "error_deg": 5.455270780885257e-06
+    },
+    {
+      "name": "2015 UN105",
+      "catalogue_node_deg": 129.34984088,
+      "equatorial_node_deg": 94.01862877913693,
+      "ecliptic_node_deg": 129.34985227373994,
+      "error_deg": 1.1393739953291515e-05
+    },
+    {
+      "name": "2014 WB556",
+      "catalogue_node_deg": 114.89162763,
+      "equatorial_node_deg": 61.10329147683389,
+      "ecliptic_node_deg": 114.89165009280485,
+      "error_deg": 2.2462804849965323e-05
+    }
+  ],
+  "wrong_frame_observed_p": 0.00056999715001425
+}

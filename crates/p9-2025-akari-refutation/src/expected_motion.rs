@@ -133,15 +133,17 @@ mod tests {
             "near-edge parallax = {near:.1}', expected ~25'"
         );
         assert!(
-            far <= published::PARALLAX_6MO_MAX_ARCMIN
-                && far >= published::PARALLAX_6MO_MIN_ARCMIN - 1.0,
+            (published::PARALLAX_6MO_MIN_ARCMIN - 1.0..=published::PARALLAX_6MO_MAX_ARCMIN)
+                .contains(&far),
             "far-edge parallax = {far:.1}', expected ~10'"
         );
     }
 
     #[test]
     fn parallax_range_brackets_chen_10_to_25() {
-        // The 10-25' band is reproduced by the ~280-700 AU interval.
+        // An illustrative interval approximates the broad text band; 286 AU
+        // is chosen for this arithmetic check, NOT a published search edge.
+        // The precise source-based endpoint is tested separately below.
         let (lo, hi) = parallax_range_arcmin(286.0, 700.0);
         assert!(
             (lo - published::PARALLAX_6MO_MIN_ARCMIN).abs() < 1.5,
@@ -201,5 +203,17 @@ mod tests {
             "max pm {pm_hi:.2}' should be < min parallax {par_lo:.2}'"
         );
         assert!(pm_lo > 0.0 && pm_lo < pm_hi);
+    }
+}
+
+#[cfg(test)]
+mod endpoint_trace {
+    use super::*;
+    use crate::published::PARALLAX_AT_300_AU_ARCMIN;
+    #[test]
+    fn section_four_endpoint_agrees_at_its_printed_precision() {
+        // Section 4 prints 22.9 arcmin; half a final decimal place.
+        let predicted = parallax_six_month_arcmin(300.0);
+        assert!((predicted - PARALLAX_AT_300_AU_ARCMIN).abs() < 0.05);
     }
 }

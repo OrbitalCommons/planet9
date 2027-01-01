@@ -7,6 +7,8 @@ description = "Reproduction of Li, Hadden, Payne & Holman (2018) 'The secular dy
 [dependencies]
 nalgebra = { workspace = true }
 p9-core = { path = "../p9-core" }
+rand = { workspace = true }
+rayon = { workspace = true }
 serde = { workspace = true }
 serde_json = { workspace = true }
 uom = "0.38.0"

@@ -2,6 +2,9 @@
 //! KDE likelihood (Model 2) -> GP emulator (Model 3) -> ensemble MCMC
 //! (Model 4), wired as in Brown & Batygin (2021).
 //!
+//! Data: the paper's 11-object sample ([`crate::sample`]) with each
+//! object's detection bias ([`crate::bias`]) in the likelihood.
+//!
 //! Prior: uniform over the grid extent (m9, a9, e9, i9) — the paper's
 //! primary prior. The paper's alternative *cluster-scattering* prior (a
 //! Frechet distribution over m9/a9 from a planet-scattering population
@@ -19,11 +22,11 @@
 
 use serde::{Deserialize, Serialize};
 
-use p9_core::data::etno::BROWN_2017_SAMPLE;
-
+use crate::bias::{discoveries, sample_biases, weighted_ensemble, BiasConfig, BB21_CUTOFF};
 use crate::gp::{GpFitSummary, Matern32Gp};
 use crate::kde::{profiled_log_likelihood, BinSpec, GridPointKde};
 use crate::mcmc::{init_walkers_in_box, quantile, EnsembleSampler, PaperMcmcSettings};
+use crate::sample::BB21_SAMPLE;
 use crate::sim_grid::{
     run_grid, GridPoint, GridScale, SimGridConfig, A9_RANGE, E9_RANGE, I9_RANGE_DEG, M9_RANGE,
 };
@@ -72,7 +75,7 @@ impl PipelineConfig {
         }
     }
 
-    /// Paper-scale entry point (121-point surrogate grid, 4 Gyr, the
+    /// Paper-scale entry point (the paper's 121 Table 2 points, 4 Gyr, the
     /// paper's MCMC settings). Estimated CPU-days; `#[ignore]`d only.
     pub fn paper() -> Self {
         let mcmc = PaperMcmcSettings::paper();
@@ -146,12 +149,16 @@ pub fn run_pipeline(config: &PipelineConfig) -> PipelineResult {
     let grid_results = run_grid(&config.grid);
     let grid_points: Vec<GridPoint> = grid_results.iter().map(|r| r.point).collect();
 
-    // Model 2: profiled ETNO log-likelihood per grid point.
+    // Model 2: profiled log-likelihood of the paper's 11 objects per grid
+    // point, each object's density weighted by its detection bias (Eq. 5).
+    let (ensemble, _) = weighted_ensemble(&discoveries(BB21_CUTOFF), &BiasConfig::paper());
+    let biases = sample_biases(&BB21_SAMPLE, &ensemble, &BiasConfig::paper());
     let log_likelihoods: Vec<f64> = grid_results
         .iter()
         .map(|r| {
             let kde = GridPointKde::from_samples(&r.samples, BinSpec::default());
-            let (ll, _, _) = profiled_log_likelihood(&kde, &BROWN_2017_SAMPLE, config.kde_scan);
+            let (ll, _, _) =
+                profiled_log_likelihood(&kde, &BB21_SAMPLE, Some(&biases), config.kde_scan);
             ll
         })
         .collect();

@@ -1,28 +1,19 @@
-//! Reproduction of Lu & Laughlin (2022), arXiv:2207.11823
-//! "The Primordial Spin-Orbit Resonance Origin of Uranus' Obliquity"
+//! Lu & Laughlin (2022), "Tilting Uranus via Spin-Orbit Resonance with Planet Nine".
 //!
-//! The paper proposes that Uranus' present-day ~98° obliquity was excited not
-//! by a giant impact but by capture into a *secular spin–orbit resonance*
-//! driven by the outward migration of a distant Planet Nine. As Planet Nine
-//! migrates outward, the forced nodal-precession frequency of Uranus' orbit
-//! sweeps slowly through the planet's spin-axis precession frequency `α`. When
-//! the commensurability `α cos θ ≈ |g|` is crossed adiabatically the spin axis
-//! is captured into a Cassini state whose obliquity grows as the resonance
-//! migrates, reaching ~90–98°.
+//! [`migration`] independently evolves the five interacting planets, migrates
+//! Planet Nine and integrates the spin torque from the resulting Uranus orbit.
+//! It uses numerical parameter facts from the authors' unlicensed repository,
+//! not their code. Its explicit setup/solver differences and incomplete runs
+//! are documented in `data/README.md`. No partial maximum is represented as
+//! the paper's selected stable 100 Myr realization.
 //!
-//! Three pieces are reproduced from real quantities (no hard-coded answers):
-//!
-//!   * [`spin_axis`] — the spin-axis precession constant
-//!     α = (3 n² / 2 ω)·(J₂ + q)/(λ + l) for Uranus, including the satellite
-//!     contributions q, l. Pinned against the paper's α ≈ 0.045 arcsec/yr.
-//!   * [`cassini`] — the Colombo-top Cassini-state geometry: the four Cassini
-//!     states, the critical ratio (α/g)_crit where states 1 and 4 merge, and
-//!     the resonant obliquity at given α/g.
-//!   * [`resonance_capture`] — adiabatic sweep of the orbital precession
-//!     frequency through resonance, driving the obliquity to ~98°, with the
-//!     monotone dependence on the controlling parameter α.
+//! [`resonance_capture`] remains the legacy prescribed Colombo-top sweep;
+//! its ~87-degree peak is superseded as the headline comparison, not evidence
+//! of a physical 90-degree bound. [`cassini`] and [`spin_axis`] provide the
+//! equilibrium geometry and present-day precession calculation.
 
 pub mod cassini;
+pub mod migration;
 pub mod resonance_capture;
 pub mod spin_axis;
 
@@ -35,6 +26,11 @@ pub const URANUS_OBLIQUITY_DEG: f64 = 97.77;
 pub fn uranus_obliquity() -> Angle {
     degrees(URANUS_OBLIQUITY_DEG)
 }
+
+/// Lu & Laughlin (2022) headline spin-axis precession constant for Uranus
+/// today (arcsec/yr). Reference label only; [`spin_axis::alpha_typed`]
+/// computes it.
+pub const ALPHA_PRESENT_ARCSEC_PER_YR: f64 = 0.045;
 
 #[cfg(test)]
 mod typed_tests {
@@ -52,8 +48,3 @@ mod typed_tests {
         );
     }
 }
-
-/// Lu & Laughlin (2022) headline spin-axis precession constant for Uranus
-/// today (arcsec/yr). Reference label only; [`spin_axis::alpha_typed`]
-/// computes it.
-pub const ALPHA_PRESENT_ARCSEC_PER_YR: f64 = 0.045;

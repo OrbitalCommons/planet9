@@ -1,0 +1,22 @@
+crate: p9-2017-bimodal-nodes
+cite: de la Fuente Marcos & de la Fuente Marcos (2017)
+title: 'Evidence for a possible bimodal distribution of the nodal distances of the
+  extreme trans-Neptunian objects: avoiding a trans-Plutonian planet or just plain
+  bias?'
+arxiv: '1706.06981'
+date: 2017-06
+kind: evidence
+headline: A sample cut removes one more object
+claim: Do distant objects avoid a range of nodal distances that could indicate an
+  unseen planet?
+adds: The tabulated nodal distances reproduce. Applying the stated uncertainty cut
+  literally removes one extra object. An archived comet catalogue reproduces the
+  Jupiter comparison, but the dip near 250 AU comes out at 3.6σ, not over 4σ.
+track: none
+result:
+  label: objects passing the stated cut
+  key: selected_count
+  fmt: '{:.0f}'
+  published: '@published'
+  # The sample size is an exact integer count, not a rounded measurement.
+  tolerance_absolute: 0.0

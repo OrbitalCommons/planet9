@@ -4,6 +4,45 @@
 use std::collections::BTreeMap;
 
 use serde_json::Value;
+pub mod p9_2009_iorio_saturn;
+pub mod p9_2009_iorio_tidal;
+pub mod p9_2013_iorio_new_horizons;
+pub mod p9_2014_iorio_vp113;
+pub mod p9_2015_periodic_extinctions;
+pub mod p9_2015_super_earths;
+pub mod p9_2017_bimodal_nodes;
+pub mod p9_2017_binary_stripping;
+pub mod p9_2017_planet_x_audit;
+pub mod p9_2017_vn112_pair;
+pub mod p9_2018_cmb_optical;
+pub mod p9_2018_lsst_detectability;
+pub mod p9_2018_similar_orbits;
+pub mod p9_2020_brute_force;
+pub mod p9_2020_engineering_orbit;
+pub mod p9_2020_hd106906_motion;
+pub mod p9_2020_hierarchical_triples;
+pub mod p9_2020_ism_forces;
+pub mod p9_2020_solar_sail_precursor;
+pub mod p9_2021_close_encounters;
+pub mod p9_2022_gomes_tracking;
+pub mod p9_2022_low_inclination;
+pub mod p9_2022_messenger;
+pub mod p9_2022_mirror_planet;
+pub mod p9_2022_selfgrav_disk;
+pub mod p9_2022_solar_barycentre;
+pub mod p9_2022_tess_matched_filter;
+pub mod p9_2023_axion_star;
+pub mod p9_2023_dark_satellites;
+pub mod p9_2023_radial_distribution;
+pub mod p9_2023_small_spacecraft;
+pub mod p9_2023_uranus_ranging;
+pub mod p9_2024_neptune_discovery;
+pub mod p9_2024_occultation_network;
+pub mod p9_2026_cold_classical;
+pub mod p9_2026_forced_planes;
+pub mod p9_2026_pulsar_accelerometer;
+pub mod p9_2026_pulsar_orbit;
+pub mod p9_2026_variable_galactic_tides;
 
 pub mod p9_2016_cassini_ranging;
 pub mod p9_2016_commensurabilities;
@@ -67,6 +106,7 @@ pub mod p9_2025_akari_refutation;
 pub mod p9_2025_clustering;
 pub mod p9_2025_iras_akari;
 pub mod p9_2025_new_discoveries;
+pub mod p9_2025_oort_structures;
 pub mod p9_2025_parallax_search;
 pub mod p9_2025_perturbation;
 pub mod p9_2025_planet_y;
@@ -78,13 +118,110 @@ pub mod p9_2025_stellar_flybys;
 pub mod p9_2026_alpha_slope;
 pub mod p9_2026_apsidal_clustering;
 pub mod p9_2026_cluster_inclinations;
+pub mod p9_2026_earth_class;
 pub mod p9_2026_flyby_evolution;
+pub mod p9_2026_flyby_survival;
 pub mod p9_2026_iorio_precession;
+pub mod p9_2026_orbit_disruption;
 pub mod p9_2026_stellar_companions;
 
 /// Every paper's export, keyed by crate name.
 pub fn all() -> BTreeMap<&'static str, Value> {
     BTreeMap::from([
+        ("p9-2015-super-earths", p9_2015_super_earths::export()),
+        ("p9-2023-uranus-ranging", p9_2023_uranus_ranging::export()),
+        ("p9-2025-oort-structures", p9_2025_oort_structures::export()),
+        ("p9-2026-earth-class", p9_2026_earth_class::export()),
+        ("p9-2026-flyby-survival", p9_2026_flyby_survival::export()),
+        (
+            "p9-2026-orbit-disruption",
+            p9_2026_orbit_disruption::export(),
+        ),
+        (
+            "p9-2023-radial-distribution",
+            p9_2023_radial_distribution::export(),
+        ),
+        (
+            "p9-2023-small-spacecraft",
+            p9_2023_small_spacecraft::export(),
+        ),
+        (
+            "p9-2024-neptune-discovery",
+            p9_2024_neptune_discovery::export(),
+        ),
+        (
+            "p9-2024-occultation-network",
+            p9_2024_occultation_network::export(),
+        ),
+        ("p9-2026-cold-classical", p9_2026_cold_classical::export()),
+        ("p9-2026-forced-planes", p9_2026_forced_planes::export()),
+        (
+            "p9-2026-pulsar-accelerometer",
+            p9_2026_pulsar_accelerometer::export(),
+        ),
+        ("p9-2026-pulsar-orbit", p9_2026_pulsar_orbit::export()),
+        (
+            "p9-2026-variable-galactic-tides",
+            p9_2026_variable_galactic_tides::export(),
+        ),
+        ("p9-2022-low-inclination", p9_2022_low_inclination::export()),
+        ("p9-2022-messenger", p9_2022_messenger::export()),
+        ("p9-2022-mirror-planet", p9_2022_mirror_planet::export()),
+        ("p9-2022-selfgrav-disk", p9_2022_selfgrav_disk::export()),
+        (
+            "p9-2022-solar-barycentre",
+            p9_2022_solar_barycentre::export(),
+        ),
+        (
+            "p9-2022-tess-matched-filter",
+            p9_2022_tess_matched_filter::export(),
+        ),
+        ("p9-2023-axion-star", p9_2023_axion_star::export()),
+        ("p9-2023-dark-satellites", p9_2023_dark_satellites::export()),
+        (
+            "p9-2018-lsst-detectability",
+            p9_2018_lsst_detectability::export(),
+        ),
+        ("p9-2018-similar-orbits", p9_2018_similar_orbits::export()),
+        ("p9-2020-brute-force", p9_2020_brute_force::export()),
+        (
+            "p9-2020-engineering-orbit",
+            p9_2020_engineering_orbit::export(),
+        ),
+        ("p9-2020-hd106906-motion", p9_2020_hd106906_motion::export()),
+        (
+            "p9-2020-hierarchical-triples",
+            p9_2020_hierarchical_triples::export(),
+        ),
+        ("p9-2020-ism-forces", p9_2020_ism_forces::export()),
+        (
+            "p9-2020-solar-sail-precursor",
+            p9_2020_solar_sail_precursor::export(),
+        ),
+        (
+            "p9-2021-close-encounters",
+            p9_2021_close_encounters::export(),
+        ),
+        ("p9-2022-gomes-tracking", p9_2022_gomes_tracking::export()),
+        ("p9-2009-iorio-saturn", p9_2009_iorio_saturn::export()),
+        ("p9-2009-iorio-tidal", p9_2009_iorio_tidal::export()),
+        (
+            "p9-2013-iorio-new-horizons",
+            p9_2013_iorio_new_horizons::export(),
+        ),
+        ("p9-2014-iorio-vp113", p9_2014_iorio_vp113::export()),
+        (
+            "p9-2015-periodic-extinctions",
+            p9_2015_periodic_extinctions::export(),
+        ),
+        ("p9-2017-bimodal-nodes", p9_2017_bimodal_nodes::export()),
+        (
+            "p9-2017-binary-stripping",
+            p9_2017_binary_stripping::export(),
+        ),
+        ("p9-2017-planet-x-audit", p9_2017_planet_x_audit::export()),
+        ("p9-2017-vn112-pair", p9_2017_vn112_pair::export()),
+        ("p9-2018-cmb-optical", p9_2018_cmb_optical::export()),
         ("p9-2016-cassini-ranging", p9_2016_cassini_ranging::export()),
         (
             "p9-2016-commensurabilities",

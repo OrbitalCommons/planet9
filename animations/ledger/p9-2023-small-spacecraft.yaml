@@ -1,0 +1,18 @@
+crate: p9-2023-small-spacecraft
+cite: Koprucu & Tekin (2024)
+title: 'A search for Planet Nine with small spacecraft: Three-body, post-Newtonian,
+  non-gravitational, planetary and Kuiper Belt effects'
+arxiv: '2309.11863'
+date: 2023-09
+kind: forecast
+headline: Probe deflections need a force budget
+claim: Which gravitational and non-gravitational effects compete with a distant planet's
+  deflection of a small probe?
+adds: 'Our integrated magnetic deflection is far below the paper’s loose bound; it remains ungraded. One flyby ordering and the drag speed trend still differ.'
+track: none
+result:
+  label: maximum integrated magnetic deflection
+  key: maximum_magnetic_rad
+  fmt: '{:.2e} rad'
+  # The printed bound is too loose to grade; the plotted value needs digitising.
+  comparison: '@comparison'

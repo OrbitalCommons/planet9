@@ -514,6 +514,13 @@ mod tests {
         let config = SimConfig::reduced_scale();
         let with_p9 = run_simulation(&config, 42, true);
         let control = run_simulation(&config, 42, false);
+        eprintln!(
+            "reduced scale: P9 high-i {} survival {}; control high-i {} survival {}",
+            with_p9.high_i_fraction,
+            with_p9.survival_fraction,
+            control.high_i_fraction,
+            control.survival_fraction
+        );
 
         let max_gain = |r: &RunResult| {
             r.max_inclination_deg
@@ -624,11 +631,20 @@ mod tests {
 
     /// Paper-scale configuration (6000 particles, 4 Gyr). Asserts the
     /// headline 38% high-inclination-excursion fraction within a loose
-    /// band. Run only deliberately: this is hours of CPU.
+    /// band. Not run at this scale on the depth-20 core. A 10,000-step,
+    /// 6,000-particle prefix took 25.38 s on the audit host: about 343 h
+    /// (14.3 days) at initial throughput. This loop is serial. Later losses
+    /// can change throughput; the estimate is not a measured completion time.
+    /// No completed full-scale result was found in the reviewed git/docs.
+    /// See reports/numerics/hybrid-paper-scale-audit.md.
     #[test]
     #[ignore]
     fn test_paper_scale_high_i_fraction() {
         let result = run_simulation(&SimConfig::default_paper(), 42, true);
+        eprintln!(
+            "paper scale: high-i {} (paper 0.38), survival {}, observable {}",
+            result.high_i_fraction, result.survival_fraction, result.n_observable
+        );
         assert!(
             (0.1..0.7).contains(&result.high_i_fraction),
             "high-i fraction = {:.2} (paper: 0.38)",

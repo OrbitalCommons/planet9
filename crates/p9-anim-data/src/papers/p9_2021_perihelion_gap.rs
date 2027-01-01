@@ -3,13 +3,12 @@
 use p9_2021_perihelion_gap::boundaries::scattering_boundary;
 use p9_2021_perihelion_gap::distribution::{Histogram, count_in_window, dip_statistic};
 use p9_2021_perihelion_gap::published::{
-    GAP_ECCENTRICITY_FLOOR, GAP_Q_HIGH_AU, GAP_Q_LOW_AU, GAP_RELATIVE_ABUNDANCE,
+    GAP_ECCENTRICITY_FLOOR, GAP_Q_HIGH_AU, GAP_Q_LOW_AU, GAP_RELATIVE_ABUNDANCE, IOC_Q_FLOOR_AU,
 };
 use p9_2021_perihelion_gap::sample::{
-    EXTENDED_DISTANT_TNOS, observed_perihelia, paper_epoch_perihelia,
+    comparison_census, observed_perihelia, paper_epoch_perihelia,
 };
 use p9_2021_perihelion_gap::synthetic::continuous_null_dip_p_value;
-use p9_core::data::etno::BROWN_2017_SAMPLE;
 use serde_json::{Value, json};
 
 /// Width of each flank window beside the gap (AU), as in the crate's tests.
@@ -68,10 +67,9 @@ fn epoch(perihelia: &[f64], seed: u64) -> Value {
 }
 
 pub fn export() -> Value {
-    let objects: Vec<Value> = BROWN_2017_SAMPLE
+    let objects: Vec<Value> = comparison_census()
         .iter()
         .map(|o| (o.name, o.a, o.e))
-        .chain(EXTENDED_DISTANT_TNOS.iter().map(|o| (o.name, o.a, o.e)))
         .map(|(name, a, e)| {
             json!({
                 "name": name,
@@ -102,5 +100,8 @@ pub fn export() -> Value {
         "paper_epoch": paper,
         "today": today,
         "published_gap_relative_abundance": GAP_RELATIVE_ABUNDANCE,
+        // The denominator population documented beside GAP_RELATIVE_ABUNDANCE
+        // in the reproduction's published module, not the 12-AU flank statistic.
+        "published_abundance_comparison_q_au": [IOC_Q_FLOOR_AU, 100.0],
     })
 }

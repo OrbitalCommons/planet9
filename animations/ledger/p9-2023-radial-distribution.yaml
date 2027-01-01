@@ -1,0 +1,32 @@
+crate: p9-2023-radial-distribution
+cite: Nesvorný et al. (2023)
+title: Radial Distribution of Distant Trans-Neptunian Objects Points to Sun's Formation in a Stellar Cluster
+arxiv: '2308.11059'
+date: 2023-08
+kind: dynamics
+headline: A passing star spreads the distant disk
+claim: The paper links the extended distribution of detached objects to a close stellar encounter in the Sun's birth cluster.
+adds: Random encounter histories drawn from the paper's cluster recipe give a 24% chance of a star inside 200 AU in 10 Myr, against the paper's 25%. The archived 10 Myr run implants 7 of 1200 bodies, consistent with the paper's 0.34%, but its radial distribution is not comparable with the paper's 4.6 Gyr result.
+track: none
+result:
+  # Sect. 5: "we randomly generate stellar encounters and establish whether at
+  # least one encounter with d < 200 au happens in 10 Myr. This gives the
+  # probability of 25%", at chi = eta T = 10^4 Myr pc^-3. Ours repeats that
+  # experiment: 40 000 Poisson encounter histories drawn from the Sect. 2
+  # recipe (Maxwellian speeds with scale sqrt(2) <v>, <v> = 1 km/s,
+  # gravitational focusing, Kroupa 2001 masses), seed 2023. It is a Monte
+  # Carlo, not the paper's arithmetic: the paper prints no rate formula.
+  # Tolerance: the ledger's 5% default. The paper quotes two figures, used a
+  # mass table we do not have (Heisler et al. 1987 without white dwarfs) and
+  # does not state its number of trials, so its own sampling noise is unknown.
+  # The stricter rule, half a unit of the quoted 25% plus two of our standard
+  # errors (0.5 + 0.43 = 0.93 points), would call the 0.97-point gap a narrow
+  # miss. The closed-form n sigma v rate gives 24.2%; the even-odds
+  # chi = 2.50e4 against the paper's 2.5e4 follows from the same rate, so it
+  # is not graded separately. The K-S probability of the archived run (4.3%
+  # against 84%) stays ungraded: 10 Myr against the paper's 4.6 Gyr.
+  label: P(star inside 200 AU in 10 Myr)
+  key: p_close_mc
+  fmt: pct1
+  published: '@published_p_close'
+  tolerance: 0.05

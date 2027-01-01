@@ -7,9 +7,7 @@ kind: evidence
 headline: An orbit with error bars
 claim: The clustering survives an updated survey-bias calculation, so the distant orbits can be
   inverted for the mass and orbit of the planet that shepherds them.
-adds: 'Clustering at 99.6% confidence, and the first full posterior from fitting simulations to
-  11 objects: 6.2 Earth masses, a = 380 AU, perihelion 300 AU, inclination 16°. Closer and
-  brighter than the 2016 guess, with a sky map to search.'
+adds: 'The paper reports 99.6% clustering confidence for its 11 objects and an orbit of 6.2 Earth masses, a = 380 AU, perihelion 300 AU and inclination 16°. Rebuilding its detection-ensemble bias from the August 2021 MPC list, our test of the same 11 objects gives 99.1%: a factor 2.3 more chance (0.94% against 0.4%). Rerunning its emulator and MCMC on its published simulation likelihoods gives 6.7 Earth masses, a = 427 AU, perihelion 301 AU and inclination 16°, within half a sigma (a loose match).'
 track: orbit
 orbit:
   mass: '@mass'
@@ -17,14 +15,18 @@ orbit:
   e: '@e'
   i: '@i'
 clustering:
-  sigma: '@sigma_mc_bias'
+  sigma: '@sigma_bias'
   stance: pro
   label: Brown & Batygin 2021
 sample:
   n: '@paper_n_sample'
   what: distant objects in the clustering sample
 result:
-  label: confidence that the clustering is real
-  key: confidence_mc_bias
-  fmt: pct1
-  published: 0.996
+  label: chance of this clustering under survey bias
+  key: p_bias
+  fmt: pct2
+  published: 0.004
+  # Paper rounding (0.0005) plus two Monte Carlo SE (~0.0002 at 10^6 draws), rounded up.
+  # Ours is 0.0094: a miss. Across the documented readings of the bias
+  # (crates/p9-2021-orbit/tests/headline.rs) it stays at 0.007-0.013.
+  tolerance_absolute: 0.0007

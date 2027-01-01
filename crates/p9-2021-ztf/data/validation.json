@@ -1,0 +1,21 @@
+{
+  "coverage": {
+    "brighter": 50916,
+    "brighter_fraction": 0.50916,
+    "fainter": 44856,
+    "missing_calibration": 1977,
+    "no_positive_threshold": 2251,
+    "total": 100000
+  },
+  "mapped_confusion": {
+    "fn": 4835,
+    "fp": 280,
+    "tn": 40021,
+    "tp": 50636
+  },
+  "scope": "static threshold diagnostic, not nightly recovery or exclusion",
+  "unclassified": {
+    "author_not_recovered": 3526,
+    "author_recovered": 702
+  }
+}

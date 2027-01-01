@@ -10,6 +10,7 @@ timestamp, and tiled 3 across. Needs manim and ffmpeg on PATH.
 """
 import argparse
 import os
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -68,6 +69,8 @@ def main():
     subprocess.run(["ffmpeg", "-y", "-v", "error", *inputs, "-filter_complex",
                     f"xstack=inputs={n}:layout={layout}:fill=black", "-frames:v", "1", out],
                    check=True)
+    if args.out:
+        shutil.rmtree(work)
     print(f"{out}  ({dur:.1f}s, {n} frames, {cols}x{rows})")
 
 

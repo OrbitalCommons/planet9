@@ -1,0 +1,15 @@
+{
+  "source_url": "https://data.caltech.edu/records/w8rjd-z2291/files/mag_limit.fits?download=1",
+  "source_sha256": "705403c1c788ad26a91dd8d4195e8403375c5664a24bb64aa6077e4597a3bcf7",
+  "derived_sha256": "82fb97b5357b92ae700caf9076a693b0f13b469f1628bb43a3e85f991d5f9f9e",
+  "nside": 32,
+  "ordering": "RING",
+  "frame": "equatorial J2000",
+  "epoch_jd_tdb": 2458270.0,
+  "observer_heliocentric_icrs_au": [
+    -0.3510124166165606,
+    -0.8726735906996863,
+    -0.3783063480421341
+  ],
+  "observer_source": "astropy builtin ERFA Earth minus Sun, geocentre"
+}

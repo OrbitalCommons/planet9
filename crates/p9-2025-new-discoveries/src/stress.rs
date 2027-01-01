@@ -4,6 +4,7 @@
 //! `p9_core::analysis::circular`:
 //!   - the mean resultant length R̄ (clustering strength), and
 //!   - the small-n-corrected Rayleigh p-value (significance vs isotropy)
+//!
 //! for the baseline `BROWN_2017_SAMPLE` and for that sample with each new
 //! object (and both) appended. We also report each object's angular offset of
 //! ϖ from the baseline circular mean.
@@ -99,7 +100,7 @@ impl StressResult {
     }
 }
 
-/// Run the stress analysis on the vetted baseline sample and the two new
+/// Run the stress analysis on the Brown reference sample and the two new
 /// objects from [`crate::discoveries`].
 pub fn run_stress(of201: &NewDiscovery, ammonite: &NewDiscovery) -> StressResult {
     let baseline_vec: Vec<Etno> = BROWN_2017_SAMPLE.to_vec();
@@ -225,21 +226,27 @@ mod tests {
 
     #[test]
     fn residuals_documented() {
-        // Honest record of the computed numbers (JPL elements, epoch
-        // 2461200.5). These are the values the assertions above key on:
-        //   baseline      : R̄ ≈ 0.649, p ≈ 0.011, mean ϖ ≈ 52°
-        //   +2017 OF201   : R̄ ≈ 0.572, p ≈ 0.024  (offset ≈ 106°)
-        //   +Ammonite     : R̄ ≈ 0.522, p ≈ 0.047  (offset ≈ 141°)
-        //   +both         : R̄ ≈ 0.472, p ≈ 0.067  (no longer significant)
+        // Regression of reference calculations, not a published significance.
+        // Brown membership uses heterogeneous reference fits; additions use
+        // the discovery elements documented in discoveries.rs.
+        //   baseline: R̄=.622242, p=.0166841, mean ϖ=53.2227°
+        // Supersedes the CR105/RX245 mixture (.649/.011/52°).
+        //   +2017 OF201   : R̄ ≈ 0.546645, p ≈ 0.033449  (offset ≈ 106°)
+        //   +Ammonite     : R̄ ≈ 0.496711, p ≈ 0.063121 (alone now exceeds .05)
+        //   +both         : R̄ ≈ 0.448098, p ≈ 0.087901  (no longer significant)
         let r = result();
-        assert!((r.baseline.r_bar - 0.649).abs() < 0.02, "{:?}", r.baseline);
-        assert!((r.baseline.mean_varpi_deg - 52.3).abs() < 2.0);
         assert!(
-            (r.with_both.r_bar - 0.472).abs() < 0.02,
+            (r.baseline.r_bar - 0.622241664939975).abs() < 1e-12,
+            "{:?}",
+            r.baseline
+        );
+        assert!((r.baseline.mean_varpi_deg - 53.2226945543459).abs() < 1e-10);
+        assert!(
+            (r.with_both.r_bar - 0.448098393256617).abs() < 1e-12,
             "{:?}",
             r.with_both
         );
-        assert!((r.with_both.rayleigh_p - 0.067).abs() < 0.02);
+        assert!((r.with_both.rayleigh_p - 0.0879013822675455).abs() < 1e-12);
         assert!((r.of201_offset_deg - 105.7).abs() < 2.0);
         assert!((r.ammonite_offset_deg - 141.5).abs() < 2.0);
     }

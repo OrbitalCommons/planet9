@@ -477,13 +477,17 @@ mod tests {
 
     /// Paper-scale regression (Khain+ 2018): the narrow-q run produces an
     /// anti-aligned-dominated surviving population. Full 4 Gyr x 400
-    /// particles — run only deliberately.
+    /// particles — not run on the depth-20 core. A 400-particle,
+    /// 100,000-step prefix took 29.29 s: about 39.6 h at initial throughput.
+    /// Later losses can change that estimate. No completed full-scale result
+    /// was found in the reviewed git/docs; see the paper-scale audit report.
     #[test]
     #[ignore]
     fn test_paper_scale_narrow_anti_aligned() {
         use crate::population_analysis::{population_statistics_series, Alignment};
         let result = run_simulation(&KuiperBeltConfig::narrow(), 42);
         let stats = population_statistics_series(&result);
+        eprintln!("paper-scale narrow alignment: {stats:?}");
         assert!(
             stats.anti_aligned.count >= stats.aligned.count,
             "narrow run should be anti-aligned dominated: {:?}",

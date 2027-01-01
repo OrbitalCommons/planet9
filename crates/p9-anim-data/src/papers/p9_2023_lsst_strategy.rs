@@ -1,8 +1,10 @@
 //! Film export for `p9-2023-lsst-strategy`: the numbers its scene and ledger entry draw.
 
 use p9_2023_lsst_strategy::strategy::published::{
-    SINGLE_VISIT_DEPTH_R, STACK_DEPTH_R, VISITS_FOR_LINKING, VISITS_PER_FIELD,
+    PAIR_SEPARATION_MIN, SINGLE_VISIT_DEPTH_R, STACK_DEPTH_R, SURVEY_YEARS, VISITS_FOR_LINKING,
+    VISITS_PER_FIELD,
 };
+use p9_2023_lsst_strategy::strategy::ssp_distance_limit_au;
 use p9_2023_lsst_strategy::{
     LsstStrategy, P9Sample, dec_and_galactic_lat_deg, discoverable_fraction, discovery_probability,
 };
@@ -63,6 +65,15 @@ pub fn export() -> Value {
         })
         .collect();
 
+    // Rubin's own Solar System Processing pipeline needs 0.5" of motion
+    // within a nightly pair (paper Sect. 4.4.1), which sets a distance limit;
+    // the recovery fraction above is for a dedicated slow-mover search.
+    let ssp_limit_au = ssp_distance_limit_au(PAIR_SEPARATION_MIN);
+    let n_within_ssp = population
+        .iter()
+        .filter(|s| s.elements.to_state_vector(GM_SUN).pos.norm() < ssp_limit_au)
+        .count();
+
     let dec_limits: Vec<f64> = (0..=24).map(|k| -20.0 + 2.5 * k as f64).collect();
     let by_dec: Vec<f64> = dec_limits
         .iter()
@@ -82,6 +93,7 @@ pub fn export() -> Value {
         .collect();
 
     json!({
+        "survey_years": SURVEY_YEARS,
         "fraction": base.fraction,
         "fraction_in_footprint": base.fraction_in_footprint,
         "fraction_stack": fraction(&baseline.clone().with_stack_depth()),
@@ -96,6 +108,9 @@ pub fn export() -> Value {
         "stack_depth": STACK_DEPTH_R,
         "visits_for_linking": VISITS_FOR_LINKING,
         "visits_per_field": VISITS_PER_FIELD,
+        "pair_separation_min": PAIR_SEPARATION_MIN,
+        "ssp_limit_au": ssp_limit_au,
+        "fraction_within_ssp_limit": n_within_ssp as f64 / population.len() as f64,
         "population": sky,
         "by_dec_limit": {"dec_max_deg": dec_limits, "fraction": by_dec},
         "by_depth": {"depth_r": depths, "fraction": by_depth},

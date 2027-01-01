@@ -7,12 +7,11 @@ kind: alternative
 headline: A warp in the distant belt
 claim: With no unseen planet, the distant Kuiper belt's mean plane must be the invariable plane. A
   bias-free measurement from 50 to 400 AU tests that.
-adds: 'The mean plane tilts about 15° beyond 80 AU (96% confidence at 80-200 AU, 98% at 80-400 AU)
-  yet stays flat at 50-80 AU. A Mercury-to-Earth-mass planet at 100-200 AU, inclined 10° or more,
-  could hold that warp: not Planet Nine.'
+adds: 'The paper reports a warp at 96%–98% confidence. We fit its 46 listed distant objects with newer MPC orbits, but cannot verify the original solutions or epoch; the replay remains ungraded.'
 track: none
 result:
-  label: forced tilt at 80-200 AU, Earth mass at 150 AU
-  key: warp_bin_tilt_earth_deg
-  fmt: deg
-  published: 15.0
+  label: mean-plane likelihood statistic, 80-400 AU
+  key: mean_plane_statistic
+  fmt: '{:.2f}'
+  published: 2.74
+  comparison: '@comparison'

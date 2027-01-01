@@ -1,3 +1,9 @@
+//! This broader twenty-object census intentionally retains its original
+//! source/fit epochs, including separate later FE72/SY99 records. Its legacy
+//! ten-object component is NOT the Brown (2017) paper sample. Correcting
+//! Brown membership must not silently substitute different-epoch q values
+//! at this census's gap boundary.
+//!
 //! The observed distant-TNO perihelion sample.
 //!
 //! Oldroyd & Trujillo (2021) study the perihelion distribution of the distant
@@ -8,11 +14,11 @@
 //! 10-object a ≳ 230 AU clustering sample alone.
 //!
 //! We therefore use:
-//!   - the vetted `p9_core::data::etno::BROWN_2017_SAMPLE` (single workspace
+//!   - the legacy mixed `COMPARISON_CENSUS_BASE` (single workspace
 //!     source for the a ≳ 230 AU objects), and
 //!   - a documented `EXTENDED_DISTANT_TNOS` table for the additional distant,
 //!     high-e objects (lower-a ETNOs and detached Sednoids) needed to populate
-//!     the flanks. Objects already present in the Brown sample are NOT
+//!     the flanks. Objects already present in the mixed reference sample are NOT
 //!     duplicated here.
 //!
 //! Provenance of the extended table: osculating elements re-transcribed from
@@ -24,7 +30,25 @@
 //! than the data support. 2014 SS349 (a ≈ 146) and 2010 ER65 (a ≈ 98) fail
 //! the a ≳ 150 AU membership criterion outright and were removed.
 
-use p9_core::data::etno::BROWN_2017_SAMPLE;
+use p9_core::data::etno::{
+    Etno, BB2016_DISTANT_SIX_REFERENCE, BROWN_2017_SAMPLE, CR105_REFERENCE, RX245_REFERENCE,
+};
+
+/// Workspace comparison-census base, NOT a sample attributed to a paper.
+/// The original six reference orbits, FT28/SR349, CR105 and RX245 retain
+/// their existing fits. Later FE72/SY99 fits enter only in the extension.
+const COMPARISON_CENSUS_BASE: [Etno; 10] = [
+    BB2016_DISTANT_SIX_REFERENCE[0],
+    BB2016_DISTANT_SIX_REFERENCE[1],
+    BB2016_DISTANT_SIX_REFERENCE[2],
+    BB2016_DISTANT_SIX_REFERENCE[3],
+    BB2016_DISTANT_SIX_REFERENCE[4],
+    CR105_REFERENCE,
+    BB2016_DISTANT_SIX_REFERENCE[5],
+    BROWN_2017_SAMPLE[6],
+    BROWN_2017_SAMPLE[7],
+    RX245_REFERENCE,
+];
 use p9_core::units::{au, Length};
 
 /// A distant high-e TNO entered by (a, e). Only the perihelion q = a(1−e) and
@@ -52,21 +76,20 @@ impl DistantTno {
 }
 
 /// Extended distant high-e TNO table (objects NOT already in
-/// `BROWN_2017_SAMPLE`). Spans the low-q scattering ETNOs, the gap region, and
+/// `COMPARISON_CENSUS_BASE`). Spans the low-q scattering ETNOs, the gap region, and
 /// the high-q detached Sednoids so both flanks of the perihelion gap are
 /// represented.
 ///
-/// Membership criterion (matching the paper's distant sample): a ≳ 150 AU and
-/// q ≳ 40 AU, plus the canonical Sednoids. The deliberate sparseness in
-/// q ≈ 50–65 AU is the observed gap, not a curation choice — these are the
-/// known distant high-e objects in this q range.
+/// Reduced comparison list spanning the flanks and the gap. This is not a
+/// complete census or the paper's frozen observational input; membership
+/// alone cannot establish an unbiased deficit. Some rows are below q=40 AU.
 pub const EXTENDED_DISTANT_TNOS: [DistantTno; 10] = [
     // --- Low-q scattering-coupled ETNOs (q ~ 35-50 AU) ---
     DistantTno {
         name: "2014 FE72",
         a: 2690.0,
         e: 0.987,
-    }, // q ~ 36 (scattering)
+    }, // q = 34.97 (scattering)
     DistantTno {
         name: "2015 KG163",
         a: 640.0,
@@ -76,7 +99,7 @@ pub const EXTENDED_DISTANT_TNOS: [DistantTno; 10] = [
         name: "2013 SY99",
         a: 813.0,
         e: 0.939,
-    }, // q ~ 49.9 (top of the low flank)
+    }, // q = 49.593 (top of the low flank)
     DistantTno {
         name: "2014 WB556",
         a: 285.0,
@@ -116,50 +139,49 @@ pub const EXTENDED_DISTANT_TNOS: [DistantTno; 10] = [
     }, // q ~ 64.7 (Leleakuhonua — at the gap's upper edge)
 ];
 
-/// The full perihelion sample (AU): perihelia of the vetted Brown sample plus
-/// the extended distant-TNO table. This is the observed q distribution the
-/// gap analysis operates on.
-pub fn observed_perihelia() -> Vec<f64> {
-    BROWN_2017_SAMPLE
+/// The twenty-object workspace comparison census, with its own reference
+/// epochs. Canonical input for both the statistics and film object markers.
+pub fn comparison_census() -> Vec<DistantTno> {
+    COMPARISON_CENSUS_BASE
         .iter()
-        .map(|k| k.perihelion())
-        .chain(
-            EXTENDED_DISTANT_TNOS
-                .iter()
-                .map(|t| (t.perihelion_typed() / au(1.0)).value),
-        )
+        .map(|o| DistantTno {
+            name: o.name,
+            a: o.a,
+            e: o.e,
+        })
+        .chain(EXTENDED_DISTANT_TNOS.iter().copied())
         .collect()
 }
 
-/// The perihelion sample as it stood at the paper's 2021 epoch: excludes
+/// The full perihelion sample (AU): perihelia of the frozen mixed reference sample plus
+/// the extended distant-TNO table. This is the observed q distribution the
+/// gap analysis operates on.
+pub fn observed_perihelia() -> Vec<f64> {
+    comparison_census()
+        .iter()
+        .map(|o| o.a * (1.0 - o.e))
+        .collect()
+}
+
+/// Reference-census subset excluding the post-paper discovery: removes
 /// 2021 RR205 (announced 2022, after Oldroyd & Trujillo's submission), whose
 /// q ≈ 55.6 AU sits squarely inside the published gap window. Use this for
-/// reproducing the paper's statistic; use [`observed_perihelia`] for the
-/// current state of knowledge (where the gap has partially filled in).
+/// a before/after-RR205 control, not an exact reconstruction of the paper's
+/// 2021 orbit solutions or selection. [`observed_perihelia`] adds RR205.
 pub fn paper_epoch_perihelia() -> Vec<f64> {
-    BROWN_2017_SAMPLE
+    comparison_census()
         .iter()
-        .map(|k| k.perihelion())
-        .chain(
-            EXTENDED_DISTANT_TNOS
-                .iter()
-                .filter(|t| t.name != "2021 RR205")
-                .map(|t| t.a * (1.0 - t.e)),
-        )
+        .filter(|o| o.name != "2021 RR205")
+        .map(|o| o.a * (1.0 - o.e))
         .collect()
 }
 
 /// (perihelion, eccentricity) pairs for the full sample, for selecting the
 /// high-e (e ≳ 0.65) subset in which the gap is cleanest.
 pub fn observed_perihelia_with_e() -> Vec<(f64, f64)> {
-    BROWN_2017_SAMPLE
+    comparison_census()
         .iter()
-        .map(|k| (k.perihelion(), k.e))
-        .chain(
-            EXTENDED_DISTANT_TNOS
-                .iter()
-                .map(|t| ((t.perihelion_typed() / au(1.0)).value, t.e)),
-        )
+        .map(|o| (o.a * (1.0 - o.e), o.e))
         .collect()
 }
 
@@ -214,6 +236,22 @@ mod tests {
     use uom::si::length::astronomical_unit;
 
     #[test]
+    fn comparison_census_and_statistical_sample_are_identical() {
+        let objects = comparison_census();
+        let unique: std::collections::HashSet<_> = objects.iter().map(|o| o.name).collect();
+        assert_eq!(objects.len(), 20);
+        assert_eq!(unique.len(), objects.len());
+        assert!(unique.contains("2000 CR105") && unique.contains("2015 RX245"));
+        assert_eq!(
+            objects
+                .iter()
+                .map(|o| o.a * (1.0 - o.e))
+                .collect::<Vec<_>>(),
+            observed_perihelia()
+        );
+    }
+
+    #[test]
     fn typed_accessors_match_f64() {
         let t = DistantTno {
             name: "test",
@@ -233,11 +271,11 @@ mod tests {
     }
 
     #[test]
-    fn extended_table_has_no_brown_duplicates() {
+    fn extended_table_has_no_reference_duplicates() {
         for t in &EXTENDED_DISTANT_TNOS {
             assert!(
-                !BROWN_2017_SAMPLE.iter().any(|k| k.name == t.name),
-                "{} duplicates a Brown-sample object",
+                !COMPARISON_CENSUS_BASE.iter().any(|k| k.name == t.name),
+                "{} duplicates a mixed-reference object",
                 t.name
             );
         }

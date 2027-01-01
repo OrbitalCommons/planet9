@@ -1,7 +1,30 @@
-//! Reproduction of Iorio (2016), "Constraints on Planet Nine from the
-//! anomalous perihelion precession of the planets" (arXiv:1512.05288).
+//! Reproduction of Iorio, "Preliminary constraints on the location of the
+//! recently hypothesized new planet of the Solar System from planetary
+//! orbital dynamics" (arXiv:1512.05288).
 //!
-//! # Headline
+//! # Fixed-direction reproduction (Round 11)
+//!
+//! [`directional`] implements §4.1 / Fig. 1: average the external tide over
+//! Saturn's orbit only, transform both orbits to the equatorial J2000 frame,
+//! and intersect the signed INPOP10a perihelion and node intervals from
+//! Table 4. The source is <https://arxiv.org/abs/1512.05288> (v6).
+//!
+//! With the core DE440 J2000 Saturn state and a 0.5-degree grid, the allowed
+//! envelope over the printed 100–126-degree node range is 117–243.5 degrees
+//! for 10 Earth masses, and 121.5–237 degrees for 15. The old circular-ring
+//! proxy began at 110.532 degrees. The paper's abstract says approximately
+//! 130–240 degrees, while Fig. 1 visibly extends to about 120 degrees at the
+//! top of the node range; we retain the ledger's 130-degree comparison and
+//! report the remaining miss rather than fit it. The exact Saturn elements
+//! for Fig. 1 are unprinted, so this is not a pointwise replication of its
+//! contour. That missing input is not asserted to explain the whole residual.
+//!
+//! The film now shows the two signed rates and the full allowed maps,
+//! including disconnected intervals. There is no unique critical radius or
+//! symmetric allowed arc for a directional tide. The older ring-proxy API
+//! below remains available for existing callers and is explicitly distinct.
+//!
+//! # Legacy direction-averaged proxy
 //!
 //! A distant, massive Planet Nine raises a tidal quadrupole at the location of
 //! the known planets. Orbit-averaging that quadrupole over the perturber's
@@ -55,10 +78,12 @@
 //!   estimates, not computed quantities; tightening them only sharpens the
 //!   exclusions. See `planet_bounds()` for provenance.
 
+pub mod directional;
+
+use p9_core::analysis::elements::mean_motion;
 use serde::{Deserialize, Serialize};
 
 use p9_core::analysis::secular::perturber_perihelion_precession;
-use p9_core::constants::GM_SUN;
 use p9_core::units::{arcseconds, au, days, julian_centuries, radians, AngularVelocity, Length};
 
 // Reuse the 2026 sibling's perturber model and consistency check verbatim.
@@ -88,7 +113,7 @@ pub struct PlanetBound {
 impl PlanetBound {
     /// Keplerian mean motion n = sqrt(GM_sun / a^3) in radians/day.
     pub fn mean_motion_rad_per_day(&self) -> f64 {
-        (GM_SUN / self.a_au.powi(3)).sqrt()
+        mean_motion(self.a_au)
     }
 
     // ---- typed (uom) boundary: dimension-checked views of the f64 fields ----
@@ -223,7 +248,6 @@ pub fn most_constraining<'a>(p9: &Perturber, bounds: &'a [PlanetBound]) -> (&'a 
             (pl, r / pl.bound_arcsec_per_cy)
         })
         .max_by(|a, b| a.1.partial_cmp(&b.1).unwrap())
-        .map(|(pl, ratio)| (pl, ratio))
         .unwrap()
 }
 

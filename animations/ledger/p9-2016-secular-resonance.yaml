@@ -10,9 +10,27 @@ claim: The secular model behind the clustering was built on a truncated series t
   not converge; recomputed with no expansion, it may confine orbits without any resonance.
 adds: Computed without the truncated series, the secular Hamiltonian has a high-eccentricity
   family of orbits whose apse never lines up with the planet's. Secular dynamics alone can
-  hold orbits anti-aligned; resonance is one route to clustering, not the only one.
+  hold orbits anti-aligned; resonance is one route to clustering, not the only one. Our series
+  coefficients match 27 of the paper's 28 within 0.34%; the one printed value that does not
+  contradicts the paper's own closed form.
 track: none
 result:
-  label: error of the truncated series at 400 AU
-  key: truncation_error
-  fmt: pct0
+  # Table 1: h_2, h_3, h_4, h_5, h_10, h_20 and h_50 for particle orbits
+  # a = 450 and 150 AU, e = 0.1 and 0.6, against a' = 700 AU, e' = 0.6,
+  # Δϖ = 0: 28 printed values. Ours: the Eq. (A.8) double integral over both
+  # mean anomalies on a 512 x 512 eccentric-anomaly grid (converged to 1e-9).
+  # Graded number, fixed before comparing: how many of the 28 agree with ours
+  # within the ledger's 5% default; the entry is within only if all 28 do.
+  # 27 agree, the worst by 0.34%, including h_50 = 1.334e17 against 1.33e17
+  # at a = 450 AU, e = 0.6. The miss is h_2 at a = 450 AU, e = 0.1, printed
+  # −0.046, the same as the h_3 beside it; ours is +0.2048, which is also
+  # what the paper's own closed form (A.9) gives: the printed value contradicts
+  # the paper, and the graded number stays as decided (PAPER-INTERNAL in
+  # reports/ledger-differs.md, with (A.11)'s printed 1 that should be 21). The old number, `truncation_error` (0.44
+  # at 400 AU), compared the exact ring average with the octupole term: our
+  # own measure, with nothing published to compare.
+  label: Table 1 multipole coefficients reproduced within 5% (of 28)
+  key: hk_n_within
+  fmt: '{:.0f}'
+  published: '@hk_n_printed'
+  tolerance_absolute: 0.5

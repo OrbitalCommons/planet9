@@ -1,15 +1,18 @@
 //! Film export for `p9-2026-flyby-evolution`: the numbers its scene and ledger entry draw.
 
+use crate::comparison::Comparison;
 use p9_2026_flyby_evolution::colours::{E_SPLIT, I_SPLIT_DEG, colour_dichotomy};
 use p9_2026_flyby_evolution::evolution::{EvolutionConfig, evolve, near_neptune};
 use p9_2026_flyby_evolution::flyby::{FlybyConfig, run_flyby};
-use p9_2026_flyby_evolution::groups::{GROUPS, classify};
+use p9_2026_flyby_evolution::groups::{
+    CENSUS_P_MAX, GROUPS, classify, in_printed_belt_boxes, surface_density_weight,
+};
 use p9_2026_flyby_evolution::reference::{
     CAPTURED_BY_PERTURBER, HIGH_E_LOSS, LOW_E_LOSS, NEAR_NEPTUNE_LOSS_4_5GYR,
     NEAR_NEPTUNE_LOSS_10MYR, TABLE1_FRACTION_T0, TABLE1_FRACTION_T4_5GYR, TABLE1_RETENTION_T4_5GYR,
 };
 use p9_core::constants::{GM_SUN, RAD2DEG, TWO_PI, YEAR_DAYS};
-use p9_core::types::{OrbitalElements, elements_to_cartesian};
+use p9_core::types::{OrbitalElements, cartesian_to_elements, elements_to_cartesian};
 use serde_json::{Value, json};
 
 /// Tracers sent through the encounter.
@@ -124,6 +127,18 @@ pub fn export() -> Value {
             })
         })
         .collect();
+    // Cold plus hot belt (the Table's first two rows), and the same two rows
+    // with the hot box read literally, for context.
+    let belt = fractions[0] + fractions[1];
+    let printed_belt: f64 = bound
+        .iter()
+        .filter(|(_, el)| perihelion(el) <= CENSUS_P_MAX && in_printed_belt_boxes(el))
+        .map(|(r0, _)| surface_density_weight(*r0))
+        .sum();
+    let printed_belt_fraction = printed_belt / census.total;
+    let unclassified = 1.0 - fractions.iter().sum::<f64>();
+    // Read literally, the belt orbits outside the printed boxes join no family.
+    let unclassified_printed = unclassified + belt - printed_belt_fraction;
     let deviation: f64 = fractions
         .iter()
         .zip(&TABLE1_FRACTION_T0)
@@ -152,6 +167,23 @@ pub fn export() -> Value {
         .iter()
         .map(|s| evolution.region_loss(s, near_neptune))
         .collect();
+    let loss_upper: Vec<f64> = evolution
+        .snapshots
+        .iter()
+        .map(|s| evolution.region_loss_upper(s, near_neptune))
+        .collect();
+    let unresolved: Vec<f64> = evolution
+        .snapshots
+        .iter()
+        .map(|s| evolution.unresolved_fraction(s, near_neptune))
+        .collect();
+    let unresolved_count = last.unresolved.iter().flatten().count();
+    let physical_removed_count = last
+        .elements
+        .iter()
+        .zip(&last.unresolved)
+        .filter(|(el, unknown)| el.is_none() && unknown.is_none())
+        .count();
     let removed: Vec<f64> = evolution
         .snapshots
         .iter()
@@ -163,10 +195,19 @@ pub fn export() -> Value {
         .iter()
         .zip(&last.elements)
         .zip(&evolution.initial_radii)
-        .filter_map(|((e0, e1), &r0)| {
+        .enumerate()
+        .filter_map(|(k, ((e0, e1), &r0))| {
             e0.as_ref().map(|e0| {
                 json!({
                     "r0_au": r0,
+                    "status": if last.unresolved[k].is_some() { "unresolved" }
+                        else if e1.is_none() { "physical_removal" } else { "resolved" },
+                    "unresolved_at": last.unresolved[k].map(|u| {
+                        let el = cartesian_to_elements(&u.state, GM_SUN);
+                        json!({"t_myr": u.t_days / (1e6 * YEAR_DAYS),
+                            "a_au": el.a, "q_au": perihelion(&el), "e": el.e,
+                            "i_deg": el.i * RAD2DEG})
+                    }),
                     "start": {"a_au": e0.a, "e": e0.e, "i_deg": e0.i * RAD2DEG, "q_au": perihelion(e0)},
                     "end": e1.as_ref().map(|e1| json!({
                         "a_au": e1.a, "e": e1.e, "i_deg": e1.i * RAD2DEG, "q_au": perihelion(e1),
@@ -201,14 +242,28 @@ pub fn export() -> Value {
         "families": families,
         "census_n": census.n,
         "census_deviation": deviation,
-        "belt_fraction": fractions[0] + fractions[1],
+        "belt_fraction": belt,
         "published_belt_fraction": TABLE1_FRACTION_T0[0] + TABLE1_FRACTION_T0[1],
+        "census_effective_n": census.effective_n(),
+        "belt_fraction_sigma": census.fraction_sigma(belt),
+        "belt_fraction_printed_boxes": printed_belt_fraction,
+        "unclassified_fraction": unclassified,
+        "unclassified_fraction_printed_boxes": unclassified_printed,
+        "belt_comparison": Comparison::ContextOnly.evaluate(belt, &format!(
+            "hot belt undefined: {belt:.3} ours, {printed_belt_fraction:.3} by Table 1's boxes \
+             ({:.0}% unassigned)",
+            100.0 * unclassified_printed
+        )),
         "sedna_like_fraction": fractions[3],
         "evolution": {
             "n_followed": followed.len(),
             "span_myr": EVOLVE_MYR,
             "t_myr": t_myr,
             "loss": loss,
+            "loss_upper": loss_upper,
+            "unresolved": unresolved,
+            "unresolved_count": unresolved_count,
+            "physical_removed_count": physical_removed_count,
             "removed": removed,
             "tracers": followed,
             "loss_low_e": evolution.region_loss(last, |e| near_neptune(e) && e.e < 0.2),
@@ -219,6 +274,13 @@ pub fn export() -> Value {
             "published_loss_4_5gyr": NEAR_NEPTUNE_LOSS_4_5GYR,
         },
         "near_neptune_loss": evolution.region_loss(last, near_neptune),
+        "near_neptune_loss_upper": evolution.region_loss_upper(last, near_neptune),
+        "near_neptune_unresolved": evolution.unresolved_fraction(last, near_neptune),
+        // evolution::near_neptune uses q in [30,40) AU; reference module
+        // documents the early and Table 1 late comparison epochs.
+        "near_neptune_band_au": [30.0, 40.0],
+        "published_early_epoch_myr": 10.0,
+        "published_late_epoch_gyr": 4.5,
         "near_neptune_removed": evolution.ejected_fraction(last, near_neptune),
         "colours": {
             "i_split_deg": I_SPLIT_DEG,

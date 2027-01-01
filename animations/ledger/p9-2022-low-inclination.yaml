@@ -1,0 +1,28 @@
+crate: p9-2022-low-inclination
+cite: Chen et al. (2022)
+title: A low-inclination neutral Trans-Neptunian Object in a extreme orbit
+arxiv: '2209.13089'
+date: 2022-09
+kind: dynamics
+headline: A cold orbit has a slow precession clock
+claim: Can the distant, low-inclination orbit of 2016 SD106 survive the giant planets'
+  perturbations?
+adds: The corrected heliocentric orbit survives 320 million years, with a similar tilt range.
+  Its pole turns in 302 million years, versus about 100 in the paper. The starting
+  epoch and full orbit covariance remain unknown.
+track: none
+result:
+  # Section 3: over the 1 Gyr, 1000-clone MERCURY run "the variations in inclination
+  # were small ..., with an oscillating period of ~100 Myr between 4° and 7°". Ours is
+  # the nodal period about the giant planets' invariable plane (which sets the ecliptic
+  # inclination swing) of the best-fit orbit, integrated for 320 Myr with the four
+  # giant planets at the paper's 180 d step (archived; the crate's ignored test
+  # nbody_full_cycle_inclination_and_period). Tolerance 20%: "~100 Myr" is a
+  # one-figure round number. A miss by a factor of 3.0 after the heliocentric-input correction.
+  # The superseded barycentric-input run gave 262 Myr; the correction gives 302.387.
+  # J2000 is an assumed osculating epoch; the source comment date is unconfirmed.
+  label: nodal period, direct integration
+  key: nbody_period_myr
+  fmt: '{:.0f} Myr'
+  published: '@published'
+  tolerance: 0.2

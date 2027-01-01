@@ -8,9 +8,7 @@ kind: evidence
 headline: Narrowing down where to look
 claim: Simulations over a grid of masses and orbits show which planets reproduce the alignment,
   and where on its orbit such a planet could still be hiding.
-adds: Only a narrow family works, a = 380-980 AU, perihelion 150-350 AU, 5-20 Earth masses,
-  tilted about 30 degrees. Existing surveys already cover the bright two-thirds of the orbit;
-  the planet is probably near aphelion at V = 22-25.
+adds: The paper places the likely planet near aphelion at V = 22-25 and estimates about two-thirds joint coverage. We compute brightness from its physical prior; historical survey and Saturn coverage remain ungraded.
 track: none
 orbit:
   mass: '@mass'
@@ -18,7 +16,8 @@ orbit:
   e: '@e'
   i: '@i'
 result:
-  label: orbit already within survey reach
+  label: brightness share / paper joint coverage
   key: orbit_fraction_wide
   fmt: pct0
   published: 0.667
+  comparison: '@comparison'

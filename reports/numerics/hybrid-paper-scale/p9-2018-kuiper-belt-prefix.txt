@@ -1,0 +1,4 @@
+   Compiling p9-2018-kuiper-belt v0.1.0 (/home/meawoppl/repos/planet9/.worktrees/astra-scenes/crates/p9-2018-kuiper-belt)
+    Finished `release` profile [optimized] target(s) in 1.87s
+     Running `/home/meawoppl/.cache/p9-target-astra-scenes/release/examples/audit_prefix`
+PREFIX kuiper particles=400 steps=100000 seconds=29.292300919 full_steps=487000000 linear_hours=39.62597374320278 survivors=400

@@ -1,11 +1,9 @@
-//! Orbit → sky-position mapping for the WISE footprint model.
+//! Diagnostic orbit-to-sky coordinates for WISE forecasts.
 //!
-//! WISE's footprint cut is in galactic latitude (the masked galactic-plane
-//! confusion band), so we map orbital elements to a heliocentric ecliptic
-//! Cartesian state (p9-core) and then to galactic coordinates via
-//! `p9_core::coords::sky` (starfield ECLIPJ2000 → GALACTIC frame matrices).
-//! At hundreds of AU the heliocentric/geocentric parallax (< 0.2°) is
-//! negligible for the footprint question and is neglected.
+//! The actual footprint is evaluated in equatorial coordinates. Galactic
+//! latitude remains an exported diagnostic, not a uniform exclusion band.
+//! Heliocentric sky positions omit the small observer parallax; this is
+//! separate from the data-driven tile geometry itself.
 
 use p9_core::constants::{GM_SUN, RAD2DEG};
 use p9_core::coords::sky::{ecliptic_to_galactic_matrix, ecliptic_vec_to_equatorial_deg};

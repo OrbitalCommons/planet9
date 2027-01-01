@@ -1,0 +1,21 @@
+crate: p9-2026-variable-galactic-tides
+cite: Bougakov et al. (2026)
+title: Galactic tides in the Solar System within a non-axisymmetric Milky Way model
+  adjusted to Gaia data
+arxiv: '2609.02693'
+date: 2026-09
+kind: dynamics
+headline: The Galactic tide varies with the Sun
+claim: How does the Milky Way's non-axisymmetric gravitational field change the tide
+  acting on the Solar System?
+adds: Our integration through the bar and spiral arms follows the authors' tabulated
+  orbit for a billion years. The vertical tide swings about threefold along it; the
+  abstract's order of magnitude is the spread over an ensemble of possible orbits.
+track: none
+result:
+  label: vertical-tide variation, nominal orbit
+  key: variation
+  fmt: '{:.2f}'
+  # The authors' tabulated nominal series (Zenodo 10.5281/zenodo.20933813), not
+  # the abstract's ensemble-scale "order of magnitude". Default 5% tolerance.
+  published: '@published'

@@ -7,8 +7,9 @@
 //! and *lower* inclination (≈6.8°) than Brown & Batygin (2021)'s MCMC solution
 //! (≈6.2 M⊕, a ≈ 380–500 AU, i ≈ 16°). The two solutions are incompatible.
 //!
-//! This crate reconstructs that inference from real quantities, reusing the
-//! shared `p9-core` ETNO table and circular statistics:
+//! This crate implements a calibrated reduced model, reusing the shared
+//! `p9-core` ETNO table and circular statistics; it does not reconstruct the
+//! paper's simulated likelihoods:
 //!
 //! 1. [`forcing`] — the leading exterior-perturber secular forcing strength
 //!    S(m, a_p) = m / a_p³, and its m ∝ a_p³ degeneracy ridge.
@@ -21,6 +22,10 @@
 //! 4. [`tension`] — the incompatibility metric (separation in σ) between the
 //!    Siraj-2024 MAP and the Brown & Batygin 2021 point.
 //!
+//! 5. [`fit_step`] — a separately verified fit of the 58 published simulation
+//!    likelihoods, recovering their Gaussian mean and covariance. This checks
+//!    the final fitting step only and is not the graded mass estimate.
+//!
 //! Published reference values live in
 //! [`p9_core::data::ephemeris_constraint`] as labelled constants.
 //!
@@ -28,21 +33,31 @@
 //!
 //! The forcing scaling S = m/a_p³ is the *reduced* mass-distance dependence of
 //! the secular coupling at fixed test-particle a. The ridge normalization is a
-//! ONE-POINT calibration frozen to the paper's own headline (κ_REF ≈ 1.09 from
-//! their 2.7σ at n = 21, mapped to the published 4.4 M⊕/290 AU³ — see
-//! [`posterior::KAPPA_REFERENCE`]); the input sample's κ̂ then sets S_obs
-//! relative to that anchor. A previous version solved the calibration from the
-//! live sample's κ̂, which cancelled the data identically and returned the
-//! published orbit for any input. With the frozen anchor the vetted 10-object
-//! sample — more concentrated (κ̂ ≈ 1.7) than the paper's stable-21 — infers
-//! ≈ 7.0 M⊕ at a_p ≈ 290 AU (κ̂/κ_REF ≈ 1.6× the published mass on the same
-//! ridge), a genuine sample difference pinned in the tests alongside
-//! falsifiability checks (uniform input ⇒ collapsed mass). The published inclination 6.8° is carried as a
-//! reference constant only; this crate models the mass-distance plane.
+//! ONE-POINT calibration: the concentration of the paper's own clustered
+//! sample (the 20 Table 1 objects beyond 170 AU, κ_REF = 1.275, see
+//! [`posterior::kappa_reference`] and [`tables`]) is mapped to the published
+//! 4.4 M⊕/290 AU³. The input sample's κ̂ then sets S_obs relative to that
+//! anchor. Solving the calibration from the live sample would cancel the data
+//! and return the published orbit for any input; fed the paper's own sample,
+//! the anchor returns the published orbit by construction.
+//!
+//! The workspace's Brown 10-object reference sample (Brown 2017, in `p9_core::data::etno`)
+//! is more concentrated (κ̂ = 1.603) than the paper's 20 and infers 5.53 M⊕ at
+//! a_p ≈ 290 AU (κ̂/κ_REF = 1.26× the published mass on the same ridge). Seven
+//! of those ten are in Table 1; 2013 RF98, 2007 TG422 and 2014 FE72 are not
+//! listed as stable or metastable.
+//!
+//! The ridge assumes m/a_p³ is what the confinement fixes. Across the paper's
+//! 58 plausible top-2σ simulations (Table 2), ln(m/a_p³) scatters by 0.22,
+//! while the combination the paper identifies, q_p/m_p, scatters by 0.12 (see
+//! `tables`). The published inclination 6.8° is carried as a reference
+//! constant only; this crate models the mass-distance plane.
 
 pub mod confinement;
+pub mod fit_step;
 pub mod forcing;
 pub mod posterior;
+pub mod tables;
 pub mod tension;
 
 use posterior::{calibrated_posterior, OrbitPoint};
@@ -61,6 +76,17 @@ pub const BB2021_A_SIGMA_AU: f64 = 110.0;
 pub const BB2021_I_DEG: f64 = 16.0;
 pub const BB2021_I_SIGMA_DEG: f64 = 5.0;
 
+/// The paper's full covariance matrix of the quadrivariate Gaussian fitted to
+/// the top-2σ simulations (Sect. 4), rows and columns in the order m_p (M⊕),
+/// a_p (AU), e_p, i_p (deg). Its diagonal gives the printed 1σ of 1.1, 30,
+/// 0.13 and 5.0.
+pub const SIRAJ_2024_COVARIANCE: [[f64; 4]; 4] = [
+    [1.3, 26.0, -0.13, 2.3],
+    [26.0, 890.0, -2.8, 34.0],
+    [-0.13, -2.8, 0.018, -0.33],
+    [2.3, 34.0, -0.33, 25.0],
+];
+
 /// End-to-end inference: from the clustered ETNO ϖ sample to the MAP perturber.
 pub fn infer_from_etnos(angles: &[f64]) -> OrbitPoint {
     calibrated_posterior(angles).map_estimate()
@@ -71,8 +97,8 @@ mod tests {
     use super::*;
     use crate::tension::tension_sigma;
     use p9_core::data::ephemeris_constraint::{
-        SIRAJ_2024_A_AU, SIRAJ_2024_A_SIGMA_AU, SIRAJ_2024_I_DEG, SIRAJ_2024_I_SIGMA_DEG,
-        SIRAJ_2024_MASS_EARTH, SIRAJ_2024_MASS_SIGMA_EARTH,
+        SIRAJ_2024_A_AU, SIRAJ_2024_A_SIGMA_AU, SIRAJ_2024_E, SIRAJ_2024_E_SIGMA, SIRAJ_2024_I_DEG,
+        SIRAJ_2024_I_SIGMA_DEG, SIRAJ_2024_MASS_EARTH, SIRAJ_2024_MASS_SIGMA_EARTH,
     };
     use p9_core::data::etno::longitudes_of_perihelion;
     use p9_core::types::P9Params;
@@ -87,20 +113,22 @@ mod tests {
 
     #[test]
     fn test_map_tracks_sample_concentration() {
-        // With the calibration frozen to the paper's own 2.7σ/n=21 anchor
-        // (κ_REF ≈ 1.09), the vetted 10-object ϖ sample — which is MORE
-        // concentrated (κ̂ ≈ 1.7) than Siraj et al.'s stable-21 — infers a
-        // proportionally stronger perturber: MAP ≈ 7.0 M⊕ at a_p ≈ 290 AU,
-        // i.e. κ̂/κ_REF ≈ 1.6× the published 4.4 M⊕ on the same ridge. This
-        // is a genuine sample difference, not a reproduction failure; the
-        // published orbit is recovered exactly when the input concentration
-        // matches the paper's (see the falsifiability tests in `posterior`).
+        // With the calibration anchored on the paper's Table 1 sample beyond
+        // 170 AU (κ_REF = 1.275, n = 20), the Brown-reference 10-object ϖ sample — MORE
+        // concentrated (κ̂ = 1.603) — infers a proportionally stronger
+        // perturber: MAP 5.53 M⊕ at a_p ≈ 290 AU, κ̂/κ_REF = 1.26× the
+        // published 4.4 M⊕ on the same ridge. This is a sample difference;
+        // the published orbit comes back by construction when the input is
+        // the paper's own sample (see `posterior`).
         let map = infer_from_etnos(&longitudes_of_perihelion());
-        assert!(
-            (6.3..7.7).contains(&map.mass_earth),
-            "MAP mass {:.3} M⊕",
-            map.mass_earth
-        );
+        // The incorrect CR105/RX245 mixture gave 5.95; corrected Brown
+        // membership gives 5.53093, still distinct from published 4.4.
+        // Verify the calibration's analytic ridge, not a widened mass gate.
+        let expected = SIRAJ_2024_MASS_EARTH
+            * confinement::kappa_from_angles(&longitudes_of_perihelion())
+            / posterior::kappa_reference();
+        assert!((map.mass_earth - expected).abs() < 0.01);
+        assert!((map.mass_earth / SIRAJ_2024_MASS_EARTH - 1.0).abs() > 0.05);
         let da = (map.a_p - SIRAJ_2024_A_AU).abs() / SIRAJ_2024_A_AU;
         assert!(
             da < 0.15,
@@ -168,8 +196,7 @@ mod tests {
             "a tension unexpectedly large (check uncertainties): {t_a:.2}σ"
         );
 
-        // Inclination carries the sharpest single-parameter disagreement
-        // (16° vs 6.8°), the paper's decisive evidence for incompatibility.
+        // Inclination: 16° vs 6.8°, each ± 5°.
         let t_i = tension_sigma(
             BB2021_I_DEG,
             BB2021_I_SIGMA_DEG,
@@ -177,14 +204,49 @@ mod tests {
             SIRAJ_2024_I_SIGMA_DEG,
         );
 
-        // The joint (mass, a, i) tension in quadrature exceeds 2σ: the
-        // solutions are incompatible when all inferred quantities are
-        // considered together.
+        // With the published 1σ (i ± 5.0°, not the 1.7° this crate used to
+        // carry) the independent-axes quadrature tension is only 1.75σ:
+        // the diagonal alone does not separate the two solutions.
         let t_joint = (t_mass * t_mass + t_a * t_a + t_i * t_i).sqrt();
         assert!(
-            t_joint > 2.0,
-            "joint Siraj-2024 vs B&B-2021 tension only {t_joint:.2}σ \
-             (mass {t_mass:.2}, a {t_a:.2}, i {t_i:.2})"
+            (t_joint - 1.753).abs() < 0.005,
+            "joint diagonal tension {t_joint:.3}σ (mass {t_mass:.2}, a {t_a:.2}, i {t_i:.2})"
         );
+    }
+
+    #[test]
+    fn test_bb2021_point_under_published_covariance() {
+        // The paper's separation comes from the correlations (Sect. 4): the
+        // Brown & Batygin (2021) point (6.2 M⊕, 380 AU, e 0.21, 16°) sits at
+        // Mahalanobis distance 4.46 (χ² = 19.9 on 4 dof) from the published
+        // quadrivariate Gaussian. This is a point, not the paper's 0.06% of
+        // the 2021 reference population, which needs that population.
+        let bb = P9Params::mcmc_2021();
+        let d = tension::mahalanobis(
+            &[bb.mass_earth, bb.a, bb.e, BB2021_I_DEG],
+            &[
+                SIRAJ_2024_MASS_EARTH,
+                SIRAJ_2024_A_AU,
+                SIRAJ_2024_E,
+                SIRAJ_2024_I_DEG,
+            ],
+            &SIRAJ_2024_COVARIANCE,
+        )
+        .expect("published covariance is invertible");
+        assert!((d - 4.464).abs() < 0.005, "Mahalanobis {d:.4}");
+    }
+
+    #[test]
+    fn covariance_diagonal_matches_printed_sigmas() {
+        let s = [
+            SIRAJ_2024_MASS_SIGMA_EARTH,
+            SIRAJ_2024_A_SIGMA_AU,
+            SIRAJ_2024_E_SIGMA,
+            SIRAJ_2024_I_SIGMA_DEG,
+        ];
+        for (k, sk) in s.iter().enumerate() {
+            let rel = (SIRAJ_2024_COVARIANCE[k][k].sqrt() - sk).abs() / sk;
+            assert!(rel < 0.04, "row {k}: rel {rel:.3}");
+        }
     }
 }

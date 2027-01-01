@@ -1,6 +1,5 @@
 //! Reproduction of de la Fuente Marcos, de la Fuente Marcos & Aarseth (2016),
-//! "Dynamical grouping / commensurabilities of extreme trans-Neptunian objects
-//! and a trans-Plutonian planet" (arXiv:1604.06241).
+//! "Dynamical impact of the Planet Nine scenario: N-body experiments" (arXiv:1604.06241).
 //!
 //! HEADLINE. The extreme trans-Neptunian objects (ETNOs) are not a random
 //! population: their orbital *angles* — the longitude of the ascending node Ω
@@ -14,8 +13,8 @@
 //!
 //! WHAT THIS CRATE COMPUTES (real quantities, no hard-coded answers):
 //!
-//!   * `clustering` — the grouping significance of Ω and ϖ for the vetted
-//!     `p9_core::data::etno` sample, via `p9_core::analysis::circular` (mean
+//!   * `clustering` — the grouping significance of Ω and ϖ for the paper's six
+//!     Table 1 objects (`sample::INTEGRATED_SIX`), via `p9_core::analysis::circular` (mean
 //!     resultant length R̄ and the small-n-corrected Rayleigh p-value), shown
 //!     against a seeded uniform-angle control.
 //!
@@ -30,7 +29,7 @@
 //!
 //!   * The **angle grouping is real and strong.** Both ϖ and Ω of the observed
 //!     sample are far more grouped than uniform random angles (ϖ Rayleigh
-//!     p ≈ 0.02, R̄ ≈ 0.45; the MC exceedance over a uniform control is a few
+//!     p ≈ 0.01379, R̄ ≈ 0.80188; the MC exceedance over a uniform control is a few
 //!     percent). This is the robust, distribution-free signal.
 //!
 //!   * The **commensurability statistic does NOT survive a random control.**
@@ -38,7 +37,7 @@
 //!     absolute terms (mean pairwise distance ≈ 0.04 at max integer 9), but a
 //!     uniform random population drawn over the same semi-major-axis range is
 //!     *at least as commensurate* ~97% of the time, and a planet scan finds a
-//!     comparably commensurate a₉ for random sets too (exceedance ≈ 0.53 at
+//!     comparably commensurate a₉ for random sets too (exceedance ≈ 0.416 at
 //!     max integer 9, worse at low order). This is exactly the degeneracy the
 //!     sibling crate `p9-2018-resonance` (Bailey, Brown & Batygin 2018)
 //!     quantifies: the small-integer ratio grid is dense enough that "near a
@@ -46,6 +45,13 @@
 //!     than manufacture significance — the commensurability argument is a
 //!     suggestive arrangement, not a statistically significant excess. The
 //!     residual is documented in REPRODUCTION_NOTES.md.
+//!
+//! Stability sensitivity audit: the film's 30 Myr drift diagnostic gives two,
+//! versus the paper's three strongly unstable objects. VN112 is the missing
+//! object (4.912% drift, below our 5% threshold). Extending to 60 Myr gives
+//! three; step halving gives three then four; the paper's P9 phase changes
+//! identities. No setting is promoted to a MATCH. See
+//! reports/numerics/commensurabilities/README.md and integration.rs.
 //!
 //! Published reference values are kept as labelled constants in `published`.
 //!
@@ -55,6 +61,8 @@
 
 pub mod clustering;
 pub mod commensurability;
+pub mod integration;
+pub mod sample;
 
 /// Published reference values from de la Fuente Marcos, de la Fuente Marcos &
 /// Aarseth (2016) and the closely related de la Fuente Marcos & de la Fuente

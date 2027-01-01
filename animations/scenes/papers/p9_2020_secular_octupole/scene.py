@@ -1,235 +1,169 @@
 """Köhne & Batygin (2020) -- retrograde Jupiter Trojans and high-inclination TNOs.
 
 Asteroid 514107 Ka'epaoka'awela shares Jupiter's orbit but travels it
-backwards (i = 163°). Köhne & Batygin run its clones back 100 Myr and find them
-on polar orbits beyond Neptune, in the reservoir of high-inclination objects
-that Planet Nine feeds. The reproduction crate (p9-2020-secular-octupole) does
-not integrate the clones; it computes the octupole-order secular Hamiltonian
-through which an eccentric Planet Nine reshapes distant orbits, and that phase
-portrait is what the last beat shows (anim.json -> papers ->
-p9-2020-secular-octupole). The Trojan's orbit and the clone result are the
-published values, labelled as such.
+backwards. The paper's experiment S1 runs 6200 clones of it back 100 Myr with
+the four giant planets and no Planet Nine. The crate (p9-2020-secular-octupole)
+reruns S1 with fewer clones; this scene shows 4 x 25 clones at 1 Myr at the
+paper's 100-day step and at 25 days, and the 10 kyr spread at both steps
+(anim.json -> papers -> p9-2020-secular-octupole). The paper states Fig. 1 in
+words, so its values here are the crate's ink-fraction readings of that
+figure, labelled as such.
 """
 import numpy as np
-from manim import (
-    DOWN,
-    LEFT,
-    RIGHT,
-    UP,
-    Arc,
-    Axes,
-    Create,
-    DashedLine,
-    Dot,
-    FadeIn,
-    FadeOut,
-    Line,
-    MoveAlongPath,
-    Scene,
-    ValueTracker,
-    VGroup,
-    always_redraw,
-    linear,
-)
+from manim import (DOWN, LEFT, RIGHT, UP, Create, Dot, FadeIn, FadeOut, GrowFromEdge,
+                   Indicate, Line, Rectangle, Scene, ValueTracker, VGroup, always_redraw,
+                   linear)
 
 import p9_manim as P
-from p9_manim import dataio, layout, orbits, paper, timing, widgets
+from p9_manim import dataio, layout, orbits, paper
+from p9_manim.plot import Plot
 
 CRATE = "p9-2020-secular-octupole"
+A_RANGE = (1.5, 300)
 
 
-def dial(centre, radius, color=P.MUTED):
-    """A 0-180° inclination dial: prograde on the right, retrograde on the left."""
-    arc = Arc(radius=radius, start_angle=0, angle=np.pi, color=color, stroke_width=2)
-    arc.shift(centre)
-    ticks = VGroup()
-    for deg in (0, 45, 90, 135, 180):
-        th = np.deg2rad(deg)
-        u = np.array([np.cos(th), np.sin(th), 0.0])
-        ticks.add(Line(centre + 0.93 * radius * u, centre + 1.07 * radius * u,
-                       color=color, stroke_width=2))
-        ticks.add(layout.label(f"{deg}°", font_size=16, color=color)
-                  .move_to(centre + 1.22 * radius * u))
-    base = Line(centre + LEFT * radius, centre + RIGHT * radius, color=color, stroke_width=1)
-    return VGroup(arc, ticks, base)
+def snapshot(run, time_yr):
+    return next(s for s in run["snapshots"] if s["time_yr"] == time_yr)
 
 
-def needle(centre, radius, deg, color):
-    th = np.deg2rad(deg)
-    tip = centre + radius * np.array([np.cos(th), np.sin(th), 0.0])
-    return VGroup(Line(centre, tip, color=color, stroke_width=5), Dot(tip, radius=0.07, color=color))
+def panel(centre, title, band):
+    pl = Plot(A_RANGE, (0, 180), [2, 5, 20, 100], [0, 45, 90, 135, 180],
+              "orbit size (AU)", "tilt (degrees)", x_log=True, width=4.4, height=3.0,
+              centre=centre)
+    shade = pl.band(A_RANGE[0], A_RANGE[1], band[0], band[1], P.ORANGE, opacity=0.22)
+    head = layout.label(title, font_size=18).move_to([centre[0], centre[1] + 1.8, 0])
+    return VGroup(pl, shade, head), pl
 
 
-def band(centre, radius, lo, hi, color):
-    """Filled wedge between inclinations lo and hi (degrees)."""
-    from manim import AnnularSector
-
-    return AnnularSector(inner_radius=0, outer_radius=radius, angle=np.deg2rad(hi - lo),
-                         start_angle=np.deg2rad(lo), color=color, fill_opacity=0.25,
-                         stroke_width=0).shift(centre)
-
-
-class EdgeAxes(Axes):
-    """Axes that meet at the lower-left corner even when a range spans zero."""
-
-    @staticmethod
-    def _origin_shift(axis_range):
-        return axis_range[0]
-
-
-def edge_axes(x_range, y_range, x_label, y_label, x_length, y_length):
-    ax = EdgeAxes(x_range=x_range, y_range=y_range, x_length=x_length, y_length=y_length,
-                  axis_config={"color": P.MUTED, "include_tip": False, "font_size": 16,
-                               "numbers_to_exclude": []})
-    ax.add_coordinates()
-    xl = layout.label(x_label, font_size=18).next_to(ax, DOWN, buff=0.12)
-    yl = layout.label(y_label, font_size=15).rotate(np.pi / 2).next_to(ax, LEFT, buff=0.12)
-    return ax, VGroup(xl, yl)
+def clone_cloud(pl, trojan, snap):
+    """Dots starting on the Trojan's orbit and the moves to `snap`."""
+    dots = VGroup()
+    moves = []
+    for o in snap["orbits"]:
+        dot = Dot(pl.p(trojan["a_au"], trojan["i_deg"]), radius=0.035, color=P.GREEN)
+        dots.add(dot)
+        moves.append(dot.animate.move_to(pl.p(min(max(o["a"], A_RANGE[0]), A_RANGE[1]), o["i"])))
+    return dots, moves
 
 
 class SecularOctupole2020(Scene):
     def construct(self):
-        d = (dataio.section("papers") or {})[CRATE]
+        d = dataio.paper(CRATE)
         tro = d["trojan"]
-        e_jup = dataio.body("Jupiter")["e"]
+        jupiter = dataio.body("Jupiter")
         self.add(paper.scene_header(CRATE))
 
         # 1. a Trojan going the wrong way round
-        scale = 2.3 / tro["jupiter_a_au"]
+        scale = 2.3 / jupiter["a_au"]
+        lift = UP * 0.2 + LEFT * 0.4
         sun = orbits.sun(radius=0.13)
-        jup_orbit = orbits.ellipse_orbit(tro["jupiter_a_au"] * scale, e_jup, color=P.FG,
+        jup_orbit = orbits.ellipse_orbit(jupiter["a_au"] * scale, jupiter["e"], color=P.FG,
                                          stroke_width=2.5, varpi=0.3)
         tro_orbit = orbits.ellipse_orbit(tro["a_au"] * scale, tro["e"], color=P.GREEN,
                                          stroke_width=2.5, varpi=np.deg2rad(200))
-        VGroup(sun, jup_orbit, tro_orbit).shift(UP * 0.1)
+        VGroup(sun, jup_orbit, tro_orbit).shift(lift)
         phase = ValueTracker(0.0)
 
         def body(a_au, e, varpi, sign, m0, color, r):
             def build():
                 nu = orbits.nu_from_mean_anomaly(e, m0 + sign * phase.get_value())
-                return Dot(orbits.orbit_point(a_au * scale, e, nu, varpi) + UP * 0.1,
+                return Dot(orbits.orbit_point(a_au * scale, e, nu, varpi) + lift,
                            radius=r, color=color).set_z_index(4)
             return always_redraw(build)
 
-        jup = body(tro["jupiter_a_au"], e_jup, 0.3, 1.0, 0.0, P.FG, 0.13)
-        kae = body(tro["a_au"], tro["e"], np.deg2rad(200), -1.0, 2.2, P.GREEN, 0.08)
-        jl = layout.label(f"Jupiter, a = {tro['jupiter_a_au']:.1f} AU", font_size=18, color=P.FG)
-        jl.move_to([4.6, 1.2, 0])
-        kl = layout.label(f"{tro['name']}\na = {tro['a_au']:.2f} AU, i = {tro['i_deg']:.0f}°",
-                          font_size=18, color=P.GREEN)
-        kl.move_to([-4.9, -1.0, 0])
-        arrow_j = layout.label("↺ forwards", font_size=20, color=P.FG).next_to(jl, DOWN, buff=0.15)
-        arrow_k = layout.label("↻ backwards", font_size=20, color=P.GREEN).next_to(kl, UP,
-                                                                                buff=0.15)
-        self.play(FadeIn(sun), Create(jup_orbit), Create(tro_orbit), run_time=1.2)
+        jup = body(jupiter["a_au"], jupiter["e"], 0.3, 1.0, 0.0, P.FG, 0.13)
+        kae = body(tro["a_au"], tro["e"], np.deg2rad(200), -1.0, 2.2, P.GREEN, 0.09)
+        jl = VGroup(
+            layout.label("Jupiter", font_size=20, color=P.FG, weight="BOLD"),
+            layout.label(f"a = {jupiter['a_au']:.1f} AU", font_size=18, color=P.FG),
+            layout.label("↺ forwards", font_size=20, color=P.FG),
+        ).arrange(DOWN, buff=0.1, aligned_edge=LEFT).move_to([4.3, 1.1, 0])
+        kl = VGroup(
+            layout.label(tro["name"], font_size=20, color=P.GREEN, weight="BOLD"),
+            layout.label(f"a = {tro['a_au']:.2f} AU, tilt {tro['i_deg']:.0f}°", font_size=18,
+                         color=P.GREEN),
+            layout.label("↻ backwards", font_size=20, color=P.GREEN),
+        ).arrange(DOWN, buff=0.1, aligned_edge=LEFT).move_to([-5.2, -0.9, 0])
+        self.play(FadeIn(sun), Create(jup_orbit), Create(tro_orbit), run_time=1.0)
         self.add(jup, kae)
-        self.play(FadeIn(jl), FadeIn(kl), FadeIn(arrow_j), FadeIn(arrow_k))
-        cap = layout.caption("It shares Jupiter's orbit (the 1:−1 resonance) "
-                             "but travels it the wrong way round", font_size=22)
-        self.play(FadeIn(cap), phase.animate.set_value(2 * np.pi), run_time=6.0, rate_func=linear)
-        timing.hold_to_read(self, cap, settle=0.2)
+        self.play(FadeIn(jl), FadeIn(kl), run_time=0.6)
+        cap = layout.say(self, "This asteroid shares Jupiter's orbit but circles the Sun backwards",
+                         hold=False)
+        self.play(phase.animate.set_value(1.6 * np.pi), run_time=5.0, rate_func=linear)
         for m in (jup, kae):
             m.clear_updaters()
-        self.play(FadeOut(VGroup(sun, jup_orbit, tro_orbit, jup, kae, jl, kl, arrow_j,
-                                 arrow_k, cap)))
 
-        # 2. where it came from: the paper's backward integration
-        c = np.array([-2.6, -1.6, 0.0])
-        r = 2.6
-        dl = dial(c, r)
-        now = needle(c, r * 0.95, tro["i_deg"], P.GREEN)
-        now_l = layout.label("today\n163°", font_size=18, color=P.GREEN)
-        now_l.move_to(c + 1.45 * r * np.array([np.cos(np.deg2rad(166)), np.sin(np.deg2rad(166)), 0]))
-        pro = layout.label("prograde", font_size=16, color=P.MUTED).move_to(c + [r * 0.62, -0.25, 0])
-        ret = layout.label("retrograde", font_size=16, color=P.MUTED).move_to(c + [-r * 0.62, -0.25, 0])
-        self.play(Create(dl), FadeIn(pro), FadeIn(ret))
-        self.play(Create(now), FadeIn(now_l))
-        wedge = band(c, r * 0.95, 90, 135, P.ORANGE)
-        text = VGroup(
-            layout.label("Paper: its clones, run back 100 Myr,", font_size=20),
-            layout.label("tilt down to i = 90°–135°", font_size=20, color=P.ORANGE),
-            layout.label("while a and e grow: polar orbits", font_size=20),
-            layout.label("beyond Neptune", font_size=20),
-        ).arrange(DOWN, buff=0.16, aligned_edge=LEFT).move_to([3.6, 0.6, 0])
-        self.play(FadeIn(text[:2]))
-        incl = ValueTracker(tro["i_deg"])
-        past = always_redraw(lambda: needle(c, r * 0.95, incl.get_value(), P.ORANGE))
-        self.add(past)
-        self.play(FadeIn(wedge), incl.animate.set_value(112.5), run_time=2.5)
-        past.clear_updaters()
-        self.play(FadeIn(text[2:]))
-        cap2 = layout.caption("The same reservoir of high-inclination orbits "
-                              "that Planet Nine is predicted to fill", font_size=22)
-        self.play(FadeIn(cap2))
-        timing.hold_to_read(self, text, cap2, settle=0.6)
-        self.play(FadeOut(VGroup(dl, now, now_l, pro, ret, wedge, past, text, cap2)))
+        # 2. clones run back 1 Myr with the giant planets: two integration steps
+        band = d["band_deg"]
+        coarse, fine = d["s1_paper_step"], d["s1_fine_step"]
+        left, lpl = panel((-3.4, 0.5), f"step {coarse['step_days']:g} days, as the paper", band)
+        right, rpl = panel((3.4, 0.5), f"step {fine['step_days']:g} days", band)
+        c1, f1 = snapshot(coarse, 1.0e6), snapshot(fine, 1.0e6)
+        ldots, lmoves = clone_cloud(lpl, tro, c1)
+        rdots, rmoves = clone_cloud(rpl, tro, f1)
+        scope = layout.label(
+            f"{coarse['originals']} clones each, 1 million years back; the paper ran "
+            f"{d['paper_clones']:,} for {d['paper_span_myr']:g} million; no Planet9",
+            font_size=18, color=P.SUBTLE).move_to([0, 2.95, 0])
+        self.play(FadeOut(VGroup(sun, jup_orbit, tro_orbit, jup, kae, jl, kl)),
+                  FadeIn(left), FadeIn(right), FadeIn(scope), run_time=1.0)
+        cap = layout.say(self, "Run copies of it back in time with the four giant planets and nothing else",
+                         cap, hold=False)
+        self.play(FadeIn(ldots), FadeIn(rdots), run_time=1.0)
+        self.wait(1.5)
+        cap = layout.say(self, "At the paper's step they tilt over towards polar orbits", cap,
+                         hold=False)
+        self.play(*lmoves, run_time=3.5)
+        self.wait(1.0)
+        cap = layout.say(self, f"At a step {coarse['step_days'] / fine['step_days']:.0f} times shorter, every copy stays beside Jupiter", cap,
+                         hold=False)
+        self.play(*rmoves, run_time=2.5)
+        key = layout.label(f"orange band: tilt {band[0]:g}–{band[1]:g}°", font_size=17,
+                           color=P.ORANGE).move_to([0, -1.95, 0])
+        self.play(FadeIn(key), Indicate(rdots, scale_factor=1.3), run_time=1.2)
+        self.wait(2.0)
 
-        # 3. the lever Planet Nine pulls: the octupole
-        ax, labels = edge_axes(
-            [-180, 180, 90], [0, 0.9, 0.3], "apse angle to Planet Nine  Δϖ (deg)",
-            "eccentricity e", x_length=7.4, y_length=4.4)
-        VGroup(ax, labels).move_to([-1.9, 0.15, 0])
-        start = d["start"]
-        a0 = d["a_prototype_au"]
-        quad = DashedLine(ax.c2p(-180, start["e"]), ax.c2p(180, start["e"]),
-                          color=P.MUTED, stroke_width=3)
-        quad_l = layout.label("quadrupole only: e stays put,\nthe apse just circulates",
-                              font_size=16, color=P.MUTED)
-        quad_l.next_to(ax.c2p(-180, start["e"]), UP + RIGHT, buff=0.12)
-        side = VGroup(
-            layout.label(f"orbit at a = {a0:.0f} AU", font_size=18),
-            layout.label(f"Planet Nine: {d['p9']['mass_earth']:.0f} M⊕,", font_size=18,
-                         color=P.BLUE),
-            layout.label(f"a = {d['p9']['a_au']:.0f} AU, e = {d['p9']['e']:.1f}", font_size=18,
-                         color=P.BLUE),
-        ).arrange(DOWN, buff=0.14, aligned_edge=LEFT).move_to([4.6, 1.9, 0])
-        self.play(Create(ax), FadeIn(labels), FadeIn(side))
-        self.play(Create(quad), FadeIn(quad_l))
-        cap3 = layout.caption("To lowest order, Planet Nine's pull cannot change "
-                              "a distant orbit's shape", font_size=22)
-        self.play(FadeIn(cap3))
-        timing.hold_to_read(self, cap3, settle=0.4)
-
-        curves = VGroup()
-        lib = None
-        for cv in d["curves"]:
-            if not cv["e"]:
-                continue
-            is_start = abs(cv["e0"] - start["e"]) < 1e-9
-            col = P.ORANGE if cv["motion"] == "libration" else P.MUTED
-            m = widgets.curve(ax, cv["dvarpi_deg"], cv["e"], color=col,
-                              stroke_width=3.5 if is_start else 1.6)
-            if cv["motion"] == "libration":
-                m.add_line_to(m.get_start())
-            if not is_start:
-                m.set_stroke(opacity=0.55)
-            curves.add(m)
-            if is_start:
-                lib = m
-        eps = d["epsilon_oct"]
-        cap4 = layout.caption(f"Add the octupole (strength ε = {eps:.2f} at {a0:.0f} AU): "
-                              "orbits now trace closed loops", font_size=22)
-        self.play(FadeOut(cap3), FadeIn(cap4), FadeOut(quad_l), run_time=0.6)
-        self.play(quad.animate.set_opacity(0.35), Create(curves, lag_ratio=0.1), run_time=2.2)
-        dot = Dot(lib.get_start(), radius=0.09, color=P.GREEN).set_z_index(5)
-        self.add(dot)
-        self.play(MoveAlongPath(dot, lib), run_time=4.0, rate_func=linear)
-        loop_e = next(cv["e"] for cv in d["curves"] if abs(cv["e0"] - start["e"]) < 1e-9)
-        e_lo, e_hi = min(loop_e), max(loop_e)
-        res = VGroup(
-            layout.label(f"apse held within ±{d['libration_max_deg']:.0f}°", font_size=18,
-                         color=P.ORANGE),
-            layout.label(f"e swings {e_lo:.2f} → {e_hi:.2f}", font_size=18, color=P.ORANGE),
-            layout.label(f"perihelion {a0 * (1 - e_lo):.0f} → {a0 * (1 - e_hi):.0f} AU",
-                         font_size=18, color=P.ORANGE),
-        ).arrange(DOWN, buff=0.14, aligned_edge=LEFT).move_to([4.6, -0.4, 0])
-        self.play(FadeIn(res))
-        cap5 = layout.caption("The octupole locks the apse and pumps e: "
-                              "the lever that moves orbits in and out", font_size=22)
-        self.play(FadeOut(cap4), FadeIn(cap5), run_time=0.6)
-        self.play(MoveAlongPath(dot, lib), run_time=4.0, rate_func=linear)
-        timing.hold_to_read(self, cap5, res, settle=0.8)
-        self.play(FadeOut(cap5))
-
+        # 3. the shares at 1 Myr against the paper's Fig. 1b
+        fig = d["fig1b"]
+        rows = [("tilt 90–135°", c1["frac_i_90_135"], f1["frac_i_90_135"], fig["frac_i_90_135"]),
+                ("tilt above 135°", c1["frac_i_above_135"], f1["frac_i_above_135"],
+                 fig["frac_i_above_135"]),
+                ("prograde, below 90°", c1["frac_prograde"], f1["frac_prograde"],
+                 fig["frac_prograde"])]
+        x0, width = -2.0, 6.0
+        bars = VGroup()
+        for j, (name, ours, fine_v, pub) in enumerate(rows):
+            y = 1.9 - 1.15 * j
+            lab = layout.label(name, font_size=18).next_to([x0, y, 0], LEFT, buff=0.25)
+            bar = Rectangle(width=max(width * ours, 0.02), height=0.32, stroke_width=0)
+            bar.set_fill(P.GREEN, opacity=0.75).move_to([x0, y + 0.12, 0], aligned_edge=LEFT)
+            fbar = Rectangle(width=max(width * fine_v, 0.02), height=0.16, stroke_width=0)
+            fbar.set_fill(P.PURPLE, opacity=0.8).move_to([x0, y - 0.18, 0], aligned_edge=LEFT)
+            tick = Line([x0 + width * pub, y - 0.35, 0], [x0 + width * pub, y + 0.38, 0],
+                        color=P.FG, stroke_width=4)
+            nums = layout.label(f"{ours:.0%} at {coarse['step_days']:g} d, {fine_v:.0%} at "
+                                f"{fine['step_days']:g} d; figure {pub:.0%}", font_size=17,
+                                color=P.SUBTLE).next_to(fbar, DOWN, buff=0.1).align_to(bar, LEFT)
+            bars.add(VGroup(lab, bar, fbar, tick, nums))
+        key2 = layout.label("white tick: read off the paper's Fig. 1b (good to about 10 points)",
+                            font_size=17, color=P.SUBTLE).move_to([0.5, 2.75, 0])
+        self.play(FadeOut(VGroup(left, right, ldots, rdots, key, scope)), run_time=0.6)
+        cap = layout.say(self, "At the paper's step our shares match its figure; at the finer step they do not",
+                         cap, hold=False)
+        self.play(*[GrowFromEdge(b[1], LEFT) for b in bars], *[GrowFromEdge(b[2], LEFT) for b in bars],
+                  *[FadeIn(VGroup(b[0], b[3], b[4])) for b in bars], FadeIn(key2), run_time=1.8)
+        self.wait(2.5)
+        disp = d["dispersal_10ka"]
+        spread = layout.label(
+            f"spread after 10,000 years: {disp[0]['iqr_deg']:.1f}° at {disp[0]['step_days']:g} d, "
+            f"{disp[1]['iqr_deg']:.2f}° at {disp[1]['step_days']:g} d; figure {d['fig1a_iqr_deg']:.0f}°",
+            font_size=18, color=P.FG).move_to([0, -1.75, 0])
+        cap = layout.say(self, "Even the first ten thousand years of spreading needs the long step", cap,
+                         hold=False)
+        self.play(FadeIn(spread, shift=UP * 0.1), run_time=0.8)
+        self.wait(3.0)
+        self.play(FadeOut(cap), run_time=0.3)
         layout.show_takeaway(
-            self, "Planet Nine reshapes distant orbits; the Trojan traces back to them.")
+            self, f"At 1 Myr, {d['frac_i_90_135_1ma']:.0%} at 90–135° (figure: "
+            f"{fig['frac_i_90_135']:.0%}) at the paper's step; {d['fine_frac_i_90_135_1ma']:.0%} at {fine['step_days']:g} days.",
+            settle=1)

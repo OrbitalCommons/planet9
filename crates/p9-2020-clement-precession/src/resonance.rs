@@ -12,9 +12,9 @@
 //! This module only catalogs the relevant (n, m) and finds the nearest
 //! resonance for each object — it adds no new resonance physics.
 
+use crate::sample::CLONE_PARENTS;
 use p9_core::analysis::resonance::resonance_semi_major_axis;
 use p9_core::constants::A_NEPTUNE_AU;
-use p9_core::data::etno::{Etno, BROWN_2017_SAMPLE};
 use p9_core::units::{au, Length};
 
 /// A located Neptune exterior resonance.
@@ -64,8 +64,8 @@ pub fn neptune_n2_resonances() -> Vec<Resonance> {
 }
 
 /// Neptune's exterior n:1 resonances out to a_au ≈ 800 AU. The n:1 chain runs
-/// to n ≈ 130 at 800 AU and the spacing shrinks to a few AU past ~400 AU, so
-/// every clustered ETNO (a ≈ 228–506 AU) sits within a few AU of one.
+/// to n ≈ 130 at 800 AU. This finite catalogue does not cover every Table 3
+/// parent: TG387 at 1200 AU is flagged outside it, not declared resonant.
 pub fn distant_n1_resonances() -> Vec<Resonance> {
     (2u32..=130)
         .map(|n| Resonance::new(n, 1))
@@ -98,6 +98,8 @@ pub struct EtnoResonance {
     pub name: &'static str,
     pub a_au: f64,
     pub resonance: Resonance,
+    /// Whether the object is inside the finite catalogue's a range.
+    pub within_catalogue: bool,
     /// Signed offset a_etno − a_res (AU); negative means interior to the
     /// resonance.
     pub offset_au: f64,
@@ -115,19 +117,21 @@ impl EtnoResonance {
     }
 }
 
-/// Match every member of the Brown (2017) clustered sample to its nearest
+/// Match every nominal Table 3 clone parent to its nearest
 /// distant Neptune resonance (n:1 ∪ n:2).
 pub fn match_sample_to_resonances() -> Vec<EtnoResonance> {
     let catalog = distant_resonances();
-    BROWN_2017_SAMPLE
+    CLONE_PARENTS
         .iter()
-        .map(|etno: &Etno| {
-            let (res, _) = nearest_resonance(etno.a, &catalog);
+        .map(|etno| {
+            let (res, _) = nearest_resonance(etno.a_au, &catalog);
             EtnoResonance {
                 name: etno.name,
-                a_au: etno.a,
+                within_catalogue: etno.a_au >= catalog[0].a_au
+                    && etno.a_au <= catalog.last().unwrap().a_au,
+                a_au: etno.a_au,
                 resonance: res,
-                offset_au: etno.a - res.a_au,
+                offset_au: etno.a_au - res.a_au,
             }
         })
         .collect()
@@ -212,30 +216,22 @@ mod tests {
     }
 
     #[test]
-    fn test_sample_matches_have_modest_offsets() {
-        // Every clustered ETNO should land within a fraction of the local
-        // resonance spacing of *some* distant resonance — the offsets are
-        // tens of AU, not hundreds, across the 228–506 AU sample.
+    fn table3_matching_reports_the_finite_catalogue_limit() {
+        // Table 3 includes TG387 at 1200 AU, beyond this ~800 AU catalogue.
+        // A boundary match is not evidence of a nearby physical resonance.
         let matches = match_sample_to_resonances();
-        assert_eq!(matches.len(), BROWN_2017_SAMPLE.len());
-        for m in &matches {
-            assert!(
-                m.offset_au.abs() < 60.0,
-                "{} (a={:.0}) nearest {} at offset {:.1} AU",
-                m.name,
-                m.a_au,
-                m.resonance.label(),
-                m.offset_au
-            );
+        assert_eq!(matches.len(), 8);
+        let beyond: Vec<_> = matches.iter().filter(|m| !m.within_catalogue).collect();
+        assert_eq!(beyond.len(), 1);
+        assert_eq!(beyond[0].name, "2015 TG387");
+        assert!(beyond[0].offset_au > 400.0);
+        let catalog = distant_resonances();
+        for m in matches.iter().filter(|m| m.within_catalogue) {
+            // The nearest entry must minimize the offset over the actual
+            // finite catalogue, rather than meet an arbitrary 60 AU gate.
+            assert!(catalog
+                .iter()
+                .all(|r| m.offset_au.abs() <= (m.a_au - r.a_au).abs() + 1e-12));
         }
-        // Sedna (a = 506 AU) is the most distant; its nearest distant
-        // resonance must itself be far out (a_res > 300 AU).
-        let sedna = matches.iter().find(|m| m.name == "Sedna").unwrap();
-        assert!(
-            sedna.resonance.a_au > 300.0,
-            "Sedna nearest resonance {} at {:.0} AU",
-            sedna.resonance.label(),
-            sedna.resonance.a_au
-        );
     }
 }

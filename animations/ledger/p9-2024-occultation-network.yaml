@@ -1,0 +1,19 @@
+crate: p9-2024-occultation-network
+cite: Gomes & Bernstein (2025)
+title: An automated occultation network for gravitational mapping of the trans-neptunian
+  solar system
+arxiv: '2410.16348'
+date: 2024-10
+kind: forecast
+headline: Occultations measure a distant tide
+claim: Could an automated telescope network detect Planet9 through occultation timing
+  of smaller bodies?
+adds: Catalogue-based asteroid albedos leave our forecast short of the paper's sky
+  coverage. They barely change the lower event rate; the missing survey inputs and
+  reduced dynamical model remain unresolved.
+track: none
+result:
+  label: mass uncertainty covering 90% of sky
+  key: mass_sigma_p90
+  fmt: '{:.3f} M⊕'
+  published: '@published'

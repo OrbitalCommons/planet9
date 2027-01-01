@@ -17,26 +17,25 @@
 //!     M_max(d) = M_anchor · (d / d_anchor)³
 //! ```
 //!
-//! The anchor `(M_anchor, d_anchor)` is the Planet-Nine dynamical point: this
-//! crate uses `5 M⊕ at 500 AU`, the Brown & Batygin (2019) revised best fit
-//! carried in `p9_core` as [`P9Params::revised_2019`](p9_core::types::P9Params).
+//! Use the paper's illustrative K from Eq. (29), rather than treating its
+//! approximate 5-Earth-mass / 500-AU calibration point as exact.
 
-use crate::{ANCHOR_DISTANCE_AU, ANCHOR_MASS_EARTH};
+use crate::PUBLISHED_TIDAL_ENVELOPE_SOLAR_PER_AU3;
+use p9_core::units::{EARTH_MASS_KG, SOLAR_MASS_KG};
 
 /// Maximum companion mass (Earth masses) permitted by the tidal envelope at a
 /// heliocentric distance `d_au` (AU).
 ///
-/// `M_max(d) = M_anchor · (d / d_anchor)³`, with the Planet-Nine-like anchor of
-/// [`ANCHOR_MASS_EARTH`] at [`ANCHOR_DISTANCE_AU`]. The cubic growth is the
-/// direct consequence of holding the tidal amplitude `G·M/d³` fixed.
+/// Eq. (28), converted from solar to Earth masses. This checks the paper's
+/// scaling/units; it does not independently infer an ephemeris constraint.
 pub fn mass_envelope_earth(d_au: f64) -> f64 {
-    let ratio = d_au / ANCHOR_DISTANCE_AU;
-    ANCHOR_MASS_EARTH * ratio * ratio * ratio
+    PUBLISHED_TIDAL_ENVELOPE_SOLAR_PER_AU3 * d_au.powi(3) * SOLAR_MASS_KG / EARTH_MASS_KG
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::{ANCHOR_DISTANCE_AU, ANCHOR_MASS_EARTH};
     use approx::assert_relative_eq;
 
     #[test]

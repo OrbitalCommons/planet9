@@ -1,6 +1,6 @@
-//! The headline result: including the octupole term produces an apsidal
-//! (`dvarpi`) LIBRATION island where the quadrupole-only theory only
-//! CIRCULATES.
+//! The result of the supporting secular analysis: including the octupole term
+//! produces an apsidal (`dvarpi`) LIBRATION island where the quadrupole-only
+//! theory only CIRCULATES.
 //!
 //! We integrate the one-degree-of-freedom secular equations of motion in the
 //! canonical pair (Gamma, dvarpi),
@@ -37,7 +37,8 @@
 //! observed anti-alignment sign is documented as out of reach of the coplanar
 //! reduction (cf. the analogous note in p9-2019-selfgrav-disk).
 //!
-//! Reference: Kohne & Batygin (2020).
+//! Supporting analysis of this workspace, not a result of Köhne & Batygin
+//! (2020), arXiv:2008.11242 (see the crate docs).
 
 use crate::octupole::{hamiltonian_octupole, hamiltonian_quadrupole};
 use p9_core::constants::GM_SUN;

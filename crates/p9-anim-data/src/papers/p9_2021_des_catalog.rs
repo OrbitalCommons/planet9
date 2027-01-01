@@ -1,13 +1,17 @@
 //! Film export for `p9-2021-des-catalog`: the numbers its scene and ledger entry draw.
 
-use p9_2021_des_catalog::catalog::{Angle, DES_EXTREME_TNOS};
+use p9_2021_des_catalog::catalog::{Angle, DES_EXTREME_TNOS, EXTREME_A_MIN_AU, EXTREME_Q_MIN_AU};
 use p9_2021_des_catalog::clustering::{
-    ClusteringResult, NullModel, clustering_battery, ecliptic_to_equatorial, perihelion_direction,
+    ClusteringResult, ISOTROPY_ALPHA, NullModel, clustering_battery, ecliptic_to_equatorial,
+    perihelion_direction,
 };
 use p9_2021_des_catalog::completeness::{
     apparent_mag, des_depth_r, magnitude_completeness, sky_coverage_fraction,
 };
-use p9_2021_des_catalog::reference::{DEPTH_R, FOOTPRINT_DEG2, N_EXTREME_TNOS, N_NEW_TNOS, N_TNOS};
+use p9_2021_des_catalog::reference::{
+    DEPTH_R, FOOTPRINT_DEG2, N_EXTREME_TNOS, N_NEW_TNOS, N_TNOS, SURVEY_YEARS,
+};
+use p9_2021_des_catalog::replay::archived_replay;
 use p9_core::analysis::stats::p_value_to_sigma;
 use p9_core::analysis::surveys::{
     DES_FOOTPRINT_BANDS, des_footprint_contains, des_footprint_solid_angle_deg2,
@@ -59,6 +63,7 @@ pub fn export() -> Value {
                 "q": q,
                 "i_deg": o.i_deg,
                 "h_mag": o.h_mag,
+                "argp_deg": o.argp_deg,
                 "varpi_deg": Angle::Varpi.of(o) * RAD2DEG,
                 "node_deg": Angle::Node.of(o) * RAD2DEG,
                 "ra_deg": ra_deg,
@@ -96,11 +101,23 @@ pub fn export() -> Value {
     let min_p = |r: &[ClusteringResult]| r.iter().map(|c| c.mc_p).fold(1.0_f64, f64::min);
     let after_trials = |p: f64| 1.0 - (1.0 - p).powi(sel.len() as i32);
 
+    let replay = archived_replay();
+    let replay_min = replay.kuiper.iter().map(|r| r.p).fold(1.0_f64, f64::min);
+    let replay_varpi = replay.kuiper.iter().find(|r| r.angle == "varpi").unwrap().p;
+
     json!({
+        "kuiper_replay": replay.kuiper,
+        "replay_clones_per_object": replay.clones_per_object,
+        "p_varpi_replay": replay_varpi,
+        "legacy_note": "box-selection Rayleigh checks, superseded for the film by exploratory Kuiper replay",
         "n_tnos": N_TNOS,
         "n_new_tnos": N_NEW_TNOS,
         "n_extreme": N_EXTREME_TNOS,
         "n_extreme_encoded": DES_EXTREME_TNOS.len(),
+        "survey_years": SURVEY_YEARS,
+        "extreme_a_min_au": EXTREME_A_MIN_AU,
+        "extreme_q_min_au": EXTREME_Q_MIN_AU,
+        "alpha": ISOTROPY_ALPHA,
         "paper_footprint_deg2": FOOTPRINT_DEG2,
         "footprint_deg2": des_footprint_solid_angle_deg2(),
         "paper_depth_r": DEPTH_R,
@@ -116,8 +133,8 @@ pub fn export() -> Value {
         "p_varpi_selection": p_sel,
         "min_p_flat": min_p(&flat),
         "min_p_selection": min_p(&sel),
-        "p_after_trials": after_trials(min_p(&sel)),
+        "p_after_trials": after_trials(replay_min),
         "sigma_flat": p_value_to_sigma(after_trials(min_p(&flat))),
-        "sigma": p_value_to_sigma(after_trials(min_p(&sel))),
+        "sigma": p_value_to_sigma(after_trials(replay_min)),
     })
 }

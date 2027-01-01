@@ -48,7 +48,7 @@
 //!   so the warp band's location is fixed by a_Y and m_Y.
 //!
 //! Reference: Murray & Dermott (1999) §7 (secular Laplace–Lagrange theory) and
-//! the Laplace-surface treatment of §5.3; Siraj, Loeb & Siegel (2025),
+//! the Laplace-surface treatment of §5.3; Siraj, Chyba & Tremaine (2025),
 //! arXiv:2508.14156.
 
 use p9_core::analysis::elements::mean_motion;
@@ -71,10 +71,10 @@ pub mod published {
     pub const A_Y_LOW_AU: f64 = 100.0;
     /// Upper semi-major-axis bound (AU).
     pub const A_Y_HIGH_AU: f64 = 200.0;
-    /// Inner edge of the warp band (AU).
-    pub const WARP_BAND_LOW_AU: f64 = 50.0;
-    /// Outer edge of the warp band (AU).
-    pub const WARP_BAND_HIGH_AU: f64 = 80.0;
+    /// Inner edge of the quiet 50-80 AU comparison band (AU).
+    pub const QUIET_BAND_LOW_AU: f64 = 50.0;
+    /// Outer edge of the quiet 50-80 AU comparison band (AU).
+    pub const QUIET_BAND_HIGH_AU: f64 = 80.0;
     /// Representative modest Planet Y inclination to the ecliptic (deg).
     pub const I_Y_DEG: f64 = 10.0;
 }
@@ -82,7 +82,7 @@ pub mod published {
 /// Semi-major axes (AU) of the four giant planets, used to build the inner
 /// quadrupole torque. The averaged JSU(N) ring is the same construction as
 /// `p9_core::forces::j2_secular::combined_j2_jsu`, extended to include Neptune
-/// because the warp band (50–80 AU) is exterior to Neptune.
+/// because the quiet comparison band (50–80 AU) is exterior to Neptune.
 const GIANT_AU: [(f64, f64); 4] = [
     (MASS_JUPITER_SOLAR, 5.2026),
     (MASS_SATURN_SOLAR, 9.5549),
@@ -262,13 +262,11 @@ impl WarpFeature {
     }
 }
 
-/// Measure the warp feature in the 50–80 AU band: the rise of the forced tilt
-/// across the band and the location of the in-band peak. The "warp amplitude"
-/// is the increase from the inner to the outer band edge — the localized
-/// feature the paper attributes to Planet Y.
+/// Summarize the illustrative forced tilt across the quiet 50–80 AU bin.
+/// This legacy model diagnostic is not the observed 80–400 AU warp or its fit.
 pub fn warp_feature(planet_y: &PlanetY) -> WarpFeature {
-    let lo = published::WARP_BAND_LOW_AU;
-    let hi = published::WARP_BAND_HIGH_AU;
+    let lo = published::QUIET_BAND_LOW_AU;
+    let hi = published::QUIET_BAND_HIGH_AU;
     let n = 121;
     let profile = forced_profile(lo, hi, n, planet_y);
 
@@ -290,7 +288,7 @@ pub fn warp_feature(planet_y: &PlanetY) -> WarpFeature {
 }
 
 /// Neptune's mass-ratio contribution, exposed so callers can confirm the inner
-/// field genuinely includes the planet that bounds the warp band on the inside.
+/// field genuinely includes the planet that bounds the quiet comparison band on the inside.
 pub fn neptune_mass_solar() -> f64 {
     MASS_NEPTUNE_SOLAR
 }
@@ -342,11 +340,11 @@ mod tests {
     #[test]
     fn test_outer_dominates_near_planet_y() {
         // The inner giant-planet quadrupole (∝ a^{-7/2}) dominates throughout
-        // the warp band and well beyond; the outer ring torque (∝ a³/a_Y³)
+        // the quiet comparison band and well beyond; the outer ring torque (∝ a³/a_Y³)
         // only overtakes it as the particle approaches Planet Y. With the
         // nominal 0.3 M_⊕ / 150 AU perturber the crossover is at ≈ 128 AU, so
         // "outer wins" must be tested just interior to a_Y, not at 90 AU.
-        // (This is the honest reason the 50–80 AU warp is a small rising
+        // (This is the honest reason the 50–80 AU forced tilt is a small rising
         // shoulder, not full alignment with Y's plane — see REPRODUCTION_NOTES.)
         let py = nominal_planet_y();
         let a = 0.95 * py.a_au; // 142.5 AU, interior to and near Planet Y
@@ -373,9 +371,9 @@ mod tests {
             w
         );
         // Monotone rise: the in-band peak sits at the outer edge.
-        assert!(w.a_peak_au >= published::WARP_BAND_LOW_AU);
-        assert!(w.a_peak_au <= published::WARP_BAND_HIGH_AU);
-        assert_relative_eq!(w.a_peak_au, published::WARP_BAND_HIGH_AU, epsilon = 0.5);
+        assert!(w.a_peak_au >= published::QUIET_BAND_LOW_AU);
+        assert!(w.a_peak_au <= published::QUIET_BAND_HIGH_AU);
+        assert_relative_eq!(w.a_peak_au, published::QUIET_BAND_HIGH_AU, epsilon = 0.5);
         // A real, localized warp of order a tenth of a degree for this case.
         assert!(
             w.amplitude_deg > 0.01 && w.amplitude_deg < 1.0,
@@ -461,7 +459,7 @@ mod tests {
         for a in [40.0, 55.0, 70.0, 85.0, 100.0] {
             let i_f = forced_inclination_deg(a, &py);
             assert!(
-                i_f >= 0.0 && i_f <= published::I_Y_DEG + 1e-6,
+                (0.0..=published::I_Y_DEG + 1e-6).contains(&i_f),
                 "forced tilt {i_f:.3}° at {a} AU out of [0, i_Y]"
             );
         }
@@ -469,7 +467,7 @@ mod tests {
 
     #[test]
     fn test_inner_field_includes_neptune() {
-        // The warp band is exterior to Neptune; the inner torque must include
+        // The quiet comparison band is exterior to Neptune; the inner torque must include
         // Neptune's mass (it is the nearest interior planet to the band).
         assert!(neptune_mass_solar() > 0.0);
         let with_n = inner_torque_coeff(60.0);

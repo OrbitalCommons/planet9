@@ -1,0 +1,64 @@
+# New paper scenes, Round 6 batch 1; playback order comes from the manifest.
+- scene: Claim_p9_2009_iorio_tidal
+  say: Before looking for a planet, ask how strongly its gravity could already be
+    felt.
+- scene: IorioTidal2009
+  say: A distant body pulls differently on different parts of Mars's orbit. That makes
+    the bound depend on where the body sits. The curve is an Earth-mass candidate
+    in the orbital plane. Above the plane, our distance differs from the paper's printed
+    value.
+- scene: Adds_p9_2009_iorio_tidal
+  say: The direction dependence survives the check. The polar number does not, and
+    a weak direction prevents a universal lower distance.
+- scene: Claim_p9_2009_iorio_saturn
+  say: A small unexplained orbital drift becomes a test of an unseen mass.
+- scene: IorioSaturn2009
+  say: The direction matters even for the sign. At the direction the paper first
+    printed, we recover its tidal strength. A later version corrected that direction
+    to the Galactic Centre and kept the number. There, the fit needs a negative strength,
+    which ordinary mass cannot supply.
+- scene: Adds_p9_2009_iorio_saturn
+  say: The arithmetic holds, but for a direction that is not the Galactic Centre.
+    At the real one, the sign is opposite.
+- scene: Claim_p9_2013_iorio_new_horizons
+  say: A probe heading outward might also act as a distant gravity detector.
+- scene: IorioNewHorizons2013
+  say: Hold the Sun fixed and a distant planet changes the probe's distance by
+    {papers.p9-2013-iorio-new-horizons.pinned_amplitude_m|.0f} metres; the paper says
+    about ten. But the Sun accelerates too. Let both fall, and almost all of that
+    signal cancels.
+- scene: Adds_p9_2013_iorio_new_horizons
+  say: The equations of motion matter. The paper does not state them, so the fixed-Sun
+    explanation remains a reconstruction.
+- scene: Claim_p9_2014_iorio_vp113
+  say: Could known planets already exclude the new candidate suggested by distant
+    objects?
+- scene: IorioVp1132014
+  say: Combining Mars and Saturn helps, but does not remove the directional dependence.
+    The purple band is the paper's quoted range. The orange curve passes below it
+    in some directions. Its weakest point is therefore a genuine miss, not a tighter
+    confirmation.
+- scene: Adds_p9_2014_iorio_vp113
+  say: Some directions give strong bounds. The weakest one still falls below the published
+    range.
+- scene: Claim_p9_2015_periodic_extinctions
+  say: An orbital clock is proposed for a much older mystery on Earth.
+- scene: PeriodicExtinctions2015
+  say: The giant planets can slowly rotate a distant tilted orbit. Choosing its size
+    can bring the crossing interval close to the proposed extinction period. We reproduce
+    that clock. We have not reproduced a geological cycle or a mechanism linking crossings
+    to extinctions.
+- scene: Adds_p9_2015_periodic_extinctions
+  say: A matching timescale is a calculation, not evidence that the proposed chain
+    of events happened.
+- scene: Claim_p9_2017_planet_x_audit
+  say: Here an extraordinary close encounter is tested against the paper’s own initial
+    conditions.
+- scene: PlanetXAudit2017
+  say: The reconstruction changes Earth's orbital period substantially, but by less
+    than the paper claims. Correcting the starting epoch helps other parts of the
+    calculation. The original geometry is not fully specified, so this is an audit
+    of a stated interpretation, not an endorsement of the proposed orbit.
+- scene: Adds_p9_2017_planet_x_audit
+  say: The Earth result still misses. The missing geometry remains a limitation, not
+    a parameter to tune until the answer agrees.

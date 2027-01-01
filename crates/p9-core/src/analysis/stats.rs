@@ -1,5 +1,6 @@
 //! Shared scalar statistics: the standard-normal quantile and p-value ↔ σ
-//! conversions used by the significance machinery across crates.
+//! conversions used by the significance machinery across crates, and the
+//! Clopper-Pearson interval on a small-count binomial fraction.
 
 /// Standard-normal quantile Φ⁻¹(p), via Acklam's (2003) rational
 /// approximation; |relative error| ≲ 1e-9 across the tails. Panics outside
@@ -11,7 +12,7 @@ pub fn normal_quantile(p: f64) -> f64 {
         -3.969_683_028_665_376e1,
         2.209_460_984_245_205e2,
         -2.759_285_104_469_687e2,
-        1.383_577_518_672_690e2,
+        1.383_577_518_672_69e2,
         -3.066_479_806_614_716e1,
         2.506_628_277_459_239e0,
     ];
@@ -60,9 +61,66 @@ pub fn p_value_to_sigma(p: f64) -> f64 {
     -normal_quantile(p)
 }
 
+/// P(X ≤ k) for X ~ Binomial(n, p), by the pmf recurrence.
+fn binomial_cdf(k: usize, n: usize, p: f64) -> f64 {
+    let mut pmf = (1.0 - p).powi(n as i32);
+    let mut sum = pmf;
+    for i in 0..k.min(n) {
+        pmf *= (n - i) as f64 / (i + 1) as f64 * p / (1.0 - p);
+        sum += pmf;
+    }
+    sum
+}
+
+/// Two-sided 95% Clopper-Pearson interval on a binomial fraction k/n.
+/// The upper end is the p at which P(X ≤ k | n, p) = 0.025 (1 when k = n),
+/// the lower end the p at which P(X ≥ k | n, p) = 0.025 (0 when k = 0),
+/// both found by bisection.
+pub fn clopper_pearson_95(k: usize, n: usize) -> (f64, f64) {
+    assert!(
+        n > 0 && k <= n,
+        "clopper_pearson_95 needs 0 <= k <= n, n > 0"
+    );
+    let upper = |k: usize| {
+        if k >= n {
+            return 1.0;
+        }
+        let (mut lo, mut hi) = (k as f64 / n as f64, 1.0);
+        for _ in 0..100 {
+            let mid = 0.5 * (lo + hi);
+            if binomial_cdf(k, n, mid) > 0.025 {
+                lo = mid;
+            } else {
+                hi = mid;
+            }
+        }
+        0.5 * (lo + hi)
+    };
+    // By symmetry, the lower end for k successes is one minus the upper end
+    // for n - k.
+    (1.0 - upper(n - k), upper(k))
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn clopper_pearson_matches_closed_forms() {
+        // k = 0: the upper end solves (1 - p)^n = 0.025, the lower end is 0.
+        let (lo, hi) = clopper_pearson_95(0, 10);
+        assert_eq!(lo, 0.0);
+        assert!((hi - (1.0 - 0.025f64.powf(0.1))).abs() < 1e-9);
+        // k = n - 1: the upper end solves 1 - p^n = 0.025.
+        assert!((clopper_pearson_95(9, 10).1 - 0.975f64.powf(0.1)).abs() < 1e-9);
+        // k = n: the lower end solves p^n = 0.025.
+        let (lo, hi) = clopper_pearson_95(5, 5);
+        assert_eq!(hi, 1.0);
+        assert!((lo - 0.025f64.powf(0.2)).abs() < 1e-9);
+        // 4 of 16, against the beta-quantile values 0.0727 and 0.5238.
+        let (lo, hi) = clopper_pearson_95(4, 16);
+        assert!((lo - 0.0727).abs() < 5e-4 && (hi - 0.5238).abs() < 5e-4);
+    }
 
     #[test]
     fn quantile_hits_reference_values() {

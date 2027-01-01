@@ -2,7 +2,7 @@
 name = "p9-2026-iorio-precession"
 version = "0.1.0"
 edition = "2021"
-description = "Reproduction of Iorio (2026) 'On the effects of a distended Planet Nine/Planet X/Planet Y on the precession of the perihelion of Saturn'"
+description = "Reproduction of Iorio (2026), Has Kronos devoured Planet Nine and its epigones?"
 
 [dependencies]
 p9-core = { path = "../p9-core" }

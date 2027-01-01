@@ -1,0 +1,27 @@
+crate: p9-2022-messenger
+cite: Socas-Navarro (2023)
+title: 'A candidate location for Planet Nine from an interstellar meteoroid: The messenger
+  hypothesis'
+arxiv: '2205.07675'
+date: 2022-05
+kind: alternative
+headline: A flight time does not establish a link
+claim: Could an interstellar meteoroid's trajectory point back toward a hypothetical
+  distant planet?
+adds: The radial two-body calculation checks the travel-time scale. It omits the scattering
+  needed to reconstruct the radiant and cannot establish an association with Planet9.
+track: none
+# Context only, reviewed 2026-12-31 (reports/ledger-uncompared.md). The radial
+# two-body flight time below (66.1 yr from 600 AU against Sect. 2's "65 years";
+# 32.9 yr from 300 AU against 32) is a side number. The paper's headline is the
+# predicted Planet Nine position, RA 53.0 +/- 4.3 deg, Dec 9.2 +/- 1.3 deg
+# (abstract, Sect. 4), from back-integrated clones. Grading that would need a 3D
+# back-integration of the CNEOS 2014-01-08 state including Earth and Moon (1 to 2
+# days of work), which the crate does not have; the radial model also omits the
+# scattering the paper integrates.
+result:
+  label: radial flight from 600 AU
+  key: flight_years
+  fmt: '{:.1f} yr'
+  published: '@published'
+  comparison: '@comparison'
