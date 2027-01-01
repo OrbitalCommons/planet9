@@ -7,9 +7,9 @@ kind: dynamics
 headline: A cold orbit has a slow precession clock
 claim: Can the distant, low-inclination orbit of 2016 SD106 survive the giant planets'
   perturbations?
-adds: The orbit survives and its tilt swings between about 4° and 7°, as published.
-  Our direct integration of the best-fit orbit turns its node once in 262 million years,
-  not about 100; the averaged quadrupole clock is slower still.
+adds: The corrected heliocentric orbit survives 320 million years, with a similar tilt range.
+  Its pole turns in 302 million years, versus about 100 in the paper. The starting
+  epoch and full orbit covariance remain unknown.
 track: none
 result:
   # Section 3: over the 1 Gyr, 1000-clone MERCURY run "the variations in inclination
@@ -18,7 +18,9 @@ result:
   # inclination swing) of the best-fit orbit, integrated for 320 Myr with the four
   # giant planets at the paper's 180 d step (archived; the crate's ignored test
   # nbody_full_cycle_inclination_and_period). Tolerance 20%: "~100 Myr" is a
-  # one-figure round number. A miss by a factor of 2.6.
+  # one-figure round number. A miss by a factor of 3.0 after the heliocentric-input correction.
+  # The superseded barycentric-input run gave 262 Myr; the correction gives 302.387.
+  # J2000 is an assumed osculating epoch; the source comment date is unconfirmed.
   label: nodal period, direct integration
   key: nbody_period_myr
   fmt: '{:.0f} Myr'

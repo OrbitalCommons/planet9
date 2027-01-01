@@ -41,7 +41,7 @@ pub const ALBEDO_LOW: f64 = 0.05;
 /// constant as `p9_core::analysis::photometry::absolute_magnitude`.
 const D_1329_KM: f64 = 1329.0;
 
-/// Published best-fit elements as osculating elements at J2000, with the
+/// Published best-fit elements at an ASSUMED J2000 osculating epoch, with the
 /// mean anomaly set from the published pericentre time. `gm` is the central
 /// GM the mean motion is computed with (AU³/day²).
 pub fn elements_at_j2000(
@@ -65,7 +65,7 @@ pub fn elements_at_j2000(
     }
 }
 
-/// The nominal (best-fit) orbit of 2016 SD106 at J2000, heliocentric GM.
+/// The nominal orbit at assumed J2000 (epoch not supplied), heliocentric GM.
 pub fn nominal_elements() -> OrbitalElements {
     elements_at_j2000(A_AU, E, I_DEG, NODE_DEG, PERI_DEG, T_PERI_JD, GM_SUN)
 }

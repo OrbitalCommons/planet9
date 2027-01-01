@@ -127,16 +127,14 @@ fn nbody_reduced_clones_survive_with_small_dq() {
     assert!((200.0..450.0).contains(&p), "nodal period = {p:.0} Myr");
 }
 
-/// §3 at paper-like length for the best-fit orbit: 320 Myr (one full nodal
-/// cycle) with the four giant planets, dt = 180 d. About 15 CPU-minutes,
-/// hence `#[ignore]`. Measured: survives, max |Δq| = 0.18 au, ecliptic i
-/// 4.33°–7.74° (published "between 4° and 7°": osculating values carry
-/// short-period terms on top of the secular 4.0°–7.2°), nodal period
-/// 262 Myr (published ∼100 Myr: NOT reproduced, ratio 2.6), a diffused
-/// 354 → 305 au. Tolerances: i bounds within 1° (published whole degrees
-/// plus the short-period terms); period ±10% of our measured 262 Myr.
+/// One nominal orbit over 320 Myr, four giants, dt=180 d (paper: 1000 clones,
+/// 1 Gyr). Corrected heliocentric-input archive: 302.387 Myr, i=4.104–7.346°,
+/// Δq=.0659 au, barycentric a331.245→320.921 au, 586 s on one thread.
+/// The old barycentric-input 262.292 Myr result is superseded. Period is pinned
+/// to our own output at 0.1% and separately asserted to miss the paper's ~100 Myr
+/// by more than the ledger's 20% allowance; the pin is NOT paper agreement.
 #[test]
-#[ignore = "320 Myr N-body run, ~15 CPU-minutes"]
+#[ignore = "320 Myr N-body run, measured ~10 CPU-minutes"]
 fn nbody_full_cycle_inclination_and_period() {
     let clones = sample_clones(1, 2022);
     let h = &integrate_clones(&clones, 3.2e8, DT_DAYS, 200)[0];
@@ -147,5 +145,9 @@ fn nbody_full_cycle_inclination_and_period() {
     assert!((lo - 4.0).abs() < 1.0, "i_min = {lo:.2}°");
     assert!((hi - 7.0).abs() < 1.0, "i_max = {hi:.2}°");
     let p = h.nodal_period_yr() / 1e6;
-    assert!((p / 262.0 - 1.0).abs() < 0.10, "nodal period = {p:.0} Myr");
+    assert!(
+        (p / 302.386_956_75 - 1.0).abs() < 0.001,
+        "own regression: {p} Myr"
+    );
+    assert!(p > 1.2 * 100.0, "published ~100 Myr miss: {p}");
 }
