@@ -565,14 +565,7 @@ pub const TABLE_3: [DataSet; 51] = [
         0.6,
         Archive("vlba_cassini"),
     ),
-    juno_cassini(set(
-        6,
-        "Cassini",
-        true,
-        (2004.0, 2017.0),
-        0.2,
-        Cassini,
-    )),
+    juno_cassini(set(6, "Cassini", true, (2004.0, 2017.0), 0.2, Cassini)),
     set(
         7,
         "Voyager 2",
@@ -866,7 +859,12 @@ mod tests {
                 .sum::<f64>();
             let first = cassini.iter().map(|o| o.mjd).fold(f64::INFINITY, f64::min);
             let last = cassini.iter().map(|o| o.mjd).fold(0.0, f64::max);
-            (n, weight.sqrt().recip(), mjd_to_year(first), mjd_to_year(last))
+            (
+                n,
+                weight.sqrt().recip(),
+                mjd_to_year(first),
+                mjd_to_year(last),
+            )
         };
         let (n, sigma, first, last) = saturn(CassiniRanging::JplPlusInpop);
         assert_eq!(n, 819.0);

@@ -488,7 +488,11 @@ fn cassini_choices() {
             Scenario::old_juno_cassini(),
             Scenario::published_ranging(),
         ]
-        .map(|s| f.tidal(&s).with_added_covariance(kuiper).summary(SKY_POINTS))
+        .map(|s| {
+            f.tidal(&s)
+                .with_added_covariance(kuiper)
+                .summary(SKY_POINTS)
+        })
     };
     let show = |label: &str, r: &[SkySummary; 3]| {
         for (name, s) in ["Nominal", "Old+J/C", "published ranging"].iter().zip(r) {
@@ -544,7 +548,7 @@ fn cassini_choices() {
 /// The paper-scale run: the same forecast at the half-day step. It must
 /// give the table of the default suite.
 #[test]
-#[ignore = "about 3 minutes: the forecast at a half-day step"]
+#[ignore = "about 2 minutes: the forecast at a half-day step"]
 fn table_4_at_the_paper_step() {
     let system = SolarSystem::archived();
     let (coarse, kuiper) = shared();
