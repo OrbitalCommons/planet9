@@ -7,11 +7,33 @@ kind: alternative
 headline: Modified gravity instead of a planet
 claim: In MOND the Galaxy's field leaves a quadrupole tide on the outer Solar System, which should
   line distant orbits up with the Galactic centre.
-adds: 'A planet-free, falsifiable prediction: the long axes of a > 250 AU orbits point along the Galactic-centre
-  direction, ecliptic longitude 267°. The ten Brown (2017) objects sit a mean 36° from that axis;
-  random is 45°.'
+adds: 'A planet-free, falsifiable prediction: the long axes of distant orbits line up with the
+  Galactic-centre direction. On the paper''s own test, the six stable Sedna-like orbits, our catalogue
+  elements give the same strong anti-alignment it reports. The ten Brown (2017) objects, in ecliptic
+  longitude alone, sit a mean 36° from the axis against 45° for random directions.'
 track: none
 result:
-  label: 'mean apsidal offset from the Galactic axis (random: 45°)'
-  key: mean_line_sep_deg
-  fmt: deg
+  # Sect. 4 (details in S.I. Sect. F): "we calculate α̂K · n̂G for the six
+  # stable KBOs, and find a mean value of −0.68". The six are the stable
+  # Sedna-family members of Batygin et al. (2019): Sedna, 2015 TG387,
+  # 2012 VP113, 2004 VN112, 2010 GB174, 2014 SR349 (S.I. Table 1, first six
+  # rows, MPC elements of 2022). Ours: the same six objects with elements
+  # from the workspace's SBDB snapshot (rubin_watch/etno_ledger.json, one
+  # epoch, JD 2461200.5; p9-core's frozen tables lack 2015 TG387), the
+  # apsidal unit vector from p9-core's element-to-state conversion, and n̂G
+  # from the SPICE galactic frame (ecliptic λ 266.84°, β −5.54°; the paper
+  # uses 266.4°, −5.5°). Same objects, so no sampling interval; the ledger's
+  # 5% default covers the element epoch. Ours is −0.673, 1.1% from −0.68.
+  # The paper's −0.68 matches the mean of cos A_K over its Table 2 angles
+  # (−0.683); its own Table 1 angles and n̂G give −0.667.
+  # Not graded (one number per entry): the K-S test of u = (1 + α̂·n̂G)/2
+  # against uniform. On the paper's Table 1 angles our exact finite-n
+  # probability is 0.00446 with Δ6 = 0.658562 exactly as printed, against
+  # the paper's 300 000-draw Monte Carlo 0.0045. On our SBDB elements
+  # Δ6 = 0.6695 and the probability is 0.00355, 21% below 0.0045. Δ6 is set
+  # by 2014 SR349, the object furthest from anti-alignment, whose SBDB
+  # ω = 341.67° differs from Table 1's 340.0°.
+  label: mean α̂·n̂ toward the Galactic centre, six stable objects
+  key: mean_alignment
+  fmt: '{:.2f}'
+  published: -0.68
