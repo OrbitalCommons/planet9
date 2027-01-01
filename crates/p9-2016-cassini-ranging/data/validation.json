@@ -1,0 +1,50 @@
+{
+  "angle_grid_step_deg": 1,
+  "comparison": "conditional later-data diagnostic, not INPOP15b reproduction",
+  "results": {
+    "independent_half_day": {
+      "before_rms_two_way_m": 4.570363765581924,
+      "best_nu_deg": 119,
+      "best_rms_two_way_m": 4.366298183045904,
+      "rms_at_118": 4.3727741567348275,
+      "rank": 13,
+      "seconds": 3.298580903559923,
+      "n": 623
+    },
+    "independent_quarter_day": {
+      "before_rms_two_way_m": 4.570365959799128,
+      "best_nu_deg": 119,
+      "best_rms_two_way_m": 4.366297514419726,
+      "rms_at_118": 4.372773228467243,
+      "rank": 13,
+      "seconds": 6.727182362228632,
+      "n": 623
+    },
+    "independent_equal_groups": {
+      "before_rms_two_way_m": 7.069733257799112,
+      "best_nu_deg": 120,
+      "best_rms_two_way_m": 6.113733420040715,
+      "rms_at_118": 6.149461341927717,
+      "rank": 13,
+      "seconds": 3.3689653370529413,
+      "n": 623
+    },
+    "independent_through_2014_4": {
+      "before_rms_two_way_m": 4.044613745708195,
+      "best_nu_deg": 102,
+      "best_rms_two_way_m": 3.8503051219213384,
+      "rms_at_118": 4.163035944005642,
+      "rank": 13,
+      "seconds": 3.3758179992437363,
+      "n": 607
+    },
+    "rust_half_day": {
+      "n": 623,
+      "nuisance_rank": 13,
+      "integration_step_days": 0.5,
+      "best_nu_deg": 119.0,
+      "baseline_rms_two_way_m": 4.570363733976571,
+      "best_rms_two_way_m": 4.366297964692369
+    }
+  }
+}
