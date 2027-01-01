@@ -1,0 +1,22 @@
+{
+  "kernel": "JPL DE421",
+  "kernel_url": "https://naif.jpl.nasa.gov/pub/naif/generic_kernels/spk/planets/a_old_versions/de421.bsp",
+  "kernel_sha256": "a20a7139da04cbc462454634918e9a9ca69127044e2cc9d4f9c16e238d2deedc",
+  "derived_file": "geometry.csv",
+  "derived_sha256": "3df988688b68967cd673be6803469013e29e5d1080f5e0856fd46906146ff6e8",
+  "generator": "cargo run --release -p p9-2016-cassini-ranging --example geometry",
+  "library": "starfield 0.13.0",
+  "frame": "heliocentric ecliptic J2000",
+  "bodies": [
+    "Earth",
+    "Saturn barycentre"
+  ],
+  "units": [
+    "TDB Julian days",
+    "AU",
+    "AU/day"
+  ],
+  "spacing_days": 0.5,
+  "rows": 8768,
+  "normal_points": "../../p9-core/data/cassini/normal_points.csv"
+}
