@@ -1,0 +1,16 @@
+{
+  "command": "RAYON_NUM_THREADS=6 cargo run --release -p p9-2021-des-catalog --example replay -- 1000000 22021",
+  "journal_url": "https://content.cld.iop.org/journals/0067-0049/258/2/41/revision1/apjsac3914_table3.tar.gz",
+  "journal_fits_sha256": "15e4493e3f90232b06714d9e7b964c275c749627f25750386fee313d12e579ae",
+  "inputs_sha256": {
+    "extreme_tnos.json": "8f8b85d724274e3522f0ec5e32b9174277b721085f7c232a8f4284e30eb527e4",
+    "source.json": "3c9a6a4179a4dcfadfd5022e7d1f27fd09bbbb456741690d6b28a1fb50090692",
+    "replay.json": "8f5c6af66c4a70236f26a91e1bd15eada27d1f1186513b64fade648e15e36cc9"
+  },
+  "executable_sha256": "c4d4151dc2dbe444cb531ea891e56c5ae257ce25200f35483ccca5b9c8ee952a",
+  "raw_result_sha256": "d3796efd03b672e95612b97322fa124ae110b0731afdb0bbcfae566aeb0ecb80",
+  "compact_result_sha256": "37ff572d4977cca90c6e2a790cf8b9a1bf70b23246897aa85f78b7d5791d0739",
+  "elapsed_including_build_seconds": 1217,
+  "science_code": "unchanged from original replay; only regression tests added",
+  "serialization_note": "compact histogram arrays, exactly equal JSON values"
+}

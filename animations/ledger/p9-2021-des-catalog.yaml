@@ -14,7 +14,7 @@ track: clustering
 clustering:
   sigma: '@sigma'
   stance: con
-  label: DES Y6 exploratory replay
+  label: DES replay
 result:
   label: exploratory Kuiper p (longitude)
   key: p_varpi_replay
