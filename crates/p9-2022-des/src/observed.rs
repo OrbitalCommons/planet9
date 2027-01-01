@@ -8,6 +8,7 @@ use p9_core::constants::{EARTH_RADIUS_KM, GM_SUN};
 use p9_core::coords::observer::apparent_direction_from;
 use p9_core::coords::sky::{ecliptic_to_equatorial_matrix, equatorial_to_ecliptic_matrix};
 use p9_core::data::published_population::{PublishedPlanet, BB21_POPULATION, POPULATION_EPOCH_JD};
+use p9_core::types::OrbitalElements;
 use rand::{Rng, SeedableRng};
 use serde::{Deserialize, Serialize};
 use std::sync::LazyLock;
@@ -102,11 +103,14 @@ pub static EXPOSURES: LazyLock<Vec<Exposure>> = LazyLock::new(|| {
         })
         .collect()
 });
-static MAX_EPOCH_OFFSET: LazyLock<f64> = LazyLock::new(|| {
-    EXPOSURES
-        .iter()
-        .map(|e| (e.jd - POPULATION_EPOCH_JD).abs())
-        .fold(0.0, f64::max)
+static EPOCH_RANGE: LazyLock<(f64, f64)> = LazyLock::new(|| {
+    (
+        EXPOSURES.iter().map(|e| e.jd).fold(f64::INFINITY, f64::min),
+        EXPOSURES
+            .iter()
+            .map(|e| e.jd)
+            .fold(f64::NEG_INFINITY, f64::max),
+    )
 });
 static LATITUDE_BINS: LazyLock<Vec<Vec<usize>>> = LazyLock::new(|| {
     let mut bins = vec![vec![]; 180];
@@ -154,14 +158,46 @@ pub fn observations(planet: &PublishedPlanet) -> Vec<Observation> {
     observations_impl(planet, true)
 }
 fn observations_impl(planet: &PublishedPlanet, indexed: bool) -> Vec<Observation> {
+    let diameter = 2.0 * planet.radius_earth * EARTH_RADIUS_KM;
+    let h_g = SOLAR_G_MAG - 2.5 * (planet.albedo * diameter * diameter / 9e16).log10();
+    observations_orbit_impl(
+        &planet.elements,
+        POPULATION_EPOCH_JD,
+        h_g,
+        BAND_OFFSETS,
+        indexed,
+    )
+}
+
+/// Exposure replay for a heliocentric orbit at a supplied epoch and photometry.
+/// `g_minus_band` is [0, g-r, g-i, g-z]; the original BB21 entry point binds
+/// its radius/albedo model and solar colours separately. Uses the same dates,
+/// camera, efficiencies and indexing as the Planet Nine replay.
+pub fn observations_for_orbit(
+    el: &OrbitalElements,
+    epoch_jd: f64,
+    h_g: f64,
+    g_minus_band: [f64; 4],
+) -> Vec<Observation> {
+    observations_orbit_impl(el, epoch_jd, h_g, g_minus_band, true)
+}
+fn observations_orbit_impl(
+    el: &OrbitalElements,
+    epoch_jd: f64,
+    h_g: f64,
+    g_minus_band: [f64; 4],
+    indexed: bool,
+) -> Vec<Observation> {
     let eq = ecliptic_to_equatorial_matrix();
-    let el = planet.elements;
+    let el = *el;
     let initial = eq * el.to_state_vector(GM_SUN).pos;
     let unit = initial.normalize();
     let lat = unit.z.asin().to_degrees();
     let q = el.a * (1.0 - el.e);
     let omega_max = (GM_SUN * el.a * (1.0 - el.e * el.e)).sqrt() / (q * q);
-    let max_dt = *MAX_EPOCH_OFFSET;
+    let max_dt = (EPOCH_RANGE.0 - epoch_jd)
+        .abs()
+        .max((EPOCH_RANGE.1 - epoch_jd).abs());
     // Conservative orbital angular-speed bound plus parallax and detector
     // radius. Candidate filtering never uses a fitted population window.
     let radius = (omega_max * (max_dt + 50.0) + (1.02 / q).min(1.0).asin() + 1.3_f64.to_radians())
@@ -179,8 +215,6 @@ fn observations_impl(planet: &PublishedPlanet, indexed: bool) -> Vec<Observation
         179
     };
     let n = (GM_SUN / el.a.powi(3)).sqrt();
-    let diameter = 2.0 * planet.radius_earth * EARTH_RADIUS_KM;
-    let h_g = SOLAR_G_MAG - 2.5 * (planet.albedo * diameter * diameter / 9e16).log10();
     let mut out = Vec::new();
     for bin in &LATITUDE_BINS[start..=end] {
         for &i in bin {
@@ -188,7 +222,7 @@ fn observations_impl(planet: &PublishedPlanet, indexed: bool) -> Vec<Observation
             if indexed && unit.dot(&e.centre) < threshold {
                 continue;
             }
-            let dt = e.jd - POPULATION_EPOCH_JD;
+            let dt = e.jd - epoch_jd;
             let state = (e.observer, Vector3::zeros());
             let geo = apparent_direction_from(&state, |retard| {
                 let mut advanced = el;
@@ -205,7 +239,7 @@ fn observations_impl(planet: &PublishedPlanet, indexed: bool) -> Vec<Observation
             out.push(Observation {
                 jd: e.jd,
                 probability: if on_ccd {
-                    e.probability(g - BAND_OFFSETS[e.band])
+                    e.probability(g - g_minus_band[e.band])
                 } else {
                     0.0
                 },
@@ -224,10 +258,25 @@ fn observations_impl(planet: &PublishedPlanet, indexed: bool) -> Vec<Observation
 /// The default follows DESTNOSIM's operational paired-minimum triplet test,
 /// which is stricter than literal existence of any qualifying triplet.
 pub fn recoverable(times: &[f64]) -> bool {
-    recovery_policy(times, false, NIGHT_SEPARATION_DAYS)
+    recovery_policy(times, false, NIGHT_SEPARATION_DAYS, MAX_TRIPLET_GAP_DAYS)
 }
 
-fn recovery_policy(times: &[f64], any_triplet: bool, night_separation: f64) -> bool {
+/// Y6 catalogue distance-dependent triplet window (Bernardinelli §2.8).
+/// Supply the heliocentric discovery distance, not semimajor axis.
+pub fn recoverable_at_distance(times: &[f64], distance_au: f64) -> bool {
+    recovery_policy(
+        times,
+        false,
+        NIGHT_SEPARATION_DAYS,
+        if distance_au > 50.0 { 90.0 } else { 60.0 },
+    )
+}
+fn recovery_policy(
+    times: &[f64],
+    any_triplet: bool,
+    night_separation: f64,
+    max_gap_days: f64,
+) -> bool {
     if times.len() < MIN_NIGHTS {
         return false;
     }
@@ -261,7 +310,7 @@ fn recovery_policy(times: &[f64], any_triplet: bool, night_separation: f64) -> b
     if any_triplet {
         return nights
             .windows(3)
-            .any(|w| w[1] - w[0] < MAX_TRIPLET_GAP_DAYS && w[2] - w[1] < MAX_TRIPLET_GAP_DAYS);
+            .any(|w| w[1] - w[0] < max_gap_days && w[2] - w[1] < max_gap_days);
     }
     // Exact find_triplet_time policy at the pinned public source commit:
     // update only when BOTH adjacent gaps improve, in chronological order.
@@ -273,7 +322,7 @@ fn recovery_policy(times: &[f64], any_triplet: bool, night_separation: f64) -> b
             second_pair = prev;
         }
     }
-    first_pair < MAX_TRIPLET_GAP_DAYS && second_pair < MAX_TRIPLET_GAP_DAYS
+    first_pair < max_gap_days && second_pair < max_gap_days
 }
 
 #[derive(Debug, Serialize)]
@@ -332,8 +381,18 @@ pub fn simulate(n: usize, seed: u64) -> Vec<Outcome> {
                 crosses_field: !obs.is_empty(),
                 crosses_ccd: obs.iter().any(|o| o.on_ccd),
                 recovered: recoverable(&detected),
-                recovered_later_nights: recovery_policy(&detected, false, 0.4),
-                recovered_any_triplet: recovery_policy(&detected, true, NIGHT_SEPARATION_DAYS),
+                recovered_later_nights: recovery_policy(
+                    &detected,
+                    false,
+                    0.4,
+                    MAX_TRIPLET_GAP_DAYS,
+                ),
+                recovered_any_triplet: recovery_policy(
+                    &detected,
+                    true,
+                    NIGHT_SEPARATION_DAYS,
+                    MAX_TRIPLET_GAP_DAYS,
+                ),
                 published_ztf: planet.published_ztf_detected,
                 ra_deg: direction
                     .y
@@ -391,12 +450,19 @@ mod tests {
     #[test]
     fn source_triplet_policy_can_reject_a_literal_valid_triplet() {
         let times = [0., 10., 210., 260., 340., 500., 700.];
-        assert!(recovery_policy(&times, true, NIGHT_SEPARATION_DAYS));
+        assert!(recovery_policy(
+            &times,
+            true,
+            NIGHT_SEPARATION_DAYS,
+            MAX_TRIPLET_GAP_DAYS
+        ));
         assert!(!recoverable(&times));
     }
     #[test]
     fn independent_full_population_is_close_to_published_counts() {
         let result = run(100000, 2022);
+        // Own-output regression: the configurable API must preserve the BB21 replay.
+        assert_eq!(result.n_recovered, 10184);
         // Public inputs and operational cuts are fixed independently of these
         // targets; allow the documented geometry/propagation and random-draw
         // differences. No original DES outcome flag is retained in the inputs.
@@ -415,6 +481,31 @@ mod tests {
             assert!((0.9..1.1).contains(&e.observer.norm()));
             assert!((0.0..=TRANSIENT_EFFICIENCY).contains(&e.probability(15.0)));
         }
+    }
+    #[test]
+    fn near_tnos_need_shorter_triplets() {
+        let times = [0., 70., 140., 300., 370., 440., 600.];
+        assert!(recoverable(&times));
+        assert!(!recoverable_at_distance(&times, 50.));
+        assert!(recoverable_at_distance(&times, 50.001));
+    }
+    #[test]
+    fn configurable_replay_preserves_default_and_checks_epoch_index() {
+        let p = &BB21_POPULATION[4];
+        let diameter = 2.0 * p.radius_earth * EARTH_RADIUS_KM;
+        let h = SOLAR_G_MAG - 2.5 * (p.albedo * diameter * diameter / 9e16).log10();
+        let old = observations(p);
+        let explicit = observations_for_orbit(&p.elements, POPULATION_EPOCH_JD, h, BAND_OFFSETS);
+        assert_eq!(
+            serde_json::to_value(old).unwrap(),
+            serde_json::to_value(explicit).unwrap()
+        );
+        let a = observations_orbit_impl(&p.elements, 2457389.0, h, BAND_OFFSETS, true);
+        let b = observations_orbit_impl(&p.elements, 2457389.0, h, BAND_OFFSETS, false);
+        assert_eq!(
+            serde_json::to_value(a).unwrap(),
+            serde_json::to_value(b).unwrap()
+        );
     }
     #[test]
     fn spatial_index_preserves_intersections_at_footprint_edges() {

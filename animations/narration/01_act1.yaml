@@ -286,19 +286,21 @@
 
 - scene: DesCatalog2021
   say: >-
-    One footprint, about an eighth of the sky. Hundreds of distant objects,
-    more than half of them new, sixteen of them extreme. A confession: our
-    reproduction encodes only eight of those, shown in green. What makes this a
-    test, and not just a list, is the next curve. For any brightness, we know
-    the chance the survey would have caught it. Now the question. Against a
-    uniform sky, all three orbital angles look bunched. Allow for where the
-    survey looked, and the bunching goes away. Same objects. Different null.
+    The journal catalogue has sixteen extreme objects, all encoded here.
+    Their brightness and orbits matter: faint objects and objects outside
+    the camera cannot be found. The public simulator lets us replay those
+    observations. We compare orbital angles with a population that starts
+    isotropic, then passes through the actual exposures. These are Kuiper
+    probabilities, not the earlier Rayleigh test on a partial sample.
+    Our replay uses later colour measurements. We cannot verify the original
+    inputs, so its numerical comparison remains ungraded.
 
 - scene: Adds_p9_2021_des_catalog
   say: >-
-    The number we checked is the humblest available: the footprint, which
-    matches. The real gift is the public survey simulator. Anyone's favourite
-    theory can now be put through the same telescope.
+    The published journal catalogue supersedes the preprint counts.
+    All sixteen extreme orbits are now encoded. The public survey simulator
+    makes the detection biases testable, but an exact reproduction still
+    needs the colour inputs used for the paper's isotropy calculation.
 
 - scene: Claim_p9_2024_siraj_orbit
   say: >-

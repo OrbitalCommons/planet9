@@ -1,0 +1,27 @@
+{
+  "sources": [
+    {
+      "url": "https://content.cld.iop.org/journals/0067-0049/258/2/41/revision1/apjsac3914_table3.tar.gz",
+      "sha256": "1bc41364cb9d0ba3ad21b00e4f4467c5de83da0675a44c5e6ecb31df5457458e"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/bernardinelli/des_tno_catalog/8f254ca30fa0e8fc1576a5a9fad7300124d3b3ee/y6_des_tnos_color.fits",
+      "sha256": "4f2153f8726485bb661cbf9027a840c69e11c6d87c925d386055b3fdff4ea6e8"
+    }
+  ],
+  "journal_rows": 814,
+  "selected_rows": 16,
+  "epoch_jd": 2457389.0,
+  "sun_barycentric_ecliptic_au": [
+    0.0037383050513123683,
+    0.0014058510184470536,
+    -0.00016128058463023596
+  ],
+  "sun_barycentric_ecliptic_au_day": [
+    8.566493057450553e-07,
+    6.89718085953794e-06,
+    -2.779053488672946e-08
+  ],
+  "sun_model": "astropy builtin ERFA epv00",
+  "photometry": "journal H_r; 2023 public g-r, r-i, r-z (not confirmed original isotropy inputs)"
+}

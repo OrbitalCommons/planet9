@@ -682,7 +682,9 @@ derived quantities:
   `p9_core::analysis::surveys::DES_FOOTPRINT_BANDS` (consumed by p9-2022-des, both DES catalog
   crates, the isotropy null and — as an areal-coverage summary tied by test to the union's
   ~4,980 deg² — the DesSgc box in p9-survey/p9-search-hull); the p9-2021-des-catalog clustering
-  null switched from the old Gaussian-band × 0.25-RA soft model to hard box-union membership.
+  legacy Rayleigh null switched from the old Gaussian-band × 0.25-RA soft model to hard
+  box-union membership. Its film now uses a separate exploratory exposure-level Kuiper replay
+  of all 16 journal objects; see `crates/p9-2021-des-catalog/data/README.md`.
   ZTF's dec limit is −31° everywhere (`ZTF_DEC_LIMIT_DEG`, Brown & Batygin 2022) vs PS1's −30°.
   The ϖ-selection stand-ins are one labeled family (`p9_core::analysis::selection`), with a
   core test pinning that the clustering verdict flips between the cluster-aligned lobe

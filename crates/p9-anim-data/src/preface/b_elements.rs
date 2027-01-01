@@ -91,7 +91,7 @@ fn geography() -> Value {
             mean_anomaly: 0.0,
         };
         full.entry(t.name.to_string())
-            .or_insert_with(|| object(t.name, &el, "DES"));
+            .or_insert_with(|| object(&t.name, &el, "DES Y6 journal"));
     }
     for d in [of201(), ammonite()] {
         let (k, v) = etno(&d.etno, "2025 discoveries");
