@@ -1,7 +1,7 @@
 - scene: Claim_p9_2015_super_earths
   say: Could small icy debris grow into a planet far from its star?
 - scene: SuperEarths2015
-  say: Collisions can both grow bodies and break them apart. Damping of the debris can help the largest bodies grow again. Our reduced calculation follows that early history, but reaches kilometre size much later than the paper. The coarse mass bins and uncertain stirring prescription matter. This is an early growth calculation, not a successful reproduction of a super-Earth.
+  say: Collisions can both grow bodies and break them apart. Damping of the debris can help the largest bodies grow again. Our reduced calculation follows that early history, but reaches kilometre size much later than the paper. This archived run uses the paper’s mass bins, but the stirring prescription remains approximate. This is an early growth calculation, not a successful reproduction of a super-Earth.
 - scene: Adds_p9_2015_super_earths
   say: The proposed formation pathway is physically specific, but our early growth times miss. We have not established the paper's successful formation outcome.
 - scene: Claim_p9_2023_radial_distribution

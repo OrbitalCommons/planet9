@@ -6,7 +6,7 @@ date: 2015-01
 kind: physical
 headline: Can small debris build a distant planet?
 claim: The paper proposes that collisional damping lets small icy bodies grow into distant super-Earths.
-adds: The reduced coagulation model grows large bodies, but reaches kilometre size much later than the paper. Its early growth history misses; a successful super-Earth formation run is not established.
+adds: Using the paper’s mass bins still delays kilometre-sized bodies. Removing self-stirring does not resolve the early growth miss; successful super-Earth formation remains unestablished.
 track: none
 result:
   label: time to a one-kilometre radius

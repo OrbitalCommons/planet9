@@ -52,3 +52,29 @@ source chain and uncertainty inputs are now verified, and several candidate
 conventions are ruled out as explanations of a uniform floor, but no new
 map or aggregation prescription is printed. Do not interpret this as proof
 that the paper claimed an exact minimum at every longitude.
+
+## Round 11: version-history check and stopping point
+
+On 2026-12-31 the arXiv record still lists only
+[v1 (31 March 2014)](https://arxiv.org/abs/1404.0258v1) and
+[v2 (17 July 2014)](https://arxiv.org/abs/1404.0258v2).
+Reading §2 in both versions rules out a revision-dependent choice of bound:
+both use the same 0.7-Earth-mass 350–400 AU estimate, cite Pitjeva & Pitjev
+for Mars/Saturn, invoke the older three-planet directional figure, and give
+the same rescaled 496–570 and 970–1111 AU intervals. Neither version supplies
+the updated directional map, numerical extremum, quantile, or aggregation
+rule. The journal-accepted version changes presentation, not these numbers.
+
+Source PDF SHA256s (PDFs are not redistributed):
+
+- `1404.0258v1.pdf`: `265fc0c4b4725dfde0f912dd7b3d7bfda1743660e648a45a5910820d495e2630`
+- `1404.0258v2.pdf`: `7dd056291148a84db7eb91e41267ce8f1065513d77d36ba32706fcf423ef6006`
+
+This adds a negative version-history result to the already completed
+uncertainty, latitude and Earth-inclusion checks; it is not a new numerical
+reproduction. The computed minimum remains 243.5954 AU and the ledger
+comparison remains DIFFERS/UNTRACED. The missing item is the author's
+updated map or the definition of its directional summary. More integration
+time cannot supply that definition. No additional long computation is
+justified, and replacing our minimum by a median merely because it lies
+inside the quoted interval would manufacture agreement.
