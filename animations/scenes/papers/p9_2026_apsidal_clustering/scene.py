@@ -140,6 +140,7 @@ class ApsidalClustering2026(Scene):
         self.play(FadeOut(cap))
 
         layout.show_takeaway(
-            self, f"Off-cluster newcomers dilute it: {real['sigma_two_sided']:.1f}σ to "
-                  f"{plus['sigma_two_sided']:.1f}σ here, {d['paper_sigma21']:.1f}σ to "
-                  f"{d['paper_sigma25']:.1f}σ in the paper.", settle=1.5)
+            self, f"Our von Mises fit: {real['sigma_two_sided']:.1f}σ → "
+                  f"{plus['sigma_two_sided']:.1f}σ. Paper's likelihood, not reproduced: "
+                  f"{d['paper_sigma21']:.1f}σ → {d['paper_sigma25']:.1f}σ.",
+            settle=1.5)

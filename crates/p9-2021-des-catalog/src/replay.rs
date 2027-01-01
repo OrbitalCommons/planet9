@@ -183,6 +183,27 @@ pub fn run(clones_per_object: usize, null_draws: usize, seed: u64) -> Replay {
 mod tests {
     use super::*;
     #[test]
+    fn clone_nodes_use_the_ecliptic_input_not_object_or_equatorial_angles() {
+        for node_deg in [0.0_f64, 0.001, 45.0, 90.0, 180.0, 359.999, 360.0] {
+            let el = OrbitalElements {
+                a: 170.,
+                e: 0.7,
+                i: 20_f64.to_radians(),
+                omega: 0.37,
+                omega_big: node_deg.to_radians(),
+                mean_anomaly: 0.61,
+            };
+            let s = el.to_state_vector(GM_SUN);
+            let h = s.pos.cross(&s.vel);
+            // Ascending node points along z cross h, independently of extraction.
+            let direct = h.x.atan2(-h.y);
+            let roundtrip = cartesian_to_elements(&s, GM_SUN).omega_big;
+            let delta = |x: f64| (x + std::f64::consts::PI).rem_euclid(TAU) - std::f64::consts::PI;
+            assert!(delta(direct - el.omega_big).abs() < 1e-12);
+            assert!(delta(roundtrip - el.omega_big).abs() < 1e-12);
+        }
+    }
+    #[test]
     fn archive_has_full_conditional_samples() {
         let r = archived_replay();
         assert_eq!(r.objects.len(), DES_EXTREME_TNOS.len());
