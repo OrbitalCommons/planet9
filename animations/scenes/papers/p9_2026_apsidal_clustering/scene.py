@@ -1,12 +1,12 @@
 """Siraj, Chyba & Tremaine (2026) -- measuring apsidal clustering.
 
-A likelihood-ratio estimator: is the distribution of perihelion longitudes
-better described by a bump (von Mises) than by a flat line? Each object casts a
-vote, ln f_bump(ϖ) / f_flat, and the votes sum to ln Λ. Reproduced in
-p9-2026-apsidal-clustering. The paper's 21- and 25-object tables are not in the
-crate (its seeded stand-ins are tuned to the published answers, so they are not
-drawn); the estimator is run instead on the workspace's vetted sample, before
-and after the two 2025 discoveries. Samples, fits, votes and significances are
+A von Mises fit on ϖ with a likelihood-ratio significance: is the
+distribution of perihelion longitudes better described by a bump than by a
+flat line? Each object casts a vote, ln f_bump(ϖ) / f_flat, and the votes sum
+to ln Λ. This is not the paper's estimator, a likelihood conditioned on each
+object's sky position and distance so that survey footprints cancel; that
+needs inputs the paper does not print. Our statistic is run on the
+workspace's vetted sample, before and after the two 2025 discoveries. Samples, fits, votes and significances are
 the crate's own (anim.json -> papers -> p9-2026-apsidal-clustering).
 """
 import numpy as np
@@ -101,7 +101,8 @@ class ApsidalClustering2026(Scene):
         # 2. every object votes
         v_real = votes(ax, real, flat, [P.GREEN] * n0)
         verdict_real = verdict(real, P.GREEN,
-                               f"paper, {d['paper_n_before']} stable objects:\n"
+                               f"paper's survey-aware fit,\n"
+                               f"{d['paper_n_before']} stable objects: "
                                f"{d['paper_sigma21']:.1f}σ")
         cap = layout.say(
             self, "Each object votes: bump above the flat line counts for clustering", cap,
@@ -124,7 +125,8 @@ class ApsidalClustering2026(Scene):
         timing.hold_to_read(self, cap, settle=0)
         v_plus = votes(ax, plus, flat, new_cols)
         verdict_plus = verdict(plus, P.RED,
-                               f"paper, {d['paper_n_sample']} stable objects:\n"
+                               f"paper's survey-aware fit,\n"
+                               f"{d['paper_n_sample']} stable objects: "
                                f"{d['paper_sigma25']:.1f}σ")
         cap = layout.say(self, "Refit with them: they vote against, and the bump sags",
                          cap, hold=False)
