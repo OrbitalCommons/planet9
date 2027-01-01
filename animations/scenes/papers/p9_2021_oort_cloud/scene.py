@@ -14,10 +14,11 @@ class OortCloud2021(Scene):
         ioc, disk, cuts = d["ioc"], d["disk"], d["cuts"]
         self.add(paper.scene_header(CRATE))
         top = max(max(ioc["n_observable"]), max(disk["n_observable"]), 1)
-        ymax = max(5, 5 * np.ceil(top / 5))
+        ystep = max(1, 5 * np.ceil(top / 25))
+        ymax = ystep * np.ceil(top / ystep)
         axes = plot.Plot([0, d["paper_duration_gyr"]], [0, ymax],
                          np.arange(0, d["paper_duration_gyr"] + 0.1, 1),
-                         np.linspace(0, ymax, 5), "elapsed time (Gyr)",
+                         np.arange(0, ymax + ystep / 2, ystep), "elapsed time (Gyr)",
                          "bodies meeting orbital cuts", width=8.0, height=3.6,
                          centre=(-1.65, 0.65))
         late = axes.band(cuts["time_min_gyr"], d["paper_duration_gyr"], 0, ymax,
@@ -43,7 +44,7 @@ class OortCloud2021(Scene):
         groups = []
         shared_hmax = max(0.1, np.ceil(max(max(ioc["histogram_fraction"]), max(disk["histogram_fraction"])) * 10) / 10)
         for key, run, centre, color, title in [
-            ("f_varpi_ioc", ioc, -3.5, P.TEAL, "Synthetic Oort cloud (context)"),
+            ("f_varpi_ioc", ioc, -3.25, P.TEAL, "Synthetic Oort cloud (context)"),
             ("f_varpi_scattered", disk, 3.5, P.ORANGE, "Scattered disk"),
         ]:
             hist = run["histogram_fraction"]
