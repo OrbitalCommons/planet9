@@ -7,10 +7,10 @@ kind: indirect
 headline: Could Planet9 tip Uranus over?
 claim: As Planet9 migrates outward, Uranus' nodal precession slows through its spin precession
   rate, and a secular spin-orbit resonance drags the spin axis over.
-adds: 'The paper’s N-body runs reach 76°–106°, several beyond Uranus’ observed 98°. Our reduced spin model peaks at 87°. Both require a much faster primordial spin precession, near 5″/yr versus today’s 0.045″/yr.'
+adds: 'Our complete migrating-planet trial reaches 91.7°, versus the paper’s 103.49°. A coarser trial becomes unstable, so the long history is not numerically converged. The old prescribed spin sweep reached 87.2°.'
 track: none
 result:
-  label: peak obliquity at α = 5.3″/yr
+  label: complete migrating-trial peak
   key: showcase_peak_deg
   fmt: deg
   published: 103.49

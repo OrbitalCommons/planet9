@@ -14,12 +14,12 @@ supersede classifications retained from the baseline.
 | Class | Count |
 |---|---:|
 | OURS-ERROR | 3 |
-| OURS-REDUCED | 12 |
+| OURS-REDUCED | 11 |
 | PAPER-INTERNAL | 6 |
 | STATISTICAL | 0 |
-| UNPUBLISHED | 7 |
+| UNPUBLISHED | 6 |
 | UNTRACED | 4 |
-| RESOLVED | 6 |
+| RESOLVED | 8 |
 | UNCOMPARED | 1 |
 | **Total** | **39** |
 
@@ -44,9 +44,9 @@ No row is assigned STATISTICAL: the small integer discrepancies here are determi
 | OURS-REDUCED | `p9-2021-ztf` | 0.5212431 → 0.56173 | Round 11: original 100k orbits + actual ZTF-only HEALPix thresholds give 50.916% brighter than the local threshold, not full recovery. Held-out mapped TP/FP/FN/TN 50636/280/4835/40021; 4228 unclassified, including 702 author recoveries. Nightly asteroid probabilities and injection/linking stream remain unavailable; legacy forecast retained as a miss. Exact paper target is 56173 linked, not 56373 with sufficient sightings. [Data and audit](../crates/p9-2021-ztf/data/README.md) |
 | RESOLVED (Round 11) | `p9-2022-des` | 0.05043 → 0.05032 (was 0.0321478) | Original correlated orbit inputs, measured per-exposure depth/cadence and the public simulator's operational cuts replace the calibrated nightly factor. Earlier ZTF outcomes are an explicit prior. Recovery is 87.0874% vs 87.0%; geometry and seed differences remain. [Source and method](../crates/p9-2022-des/data/README.md) |
 | RESOLVED (Round 11) | `p9-2022-tess-matched-filter` | 94.15080 → 94 (was 108.6957) | Public Sector 5 WCS/timing and JPL TESS-centred directions, projected independently in Rust, agree with all three nominal two-component tracks within one pixel. Exact mask unprinted; flux recovery/completeness still unreproduced. [Geometry and provenance](../crates/p9-2022-tess-matched-filter/data/README.md) |
-| OURS-REDUCED | `p9-2022-uranus-tilt` | 87.1824 → 103.49 | A smooth prescribed Colombo-top sweep replaces the full migrating N-body orbital forcing that overshoots 90 degrees. [crates/p9-2022-uranus-tilt/src/resonance_capture.rs:24](../crates/p9-2022-uranus-tilt/src/resonance_capture.rs#L24) |
+| UNTRACED (Round 11 migration audit) | `p9-2022-uranus-tilt` | 91.7239 → 103.49 (caption 103.46; before 87.1824) | Independent five-planet migration and inertial spin replace the prescribed forcing. The 0.125-year-step paper-timescale trial completes 100 Myr; the coarser 0.25-year trial stops at 10.3424 Myr. Short initial-state and IAS15 checks pass, but the long chaotic history is not converged. The original Cartesian Sun state is unarchived and paper/source migration timescales differ; no input or alpha is fitted. The 11.4% peak miss remains DIFFERS; its cause is not isolated. [Run audit](../crates/p9-2022-uranus-tilt/data/README.md). |
 | OURS-REDUCED | `p9-2024-occultation-network` | 0.2062237 → 0.125 | Night-by-night reduced survey yields about 900 rather than 2000–3000 events/hour; doubling the network approximately recovers the map. Fixed giant orbits, synthetic targets and reduced nuisance model remain; the paper’s rate-producing code is unavailable. [crates/p9-2024-occultation-network/src/lib.rs:64](../crates/p9-2024-occultation-network/src/lib.rs#L64) |
-| OURS-REDUCED | `p9-2024-panstarrs` | 0.7196014 → 0.78 | Cumulative ZTF/DES/PS1 probability is computed using synthetic survey models and a resampled reference posterior, not the three archived injection/recovery experiments. [crates/p9-2024-panstarrs/src/combined_exclusion.rs:169](../crates/p9-2024-panstarrs/src/combined_exclusion.rs#L169) |
+| OURS-REDUCED | `p9-2024-panstarrs` | 0.8174594 → 0.78 (was 0.7196014) | Original 100k physical inputs and published earlier-survey priors replace resampling. PS1 selection remains a calibrated aggregate proxy: 78.2991% standalone vs paper 68.550% / archive 68.745%, with held-out TP/FP/FN/TN 67351/11678/1394/19577. The nightly probability cube and run/version mapping remain unavailable; no flag-counting match. [Audit and source discrepancies](../crates/p9-2024-panstarrs/data/README.md) |
 | OURS-REDUCED | `p9-2024-siraj-orbit` | 5.950424 → 4.4 (was 6.962786) | One-point-calibrated forcing likelihood: the anchor is now the paper's own Table 1 sample beyond 170 AU (n = 20, κ = 1.275; was κ = 1.09 from "2.7σ at n = 21", the 2026 follow-up's numbers); the vetted 10-object sample has κ = 1.725, moving the mass to 5.95 Earth masses. On the paper's sample the result is 4.4 by construction. [crates/p9-2024-siraj-orbit/src/lib.rs:27](../crates/p9-2024-siraj-orbit/src/lib.rs#L27) |
 | OURS-REDUCED | `p9-2025-ps1-holman` | 0.8636037 → 0.758 | Uniform stacked depth, declination footprint and logistic efficiency on the shared reference population replace the actual independent PS1 search’s spatial completeness. [crates/p9-2025-ps1-holman/src/survey_model.rs:1](../crates/p9-2025-ps1-holman/src/survey_model.rs#L1) |
 | OURS-REDUCED | `p9-2025-stacking` | 0.2106248 → 0.18 | Newly reachable probability is calculated from the simplified ZTF/DES/PS1 union plus a single stacked-depth/declination cut, rather than the paper’s Fig. 6 selection. [crates/p9-anim-data/src/papers/p9_2025_stacking.rs:95](../crates/p9-anim-data/src/papers/p9_2025_stacking.rs#L95) |
