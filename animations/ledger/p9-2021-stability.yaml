@@ -12,12 +12,35 @@ adds: The boundary now has a formula. Below a critical perihelion that rises wit
   diffusing in semi-major axis at a rate set by perihelion alone.
 track: none
 result:
-  label: critical perihelion at a = 500 AU
-  key: q_crit_headline_au
-  fmt: '{:.1f} AU'
-  # The paper prints the formula (Eq. 15) and plots the boundary, but no value
-  # at 500 AU; the 41.4 once listed here was our own evaluation of Eq. 15.
-  comparison:
-    kind: context_only
-    within: null
-    note: our evaluation of the paper's Eq. 15
+  # Graded: the semi-major-axis diffusion coefficient D_a at a = 500 AU,
+  # q = 35 AU. Published: the paper's D_a formula (Section 3.5 and the
+  # abstract), D_a ~ (8/5π)(m_N/M☉)√(GM☉ a_N) exp(-(q/a_N)²/2) = Δa²/(4τ_L),
+  # a headline result of the paper that it prints as a formula, not a number;
+  # its value at q = 35 AU is 4.6e-4 AU²/yr. Ours is an independent N-body
+  # measurement in the paper's own test setup (Section 3.3: circular planar
+  # Sun + Neptune): 300 particles at a = 500 AU, random phases, 1 Myr, WHM
+  # step 2500 d (the paper's maps used ~10 yr), MSD(τ) = D·τ fitted over all
+  # time origins, archived in
+  # crates/p9-anim-data/data/p9-2021-stability/diffusion_300p_1myr.json.
+  # Convention checked: the paper's D_a is (Δa/2)²/τ_L, i.e. ⟨Δa²⟩/t with no
+  # factor of 2, which is what the crate's estimator fits.
+  # q = 35 AU is graded because it is where the paper checks its step size.
+  # Grade: is the formula's value inside our 95% bootstrap interval over
+  # particles? It is not: ours is 1.46e-3 (1.37e-3 to 1.55e-3), 3.2x the
+  # formula. The other perihelia (31, 33, 37, 39 AU) are in the export: the
+  # measured D_a falls about 60-fold from q = 31 to 39 AU where the formula
+  # falls by a quarter (ratio 37x at 31 AU, 0.85x at 39 AU).
+  # Context, not graded: the paper's own 500-run single-orbit check (mean
+  # aphelion-to-aphelion |Δa| = 2.32 AU at q = 35 AU, a = 500 ± 5 AU) is
+  # rerun too: 2.06 AU, 95% bootstrap interval 1.80-2.36 AU, which contains
+  # 2.32 (same q, a range and 500-run size; the paper does not say the
+  # check was planar, ours is; our step is 2500 d and the result is
+  # unchanged at 250 d). Its RMS kick,
+  # 3.84 AU, is what sets our D_a; the formula uses Δa/2 = 2.26 AU.
+  # Before: `q_crit_headline_au` = 41.46 AU, our evaluation of Eq. 15
+  # (context only; the paper prints no value at 500 AU).
+  label: Neptune diffusion coefficient D_a, a = 500 AU, q = 35 AU (graded by 95% interval)
+  key: d_measured_q35
+  fmt: '{:.1e} AU²/yr'
+  published: '@published_d_formula_q35'
+  comparison: '@comparison'

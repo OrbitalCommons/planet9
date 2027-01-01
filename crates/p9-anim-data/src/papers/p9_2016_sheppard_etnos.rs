@@ -1,6 +1,8 @@
 //! Film export for `p9-2016-sheppard-etnos`: the numbers its scene and ledger entry draw.
 
+use crate::comparison::Comparison;
 use p9_2016_sheppard_etnos::clustering::{ClusterStats, summarize};
+use p9_2016_sheppard_etnos::correlation::{FifteenthObject, OmegaCut, fisher_z_95, varpi_omega_r};
 use p9_2016_sheppard_etnos::discoveries::{
     A_THRESHOLD_AU, ANTI_ALIGNED_NAME, OUTER_OORT_NAME, Q_THRESHOLD_AU, SHEPPARD_2016_DISCOVERIES,
     clustering_subset,
@@ -69,6 +71,8 @@ pub fn export() -> Value {
             .abs()
     };
 
+    let (shown_r, (lo, hi), readings, lowest, highest) = varpi_omega_readings();
+
     json!({
         "known": known_orbits,
         "new": new_orbits,
@@ -82,5 +86,59 @@ pub fn export() -> Value {
         "varpi_after": stats_json(&summarize(&after_varpi)),
         "sr349_offset_deg": offset("2014 SR349"),
         "ft28_offset_deg": offset(ANTI_ALIGNED_NAME),
+        "varpi_omega_abs_r": shown_r.abs(),
+        "varpi_omega_abs_r_ci95": [lo.abs().min(hi.abs()), lo.abs().max(hi.abs())],
+        "varpi_omega_readings": readings,
+        "comparison": Comparison::ContextOnly.evaluate(shown_r.abs(), &format!(
+            "15th object and angle cut unstated; |r| {:.2} to {:.2}",
+            lowest, highest)),
     })
+}
+
+/// Pearson r of ϖ against ω on every reading of the paper's 15-object
+/// sample. The shown reading is Table 3's 14 plus 2014 FE72 (the literal
+/// a > 150 AU, q > 35 AU cut over the paper's two tables), angles as printed.
+fn varpi_omega_readings() -> (f64, (f64, f64), Vec<Value>, f64, f64) {
+    use FifteenthObject::{Fe72, None, Uh15};
+    let mut readings = Vec::new();
+    let (mut lowest, mut highest) = (f64::INFINITY, 0.0_f64);
+    for (extra, label) in [
+        (None, "Table 3 only (14)"),
+        (Fe72, "Table 3 + 2014 FE72"),
+        (Uh15, "Table 3 + 2013 UH15"),
+    ] {
+        for (cut, cut_label) in [
+            (OmegaCut::Printed, "ω on 0-360°"),
+            (OmegaCut::Centred, "ω on ±180°"),
+        ] {
+            let (r, n) = varpi_omega_r(extra, cut);
+            let (lo, hi) = fisher_z_95(r, n);
+            if n == 15 {
+                lowest = lowest.min(r.abs());
+                highest = highest.max(r.abs());
+            }
+            readings.push(
+                json!({"sample": label, "omega_cut": cut_label, "n": n, "r": r,
+                "ci95": [lo, hi]}),
+            );
+        }
+    }
+    let (shown, n) = varpi_omega_r(Fe72, OmegaCut::Printed);
+    (shown, fisher_z_95(shown, n), readings, lowest, highest)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn correlation_stays_context_only_with_every_reading() {
+        let d = export();
+        assert_eq!(d["comparison"]["kind"], "context_only");
+        assert!(d["comparison"]["within"].is_null());
+        assert_eq!(d["varpi_omega_readings"].as_array().unwrap().len(), 6);
+        let r = d["varpi_omega_abs_r"].as_f64().unwrap();
+        let ci = d["varpi_omega_abs_r_ci95"].as_array().unwrap();
+        assert!(ci[0].as_f64().unwrap() < r && r < ci[1].as_f64().unwrap());
+    }
 }

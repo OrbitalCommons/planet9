@@ -74,6 +74,29 @@ pub const SO_SENSITIVITY_SHALLOW: MmSensitivity = MmSensitivity {
     reference: "SO forecast (arXiv:2503.00636), shallow half-sky 280 GHz",
 };
 
+/// The paper's own point-source depth at 280 GHz: Table 3 (Sect. 3.5) gives
+/// the co-added, full-survey 1σ RMS point-source noise per band, 2.5 mJy
+/// (baseline) and 1.8 mJy (goal) at 280 GHz. The paper's forecasts use the
+/// goal levels (Sect. 2). These are survey averages, obtained by spreading
+/// the array sensitivity evenly over f_sky = 0.61 (Appendix A); the paper
+/// prints no separate depth for the "shallow" and "deep" regions that its
+/// 500 and 900 AU reaches refer to (Sect. 3.8), nor the detection threshold
+/// or band combination behind those reaches.
+pub const SO_280_COADDED_1SIGMA_BASELINE_MJY: f64 = 2.5;
+/// See [`SO_280_COADDED_1SIGMA_BASELINE_MJY`]; the goal level.
+pub const SO_280_COADDED_1SIGMA_GOAL_MJY: f64 = 1.8;
+
+/// A 280 GHz sensitivity whose flux limit is `n_sigma` times a printed 1σ
+/// point-source noise.
+pub fn so_280_from_table3(sigma_mjy: f64, n_sigma: f64) -> MmSensitivity {
+    MmSensitivity {
+        survey: "SO (Table 3)",
+        nu_hz: SO_280,
+        flux_limit_mjy: n_sigma * sigma_mjy,
+        reference: "SO forecast (arXiv:2503.00636), Table 3 co-added 280 GHz 1σ noise",
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
