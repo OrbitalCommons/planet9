@@ -30,6 +30,7 @@ use starfield::relativity::add_aberration;
 pub use starfield::time::{Time, Timescale};
 
 use crate::constants::J2000;
+use crate::types::solve_kepler;
 
 /// Heliocentric ecliptic-J2000 state of Earth: (position AU, velocity AU/day).
 pub type EarthState = (Vector3<f64>, Vector3<f64>);
@@ -76,6 +77,80 @@ impl EarthProvider for CircularEarth {
             Vector3::new(cos_l, sin_l, 0.0),
             Vector3::new(-sin_l * rate, cos_l * rate, 0.0),
         )
+    }
+}
+
+/// Analytic Keplerian Earth: the Earth-Moon barycentre from JPL's
+/// "Keplerian Elements for Approximate Positions of the Major Planets"
+/// (Standish; <https://ssd.jpl.nasa.gov/planets/approx_pos.html>, Table 1,
+/// valid 1800-2050), propagated as an ellipse with linearly drifting
+/// elements.
+///
+/// Unlike [`CircularEarth`] it keeps the eccentricity, so it needs no kernel
+/// file and still lands within ~1e-4 AU of DE421 (the test below checks
+/// 2e-4 AU, which includes the 4700 km Earth/barycentre offset). Use it
+/// where hermetic code needs Earth to better than the ~0.03 AU of the
+/// circular model, as in astrometric fits to a few-hundred-AU target.
+#[derive(Debug, Clone, Copy, Default)]
+pub struct KeplerEarth;
+
+/// Table 1 elements for the EM barycentre at J2000 and their rates per
+/// Julian century: a (AU), e, I (deg), L (deg), ϖ (deg), Ω (deg).
+const EMB_ELEMENTS_J2000: [f64; 6] = [
+    1.000_002_61,
+    0.016_711_23,
+    -0.000_015_31,
+    100.464_571_66,
+    102.937_681_93,
+    0.0,
+];
+const EMB_RATES_PER_CENTURY: [f64; 6] = [
+    0.000_005_62,
+    -0.000_043_92,
+    -0.012_946_68,
+    35_999.372_449_81,
+    0.323_273_64,
+    0.0,
+];
+
+impl KeplerEarth {
+    /// Heliocentric ecliptic-J2000 position (AU) at TDB Julian date `jd_tdb`.
+    pub fn position_at_jd(jd_tdb: f64) -> Vector3<f64> {
+        let t = (jd_tdb - J2000) / 36_525.0;
+        let el: Vec<f64> = EMB_ELEMENTS_J2000
+            .iter()
+            .zip(EMB_RATES_PER_CENTURY)
+            .map(|(x0, rate)| x0 + rate * t)
+            .collect();
+        let (a, e) = (el[0], el[1]);
+        let (inc, lon, peri, node) = (
+            el[2].to_radians(),
+            el[3].to_radians(),
+            el[4].to_radians(),
+            el[5].to_radians(),
+        );
+        let big_e = solve_kepler(e, lon - peri);
+        let x = a * (big_e.cos() - e);
+        let y = a * (1.0 - e * e).sqrt() * big_e.sin();
+        let w = peri - node;
+        let (sw, cw) = w.sin_cos();
+        let (so, co) = node.sin_cos();
+        let (si, ci) = inc.sin_cos();
+        Vector3::new(
+            (cw * co - sw * so * ci) * x + (-sw * co - cw * so * ci) * y,
+            (cw * so + sw * co * ci) * x + (-sw * so + cw * co * ci) * y,
+            (sw * si) * x + (cw * si) * y,
+        )
+    }
+}
+
+impl EarthProvider for KeplerEarth {
+    fn earth_state(&mut self, t: &Time) -> EarthState {
+        // Velocity by a one-minute central difference (AU/day).
+        let jd = t.tdb();
+        let h = 1.0 / 1440.0;
+        let vel = (Self::position_at_jd(jd + h) - Self::position_at_jd(jd - h)) / (2.0 * h);
+        (Self::position_at_jd(jd), vel)
     }
 }
 
@@ -240,6 +315,37 @@ mod tests {
             assert!((pe - pc).norm() < 0.045);
             // Speeds agree to the eccentricity scale.
             assert!((ve.norm() - vc.norm()).abs() < 6e-4);
+        }
+    }
+
+    #[test]
+    fn kepler_earth_matches_ephemeris_to_two_ten_thousandths_au() {
+        let ts = ts();
+        // Hermetic sanity: perihelion distance in early January.
+        let p = KeplerEarth.earth_position(&ts.utc((2000, 1, 3)));
+        assert!((p.norm() - 0.9833).abs() < 2e-4, "r = {}", p.norm());
+        let mut eph = match EphemerisEarth::try_new() {
+            Ok(e) => e,
+            Err(_) => {
+                eprintln!("skipping: no ephemeris kernel in starfield cache");
+                return;
+            }
+        };
+        let mut kep = KeplerEarth;
+        for &(y, m, d) in &[
+            (1983, 6, 28),
+            (1983, 7, 13),
+            (1983, 9, 20),
+            (1990, 1, 4),
+            (2006, 12, 31),
+            (2019, 1, 9),
+        ] {
+            let t = ts.utc((y, m, d));
+            let (pe, ve) = eph.earth_state(&t);
+            let (pk, vk) = kep.earth_state(&t);
+            let err = (pe - pk).norm();
+            assert!(err < 2e-4, "KeplerEarth off by {err:.2e} AU at {y}-{m}-{d}");
+            assert!((ve - vk).norm() < 2e-5);
         }
     }
 
