@@ -12,7 +12,7 @@ adds: The first N-body stress test of the nominal orbit. It holds Sedna and 2012
   Myr, so the planet's orbit must differ from the nominal one.
 track: none
 result:
-  label: orbits of the six made unstable
+  label: reduced run, drifting or removed
   key: n_unstable
   fmt: '{:.0f}'
   published: 3
