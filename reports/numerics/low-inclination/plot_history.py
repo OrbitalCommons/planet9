@@ -47,6 +47,6 @@ svg_path = Path(sys.argv[3])
 svg = svg_path.read_text()
 start = svg.index(">", svg.index("<svg")) + 1
 svg = svg[:start] + '<rect width="100%" height="100%" fill="#1a1b26"/>' + svg[start:]
-svg_path.write_text(svg)
+svg_path.write_text("\n".join(line.rstrip() for line in svg.splitlines()) + "\n")
 if len(sys.argv) > 4:
     fig.savefig(sys.argv[4], transparent=False)
