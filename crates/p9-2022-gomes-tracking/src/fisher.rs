@@ -38,7 +38,7 @@ use crate::bodies::{
     PLANET_MASS_PRIOR_EARTH, PLUTO_MASS_PRIOR_EARTH,
 };
 use crate::nbody::{celestial_pole, Integrator, Layout, EARTH, N_PLANETS, N_TIDE};
-use crate::observations::{observations, Measurement, Observation, Part};
+use crate::observations::{observations, CassiniRanging, Measurement, Observation, Part};
 use nalgebra::{DMatrix, SMatrix, SVector, Vector3};
 use p9_core::forces::tidal_basis::canonical_directions;
 use std::collections::BTreeMap;
@@ -50,6 +50,8 @@ pub struct ForecastConfig {
     pub step_days: f64,
     /// Number of asteroids (the most massive first) with a free mass.
     pub n_asteroids: usize,
+    /// Which Cassini range points, and weights, stand for Table 3's row.
+    pub cassini: CassiniRanging,
 }
 
 impl ForecastConfig {
@@ -58,6 +60,7 @@ impl ForecastConfig {
     pub const PAPER: Self = Self {
         step_days: 0.5,
         n_asteroids: 343,
+        cassini: CassiniRanging::JplPlusInpop,
     };
     /// The same model at a two-day step, four times quicker, for the
     /// default test suite. With fewer asteroids the forecast is quicker
@@ -67,6 +70,7 @@ impl ForecastConfig {
     pub const REDUCED: Self = Self {
         step_days: 2.0,
         n_asteroids: 343,
+        cassini: CassiniRanging::JplPlusInpop,
     };
 }
 
@@ -207,7 +211,7 @@ impl Forecast {
 
         // Observations by integration step from the epoch.
         let mut by_step: BTreeMap<i64, Vec<Observation>> = BTreeMap::new();
-        for obs in observations() {
+        for obs in observations(config.cassini) {
             let step = ((obs.mjd - EPOCH_MJD) / config.step_days).round() as i64;
             by_step.entry(step).or_default().push(obs);
         }
