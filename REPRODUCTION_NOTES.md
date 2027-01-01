@@ -618,7 +618,7 @@ Implementation/tests: `crates/p9-2021-act-mm/src/fortney.rs`.
 | DES per-color-model recoveries | within 0.052 | Table 1 | `p9-2022-des/src/color_models.rs` (tolerance 0.12) |
 | Neptune-crossing ζ null moments | −7.38 / σ 1.79 | −7.2 / 1.8 | `p9-2024-neptune-crossing/src/hypothesis_test.rs` |
 | B&B 2019 combined clustering p | 0.0026 (MC σ ≈ 4e-4) | 0.002 | `p9-2019-clustering/src/clustering_analysis.rs:273-283` |
-| Brown 2017 combined bias p | ≈2.3e-4 | 2.5e-4 | `p9-2017-bias` `#[ignore]`d 10⁶-iteration test against `PAPER_P_COMBINED` (within 3×) |
+| Brown 2017 gap / independent-test product | 0.013248 / 0.000284625 | 0.012 / 0.00025 | `p9-2017-bias::paper_statistic`, 1M seed 42; both miss. Supersedes the invalid factor-of-three joint-Rayleigh comparison. |
 | B&B 2016 joint significance | order 7e-5 band | 0.007% | `p9-2016-evidence` `#[ignore]`d 10⁷-trial MC (5e-6–1e-3 band) |
 | F5 resonance implied-a₉ peak | ~661 AU | 660 AU | `p9-2018-resonance/src/probability_analysis.rs` |
 | Critical period ratio (2017 dynamics) | in 0.1–0.15 | 0.1–0.15 | `p9-2017-dynamics/src/resonance.rs` |
@@ -642,7 +642,9 @@ derived quantities:
   weather/chip-gap/masking losses we don't model per-exposure.
 - `p9-2017-bias` galactic-plane suppression (center crossing σ=40°/floor 0.02, anticenter
   σ=15°/floor 0.5) and north/south asymmetry — tuned so the combined bias-corrected p lands near
-  the published 2.5e-4; the real quantity requires actual survey pointing histories.
+  the published 2.5e-4 under the old joint-Rayleigh statistic. The corrected gap test
+  inherits these parameters unchanged and still misses; actual discovery circumstances
+  are needed for the paper null (see the crate README).
 - `p9-2019-clustering` survey-bias null: longitude suppression near
   λ ≈ 95°/275° + δ > −30° coverage — same caveat. (`p9-2021-orbit` now builds the BB19
   detection-ensemble bias from the archived MPC list instead.)

@@ -224,7 +224,7 @@ says which.
 
 **Found:** no author code and no frozen catalogue. The method section fully specifies the procedure (1-degree match radius, 90 AU cut, symmetric in omega). The upstream data are public but not frozen: MPC distant-object orbits (https://www.minorplanetcenter.net/iau/MPCORB/Distant.txt ; Wayback has a 2016-08-10 snapshot, lead only) and MPC observation records for the discovery positions.
 
-**Use:** rebuild the catalogue from MPC first observations of all q > 30 AU multi-opposition objects known in mid-2017 and run the stated procedure. 2-3 days; the sample will differ slightly from Brown's 1,248.
+**Use:** reconstruct actual MPC discovery circumstances, not merely the first observation used in an orbit fit (which can be precovery). Section III cuts the survey-proxy catalogue at a > 40 AU and discovery distance > 30 AU; synthetic detections stop at 90 AU. No frozen 1,248-row catalogue was found. The corrected gap-statistic implementation in `p9-2017-bias` still uses an explicitly approximate analytic mask, so this data work remains outstanding.
 
 ## p9-2017-bimodal-nodes (de la Fuente Marcos & de la Fuente Marcos, 1706.06981)
 
