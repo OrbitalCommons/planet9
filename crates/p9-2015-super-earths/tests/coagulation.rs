@@ -1,3 +1,8 @@
+//! Numerical tables in these test comments are historical pre-self-interaction-fix
+//! measurements. Current reruns and discrepancies are recorded in
+//! `reports/numerics/super-earths-resolution.md`; a passing regression tolerance
+//! is not a fresh match to a published range.
+//!
 //! The single-annulus coagulation code of `p9_2015_super_earths::coag` run on
 //! the cases of Kenyon & Bromley (2015), arXiv:1501.05659, and compared with
 //! the numbers the text and captions state.

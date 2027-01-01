@@ -23,11 +23,21 @@
 //!
 //! # Coagulation runs: published against ours
 //!
-//! One run per case (the paper runs suites of 5–10 and quotes medians), so
-//! each of our numbers is one draw with a scatter of about 15%. "δ = 2" is a
-//! mass spacing four times coarser in the logarithm than the paper's
-//! δ = 2^(1/4); the 10 Gyr runs are only affordable at δ = 2. The tests in
-//! `tests/coagulation.rs` assert every "ours" value.
+//! The current film uses the paper's δ = 2^(1/4) for 60 Myr. With distinct-body
+//! stirring/damping (same-bin partners N−1, not N), it reaches 1 km at
+//! 19.8496 Myr, versus the paper's ~3 Myr. The old coarse-bin film value
+//! 24.5932 Myr is superseded, not silently recalibrated. Seeds 1–3 give
+//! 19.45–19.85 Myr to 1 km but 438–1514 km at 60 Myr; halving the step
+//! tolerance gives 20.0605 Myr and 1179 km. Later sizes are not converged.
+//! A one-body regression exposed the self-stirring error, but correcting it
+//! does not explain the early growth-time miss. See
+//! `reports/numerics/super-earths-resolution.md` and its raw summary CSV.
+//!
+//! The table below records **historical pre-fix runs**, not freshly measured
+//! outputs. Its 10 Gyr cases use δ = 2, four times coarser in log mass than
+//! the paper. The audit report records current reruns separately and
+//! supersedes those historical values. Neither the old nor current coarse
+//! cases establish a paper-resolution super-Earth formation result.
 //!
 //! | quantity | published | ours | verdict |
 //! |---|---|---|---|
@@ -52,15 +62,17 @@
 //! | r₀ = 100 km, 1000 km, r_max at 10 Gyr | 500 km, 1500 km | 327 km, 2350 km | ratios 0.65, 1.57 |
 //! | formation time at 250 AU / at 125 AU (§4.2) | "roughly 3" | 14.8 (100 km), 13.0 (1000 km) | not reproduced |
 //!
-//! What blocks the misses:
+//! Interpretation of the historical misses (not a quantitative attribution):
 //!
 //! - **The first runaway and everything timed after it.** At the paper's
 //!   spacing our largest bodies detach from the swarm at ~20 Myr and grow
 //!   from 1 km to 100 km in under 2 Myr, because the small bodies are not
 //!   heated as fast as the largest grow (e_rel 0.4 at r_max = 30 km against
 //!   the published ≈10). In the paper the runaway ends at 0.1–0.3 km. The
-//!   stirring rates Orchestra uses, and how its singly tracked bodies stir
-//!   the swarm, are not printed. Our δ = 2 times sit closer to the paper only
+//!   exact stirring implementation Orchestra uses, including how its singly
+//!   tracked bodies stir the swarm, is not available. The cited theoretical
+//!   rates are published; the missing implementation is not evidence that
+//!   it alone explains this discrepancy. Our δ = 2 times sit closer to the paper only
 //!   because coarse bins smear the runaway; they are not converged in δ.
 //! - **e_eq.** Our stirring (Ohtsuki et al. 2002) balances our damping
 //!   (eqs. A3–A4) at 2.22 times the published eccentricity. The integrals
