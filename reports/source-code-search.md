@@ -181,6 +181,8 @@ says which.
 
 ## p9-2016-constraints (Brown & Batygin, 1603.05712)
 
+**Round 11 outcome:** implemented the Section IV physical/orbital prior and corrected radius, physical perihelion direction and native survey bands. The paper's joint survey/Saturn coverage is uncomputed, not comparable to a single V brightness cut; ledger now context-only. Historical masks/linking and consistent band transformations remain missing. [Details](../crates/p9-2016-constraints/README.md).
+
 **Missing:** real survey sky coverage behind "approximately two-thirds of the orbit ruled out".
 
 **Checked**
@@ -671,6 +673,8 @@ The showcase is Table 1 run 43: m9 = 10, e9 = 0.5, i9 = 20°, a9,f = 445.4 AU, a
 
 **Use:** nothing new closes the 0.864 vs 0.758 gap. The paper says the weak regions are the Galactic plane where w-band coverage is absent (Fig. 8), which a PS1 exposure-count map could approximate. Effort: days, and still a model.
 
+**Round 11 correction:** the former reproduction was not just a reduced spatial model: it incorrectly described image shift-and-stack, invented a depth gain and combined overlapping PS1 searches independently. The paper uses catalogue injections and a trained linking model, and defers that combination. The corrected original-population brightness diagnostic is context-only (93.12% above its threshold; paper 75.769% above a linking threshold). Its mean efficiency is a separate 92.123912%. The actual trained model/detections remain missing; see `crates/p9-2025-ps1-holman/data/README.md`.
+
 ## p9-2025-stacking — Geringer-Sameth, Golovich & Iwabuchi 2025
 
 **Missing:** the Fig. 6 selection: 78% of the reference population already excluded, 18% newly reachable by ZTF stacking; ours 0.21 from a simplified survey union and a single depth cut.
@@ -685,6 +689,8 @@ The showcase is Table 1 run 43: m9 = 10, e9 = 0.5, i9 = 20°, a9,f = 445.4 AU, a
 **Found:** SSAPy (orbit propagation) and the public inputs: reference population v3.0 with per-object survey flags (https://doi.org/10.22002/8fjad-x7y61) and ZTF exposure metadata at IRSA.
 
 **Use:** the 78% "already excluded" figure can be taken from the population's own flags instead of our survey union; the per-orbit H10 limit (Eq. 13) still needs the ZTF pointing history. Effort: 2-4 days for a pointing-based depth map; exact Fig. 6 needs their code.
+
+**Round 11 outcome:** a fixed sample of 64 original prior survivors now uses 47,112 real IRSA science-image intersections, with independent propagation, colours and weighted SNR. The derived table is 3.1 MB, with query/checksum recipe. Reach is 13.93% of the original population versus 18%; sampling-only interval 11.27–16.24%, still DIFFERS. Public science-image depth is not the paper's difference-image pixel MAD; per-image noise/calibration and a recovery run remain missing. The 27th-magnitude forecast was also corrected from ZTF to Rubin. See `crates/p9-2025-stacking/data/README.md`.
 
 ## p9-2026-cold-classical — Siraj, Chyba & Tremaine 2026
 

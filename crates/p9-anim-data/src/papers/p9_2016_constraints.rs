@@ -1,11 +1,13 @@
 //! Film export for `p9-2016-constraints`: the numbers its scene and ledger entry draw.
 
+use crate::comparison::Comparison;
 use p9_2016_constraints::clustering_metric::{observed_etno_r_bar, observed_six_kbo_r_bar};
 use p9_2016_constraints::detection_limits::{
     brightness_curve, detectable_fraction, estimate_radius, predicted_v_magnitude, sky_position,
     survey_depths,
 };
 use p9_2016_constraints::parameter_grid::generate_grid;
+use p9_2016_constraints::physical_prior::sample_population;
 use p9_core::analysis::hansen::mean_to_true_anomaly;
 use p9_core::coords::candidate_pair::orbital_period_years;
 use p9_core::coords::sky::ecliptic_to_equatorial;
@@ -24,16 +26,18 @@ const N_ORBIT: usize = 180;
 const N_SNAPSHOT: usize = 60;
 /// Mass slice of the paper's grid that the scene draws.
 const GRID_MASS: f64 = 10.0;
-/// The wide survey whose depth splits the orbit into searched and unsearched.
-const WIDE_SURVEY: &str = "Pan-STARRS 3π";
+/// Retained illustrative V threshold, never a PS1 band conversion.
+const ILLUSTRATIVE_V_LIMIT: f64 = 21.5;
 
 pub fn export() -> Value {
-    let p9 = P9Params::nominal_2016();
-    let wide_depth = survey_depths()
-        .iter()
-        .find(|s| s.0 == WIDE_SURVEY)
-        .map(|s| s.1)
-        .expect("wide survey is in the crate's depth table");
+    let mut p9 = P9Params::nominal_2016();
+    // Section IV physical perihelion longitude, not Ω+ω.
+    p9.omega_big = 241.0_f64.to_radians() - (p9.omega.sin() * p9.i.cos()).atan2(p9.omega.cos());
+    let wide_depth = ILLUSTRATIVE_V_LIMIT;
+    let population = sample_population(4096, 20160305712);
+    let mut aphelion: Vec<f64> = population.iter().map(|s| s.v_aphelion).collect();
+    aphelion.sort_by(f64::total_cmp);
+    let percentile = |p: f64| aphelion[((aphelion.len() - 1) as f64 * p).round() as usize];
 
     // Brightness and sky position around the nominal orbit, with the share of
     // the orbital period spent in each step (the planet lingers at aphelion).
@@ -64,16 +68,7 @@ pub fn export() -> Value {
         })
         .collect();
 
-    let surveys: Vec<Value> = survey_depths()
-        .iter()
-        .map(|&(name, depth)| {
-            json!({
-                "name": name,
-                "depth": depth,
-                "orbit_fraction": detectable_fraction(&p9, depth, ALBEDO),
-            })
-        })
-        .collect();
+    let surveys = survey_depths();
 
     // Snapshots equally spaced in time (mean anomaly): where the planet is
     // after each 1/N_SNAPSHOT of its period. They bunch up at aphelion.
@@ -113,7 +108,13 @@ pub fn export() -> Value {
         "orbit": orbit,
         "v_perihelion": v_peri,
         "v_aphelion": v_apo,
-        "wide_survey": WIDE_SURVEY,
+        "wide_survey": "illustrative V threshold",
+        "comparison": Comparison::ContextOnly.evaluate(detectable_fraction(&p9, wide_depth, ALBEDO), "brightness alone is not joint survey coverage"),
+        "population_plot": population.iter().step_by(8).collect::<Vec<_>>(),
+        "population_count": population.len(),
+        "aphelion_quantile_central_fraction": 0.9,
+        "aphelion_v_quantiles": [percentile(0.05), percentile(0.5), percentile(0.95)],
+        "published_joint_coverage": 2.0 / 3.0,
         "wide_depth": wide_depth,
         "orbit_fraction_wide": detectable_fraction(&p9, wide_depth, ALBEDO),
         "time_share_too_faint": time_faint / time_total,

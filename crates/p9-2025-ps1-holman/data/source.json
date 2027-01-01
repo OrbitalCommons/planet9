@@ -1,0 +1,17 @@
+{
+  "url": "https://data.caltech.edu/records/8fjad-x7y61/files/reference_population.csv?download=1",
+  "raw_sha256": "050b68182ecbf7fd76f280d8cc43c0683d207499aba1488a68092b834420a422",
+  "rows": 100000,
+  "epoch_jd_tdb": 2458270.0,
+  "observer_icrs_au": [
+    -0.3510124166165606,
+    -0.8726735906996863,
+    -0.3783063480421341
+  ],
+  "observer_source": "astropy builtin ERFA geocentre, Earth minus Sun",
+  "physical_inputs": "../../p9-core/data/bb21/inputs.bin",
+  "physical_inputs_sha256": "4221eaedb6f009feabd132c1a6ce9a98a6cd56658f90ce6303bd63dedfc6e13e",
+  "flags_used": false,
+  "paper": "https://arxiv.org/html/2506.02144v1",
+  "color_transform": "https://www.sdss3.org/dr8/algorithms/sdssUBVRITransform.php (Jester et al. all-star V transform)"
+}

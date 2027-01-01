@@ -33,21 +33,21 @@
 
 - scene: Constraints2016
   say: >-
-    The paper simulated a grid of trial planets to see which ones reproduce
-    the alignment. We did not rerun their four billion year simulations; life
-    is short. We follow their nominal planet onto the sky instead. This is its
-    path, coloured by whether a wide survey could already have seen it. The
-    red part is bright enough, and it is most of the path. Encouraging, until
-    you remember Kepler. Each dot is the planet at equal steps in time. It
-    hurries through the bright part and dawdles at the far end, faint, where
-    the wide surveys run out.
+    The follow-up predicts where to look using a range of orbits, sizes and
+    albedos. We sample those assumptions and compute brightness across the
+    sky. The dots are random observation times, not a fitted posterior.
+    On one orbit, an illustrative brightness threshold separates red from
+    teal. Equal time steps then show why aphelion matters: the planet spends
+    more time where it is faint. But brightness alone is not a search. The
+    paper combines different survey bands, actual sky coverage and Saturn
+    constraints. We have not reproduced that joint exclusion.
 
 - scene: Adds_p9_2016_constraints
   say: >-
-    The paper says surveys had already covered the bright two thirds of the
-    orbit. We get {papers.p9-2016-constraints.orbit_fraction_wide|.0%}, just
-    outside our own tolerance. Either way, the planet spends its time in the
-    other part.
+    The paper estimates about two-thirds joint coverage. Our result is only
+    a brightness diagnostic, so it cannot be graded against that estimate.
+    Reproducing the coverage needs the historical survey selection and the
+    indirect Saturn constraint as well.
 
 - scene: Claim_p9_2016_sheppard_etnos
   say: >-

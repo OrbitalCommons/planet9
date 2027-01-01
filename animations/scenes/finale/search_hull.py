@@ -193,7 +193,7 @@ class CarvingTheSky(Scene):
 
         cap = layout.say(
             self, f"This baseline leaves {100 * d['hiding']['remaining']:.0f}%, "
-            "before the later PS1 stack", cap, hold=False)
+            "under the three-survey model", cap, hold=False)
         self.play(Indicate(dots, color=P.TEAL, scale_factor=1.02), run_time=1.2)
         self.wait(1.2)
         self.play(FadeOut(cap), run_time=0.3)
@@ -366,7 +366,7 @@ class WhatRubinTakes(Scene):
         self.play(FadeIn(m), Create(refs), FadeIn(dots), run_time=1.0)
         self.play(FadeIn(gauge), GrowFromEdge(excluded, LEFT), FadeIn(ex_lab), run_time=0.9)
         cap = layout.say(
-            self, f"Before the later PS1 stack, {100 * d['hiding']['remaining']:.0f}% "
+            self, f"Under the three-survey model, {100 * d['hiding']['remaining']:.0f}% "
             "survives the baseline searches", hold=False)
         self.wait(2.6)
 

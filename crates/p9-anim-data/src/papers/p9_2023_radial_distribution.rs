@@ -7,9 +7,15 @@ use p9_2023_radial_distribution::counting::{
     CONFIDENCE, PUBLISHED_CLUSTER2_IMPLANTED, poisson_mean_interval,
 };
 use p9_2023_radial_distribution::des::{des_detached_a, ks_test, weighted_a};
-use p9_2023_radial_distribution::encounter::CLUSTER2_STAR_D_AU;
+use p9_2023_radial_distribution::encounter::{
+    CLOSE_ENCOUNTER_AU, CLUSTER2_STAR_D_AU, NOMINAL_CHI_MYR_PC3, PUBLISHED_CHI_EVEN_ODDS,
+    PUBLISHED_P_CLOSE, chi_for_even_odds, p_close_encounter,
+};
 use p9_2023_radial_distribution::experiment::{
     ARCHIVED_STAGE_UNRESOLVED, archived_cluster_stage_models,
+};
+use p9_2023_radial_distribution::stars::{
+    NOMINAL_MC_SEED, NOMINAL_MC_TRIALS, nominal_close_encounter_probability,
 };
 use p9_core::constants::YEAR_DAYS;
 use serde_json::{Value, json};
@@ -62,6 +68,17 @@ pub fn export() -> Value {
         "comparison":Comparison::ContextOnly.evaluate(ks.p,"10 Myr cluster stage, not the paper’s 4.6 Gyr"),
         "scope":"archived depth-20 Cluster2 run, single seed, 10 Myr; DES-like bias, not DESTNOSIM",
         "archived":{"rerun":false,"revision":"d978b8b","integrator":"depth-20 hybrid",
-            "supersedes":"four-geometry checkpoint-window film readout"}
+            "supersedes":"four-geometry checkpoint-window film readout"},
+        // Sect. 5 encounter odds at the nominal chi = 10^4 Myr pc^-3. The
+        // graded number is the Monte Carlo of the Sect. 2 recipe (the paper's
+        // own method); the closed-form n sigma v rate and the even-odds chi
+        // derived from it are context. Sub-second.
+        "p_close_mc":nominal_close_encounter_probability(),
+        "p_close_mc_trials":NOMINAL_MC_TRIALS,"p_close_mc_seed":NOMINAL_MC_SEED,
+        "p_close_closed_form":p_close_encounter(CLOSE_ENCOUNTER_AU,NOMINAL_CHI_MYR_PC3),
+        "published_p_close":PUBLISHED_P_CLOSE,"close_encounter_au":CLOSE_ENCOUNTER_AU,
+        "nominal_chi_myr_pc3":NOMINAL_CHI_MYR_PC3,
+        "chi_even_odds":chi_for_even_odds(CLOSE_ENCOUNTER_AU),
+        "published_chi_even_odds":PUBLISHED_CHI_EVEN_ODDS
     })
 }
