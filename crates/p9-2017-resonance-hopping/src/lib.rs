@@ -19,9 +19,10 @@
 //! resonance locations (the single workspace Kepler relation) and cross-checks
 //! the overlap scaling against the validated
 //! `p9_core::analysis::resonance::chirikov_overlap_parameter`. The distant-TNO
-//! sample comes from `p9_core::data::etno::BROWN_2017_SAMPLE`.
+//! sample comes from the paper's eight-object Table 1 (`sample::BECKER_2017_EIGHT`).
 
 pub mod chain;
+pub mod sample;
 pub mod tno;
 
 pub use chain::{

@@ -90,6 +90,7 @@ pub fn export() -> Value {
                 "a_au": o.a,
                 "q_au": o.perihelion(),
                 "chaotic": o.perihelion() < critical_perihelion(o.a),
+                "in_boundary_plot": o.a >= a[0] && o.a <= *a.last().unwrap(),
             })
         })
         .collect();
@@ -108,6 +109,9 @@ pub fn export() -> Value {
         "objects": objects,
         "n_objects": BROWN_2017_SAMPLE.len(),
         "n_chaotic": n_chaotic,
+        "n_objects_in_plot": objects.iter().filter(|o| o["in_boundary_plot"] == true).count(),
+        "n_chaotic_in_plot": objects.iter().filter(|o| o["in_boundary_plot"] == true && o["chaotic"] == true).count(),
+        "n_objects_outside_plot": objects.iter().filter(|o| o["in_boundary_plot"] == false).count(),
         "nbody": [nbody(Q_INSIDE, 11), nbody(Q_OUTSIDE, 11)],
     })
 }

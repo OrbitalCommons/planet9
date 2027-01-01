@@ -29,7 +29,7 @@
 //!   epoch at ~4.5 Gyr with R̄ → 1. This is the paper's claim made concrete
 //!   with no hard-coded answer (the recovered epoch tracks the assumed age).
 //! - The *literal* back-integration of the observed 2017 ϖ values
-//!   ([`convergence::observed_sednoids`] → [`convergence::scan_convergence`])
+//!   ([`convergence::brown_reference_precessors`] → [`convergence::scan_convergence`])
 //!   does NOT converge in the past: under these leading-order rates the
 //!   observed set is already near its alignment maximum today. The covariance
 //!   between each object's forced rate and its present ϖ offset has the wrong

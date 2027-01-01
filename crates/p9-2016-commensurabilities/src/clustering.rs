@@ -11,9 +11,9 @@
 use rand::SeedableRng;
 use rand_distr::{Distribution, Uniform};
 
+use crate::sample::INTEGRATED_SIX;
 use p9_core::analysis::circular::{circular_mean, mean_resultant_length, rayleigh_p_value};
 use p9_core::constants::{RAD2DEG, TWO_PI};
-use p9_core::data::etno::BROWN_2017_SAMPLE;
 use p9_core::units::{radians, Angle as UnitAngle};
 
 /// Which orbital angle to test for grouping.
@@ -49,7 +49,7 @@ impl GroupingResult {
 
 /// Collect one orbital angle (radians) for every object in the vetted sample.
 pub fn observed_angles(angle: Angle) -> Vec<f64> {
-    BROWN_2017_SAMPLE
+    INTEGRATED_SIX
         .iter()
         .map(|e| match angle {
             Angle::Node => (e.omega_big_deg * p9_core::constants::DEG2RAD).rem_euclid(TWO_PI),
@@ -113,17 +113,17 @@ mod tests {
 
     #[test]
     fn test_observed_angles_match_sample_size() {
-        assert_eq!(observed_angles(Angle::Node).len(), BROWN_2017_SAMPLE.len());
+        assert_eq!(observed_angles(Angle::Node).len(), INTEGRATED_SIX.len());
         assert_eq!(
             observed_angles(Angle::LongitudeOfPerihelion).len(),
-            BROWN_2017_SAMPLE.len()
+            INTEGRATED_SIX.len()
         );
     }
 
     /// The defining feature of the sample: both Ω and ϖ are grouped, with a
     /// Rayleigh p below a stated threshold and R̄ well above what a random
     /// population gives. Pinned threshold: p < 0.05 for ϖ, p < 0.2 for Ω
-    /// (the node is the weaker of the two groupings in this 10-object set).
+    /// (both pass; the six-object node grouping is stronger than ϖ).
     #[test]
     fn test_observed_angles_cluster_significantly() {
         let varpi = observed_grouping(Angle::LongitudeOfPerihelion);
@@ -150,7 +150,7 @@ mod tests {
     /// is small, and the observed R̄ exceeds a typical random R̄.
     #[test]
     fn test_observed_beats_uniform_control() {
-        let n = BROWN_2017_SAMPLE.len();
+        let n = INTEGRATED_SIX.len();
         for angle in [Angle::Node, Angle::LongitudeOfPerihelion] {
             let obs = observed_grouping(angle);
             let p_mc = uniform_control_exceedance(obs.r_bar, n, 50_000, 1604);

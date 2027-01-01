@@ -84,11 +84,11 @@ pub fn precessor_from_etno(e: &Etno) -> Precessor {
     }
 }
 
-/// The detached/sednoid set: the full Brown (2017) detached sample (all
+/// Broad Brown (2017) reference control, NOT Huang & Gladman Table 1 (all
 /// q > 30 AU). Sedna and 2012 VP113 — the canonical sednoids — are members; the
 /// wider detached set shares the forced differential precession. Each carries
 /// its *observed* present-day ϖ and its real forced rate.
-pub fn observed_sednoids() -> Vec<Precessor> {
+pub fn brown_reference_precessors() -> Vec<Precessor> {
     BROWN_2017_SAMPLE.iter().map(precessor_from_etno).collect()
 }
 
@@ -177,7 +177,7 @@ mod tests {
 
     #[test]
     fn typed_accessors_match_f64_sources() {
-        let p = observed_sednoids()[0];
+        let p = brown_reference_precessors()[0];
         // Angle accessors read back exactly in radians.
         assert_relative_eq!(p.varpi0_angle().get::<radian>(), p.varpi0, epsilon = 1e-12);
         assert_relative_eq!(
@@ -259,7 +259,7 @@ mod tests {
         // (0,1)). The literal observed back-integration does not converge in
         // the past — see crate docs. The mechanism test above is the
         // reproduced result.
-        let obs = observed_sednoids();
+        let obs = brown_reference_precessors();
         let r_now = resultant_at_lookback(&obs, 0.0);
         assert!(r_now > 0.3 && r_now < 1.0, "observed R̄now = {r_now}");
         let scan = scan_convergence(&obs, 5.0, 5000);

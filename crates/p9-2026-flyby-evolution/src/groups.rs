@@ -17,7 +17,11 @@
 //! The hot belt is read as the 30.1 < p < 48 AU, i < 35° orbits that are
 //! not cold (e ≥ 0.15 or i ≥ 10°): the Table lists it as e > 0.15 with
 //! 10° ≤ i ≤ 35°, which would leave eccentric low-inclination belt orbits —
-//! a large fraction of the post-flyby belt — in no family at all.
+//! a large fraction of the post-flyby belt — in no family at all. The
+//! Table's own t = 0 column sums to 0.97, so the paper left at most 3% of
+//! its census unclassified; read literally ([`in_printed_belt_boxes`]), the
+//! film's 1,500-tracer model A1 flyby leaves about 37% unclassified and the
+//! two belts hold 24% instead of 44%.
 
 use p9_core::constants::RAD2DEG;
 use p9_core::types::OrbitalElements;
@@ -114,6 +118,18 @@ pub fn classify(el: &OrbitalElements) -> Option<DynamicalGroup> {
     None
 }
 
+/// Whether a bound orbit lies in Table 1's cold or hot Kuiper-belt box as
+/// printed: p in [30.1, 48] AU with e < 0.15 and i < 10 deg (cold), or
+/// e > 0.15 and 10 <= i <= 35 deg (hot). Unlike [`classify`], this leaves
+/// eccentric low-inclination and circular moderately inclined belt orbits
+/// out of both.
+pub fn in_printed_belt_boxes(el: &OrbitalElements) -> bool {
+    let p = el.a * (1.0 - el.e);
+    let i = el.i * RAD2DEG;
+    (30.1..=48.0).contains(&p)
+        && ((el.e < 0.15 && i < 10.0) || (el.e > 0.15 && (10.0..=35.0).contains(&i)))
+}
+
 /// Weighted group census over a population.
 #[derive(Debug, Clone, Copy, PartialEq, serde::Serialize, serde::Deserialize)]
 pub struct Census {
@@ -123,6 +139,8 @@ pub struct Census {
     pub total: f64,
     /// Unweighted number of orbits behind `total`.
     pub n: usize,
+    /// Sum of squared weights behind `total`, for the effective sample size.
+    pub total_sq: f64,
 }
 
 impl Census {
@@ -130,6 +148,7 @@ impl Census {
     pub fn of<'a>(bodies: impl IntoIterator<Item = (f64, &'a OrbitalElements)>) -> Self {
         let mut weights = [0.0; 7];
         let mut total = 0.0;
+        let mut total_sq = 0.0;
         let mut n = 0;
         for (r0, el) in bodies {
             if el.a * (1.0 - el.e) > CENSUS_P_MAX {
@@ -137,12 +156,34 @@ impl Census {
             }
             let w = surface_density_weight(r0);
             total += w;
+            total_sq += w * w;
             n += 1;
             if let Some(g) = classify(el) {
                 weights[g.index()] += w;
             }
         }
-        Self { weights, total, n }
+        Self {
+            weights,
+            total,
+            n,
+            total_sq,
+        }
+    }
+
+    /// Kish effective sample size of the weighted census,
+    /// (sum w)^2 / sum w^2.
+    pub fn effective_n(&self) -> f64 {
+        if self.total_sq <= 0.0 {
+            0.0
+        } else {
+            self.total * self.total / self.total_sq
+        }
+    }
+
+    /// Binomial counting error of a census fraction `f`, on the effective
+    /// sample size (treats the weights as independent of membership).
+    pub fn fraction_sigma(&self, f: f64) -> f64 {
+        (f * (1.0 - f) / self.effective_n()).sqrt()
     }
 
     pub fn weight(&self, g: DynamicalGroup) -> f64 {

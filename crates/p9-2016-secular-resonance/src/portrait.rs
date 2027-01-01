@@ -539,15 +539,18 @@ mod tests {
         );
     }
 
-    /// Every real ETNO in the vetted Brown (2017) clustering sample sits at a
+    /// The original six distant reference objects, not the later Brown ten,
+    /// sit at a
     /// semi-major axis that admits an anti-aligned secular-resonance libration
     /// island under the nominal Planet Nine — the mechanism Beust invokes for
-    /// the observed apsidal clustering applies to the actual objects.
+    /// the observed apsidal clustering applies to this diagnostic subset.
+    /// This does not test Beust's full synthetic phase-space grid or assert
+    /// that every newly discovered ETNO must have an anti-aligned island.
     #[test]
-    fn every_etno_admits_an_anti_aligned_island() {
-        use p9_core::data::etno::BROWN_2017_SAMPLE;
+    fn original_six_reference_objects_admit_an_anti_aligned_island() {
+        use p9_core::data::etno::BB2016_DISTANT_SIX_REFERENCE;
         let p9 = published::nominal_p9();
-        for kbo in &BROWN_2017_SAMPLE {
+        for kbo in &BB2016_DISTANT_SIX_REFERENCE {
             let m = SecularModel::new(kbo.a, &p9);
             let island = libration_island(&m).unwrap_or_else(|| {
                 panic!("{}: no libration island at a = {:.0} AU", kbo.name, kbo.a)

@@ -21,6 +21,7 @@
 
 pub mod precession;
 pub mod resonance;
+pub mod sample;
 
 use p9_core::constants::GYR_DAYS;
 use p9_core::units::{au, days, radians, AngularVelocity, Length, Time};
@@ -105,10 +106,7 @@ mod tests {
         assert!(s.giant_rate > 0.0);
         assert!(s.combined_rate > s.giant_rate);
         assert!(s.combined_period_gyr < s.giant_period_gyr);
-        assert_eq!(
-            s.matches.len(),
-            p9_core::data::etno::BROWN_2017_SAMPLE.len()
-        );
+        assert_eq!(s.matches.len(), sample::CLONE_PARENTS.len());
     }
 
     #[test]

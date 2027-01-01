@@ -16,7 +16,8 @@
 use crate::chain::{
     first_order_chain, hopping_threshold_au, mass_ratio, n_over_1_chain, published, P9Resonance,
 };
-use p9_core::data::etno::{Etno, BROWN_2017_SAMPLE};
+use crate::sample::BECKER_2017_EIGHT;
+use p9_core::data::etno::Etno;
 use p9_core::units::au;
 
 /// Classification of a TNO's dynamical state.
@@ -66,9 +67,9 @@ pub fn nearest_n1_resonance(a_au: f64) -> P9Resonance {
         .unwrap()
 }
 
-/// Classify every ETNO in the Brown (2017) sample.
+/// Classify the eight nominal objects in Becker (2017) Table 1.
 pub fn classify_sample() -> Vec<(&'static str, f64, f64, HoppingState)> {
-    BROWN_2017_SAMPLE
+    BECKER_2017_EIGHT
         .iter()
         .map(|o: &Etno| (o.name, o.a, o.e, classify(o.a, o.e)))
         .collect()
@@ -79,7 +80,7 @@ mod tests {
     use super::*;
 
     fn obj(name: &str) -> &'static Etno {
-        BROWN_2017_SAMPLE.iter().find(|o| o.name == name).unwrap()
+        BECKER_2017_EIGHT.iter().find(|o| o.name == name).unwrap()
     }
 
     #[test]
@@ -158,7 +159,7 @@ mod tests {
     #[test]
     fn whole_sample_classifies_without_panic() {
         let rows = classify_sample();
-        assert_eq!(rows.len(), BROWN_2017_SAMPLE.len());
+        assert_eq!(rows.len(), BECKER_2017_EIGHT.len());
         assert!(rows.iter().any(|(_, _, _, s)| *s == HoppingState::Hopping));
     }
 }

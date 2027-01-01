@@ -169,11 +169,13 @@ class Stability2021(Scene):
         dots = VGroup(*[
             Dot(pl3.p(o["a_au"], o["q_au"]), radius=0.08,
                 color=P.ORANGE if o["chaotic"] else P.GREEN).set_z_index(4)
-            for o in sorted(d["objects"], key=lambda o: o["chaotic"])])
-        cap = layout.say(self, f"Of {d['n_objects']} clustered orbits, {d['n_chaotic']} sits "
-                         "in the chaotic zone. The rest are stable.", cap, hold=False)
+            for o in sorted(d["objects"], key=lambda o: o["chaotic"])
+            if o["in_boundary_plot"]])
+        cap = layout.say(self, f"This window contains {d['n_objects_in_plot']} reference orbits; "
+                         f"{d['n_chaotic_in_plot']} fall below the boundary.", cap, hold=False)
         self.play(FadeIn(dots, lag_ratio=0.3), run_time=3.0)
         self.wait(1.6)
+        cap = layout.say(self, f"{d['n_objects_outside_plot']} reference orbit lies beyond this plotted range.", cap)
         self.play(FadeOut(cap), run_time=0.3)
 
         layout.show_takeaway(

@@ -1,12 +1,14 @@
 //! TNO clone generation from observational uncertainties.
 //!
 //! 25 clones per TNO (paper scale), orbital elements sampled around the
-//! measured values. Dataset: the vetted `p9_core::data::etno` table
+//! measured values. Dataset: the Brown reference `p9_core::data::etno` table
 //! (Brown 2017 / JPL SBDB cross-checked) filtered to the paper's
-//! selection (a > 150 AU or a + σ_a > 150 AU, σ_a ≤ 100 AU) — replacing
-//! the previous 7 hard-coded TNOs.
+//! numerical cut (a > 150 AU or a + σ_a > 150 AU, σ_a ≤ 100 AU).
+//! This is a deliberately reduced Brown-reference control, NOT the paper's
+//! full SBDB query or its measured uncertainties; passing the numerical cut
+//! does not reproduce its observational selection or stability classification.
 //!
-//! Uncertainty model (documented assumption — the vetted table carries no
+//! Uncertainty model (documented assumption — the reference table carries no
 //! covariances): σ_a = 2% of a, σ_e from the (a, e) correlation below,
 //! σ_i = σ_ω = σ_Ω = 0.1°. ETNO angles are tightly constrained by
 //! astrometry relative to a and e.
@@ -29,7 +31,7 @@ use rand::Rng;
 use rand_distr::{Distribution, Normal, Uniform};
 use serde::{Deserialize, Serialize};
 
-/// Fractional semi-major-axis uncertainty assumed for the vetted sample.
+/// Fractional semi-major-axis uncertainty assumed for the reference sample.
 const SIGMA_A_FRAC: f64 = 0.02;
 /// Independent eccentricity jitter on top of the q-preserving correlation.
 const SIGMA_E: f64 = 0.005;
@@ -192,7 +194,7 @@ pub fn passes_selection(tno: &ObservedTno) -> bool {
     (tno.a > 150.0 || tno.a + tno.sigma_a > 150.0) && tno.sigma_a <= 100.0
 }
 
-/// Sample of distant TNOs used in the analysis: the vetted
+/// Sample of distant TNOs used in the analysis: the Brown reference
 /// `p9_core::data::etno` table with the documented uncertainty model,
 /// filtered to the paper's selection.
 pub fn distant_tno_sample() -> Vec<ObservedTno> {
@@ -265,7 +267,7 @@ mod tests {
     }
 
     #[test]
-    fn test_sample_from_vetted_table() {
+    fn test_sample_from_reference_table() {
         let sample = distant_tno_sample();
         // The Brown (2017) table has 10 ETNOs; all pass the a > 150 AU
         // selection (smallest is 2000 CR105 at 228 AU).

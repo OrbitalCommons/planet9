@@ -4,7 +4,9 @@ use crate::comparison::Comparison;
 use p9_2026_flyby_evolution::colours::{E_SPLIT, I_SPLIT_DEG, colour_dichotomy};
 use p9_2026_flyby_evolution::evolution::{EvolutionConfig, evolve, near_neptune};
 use p9_2026_flyby_evolution::flyby::{FlybyConfig, run_flyby};
-use p9_2026_flyby_evolution::groups::{GROUPS, classify};
+use p9_2026_flyby_evolution::groups::{
+    CENSUS_P_MAX, GROUPS, classify, in_printed_belt_boxes, surface_density_weight,
+};
 use p9_2026_flyby_evolution::reference::{
     CAPTURED_BY_PERTURBER, HIGH_E_LOSS, LOW_E_LOSS, NEAR_NEPTUNE_LOSS_4_5GYR,
     NEAR_NEPTUNE_LOSS_10MYR, TABLE1_FRACTION_T0, TABLE1_FRACTION_T4_5GYR, TABLE1_RETENTION_T4_5GYR,
@@ -125,6 +127,18 @@ pub fn export() -> Value {
             })
         })
         .collect();
+    // Cold plus hot belt (the Table's first two rows), and the same two rows
+    // with the hot box read literally, for context.
+    let belt = fractions[0] + fractions[1];
+    let printed_belt: f64 = bound
+        .iter()
+        .filter(|(_, el)| perihelion(el) <= CENSUS_P_MAX && in_printed_belt_boxes(el))
+        .map(|(r0, _)| surface_density_weight(*r0))
+        .sum();
+    let printed_belt_fraction = printed_belt / census.total;
+    let unclassified = 1.0 - fractions.iter().sum::<f64>();
+    // Read literally, the belt orbits outside the printed boxes join no family.
+    let unclassified_printed = unclassified + belt - printed_belt_fraction;
     let deviation: f64 = fractions
         .iter()
         .zip(&TABLE1_FRACTION_T0)
@@ -228,8 +242,18 @@ pub fn export() -> Value {
         "families": families,
         "census_n": census.n,
         "census_deviation": deviation,
-        "belt_fraction": fractions[0] + fractions[1],
+        "belt_fraction": belt,
         "published_belt_fraction": TABLE1_FRACTION_T0[0] + TABLE1_FRACTION_T0[1],
+        "census_effective_n": census.effective_n(),
+        "belt_fraction_sigma": census.fraction_sigma(belt),
+        "belt_fraction_printed_boxes": printed_belt_fraction,
+        "unclassified_fraction": unclassified,
+        "unclassified_fraction_printed_boxes": unclassified_printed,
+        "belt_comparison": Comparison::ContextOnly.evaluate(belt, &format!(
+            "hot belt undefined: {belt:.3} ours, {printed_belt_fraction:.3} by Table 1's boxes \
+             ({:.0}% unassigned)",
+            100.0 * unclassified_printed
+        )),
         "sedna_like_fraction": fractions[3],
         "evolution": {
             "n_followed": followed.len(),
@@ -257,8 +281,6 @@ pub fn export() -> Value {
         "near_neptune_band_au": [30.0, 40.0],
         "published_early_epoch_myr": 10.0,
         "published_late_epoch_gyr": 4.5,
-        "comparison": Comparison::ContextOnly.evaluate(evolution.region_loss(last, near_neptune),
-            "different run length, not comparable"),
         "near_neptune_removed": evolution.ejected_fraction(last, near_neptune),
         "colours": {
             "i_split_deg": I_SPLIT_DEG,

@@ -33,7 +33,7 @@ from manim import (
 )
 
 import p9_manim as P
-from p9_manim import dataio, layout, orbits, paper
+from p9_manim import dataio, layout, ledger, orbits, paper
 
 CRATE = "p9-2016-commensurabilities"
 
@@ -186,5 +186,5 @@ class Commensurabilities2016(Scene):
         self.play(FadeOut(cap), run_time=0.3)
 
         layout.show_takeaway(
-            self, f"With the proposed planet, {d['n_stable']} of {d['n_objects']} orbits "
-            "stay stable in this run.", settle=1.0)
+            self, f"Here: {d['n_unstable']} unstable orbits; "
+            f"paper: {ledger.entry(CRATE)['result']['published']:.0f}.", settle=1.0)

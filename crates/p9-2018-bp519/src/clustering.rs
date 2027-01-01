@@ -5,7 +5,8 @@
 //! quantify that by comparing BP519's longitude of perihelion ϖ = ω + Ω to
 //! the circular mean ϖ of the Brown (2017) clustering sample
 //! (`p9_core::data::etno::BROWN_2017_SAMPLE`), using the shared circular
-//! statistics in `p9_core::analysis::circular`.
+//! statistics in `p9_core::analysis::circular`. This ancillary control is not
+//! the full comparison catalogue in Becker et al. Table 3.
 
 use crate::bp519::Bp519;
 use p9_core::analysis::circular::{circular_mean, mean_resultant_length, wrap_to_pi};

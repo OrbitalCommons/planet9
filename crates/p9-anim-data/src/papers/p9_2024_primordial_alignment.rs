@@ -1,7 +1,7 @@
 //! Film export for `p9-2024-primordial-alignment`: the numbers its scene and ledger entry draw.
 
 use p9_2024_primordial_alignment::convergence::{
-    PUBLISHED_CONVERGENCE_GYR, Precessor, observed_sednoids, primordial_convergence_epoch,
+    PUBLISHED_CONVERGENCE_GYR, Precessor, brown_reference_precessors, primordial_convergence_epoch,
     resultant_at_lookback, scan_convergence,
 };
 use p9_2024_primordial_alignment::precession::apsidal_precession_rate;
@@ -97,7 +97,7 @@ pub fn export() -> Value {
     let r_curve = curve(&sednoids);
     let tight = r_curve.iter().filter(|&&r| r >= TIGHT_R_BAR).count() as f64 / r_curve.len() as f64;
 
-    let brown = observed_sednoids();
+    let brown = brown_reference_precessors();
     let brown_scan = scan_convergence(&brown, MAX_GYR, N_SCAN);
     let mechanism = primordial_convergence_epoch(PUBLISHED_CONVERGENCE_GYR, N_SCAN);
 

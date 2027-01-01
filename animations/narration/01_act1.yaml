@@ -77,20 +77,18 @@
 
 - scene: Bias2017
   say: >-
-    Here is where the ten known distant orbits come to perihelion on the sky.
-    That matters, because perihelion is the only time they are bright enough
-    to find, and very little gets found in front of the Milky Way. So
-    discovery has favourite directions, and this curve models them. Now line up ten random orbits,
-    over and over. With the bias, strong alignment becomes more common,
-    exactly as you would fear. But it still seldom reaches the real orbits.
-    One caution: our bias is a simplified stand-in, where the paper modelled
-    each survey. Ask for a second alignment as well, and chance all but gives
-    up.
+    These reference orbits come to perihelion in particular directions.
+    Where telescopes looked can bias which ones were discovered. Brown's test
+    measures the empty gaps between directions, allowing one group or two
+    opposite groups. We draw random sets under an analytic survey mask and
+    ask how often their gap statistic reaches the observed value. Our mask
+    does not reconstruct the paper's discovery catalogue. Multiplying this
+    chance by the argument-alignment chance assumes the tests are independent.
 
 - scene: Adds_p9_2017_bias
   say: >-
-    The paper gives the perihelion alignment a one point two percent chance
-    under survey bias. Our simpler model says {papers.p9-2017-bias.p_varpi|.1%}.
+    The paper gives the two-group perihelion gap a one point two percent chance
+    under survey bias. Our simpler model says {papers.p9-2017-bias.p_gap|.2%}.
     A real disagreement, and an instructive one. The answer depends on how you
     model where the telescopes looked.
 
@@ -307,22 +305,23 @@
 
 - scene: SirajOrbit2024
   say: >-
-    How tightly the orbits are confined pins down just one thing: the planet's
-    mass divided by its distance cubed. A ridge, not a point: heavy and far
-    does the job of light and near. A prior on distance picks a spot
-    on the ridge. With our ten objects, the spot is heavier than the paper's.
-    Their sample is larger and less tightly aligned, so their planet is
-    lighter. Drawn as orbits: the 2021 planet, wide and tilted. The 2024
-    planet, closer, lighter and nearly flat. By the paper's own reckoning the
-    two barely overlap. Same solar system, two planets. At most one of them
-    exists.
+    Our reduced model uses the alignment of ten reference objects to set a
+    mass-distance ridge. A calibrated distance prior picks the mass estimate,
+    which still differs from the paper. There is a separate check we can do:
+    re-fit the paper's published simulation likelihoods. That recovers
+    {papers.p9-2024-siraj-orbit.fit_step.estimate.mass|.2f} Earth masses and
+    the fitted spread. It verifies the final fitting step, without repeating
+    the simulations that supplied those likelihoods. The graded calibrated
+    mass estimate remains {papers.p9-2024-siraj-orbit.map_mass|.2f} versus
+    {papers.p9-2024-siraj-orbit.mass|.1f} Earth masses.
 
 - scene: Adds_p9_2024_siraj_orbit
   say: >-
-    The paper fits four point four Earth masses. Our reduced sample gives
-    {papers.p9-2024-siraj-orbit.map_mass|.1f}, which is not their posterior, and
-    we score it a miss. The lesson is the useful part. The fitted planet
-    depends heavily on which orbits you let into the sample.
+    Re-fitting the paper's published simulation likelihoods verifies its
+    final fitting step. That is a separate check, not a graded reproduction
+    of the orbital dynamics. Our calibrated mass estimate remains
+    {papers.p9-2024-siraj-orbit.map_mass|.2f} versus the paper's
+    {papers.p9-2024-siraj-orbit.mass|.1f} Earth masses, and remains a miss.
 
 - scene: Claim_p9_2025_clustering
   say: >-
@@ -333,11 +332,12 @@
   say: >-
     Neptune gives a distant orbit a small kick at every perihelion passage, and
     the kicks add up to a slow wander. We measure it by integrating clones of
-    each object, far fewer and for far less time than the paper did. All ten
-    of ours wander slowly enough to count as stable. So where do stable orbits
+    each object, far fewer and for far less time than the paper did.
+    {papers.p9-2025-clustering.n_stable|.0f} of our reference objects count as stable.
+    So where do stable orbits
     point? One way. Our fitted bump is centred close to the paper's, though
     broader. The paper also finds its unstable orbits split into two groups.
-    We found none, so there we have nothing to say. Last, the poles: on
+    Our unstable subset is too small to test that split. Last, the poles: on
     average, tilted together away from the plane of the planets.
 
 - scene: Adds_p9_2025_clustering
