@@ -93,7 +93,7 @@ Of the 10 COMPARABLE-NOW rows, not all would become matches: `p9-2016-cowan-ther
 
 Rows moved out of the table above once the ledger grades them. The class counts in the Summary are as classified.
 
-- `p9-2018-resonance` (PR PRNUM): the ledger now grades `p_all6_max_e9`, the largest per-eccentricity P(N/1 or N/2)^6 from our planar N-body census (seven e9 = 0.1 to 0.7, 100 particles each, 0.4 Myr), as an upper limit against the paper's "less than 0.05" (Sect. 4 and the Fig. 5 caption, which plots the fraction per e9). Both sides compute the sixth power of the fraction of simulated resonant particles in N/1 or N/2. Result 0.62% (e9 = 0.7, 9 of 21 resonant particles simple), within the paper's limit; the pooled value `p_all6` is 0.12%. Before: `p_simple` 32%, no published value, uncompared.
+- `p9-2018-resonance` (PR #480): the ledger now grades `p_all6_max_e9`, the largest per-eccentricity P(N/1 or N/2)^6 from our planar N-body census (seven e9 = 0.1 to 0.7, 100 particles each, 0.4 Myr), as an upper limit against the paper's "less than 0.05" (Sect. 4 and the Fig. 5 caption, which plots the fraction per e9). Both sides compute the sixth power of the fraction of simulated resonant particles in N/1 or N/2. Result 0.62% (e9 = 0.7, 9 of 21 resonant particles simple), within the paper's limit; the pooled value `p_all6` is 0.12%. Before: `p_simple` 32%, no published value, uncompared.
 
 ## Problems found in the repo while classifying (not fixed here)
 
