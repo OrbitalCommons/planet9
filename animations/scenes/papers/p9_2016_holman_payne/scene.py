@@ -1,8 +1,10 @@
 """Holman & Payne (2016) -- Cassini range observations as a finder chart.
 
-The paper fits the Cassini range residuals with a tidal perturber that is free
-in direction and strength, and turns the ranging into a preferred patch of sky
-and a preferred tide (mass over distance cubed). The reproduction crate lays
+The paper fits Cassini range residuals, read off the plots of Fienga et al.
+(2016), with a tidal perturber that is free in direction and strength, and turns
+the ranging into a preferred patch of sky and a preferred tide (mass over
+distance cubed). That fit is not redone here: it would need those plots
+digitised by eye. The reproduction crate lays
 the Batygin & Brown orbit on the sky and asks, point by point, whether a planet
 there would push the Earth-Saturn range past the ranging precision.
 
@@ -173,7 +175,8 @@ class HolmanPayne2016(Scene):
                        font_size=16, color=P.GREEN, line_spacing=0.9)).arrange(RIGHT, buff=0.15),
             VGroup(Dot(radius=0.09, color=P.ORANGE).shift(RIGHT * 0.11),
                    layout.label(
-                       f"reproduced: RA {fav['ra_deg']:.0f}°,\nDec {fav['dec_deg']:.0f}°",
+                       f"ours, outbound half only:\nRA {fav['ra_deg']:.0f}°, "
+                       f"Dec {fav['dec_deg']:.0f}°",
                        font_size=16, color=P.ORANGE, line_spacing=0.9)).arrange(RIGHT, buff=0.26),
         ).arrange(DOWN, buff=0.25, aligned_edge=LEFT)
         found.next_to(key, DOWN, buff=0.5, aligned_edge=LEFT)
@@ -182,8 +185,8 @@ class HolmanPayne2016(Scene):
         self.play(FadeIn(box, scale=1.4), FadeIn(found[0]), run_time=0.8)
         self.play(FadeIn(spot, scale=2.0), FadeIn(found[1]), run_time=0.6)
         cap = layout.say(
-            self, f"The reproduction's quietest spot lands {d['offset_deg']:.0f}° from the "
-                  "centre of the paper's region.", cap)
+            self, f"Ours lands {d['offset_deg']:.0f}° away, but we only searched this "
+                  "half of the orbit: not a test", cap)
         self.play(FadeOut(cap), run_time=0.3)
 
         # the planet walks out from perihelion to the favoured spot under the takeaway
