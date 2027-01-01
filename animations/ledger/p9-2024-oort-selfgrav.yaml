@@ -7,11 +7,19 @@ kind: dynamics
 headline: The cloud's own gravity is too slow
 claim: If the inner Oort cloud holds several Earth masses, its own gravity could drive Kozai-like
   cycles in the perihelia and inclinations of distant orbits.
-adds: The cycles exist and move perihelia across the observed range, but beyond the innermost
-  orbits a single one takes longer than the age of the Sun. The self-gravity of the inner Oort cloud has a negligible
-  effect on the architecture of the distant solar system.
+adds: The cycles exist but beyond the innermost orbits one takes longer than the age of the Sun. On the paper's orbits the giant planets' share of the Hamiltonian is 1.2% and 7.4% at q = 75 and 50 AU (paper under 2% and 7%), but 29% at q = 30 AU against 25%.
 track: none
 result:
-  label: local turning time at a = 1000 AU, q = 100 AU
-  key: timescale_gyr
-  fmt: '{:.0f} Gyr'
+  # Section 3 (the paragraph after Fig. 4's caption): at a = 1000 AU the
+  # giant-planet term is "less than 2%" of the Hamiltonian at q = 75 AU,
+  # "increasing to 7% and 25% at q = 50 and 30 AU". Ours is evaluated on the
+  # paper's Eq. (4) action with its M_IOC = 3 Earth masses. The q = 30 AU point
+  # is graded: the largest share and the one that reshapes the portrait; the
+  # other four printed values agree (see the crate test
+  # j2_fraction_matches_section_3_on_the_eq4_action). The paper prints whole
+  # percents, so the tolerance is half a percentage point.
+  label: giant planets' share of the Hamiltonian, a = 1000 AU, q = 30 AU
+  key: j2_share_q30
+  fmt: pct1
+  published: '@published_j2_share_q30'
+  tolerance_absolute: 0.005

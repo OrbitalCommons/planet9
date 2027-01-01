@@ -154,10 +154,11 @@
 
 - scene: Adds_p9_2026_flyby_evolution
   say: >-
-    The paper loses thirteen percent of that region in its first ten million
-    years. Our shorter run separates numerical failures from known losses.
-    The loss bracket excludes or includes those unresolved paths. Different
-    run lengths mean no score.
+    Just after the flyby, our two Kuiper belts hold
+    {papers.p9-2026-flyby-evolution.belt_fraction|.0%} of the bodies, the
+    paper's {papers.p9-2026-flyby-evolution.published_belt_fraction|.0%}
+    within our counting noise. Its later losses near Neptune come from a far
+    longer run, so they are not scored.
 
 - scene: ActRecap_V
   say: >-

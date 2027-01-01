@@ -191,8 +191,11 @@
   say: >-
     A real effect, correctly calculated, and too slow to matter: the solar
     system has not been open long enough. The paper calls the cloud's
-    self-gravity negligible out here. Our turning times say the same, though
-    there is no single published figure to check them against.
+    self-gravity negligible out here, and our turning times agree. What we can
+    check is the giant planets' share of the pull. It matches farther out,
+    but for orbits reaching Neptune we get
+    {papers.p9-2024-oort-selfgrav.j2_share_q30|.0%} where the paper has
+    {papers.p9-2024-oort-selfgrav.published_j2_share_q30|.0%}.
 
 - scene: Claim_p9_2025_perturbation
   say: >-

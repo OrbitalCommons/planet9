@@ -1,10 +1,11 @@
 //! Film export for `p9-2026-flyby-evolution`: the numbers its scene and ledger entry draw.
 
-use crate::comparison::Comparison;
 use p9_2026_flyby_evolution::colours::{E_SPLIT, I_SPLIT_DEG, colour_dichotomy};
 use p9_2026_flyby_evolution::evolution::{EvolutionConfig, evolve, near_neptune};
 use p9_2026_flyby_evolution::flyby::{FlybyConfig, run_flyby};
-use p9_2026_flyby_evolution::groups::{GROUPS, classify};
+use p9_2026_flyby_evolution::groups::{
+    CENSUS_P_MAX, GROUPS, classify, in_printed_belt_boxes, surface_density_weight,
+};
 use p9_2026_flyby_evolution::reference::{
     CAPTURED_BY_PERTURBER, HIGH_E_LOSS, LOW_E_LOSS, NEAR_NEPTUNE_LOSS_4_5GYR,
     NEAR_NEPTUNE_LOSS_10MYR, TABLE1_FRACTION_T0, TABLE1_FRACTION_T4_5GYR, TABLE1_RETENTION_T4_5GYR,
@@ -15,6 +16,8 @@ use serde_json::{Value, json};
 
 /// Tracers sent through the encounter.
 const N_FLYBY: usize = 1500;
+/// Half a unit in the last place of Table 1's three-decimal fractions.
+const TABLE1_ROUNDING: f64 = 0.0005;
 /// Near-Neptune tracers followed afterwards, and for how long. The paper
 /// quotes the loss within 10 Myr; the film follows half of that to keep the
 /// export to tens of CPU-seconds.
@@ -125,6 +128,14 @@ pub fn export() -> Value {
             })
         })
         .collect();
+    // Cold plus hot belt (the Table's first two rows), and the same two rows
+    // with the hot box read literally, for context.
+    let belt = fractions[0] + fractions[1];
+    let printed_belt: f64 = bound
+        .iter()
+        .filter(|(_, el)| perihelion(el) <= CENSUS_P_MAX && in_printed_belt_boxes(el))
+        .map(|(r0, _)| surface_density_weight(*r0))
+        .sum();
     let deviation: f64 = fractions
         .iter()
         .zip(&TABLE1_FRACTION_T0)
@@ -228,8 +239,15 @@ pub fn export() -> Value {
         "families": families,
         "census_n": census.n,
         "census_deviation": deviation,
-        "belt_fraction": fractions[0] + fractions[1],
+        "belt_fraction": belt,
         "published_belt_fraction": TABLE1_FRACTION_T0[0] + TABLE1_FRACTION_T0[1],
+        "census_effective_n": census.effective_n(),
+        "belt_fraction_sigma": census.fraction_sigma(belt),
+        // 95% binomial interval of our census plus the Table's rounding of
+        // its two three-decimal entries.
+        "belt_fraction_tolerance": 1.96 * census.fraction_sigma(belt) + 2.0 * TABLE1_ROUNDING,
+        "belt_fraction_printed_boxes": printed_belt / census.total,
+        "unclassified_fraction": 1.0 - fractions.iter().sum::<f64>(),
         "sedna_like_fraction": fractions[3],
         "evolution": {
             "n_followed": followed.len(),
@@ -257,8 +275,6 @@ pub fn export() -> Value {
         "near_neptune_band_au": [30.0, 40.0],
         "published_early_epoch_myr": 10.0,
         "published_late_epoch_gyr": 4.5,
-        "comparison": Comparison::ContextOnly.evaluate(evolution.region_loss(last, near_neptune),
-            "different run length, not comparable"),
         "near_neptune_removed": evolution.ejected_fraction(last, near_neptune),
         "colours": {
             "i_split_deg": I_SPLIT_DEG,
