@@ -192,3 +192,9 @@ shrinking its font. The post-merge SelfgravDisk2019 and Scorecard sheets
 were inspected against the final export.
 
 Reviewed scenes: `ClementPrecession2020`, `Stability2021`, `Clustering2025`, `ChaoticDynamics2018`, `Commensurabilities2016`, `ResonanceHopping2017`, `SirajOrbit2024`, `Constraints2016`, `Bias2017`, `Bp519Discovery2018`, `LowPerihelion2018`, `Clustering2019`, `SelfgravDisk2019`, `NapierCritique2021`, `PerihelionGap2021`, `MondEfe2023`, `PrimordialAlignment2024`, `NewDiscoveries2025`, `Perturbation2025`, `ApsidalClustering2026`, `P00Hook`, `P04Geography`, `P05Clustering`, `P06Precession`, `P08Herding`, `SynthesisCensus`, `Scorecard`, `Adds_p9_2016_commensurabilities`, `Adds_p9_2024_siraj_orbit`, `Adds_p9_2025_clustering`.
+
+Subsequent statistic correction: the Brown bias row and machine-readable audit
+above preserve the sample-only before/after run. The separate
+[`p9-2017-bias` audit](../crates/p9-2017-bias/README.md) supersedes its
+Rayleigh-versus-gap comparison with the paper's gap statistic (1.3248% versus
+1.2%, still DIFFERS); no other sample-audit comparison is changed by that work.

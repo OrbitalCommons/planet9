@@ -42,7 +42,9 @@ use p9_core::constants::{DEG2RAD, TWO_PI};
 use p9_core::units::{radians, Angle};
 
 /// Tunable parameters of the simplified bias model. All values are
-/// assumptions documented here, not fits to the MPC catalog.
+/// assumptions documented here, not fits to the MPC catalog. The workspace
+/// REPRODUCTION_NOTES records earlier tuning to the old joint-Rayleigh output;
+/// the corrected gap test inherits these values without retuning.
 #[derive(Debug, Clone)]
 pub struct BiasParams {
     /// Survey limiting magnitude (V). Assumption: the deep wide-field
