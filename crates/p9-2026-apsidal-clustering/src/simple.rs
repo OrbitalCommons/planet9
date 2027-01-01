@@ -70,10 +70,13 @@ mod tests {
 
     #[test]
     fn uniform_spacing_is_not_significant_and_a_tight_clump_is() {
-        let spread: Vec<f64> = (0..12).map(|k| k as f64 * std::f64::consts::TAU / 12.0).collect();
+        // Nearly even spacing: R ≈ 0.02, far below what 12 random angles give.
+        let spread: Vec<f64> = (0..12)
+            .map(|k| k as f64 * std::f64::consts::TAU / 12.0 + if k == 0 { 0.5 } else { 0.0 })
+            .collect();
         let s = simple_method(&spread, 20_000, 1);
-        assert!(s.r < 1e-12);
-        assert!(s.p > 0.99);
+        assert!(s.r < 0.05);
+        assert!(s.p > 0.95);
         let clump: Vec<f64> = (0..12).map(|k| 1.0 + 0.05 * k as f64).collect();
         let c = simple_method(&clump, 20_000, 1);
         assert_eq!(c.p, 0.0);

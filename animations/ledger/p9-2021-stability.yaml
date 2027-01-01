@@ -7,11 +7,10 @@ kind: dynamics
 headline: Where Neptune's chaos ends
 claim: The perihelion boundary between scattering and detached orbits follows from the overlap
   of an infinite chain of 2:j resonances with Neptune.
-adds: 'The boundary now has a formula: below a critical perihelion (41 AU at a = 500 AU) the
-  resonances overlap and orbits diffuse in semi-major axis. The one-orbit kick reproduces (mean
-  2.06 AU, 95% 1.80-2.36, against the paper''s 2.32 AU). Over 1 Myr at q = 35 AU orbits spread
-  3.2 times faster than the diffusion formula, and the ratio runs from 37 to 0.85 across
-  q = 31-39 AU: what disagrees is the formula''s dependence on perihelion, not the kick.'
+adds: 'Below a critical perihelion (41 AU at a = 500 AU) orbits diffuse in semi-major axis.
+  The one-orbit kick reproduces (mean 2.06 AU, 95% 1.80-2.36, against 2.32), but the 1 Myr
+  spread at q = 35 AU is 3.2 times the formula, and 37 to 0.85 times it across q = 31-39 AU:
+  the formula''s dependence on perihelion fails, not the kick.'
 track: none
 result:
   # Graded: the semi-major-axis diffusion coefficient D_a at a = 500 AU,

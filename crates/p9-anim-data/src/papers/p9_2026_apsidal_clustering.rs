@@ -110,3 +110,24 @@ pub fn export() -> Value {
         "paper_samples": paper_samples(),
     })
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn paper_samples_through_the_simple_method() {
+        let s = paper_samples();
+        let get = |k: &str, f: &str| s[k][f].as_f64().unwrap();
+        assert_eq!(s["bb21"]["n"], 11);
+        assert_eq!(s["sct25"]["n"], 21);
+        // R and the mean direction do not depend on the Monte Carlo draw.
+        assert!((get("bb21", "simple_r") - 0.6602).abs() < 1e-4);
+        assert!((get("sct25", "simple_r") - 0.5198).abs() < 1e-4);
+        assert!((get("bb21", "simple_mu_deg") - 57.29).abs() < 0.01);
+        assert!((get("sct25", "simple_mu_deg") - 66.84).abs() < 0.01);
+        // Monte Carlo significance, 400 000 trials at a fixed seed.
+        assert!((get("bb21", "simple_sigma") - 2.545).abs() < 0.01);
+        assert!((get("sct25", "simple_sigma") - 2.795).abs() < 0.01);
+    }
+}

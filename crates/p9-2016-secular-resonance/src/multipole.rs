@@ -132,7 +132,8 @@ mod tests {
             let closed = |c: f64| {
                 x.powi(4) / (1.0 - ep * ep).powf(3.5)
                     * (15.0 / 256.0 * (10.5 * e * e + c) * e * e * ep * ep
-                        + 9.0 / 64.0 * (15.0 / 8.0 * e.powi(4) + 5.0 * e * e + 1.0)
+                        + 9.0 / 64.0
+                            * (15.0 / 8.0 * e.powi(4) + 5.0 * e * e + 1.0)
                             * (1.0 + 1.5 * ep * ep))
             };
             assert_relative_eq!(h4, closed(21.0), max_relative = 1e-10);
