@@ -123,12 +123,16 @@ class Resonance2018(Scene):
         self.wait(1.2)
 
         odds = paper.result_readout(
-            f"chance all {layout.count_word(n_kbo)} sit in simple ratios, worst-case Planet9 eccentricity",
-            f"1 in {round(1.0 / d['p_all6_max_e9'], -1):,.0f}", color=P.ORANGE).scale(0.8)
+            f"chance all {layout.count_word(n_kbo)} sit in simple ratios "
+            "(95% upper limit, worst-case Planet9 eccentricity)",
+            f"at most 1 in {round(1.0 / d['p_all6_upper95_max_e9']):,.0f}",
+            color=P.ORANGE).scale(0.8)
         odds[1][0].set_color(P.FG)
         odds.move_to([0, -1.45, 0])
+        n_census = d["census"][0]["n_particles"]
         note = layout.label(
-            f"here: {d['t_kyr']:.0f} thousand years; paper: {d['published_run_gyr']:.0f} billion\n"
+            f"from {n_census} objects per eccentricity over {d['t_kyr']:.0f} thousand years; "
+            f"paper: {d['published_run_gyr']:.0f} billion\n"
             f"paper bound: below {100 * d['published_p_all6_upper_bound']:.0f}%, "
             f"1 in {1.0 / d['published_p_all6_upper_bound']:.0f}", font_size=16,
                             color=P.FG)
