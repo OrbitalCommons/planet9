@@ -4,7 +4,7 @@ use crate::comparison::Comparison;
 use p9_2022_messenger::{flight_time_years, isotropic_band_probability};
 use serde_json::{Value, json};
 pub fn export() -> Value {
-    // Section 2 gives 60 km/s, 32/65 yr from 300/600 AU; Section 5 gives a 7 deg band.
+    // Section 2 gives 60 km/s, 32/65 yr from 300/600 AU; Section 3 gives the 7 deg band (12%).
     let t = flight_time_years(600.0, 60.0, 100_000);
     // Radial two-body travel time for the Section 2 impact speed.
     let curve: Vec<Value> = (1..=60)

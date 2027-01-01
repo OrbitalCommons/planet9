@@ -7,9 +7,27 @@ kind: indirect
 headline: Why is the Sun tilted?
 claim: Over 4.5 Gyr an inclined Planet9 torques the giant planets' plane out from under the
   Sun's equator, producing the unexplained 6° solar obliquity.
-adds: 'The paper finds inclinations of 15°–30° can produce the solar tilt; our solved grid spans 9°–28°. The nominal 700 AU planet gives 3.1° here, within the paper’s 3°–5° range. The Sun’s tilt constrains the planet.'
+adds: 'The paper needs inclinations of 15°–30°. Our solved grid needs 9°–28°: the top end is close, the low end is 6° short of the paper’s. The nominal 700 AU planet gives 3.1°, as the paper’s 3°–5° says. The Sun’s tilt constrains the planet.'
 track: none
+# Graded: the low end of the paper's Section 3 result (with Fig. 2), "For the
+# considered range of m9, a9 and e9, characteristic inclinations of i9 ~ 15 - 30
+# deg are required to produce the observed spin-orbit misalignment."
+# Our grid covers the same region as Fig. 2: m9 = 10, 15, 20 M⊕ (the same three
+# panels), a9 = 400-900 AU (Fig. 2's axis), and the same 150 < q9 < 350 AU window.
+# It samples that region coarsely: a9 every 100 AU, e9 = 0.3-0.9 every 0.1.
+# Fig. 2's e9 axis runs 0.2-0.9, so the e9 = 0.2 sliver at a9 < 437 AU is not
+# sampled. Sampling it could only lower our minimum.
+# Low end: ours 9.17 deg against 15 deg, 5.8 deg (39%) low, a miss at the default
+# 5%. High end (not graded separately): ours 27.85 deg against 30 deg, 7% low.
+# Context: Fig. 2's own contour labels go down to 12 deg (m9 = 20 M⊕, near
+# a9 = 400 AU, e9 = 0.4), so the paper's "15" is a summary. Read by eye at a few
+# a9 = 400-500 AU points, our cells sit roughly 2-4 deg under the Fig. 2 contours,
+# so the low-end miss is a real offset rather than a grid artefact.
+# Not graded: the nominal 10 M⊕, 700 AU, e = 0.6 planet's 3.1 deg against the
+# paper's "i ~ 3 - 5 deg are typically obtained" (Section 3). The paper does not
+# state the inclination it used for that planet.
 result:
-  label: 'tilt from the nominal planet (paper: 3°-5°)'
-  key: nominal_obliquity_deg
+  label: 'lowest inclination needed for a 6° tilt (paper: 15°-30°)'
+  key: required_i_min_deg
   fmt: deg
+  published: '@published_required_i_min_deg'

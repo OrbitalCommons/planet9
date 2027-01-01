@@ -11,10 +11,6 @@ pub enum Comparison {
         reason = "the ledger's comparison kinds include lower_limit; no paper uses one yet"
     )]
     LowerLimit(f64),
-    #[allow(
-        dead_code,
-        reason = "the ledger's comparison kinds include range; no paper uses one yet"
-    )]
     Range {
         lower: f64,
         upper: f64,
