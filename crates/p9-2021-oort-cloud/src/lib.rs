@@ -17,8 +17,8 @@
 //! picture), with the ring mass boosted and the integration time shortened by
 //! the same factor; injection classified by q(t) crossings; f_ϖ measured from
 //! end-state Δϖ with the anti-aligned convention; and a genuine P9-free
-//! control run. The published 67%/88% fractions are not asserted (they
-//! require the paper's full-scale ensemble including the giant planets).
+//! control run. These selected end states differ from the paper's late-time
+//! footprint observable; they must not be graded against its 67%/88%.
 
 //! The new `footprints` module instead integrates Neptune/P9 directly with
 //! JSU J2/J4 and the Galactic vertical tide, at physical time and mass. It

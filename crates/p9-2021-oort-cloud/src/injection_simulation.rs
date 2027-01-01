@@ -532,15 +532,15 @@ mod tests {
     /// Honest caveat, documented rather than papered over: in this reduced
     /// static-ring model the *injected IOC subset* (outer particles, inner
     /// perturber) tends toward apsidal ALIGNMENT (f_ϖ_ioc ≲ 0.5 under the
-    /// anti-aligned convention) — reproducing the paper's 67% anti-aligned
-    /// IOC fraction requires the giant-planet precession and P9's own
-    /// apsidal drift, which the static ring omits. The confinement
-    /// assertion therefore targets the distant scattered-disk population,
+    /// anti-aligned convention). These end states are not the paper's time
+    /// footprints. Missing precession/planetary dynamics may matter, but no
+    /// controlled calculation establishes them as the cause of the sign.
+    /// The legacy assertion targets the distant scattered-disk population,
     /// where the anti-aligned secular island is robust (5/5 test seeds).
     #[test]
     fn test_p9_injects_and_confines_more_than_control() {
-        // The confinement claim is documented (REPRODUCTION_NOTES §6) as
-        // robust ACROSS SEEDS, so assert it on the seed-averaged statistic:
+        // This legacy qualitative regression is robust across these seeds;
+        // assert its seed-averaged statistic, not the paper's time footprints:
         // at n = 40 particles a single seed's margin is a coin flip (a 13°
         // rotation of the nominal node once flipped one).
         let mut scattered_sum = 0.0;

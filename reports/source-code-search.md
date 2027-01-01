@@ -419,7 +419,7 @@ says which.
 
 ## p9-2021-oort-cloud (Batygin & Brown 2021, arXiv:2104.05799)
 
-**Missing:** the full-scale ensemble (cluster-phase IOC formation, then 4 Gyr with giants and P9) behind f_ϖ = 67% vs 88%.
+**Missing:** the full-scale ensemble (cluster-phase IOC formation, then 4.5 Gyr with Neptune, P9, passing stars and the Galactic tide) behind f_ϖ = 67% vs 88%.
 
 **Checked**
 - https://arxiv.org/abs/2104.05799: one version, no ancillary files, DOI 10.3847/2041-8213/abee1f. Confirmed.
@@ -431,7 +431,7 @@ says which.
 
 **Found:** only Mercury6. No initial conditions, IOC particle lists or outputs are released.
 
-**Use:** none. Closing the miss means running the paper-scale ensemble ourselves from the text description.
+**Use:** the observable is the fraction of late-time dynamical footprints, not surviving end states. A bounded direct Neptune/P9 calculation now measures this statistic with JSU J2/J4 and the vertical Galactic tide. Synthetic initial conditions and omitted field-star passages still prevent a full reconstruction; see the crate README for the run provenance, cost and results. The completed 96-body cloud gives 68.3962% (145/212 footprints from 14 bodies), versus 67%; this small synthetic sample is context-only, with leave-one-body-out fractions of 50.0%–77.1% and no unresolved retirements. The disk gives 69.4887% (2963/4264 footprints from 42 bodies), below the paper's 88%; the 21-point population contrast is not reproduced. Both 4.5 Gyr runs completed in under 46 minutes on six threads, with zero unresolved retirements.
 
 ## p9-2021-orbit (Brown & Batygin 2021, arXiv:2108.09868)
 

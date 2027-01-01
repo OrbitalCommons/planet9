@@ -2,7 +2,7 @@
 
 Date: 2026-12-31. Base: origin/main at the time of writing, with a freshly regenerated `animations/data/anim.json`.
 
-The film's Scorecard (`acts.tally(ledger.entries())`) counts 119 ledger entries: 37 within, 28 outside, **54 uncompared**. An entry is uncompared when its result has no published value, or when its comparison is marked `context_only` (for example because the reproduced and published numbers are different quantities). This report classifies each of the 54, following the verdict rule in `reports/ledger-matches.md`: a MATCH must be a number our model independently computes that the paper also had to compute.
+At this report's original audit baseline, the film's Scorecard (`acts.tally(ledger.entries())`) counted 119 ledger entries: 37 within, 28 outside, **54 uncompared**. Those counts and the classification table below are historical; subsequent conversions and additions are recorded in the follow-up sections. An entry is uncompared when its result has no published value, or when its comparison is marked `context_only` (for example because the reproduced and published numbers are different quantities). The original audit classifies each of those 54, following the verdict rule in `reports/ledger-matches.md`: a MATCH must be a number our model independently computes that the paper also had to compute.
 
 The list of entries was produced with:
 
@@ -137,3 +137,20 @@ Outcome: the items for `p9-2017-resonance-hopping`, `p9-2019-selfgrav-disk`, `p9
 - `p9-2026-earth-class`: the 25% F_ext at 4.5 Gyr is only a test comment; the ignored run was not re-run.
 - `p9-2026-pulsar-orbit`: Eqs. 50-51 and the Uranus/Neptune mass results were not read in the paper; they come from the crate doc.
 - `p9-2026-flyby-evolution`: that `belt_fraction` uses the same group definitions as Table 1's first two groups was inferred from the export code, not checked against the paper. Since checked against Table 1: the cold box matches, the hot box does not (see Converted).
+
+## Oort cloud: same observable, insufficient population reconstruction
+
+`p9-2021-oort-cloud` now compares physical-time footprints rather than selected
+end states. Its 96-body synthetic cloud gives 68.3962% versus the paper's 67%,
+from 212 correlated snapshots of only 14 bodies. Removing one body changes the
+fraction over 50.0%–77.1%; this is a sensitivity range, not a confidence interval.
+The near agreement is not counted as MATCH. The cluster-generated initial
+conditions and field stellar encounters remain absent, so the ledger is
+context-only. See the [crate result and provenance](../crates/p9-2021-oort-cloud/README.md).
+
+The accompanying disk run yields 2963/4264 = 69.4887% from 42 contributing
+bodies, versus the paper's 88%. Its leave-one-body-out range is 65.4%–73.0%
+(not a confidence interval). Thus the paper's 21-point population contrast is
+also not reproduced; the simulated contrast is only 1.1 points. Both cohorts
+completed 4.5 Gyr in under 46 minutes on six threads, with zero unresolved
+retirements. The disk shortfall remains visible beside the ungraded cloud.

@@ -14,13 +14,13 @@ supersede classifications retained from the baseline.
 | Class | Count |
 |---|---:|
 | OURS-ERROR | 2 |
-| OURS-REDUCED | 8 |
+| OURS-REDUCED | 7 |
 | PAPER-INTERNAL | 6 |
 | STATISTICAL | 0 |
 | UNPUBLISHED | 5 |
 | UNTRACED | 5 |
 | RESOLVED | 9 |
-| UNCOMPARED | 4 |
+| UNCOMPARED | 5 |
 | **Total** | **39** |
 
 No row is assigned STATISTICAL: the small integer discrepancies here are deterministic catalogue cuts, and the identified Monte Carlo residuals exceed their stated counting errors. This does not imply all simulation results are seed-stable.
@@ -39,7 +39,7 @@ No row is assigned STATISTICAL: the small integer discrepancies here are determi
 | RESOLVED (Round 11, geometry) | `p9-2018-wise-search` | 0.767651 → 0.763 (was 0.8263518) | Independent spherical union of the published selected detector tiles replaces the 10-degree Galactic band; overlap is counted once. The approximately 0.465-point area residual and missing small masks remain explicit; photometric completeness is not reproduced. [Source and area conventions](../crates/p9-2018-wise-search/data/README.md) |
 | UNCOMPARED (Round 11) | `p9-2020-tess-shiftstack` | 748 → 748 (was 886.6686) | Executes the paper's inclusive Sector 18 integer-shift grid and best-ever maximum on an injected continuous-PSF source; the count is an implementation check, not independent depth/completeness validation. Real-frame subtraction and candidate vetting remain unreproduced. [Method and scope](../crates/p9-2020-tess-shiftstack/src/search.rs) |
 | RESOLVED (Round 11) | `p9-2021-act-mm` | 5.270676 → 5.3 (was 4.416757) | Exact Planck flux from Table 1 nominal radius/temperature now matches the ledger at 150 GHz; 229-GHz flux and the full spatial-search envelope remain unreproduced. [Model and scope](../crates/p9-2021-act-mm/src/fortney.rs) |
-| OURS-REDUCED | `p9-2021-oort-cloud` | 0.3191489 → 0.67 | Shortened, mass-boosted softened-ring evolution omits the paper’s full giant-planet/IOC ensemble; the published confinement fraction is explicitly not asserted. [crates/p9-2021-oort-cloud/src/lib.rs:15](../crates/p9-2021-oort-cloud/src/lib.rs#L15) |
+| UNCOMPARED (Round 11 physical time footprints) | `p9-2021-oort-cloud` | 0.683962 → 0.67 (before 0.319149, unlike end states) | The 4.5 Gyr direct Neptune/P9 run uses the correct late-time observable, with 145/212 anti-aligned snapshots from 14 bodies. One body supplies 36.8% of samples; leave-one-body-out fractions span 50.0%–77.1%. Synthetic initial cloud and omitted stellar passages remain. This small-count proximity is context, not MATCH; zero unresolved retirements. [Run and provenance](../crates/p9-2021-oort-cloud/README.md). |
 | UNPUBLISHED | `p9-2021-orbit` | 0.009425 → 0.004 (was 0.013385) | The paper's 11-object sample and its BB19 detection-ensemble bias, rebuilt from the MPC TNO list archived 2021-08-28, replace the vetted 10-object table and crossing-dip null. The documented readings of the bias keep the chance at 0.007–0.013; the authors' per-object bias maps (built from MPC observation records rather than orbit-propagated positions and H-based magnitudes) are not published. The orbit, rerun from the paper's published Table 2 likelihoods, lands within half a sigma (loose). [crates/p9-2021-orbit/tests/headline.rs](../crates/p9-2021-orbit/tests/headline.rs) |
 | OURS-REDUCED | `p9-2021-ztf` | 0.5212431 → 0.56173 | Round 11: original 100k orbits + actual ZTF-only HEALPix thresholds give 50.916% brighter than the local threshold, not full recovery. Held-out mapped TP/FP/FN/TN 50636/280/4835/40021; 4228 unclassified, including 702 author recoveries. Nightly asteroid probabilities and injection/linking stream remain unavailable; legacy forecast retained as a miss. Exact paper target is 56173 linked, not 56373 with sufficient sightings. [Data and audit](../crates/p9-2021-ztf/data/README.md) |
 | RESOLVED (Round 11) | `p9-2022-des` | 0.05043 → 0.05032 (was 0.0321478) | Original correlated orbit inputs, measured per-exposure depth/cadence and the public simulator's operational cuts replace the calibrated nightly factor. Earlier ZTF outcomes are an explicit prior. Recovery is 87.0874% vs 87.0%; geometry and seed differences remain. [Source and method](../crates/p9-2022-des/data/README.md) |
@@ -369,3 +369,23 @@ Four entries from `reports/ledger-uncompared.md` now show a like-for-like number
 
 - `p9-2022-low-inclination`: 262 Myr → ~100 Myr (Sect. 3). The nodal period of the best-fit orbit from a 320 Myr four-giant integration at the paper's 180 d step (the crate's ignored test, archived in `crates/p9-anim-data/data/p9-2022-low-inclination/`). A factor of 2.6. The paper ran 1000 clones for 1 Gyr and does not say how it measured the period; we follow one orbit. Class: UNTRACED.
 - `p9-2024-oort-selfgrav`: 29.2% → 25% (Sect. 3), the giant planets' share of the Hamiltonian at a = 1000 AU, q = 30 AU, evaluated on the paper's Eq. (4) action. The other four printed shares agree at the paper's whole-percent rounding (1.2% against "less than 2%", 7.4% against 7%, and at a = 5000 AU 10.7% against "approximately 10%" and 2.2% against 2%). The earlier 6.2 / 10.8 / 20.5% were at a fixed i = 30°, not the paper's orbits. Class: UNTRACED.
+
+## Oort-cloud footprint correction
+
+The old 31.9149% end-state fraction was unlike the paper's 67% late-time
+footprint fraction. The new direct Neptune/P9 experiment applies the same
+observable cuts over 4.5 Gyr, with JSU J2/J4 and the Galactic vertical tide.
+Its synthetic 96-body cloud yields 145 anti-aligned footprints out of 212
+(68.3962%), but these come from just 14 bodies. One body supplies 36.8% of
+the samples; leave-one-body-out fractions range from 50.0% to 77.1%.
+This is context-only, not a MATCH. The IOC initial ensemble is synthetic,
+field stellar passages are omitted, and a small-count numerical proximity
+cannot establish the paper's result. There were zero unresolved retirements.
+See the [run provenance and limits](../crates/p9-2021-oort-cloud/README.md).
+
+The accompanying disk run yields 2963/4264 = 69.4887% from 42 contributing
+bodies, versus the paper's 88%. Its leave-one-body-out range is 65.4%–73.0%
+(not a confidence interval). Thus the paper's 21-point population contrast is
+also not reproduced; the simulated contrast is only 1.1 points. Both cohorts
+completed 4.5 Gyr in under 46 minutes on six threads, with zero unresolved
+retirements. The disk shortfall remains visible beside the ungraded cloud.
