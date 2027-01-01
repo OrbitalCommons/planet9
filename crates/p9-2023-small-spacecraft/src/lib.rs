@@ -39,8 +39,10 @@
 //! stationary planets sit, and what "angular displacement" means for a
 //! force that is not transverse. With the deflection defined as the change
 //! of the velocity direction over the measurement window, the three-body
-//! orderings of Figs. 5-6, the planets at a tenth of the signal and the
-//! magnetic force below threshold all come out as described. Solar
+//! orderings of Figs. 5-6 mostly hold, but case B at 50 AU is slightly below
+//! the two-body value at the two higher sampled speeds. The planets reach
+//! about a tenth of the signal at some stationary phases; their longitudes
+//! are unspecified. The magnetic force is below threshold. Solar
 //! radiation pressure and drag exceed the signal, and swap places as the
 //! leading term between 30 and 45 AU/yr, only when the along-track velocity
 //! change is counted as well. One statement does not reproduce under either
@@ -48,6 +50,14 @@
 //! below the Planet Nine signal at low speed. Here it is independent of
 //! speed (the force goes as v², the time in the window as 1/v) and ten
 //! times the signal at 15 AU/yr.
+//!
+//! [`integrated`] exports all of these ratios, including every tested giant
+//! longitude and separate transverse/full-vector observables. All film values
+//! remain context-only: the magnetic maximum 1.21924e-13 rad is nearly four
+//! orders below the printed 1e-9 rad bound, too loose to validate the model.
+//! The paper prints only that bound; its plotted value cannot be compared
+//! without digitising. Other trend misses and unspecified giant phases remain
+//! explicit; the Eq. 15 formula value is not an independent comparison.
 
 pub mod flyby;
 pub mod orders;
@@ -116,3 +126,5 @@ pub mod reference {
     /// Eq. (41): ... over the geodetic precession term.
     pub const P9_OVER_GEODETIC: f64 = 1.0e5;
 }
+
+pub mod integrated;

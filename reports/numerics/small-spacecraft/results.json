@@ -1,0 +1,351 @@
+{
+  "three_body": [
+    {
+      "case": "A",
+      "impact_au": 30.0,
+      "speed_au_year": 15.0,
+      "transverse_rad": 2.0088149663557976e-7,
+      "analytic_two_body_rad": 2.178147521228148e-7,
+      "three_over_two": 0.9222584543874823
+    },
+    {
+      "case": "A",
+      "impact_au": 30.0,
+      "speed_au_year": 30.0,
+      "transverse_rad": 4.8918241970763506e-8,
+      "analytic_two_body_rad": 5.44536880307037e-8,
+      "three_over_two": 0.8983458006220069
+    },
+    {
+      "case": "A",
+      "impact_au": 30.0,
+      "speed_au_year": 45.0,
+      "transverse_rad": 2.2069125715549367e-8,
+      "analytic_two_body_rad": 2.42016391247572e-8,
+      "three_over_two": 0.911885579393407
+    },
+    {
+      "case": "A",
+      "impact_au": 30.0,
+      "speed_au_year": 63.24107708426629,
+      "transverse_rad": 1.1333936065135823e-8,
+      "analytic_two_body_rad": 1.2253814240026695e-8,
+      "three_over_two": 0.9249312779782382
+    },
+    {
+      "case": "A",
+      "impact_au": 50.0,
+      "speed_au_year": 15.0,
+      "transverse_rad": 1.244007088231812e-7,
+      "analytic_two_body_rad": 1.306888512736889e-7,
+      "three_over_two": 0.9518846298729869
+    },
+    {
+      "case": "A",
+      "impact_au": 50.0,
+      "speed_au_year": 30.0,
+      "transverse_rad": 2.9363690127884715e-8,
+      "analytic_two_body_rad": 3.2672212818422223e-8,
+      "three_over_two": 0.8987358857838977
+    },
+    {
+      "case": "A",
+      "impact_au": 50.0,
+      "speed_au_year": 45.0,
+      "transverse_rad": 1.308502443438655e-8,
+      "analytic_two_body_rad": 1.452098347485432e-8,
+      "three_over_two": 0.9011114472408575
+    },
+    {
+      "case": "A",
+      "impact_au": 50.0,
+      "speed_au_year": 63.24107708426629,
+      "transverse_rad": 6.668373733782101e-9,
+      "analytic_two_body_rad": 7.352288544016016e-9,
+      "three_over_two": 0.9069793294782276
+    },
+    {
+      "case": "A",
+      "impact_au": 100.0,
+      "speed_au_year": 15.0,
+      "transverse_rad": 5.85115325596766e-8,
+      "analytic_two_body_rad": 6.534442563684445e-8,
+      "three_over_two": 0.89543265534015
+    },
+    {
+      "case": "A",
+      "impact_au": 100.0,
+      "speed_au_year": 30.0,
+      "transverse_rad": 1.2860675790556068e-8,
+      "analytic_two_body_rad": 1.6336106409211112e-8,
+      "three_over_two": 0.7872546534898045
+    },
+    {
+      "case": "A",
+      "impact_au": 100.0,
+      "speed_au_year": 45.0,
+      "transverse_rad": 5.626594166224636e-9,
+      "analytic_two_body_rad": 7.26049173742716e-9,
+      "three_over_two": 0.7749604805994154
+    },
+    {
+      "case": "A",
+      "impact_au": 100.0,
+      "speed_au_year": 63.24107708426629,
+      "transverse_rad": 2.8409688931194852e-9,
+      "analytic_two_body_rad": 3.676144272008008e-9,
+      "three_over_two": 0.7728121321984113
+    },
+    {
+      "case": "A",
+      "impact_au": 150.0,
+      "speed_au_year": 15.0,
+      "transverse_rad": 3.3911841901463184e-8,
+      "analytic_two_body_rad": 4.3562950424562965e-8,
+      "three_over_two": 0.7784560405335171
+    },
+    {
+      "case": "A",
+      "impact_au": 150.0,
+      "speed_au_year": 30.0,
+      "transverse_rad": 6.6645829681275124e-9,
+      "analytic_two_body_rad": 1.0890737606140741e-8,
+      "three_over_two": 0.6119496409838842
+    },
+    {
+      "case": "A",
+      "impact_au": 150.0,
+      "speed_au_year": 45.0,
+      "transverse_rad": 2.8440131916383746e-9,
+      "analytic_two_body_rad": 4.840327824951439e-9,
+      "three_over_two": 0.58756623404261
+    },
+    {
+      "case": "A",
+      "impact_au": 150.0,
+      "speed_au_year": 63.24107708426629,
+      "transverse_rad": 1.4209200603507804e-9,
+      "analytic_two_body_rad": 2.4507628480053387e-9,
+      "three_over_two": 0.5797868453519518
+    },
+    {
+      "case": "B",
+      "impact_au": 30.0,
+      "speed_au_year": 15.0,
+      "transverse_rad": 2.4986421250298163e-7,
+      "analytic_two_body_rad": 2.178147521228148e-7,
+      "three_over_two": 1.1471409078945018
+    },
+    {
+      "case": "B",
+      "impact_au": 30.0,
+      "speed_au_year": 30.0,
+      "transverse_rad": 5.963915079496026e-8,
+      "analytic_two_body_rad": 5.44536880307037e-8,
+      "three_over_two": 1.0952270259698982
+    },
+    {
+      "case": "B",
+      "impact_au": 30.0,
+      "speed_au_year": 45.0,
+      "transverse_rad": 2.5698606920926064e-8,
+      "analytic_two_body_rad": 2.42016391247572e-8,
+      "three_over_two": 1.0618539838748993
+    },
+    {
+      "case": "B",
+      "impact_au": 30.0,
+      "speed_au_year": 63.24107708426629,
+      "transverse_rad": 1.2742270244736496e-8,
+      "analytic_two_body_rad": 1.2253814240026695e-8,
+      "three_over_two": 1.0398615480161495
+    },
+    {
+      "case": "B",
+      "impact_au": 50.0,
+      "speed_au_year": 15.0,
+      "transverse_rad": 1.3100013505396096e-7,
+      "analytic_two_body_rad": 1.306888512736889e-7,
+      "three_over_two": 1.002381869434449
+    },
+    {
+      "case": "B",
+      "impact_au": 50.0,
+      "speed_au_year": 30.0,
+      "transverse_rad": 3.274123152973454e-8,
+      "analytic_two_body_rad": 3.2672212818422223e-8,
+      "three_over_two": 1.0021124590396093
+    },
+    {
+      "case": "B",
+      "impact_au": 50.0,
+      "speed_au_year": 45.0,
+      "transverse_rad": 1.4343173953455987e-8,
+      "analytic_two_body_rad": 1.452098347485432e-8,
+      "three_over_two": 0.9877549945769003
+    },
+    {
+      "case": "B",
+      "impact_au": 50.0,
+      "speed_au_year": 63.24107708426629,
+      "transverse_rad": 7.181319024661728e-9,
+      "analytic_two_body_rad": 7.352288544016016e-9,
+      "three_over_two": 0.976746081396188
+    },
+    {
+      "case": "B",
+      "impact_au": 100.0,
+      "speed_au_year": 15.0,
+      "transverse_rad": 4.51858403557954e-8,
+      "analytic_two_body_rad": 6.534442563684445e-8,
+      "three_over_two": 0.691502602026352
+    },
+    {
+      "case": "B",
+      "impact_au": 100.0,
+      "speed_au_year": 30.0,
+      "transverse_rad": 1.2985032378813129e-8,
+      "analytic_two_body_rad": 1.6336106409211112e-8,
+      "three_over_two": 0.7948670297281805
+    },
+    {
+      "case": "B",
+      "impact_au": 100.0,
+      "speed_au_year": 45.0,
+      "transverse_rad": 5.8454016917620316e-9,
+      "analytic_two_body_rad": 7.26049173742716e-9,
+      "three_over_two": 0.8050972169873192
+    },
+    {
+      "case": "B",
+      "impact_au": 100.0,
+      "speed_au_year": 63.24107708426629,
+      "transverse_rad": 2.963993341982135e-9,
+      "analytic_two_body_rad": 3.676144272008008e-9,
+      "three_over_two": 0.806277752631053
+    },
+    {
+      "case": "B",
+      "impact_au": 150.0,
+      "speed_au_year": 15.0,
+      "transverse_rad": 1.3303292107574412e-8,
+      "analytic_two_body_rad": 4.3562950424562965e-8,
+      "three_over_two": 0.3053808793463482
+    },
+    {
+      "case": "B",
+      "impact_au": 150.0,
+      "speed_au_year": 30.0,
+      "transverse_rad": 5.9559119669078726e-9,
+      "analytic_two_body_rad": 1.0890737606140741e-8,
+      "three_over_two": 0.5468786580212558
+    },
+    {
+      "case": "B",
+      "impact_au": 150.0,
+      "speed_au_year": 45.0,
+      "transverse_rad": 2.8225590397549846e-9,
+      "analytic_two_body_rad": 4.840327824951439e-9,
+      "three_over_two": 0.5831338582492194
+    },
+    {
+      "case": "B",
+      "impact_au": 150.0,
+      "speed_au_year": 63.24107708426629,
+      "transverse_rad": 1.4592242706835833e-9,
+      "analytic_two_body_rad": 2.4507628480053387e-9,
+      "three_over_two": 0.5954163504115616
+    }
+  ],
+  "forces": [
+    {
+      "speed_au_year": 15.0,
+      "signal_rad": 2.4986421250298163e-7,
+      "giant_longitudes_deg": [
+        0.0,
+        90.0,
+        180.0,
+        270.0
+      ],
+      "giant_over_signal": [
+        0.07966030366944292,
+        0.08077188727603914,
+        0.03929142558127315,
+        0.007878432411147612
+      ],
+      "magnetic_rad": 2.7585962204542924e-14,
+      "magnetic_over_signal": 1.1040381464878145e-7,
+      "drag_transverse_over_signal": 0.00013879072603913874,
+      "drag_total_over_signal": 9.039097671479041,
+      "radiation_transverse_over_signal": 0.36267265727116416,
+      "radiation_total_over_signal": 49.76858356423999
+    },
+    {
+      "speed_au_year": 30.0,
+      "signal_rad": 5.963915079496026e-8,
+      "giant_longitudes_deg": [
+        0.0,
+        90.0,
+        180.0,
+        270.0
+      ],
+      "giant_over_signal": [
+        0.011041841713843809,
+        0.09497646512290857,
+        0.04309324696210252,
+        0.012382627988245885
+      ],
+      "magnetic_rad": 5.729023917884431e-14,
+      "magnetic_over_signal": 9.606146032462548e-7,
+      "drag_transverse_over_signal": 0.00013645683998784867,
+      "drag_total_over_signal": 38.56887408294888,
+      "radiation_transverse_over_signal": 0.6985303608416593,
+      "radiation_total_over_signal": 47.768422823691054
+    },
+    {
+      "speed_au_year": 45.0,
+      "signal_rad": 2.5698606920926064e-8,
+      "giant_longitudes_deg": [
+        0.0,
+        90.0,
+        180.0,
+        270.0
+      ],
+      "giant_over_signal": [
+        0.027650114005449842,
+        0.09971682405444784,
+        0.04474696437705571,
+        0.013578484919829513
+      ],
+      "magnetic_rad": 8.652399450667461e-14,
+      "magnetic_over_signal": 3.366874896094822e-6,
+      "drag_transverse_over_signal": 0.00013913790415135744,
+      "drag_total_over_signal": 89.80474550947119,
+      "radiation_transverse_over_signal": 0.7751023421450358,
+      "radiation_total_over_signal": 48.495187483638325
+    },
+    {
+      "speed_au_year": 63.24107708426629,
+      "signal_rad": 1.2742270244736496e-8,
+      "giant_longitudes_deg": [
+        0.0,
+        90.0,
+        180.0,
+        270.0
+      ],
+      "giant_over_signal": [
+        0.034648701069958904,
+        0.10251525219323368,
+        0.045808346146271134,
+        0.014192089372415702
+      ],
+      "magnetic_rad": 1.2192386360873323e-13,
+      "magnetic_over_signal": 9.568456897160602e-6,
+      "drag_transverse_over_signal": 0.00014144011032016156,
+      "drag_total_over_signal": 181.35455197934039,
+      "radiation_transverse_over_signal": 0.8130129929344154,
+      "radiation_total_over_signal": 49.213240768217766
+    }
+  ],
+  "maximum_magnetic_rad": 1.2192386360873323e-13
+}

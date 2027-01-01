@@ -165,10 +165,12 @@ Three things the audit inferred from crate comments were checked against the pap
 | `p9-2025-akari-refutation` | match | context | Geometry at the paper's printed distance. |
 | `p9-2025-russell-albedo` | match | context | Computed from the paper's own radius and albedo. |
 | `p9-2016-sheppard-etnos` | match | context | Tabulated angles against the paper's "anti-aligned". |
-| `p9-2023-small-spacecraft` | match | context | The paper's formula at its own fiducial values. |
+| `p9-2023-small-spacecraft` | match | context | The formula check remains context; the replacement integrated magnetic value is 1.21924e-13 rad. The printed 1e-9 rad bound is far too loose to validate it; comparing the plotted value needs digitising. Other misses remain. [Scope](numerics/small-spacecraft/README.md). |
 | `p9-2026-pulsar-orbit` | match | context | Newtonian reference amplitude, not the inversion. |
 | `p9-2026-apsidal-clustering` | match | context | Different samples, 12 objects against 25. Since graded on the Sect. 6 simple method, same 21 objects and statistic as Table 1's Simple column: within. |
 | `p9-2025-clustering` | match | context | Baseline catalogue mean; superseded by 9 stable / 1 unstable and 44.75° after Brown-membership correction. Still a reduced reference pipeline, so remains context. |
 | `p9-2021-stability` | match | context | Our evaluation of the paper's Eq. 15; the paper prints no value to compare. Since #495 graded on the measured D_a at q = 35 AU: outside. |
 
 Scene text changed where it claimed agreement or left a derived number unlabelled: `p9_2019_review` (refined onsets), `p9_2023_small_spacecraft`, `p9_2024_neptune_crossing`, `p9_2016_wise_coadd` and `p9_2019_tess_yield`. The other scenes already showed both numbers with a "paper:" label and no claim of a match.
+
+The spacecraft follow-up exports the independent integrations but keeps them context-only: the printed magnetic upper bound is too loose to validate the result.

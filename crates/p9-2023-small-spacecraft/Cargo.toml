@@ -7,3 +7,5 @@ description = "Reproduction of Koprucu & Tekin (2024) 'A search for Planet Nine 
 [dependencies]
 p9-core = { path = "../p9-core" }
 nalgebra = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
