@@ -14,10 +14,13 @@
 //! disturbing function, the forced apsidal equilibrium ϖ_forced, the libration
 //! about it, and the linear scaling of the precession rate with the EFE
 //! amplitude — then pins the headline claim (ϖ_forced ≈ galactic-center
-//! ecliptic longitude) in seeded tests.
+//! ecliptic longitude) in seeded tests. [`alignment`] repeats the paper's
+//! observational test (Sect. 4): the mean of α̂·n̂_G over the six stable
+//! Sedna-family objects and the K-S test of u = (1 + α̂·n̂_G)/2.
 //!
 //! Reuses `p9_core::coords::sky` for the galactic-center direction (SPICE
 //! `GALACTIC` frame) and `p9_core::constants` for `GM_sun`.
 
+pub mod alignment;
 pub mod efe;
 pub mod secular;
