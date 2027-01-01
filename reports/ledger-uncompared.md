@@ -93,7 +93,7 @@ Of the 10 COMPARABLE-NOW rows, not all would become matches: `p9-2016-cowan-ther
 
 Rows moved out of the table above once their ledger entry was graded.
 
-- `p9-2023-radial-distribution` (was COMPARABLE-NOW): now graded on the Sect. 5 chance of a star passing inside 200 au in 10 Myr at χ = 10^4 Myr pc^-3. Export key `p_close_mc` = 24.0%, a seeded Monte Carlo of 40,000 encounter histories drawn from the Sect. 2 recipe (the paper's own method), against the published 25%. Within the ledger's 5% default (ratio 0.961). The closed-form nσv rate (24.2%) and the even-odds χ = 2.50 × 10^4 (from the same rate) are exported as context, not graded separately. `ks_p` (4.3% against 84%) stays ungraded for the 10 Myr against 4.6 Gyr mismatch. Pull request: "Ledger: grade p9-2023-radial-distribution on close-encounter probability".
+- `p9-2023-radial-distribution` (was COMPARABLE-NOW): now graded on the Sect. 5 chance of a star passing inside 200 au in 10 Myr at χ = 10^4 Myr pc^-3. Export key `p_close_mc` = 24.0%, a seeded Monte Carlo of 40,000 encounter histories drawn from the Sect. 2 recipe (the paper's own method), against the published 25%. Within the ledger's 5% default (ratio 0.961). The closed-form nσv rate (24.2%) and the even-odds χ = 2.50 × 10^4 (from the same rate) are exported as context, not graded separately. `ks_p` (4.3% against 84%) stays ungraded for the 10 Myr against 4.6 Gyr mismatch. Pull request #477.
 
 ## Problems found in the repo while classifying (not fixed here)
 
