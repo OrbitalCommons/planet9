@@ -59,15 +59,16 @@
     is where it hides in the noise. A
     tide is mass over distance cubed, so a closer planet has to be lighter to
     stay hidden. The awkward part: the paper's fit favours a tide above our
-    ceiling. That makes it a hint, not a limit. Our quietest
-    spot lands inside the paper's preferred patch. As finder charts go, it is
-    roomy.
+    ceiling. That makes it a hint, not a limit. We only searched the half of
+    the orbit that holds the paper's patch, so our quietest spot landing
+    inside it tests nothing. As finder charts go, it is roomy.
 
 - scene: Adds_p9_2016_holman_payne
   say: >-
-    Our reduced ranging model lands a few degrees from the paper's centre,
-    comfortably inside its box. Neither is a detection. Ranging can say where
-    to look. Someone still has to look.
+    The paper fitted range residuals read off another paper's plots, so its
+    sky-wide fit is not something we can redo without tracing curves by eye.
+    Our reduced model is a sketch, not a check. Ranging can say where to look.
+    Someone still has to look.
 
 - scene: Claim_p9_2016_obliquity
   say: >-
