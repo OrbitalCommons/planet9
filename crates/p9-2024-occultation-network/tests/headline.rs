@@ -1,3 +1,7 @@
+//! Survey cases in this file retain the legacy fixed-0.10 albedo control.
+//! The default catalogue-based survey and its persistent headline miss are
+//! tested separately in `albedo_survey.rs`.
+//!
 //! Headline reproduction of Gomes & Bernstein (2025), arXiv:2410.16348.
 //!
 //! Every headline number is compared with the published one. Numbers the
@@ -15,6 +19,7 @@
 //! The paper-scale survey runs are `#[ignore]`d; the default suite runs the
 //! same code on a subsample.
 
+use p9_2024_occultation_network::albedo::Albedo;
 use p9_2024_occultation_network::array::*;
 use p9_2024_occultation_network::fisher::{
     KboFloor, Nuisance, SharedFisher, SkySummary, SIGMA_DETECTION,
@@ -619,7 +624,10 @@ fn report(label: &str, run: &Run) {
 fn reduced_run() -> &'static Run {
     static RUN: OnceLock<Run> = OnceLock::new();
     RUN.get_or_init(|| {
-        let run = Run::of(&Survey::reduced(Array::HEADLINE));
+        let run = Run::of(&Survey {
+            main_belt_albedo: Albedo::Fixed(0.1),
+            ..Survey::reduced(Array::HEADLINE)
+        });
         report("reduced", &run);
         run
     })
@@ -633,7 +641,7 @@ fn check_headline(label: &str, run: &Run, tol: f64) {
     // without, hence 5σ on 5 Earth masses at 800 AU over > 90% of the sky.
     // The survey simulated as Section 4 describes it gives 0.21 and 0.18,
     // and 5σ over 9% of the sky (5% on the subsample). See
-    // `the_duty_cycle_is_what_blocks_the_headline`.
+    // `legacy_observable_arc_and_event_rate_are_below_parametric_values`.
     assert_model(
         "sigma_M over 90% of sky, KBO floor",
         floored.p90,
@@ -687,7 +695,7 @@ fn section_5_sky_map_subsample() {
 }
 
 #[test]
-fn the_duty_cycle_is_what_blocks_the_headline() {
+fn legacy_observable_arc_and_event_rate_are_below_parametric_values() {
     // Section 5 quotes "2000–3000" successful observations per hour on
     // clear nights. The simulation gives a median of 880: 0.35 of the
     // published rate.
@@ -723,14 +731,14 @@ fn the_duty_cycle_is_what_blocks_the_headline() {
 #[test]
 #[ignore = "paper-scale survey: every LSST occulter on 1000 orbits per population, 20 s on 6 threads"]
 fn section_5_sky_map_at_paper_scale() {
-    let run = Run::of(&Survey::full(Array::HEADLINE));
+    let run = Run::of(&legacy_full(Array::HEADLINE));
     report("full", &run);
     check_headline("full", &run, 0.03);
     // The mean star-density law of Section 3.3 instead of the Gaia DR3
     // map: fewer events in crowded fields, a flatter map, the same miss.
     let law = Run::of(&Survey {
         stars: Stars::MeanLaw,
-        ..Survey::full(Array::HEADLINE)
+        ..legacy_full(Array::HEADLINE)
     });
     report("full, mean law", &law);
     let (bare, floored) = sky("full, mean law", &law.joint());
@@ -749,7 +757,7 @@ fn section_5_sky_map_at_paper_scale() {
         SIGMA_M_P90_NO_FLOOR,
     );
     // The main-belt-only array of Fig. 6 (D = 2 km).
-    let dense = Survey::full(Array::MAIN_BELT_ONLY).run(Population::MainBelt);
+    let dense = legacy_full(Array::MAIN_BELT_ONLY).run(Population::MainBelt);
     let (_, floored) = sky("full, main belt only, D = 2 km", &dense.fisher);
     assert_model(
         "main belt, D = 2 km: sigma_M over 90% of sky, KBO floor",
@@ -764,7 +772,7 @@ fn section_5_sky_map_at_paper_scale() {
 #[ignore = "paper-scale surveys with 100, 200 and 400 telescopes, 50 s on 6 threads"]
 fn doubling_the_event_rate_recovers_the_published_map() {
     let run = |telescopes: f64| {
-        let run = Run::of(&Survey::full(Array {
+        let run = Run::of(&legacy_full(Array {
             telescopes,
             ..Array::HEADLINE
         }));
@@ -783,7 +791,8 @@ fn doubling_the_event_rate_recovers_the_published_map() {
     assert!(bare_200.median < bare_100.median && bare_400.median < bare_200.median);
     // With 400 telescopes the simulation observes 1800 events per clear
     // hour, close to the published 2000-3000 for 200, and its map is the
-    // published one: the whole miss of the headline is the event rate.
+    // published one. This is sensitivity to event density, not proof that
+    // the other model substitutions contribute nothing to the miss.
     assert_ratio(
         "N = 400: sigma_M over 90% of sky, KBO floor",
         floored_400.p90,
@@ -813,4 +822,13 @@ fn doubling_the_event_rate_recovers_the_published_map() {
         100.0 * floored_400.fraction_detected
     );
     assert!((floored_400.fraction_detected - SKY_FRACTION_DETECTED).abs() < 0.05);
+}
+
+// These archived regression expectations describe the original fixed-albedo model.
+// The default source-based model is tested separately in albedo_survey.rs.
+fn legacy_full(array: Array) -> Survey {
+    Survey {
+        main_belt_albedo: Albedo::Fixed(0.1),
+        ..Survey::full(array)
+    }
 }
