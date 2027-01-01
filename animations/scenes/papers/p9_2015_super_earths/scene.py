@@ -18,7 +18,8 @@ class SuperEarths2015(Scene):
                   y_log=True, y_fmt="{:.0e}", width=7.6, height=3.6, centre=(-1.25, .55))
         curve = pl.curve([r["time_myr"] for r in rows],
                          [r["radius_km"] for r in rows], P.BLUE)
-        scope = layout.label(f"Recomputed ring at {d['ring_au']:g} AU; coarse mass bins",
+        run_label = "Recomputed" if d["archived"]["rerun"] else "Archived"
+        scope = layout.label(f"{run_label} ring at {d['ring_au']:g} AU; paper mass bins",
                              font_size=19, color=P.SUBTLE).move_to([0, 2.85, 0])
         self.play(FadeIn(pl), FadeIn(scope), run_time=1)
         cap = layout.say(self, "Collisions grow icy bodies, while fragmentation and damping reshape the swarm.")
@@ -34,7 +35,7 @@ class SuperEarths2015(Scene):
         pub = layout.label(f"paper: {d['published_time_1km_myr']:g} Myr",
                            font_size=20, color=P.ORANGE).next_to(box, DOWN, buff=.25)
         self.play(FadeIn(box), FadeIn(pub), run_time=1)
-        cap = layout.say(self, "Coarse mass bins and uncertain stirring rates limit this reproduction.", cap)
+        cap = layout.say(self, "Matching the paper’s mass bins still leaves a large growth-time discrepancy.", cap)
         self.play(Indicate(box, scale_factor=1.04), run_time=1)
         cap = layout.say(self, "This early growth calculation does not establish successful super-Earth formation.", cap)
         self.play(FadeOut(cap), run_time=.3)
