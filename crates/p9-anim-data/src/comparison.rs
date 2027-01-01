@@ -1,5 +1,7 @@
 //! Ledger comparison semantics. Limits are inclusive; a different experiment
-//! is context, not a failed reproduction. Bounds stay in the paper export;
+//! is context, not a failed reproduction. A limit or range is the paper's
+//! and tests our value; an interval is ours (a small-count confidence
+//! interval) and tests the paper's value. Bounds stay in the paper export;
 //! the renderer receives only a verdict and a short explanation.
 
 use serde_json::{Value, json};
@@ -12,6 +14,12 @@ pub enum Comparison {
     )]
     LowerLimit(f64),
     Range {
+        lower: f64,
+        upper: f64,
+    },
+    /// Our confidence interval on a small-count result, tested for whether
+    /// it contains the published value; `evaluate` takes the published value.
+    Interval {
         lower: f64,
         upper: f64,
     },
@@ -33,6 +41,10 @@ impl Comparison {
             Self::Range { lower, upper } => {
                 assert!(lower.is_finite() && upper.is_finite() && lower <= upper);
                 ("range", Some((lower..=upper).contains(&reproduced)))
+            }
+            Self::Interval { lower, upper } => {
+                assert!(lower.is_finite() && upper.is_finite() && lower <= upper);
+                ("interval", Some((lower..=upper).contains(&reproduced)))
             }
             Self::ContextOnly => ("context_only", None),
         };
@@ -70,6 +82,13 @@ mod tests {
             assert_eq!(range.evaluate(value, "")["within"], true);
         }
         assert_eq!(range.evaluate(21.0, "")["within"], false);
+        let interval = Comparison::Interval {
+            lower: 0.07,
+            upper: 0.52,
+        };
+        assert_eq!(interval.evaluate(0.593, "")["kind"], "interval");
+        assert_eq!(interval.evaluate(0.593, "")["within"], false);
+        assert_eq!(interval.evaluate(0.3, "")["within"], true);
         assert!(Comparison::ContextOnly.evaluate(0.01, "different run length")["within"].is_null());
     }
 }

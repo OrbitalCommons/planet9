@@ -35,8 +35,8 @@ Every paper crate has a film entry. The five deepened crates added last
 `p9-2026-flyby-survival`, `p9-2026-orbit-disruption`) export reduced-scale
 runs, except `p9-2026-flyby-survival`, which exports the crate's full
 1,050,040-flyby headline run (stars sampled as in the first author's code);
-`p9-2026-earth-class` is context-only because its 4.5 Gyr run is
-too long for `make anim-data`. Their slow runs (MCMC, flyby ensembles, N-body
+`p9-2026-earth-class` is graded on an archived 4.5 Gyr PX2 #7 run
+(56 particles), too long for `make anim-data` to repeat. Their slow runs (MCMC, flyby ensembles, N-body
 models) are archived with provenance under `crates/p9-anim-data/data/<crate>/`
 and checked against a rerun by an ignored test per crate, so `make anim-data`
 reads them rather than recomputing. `p9-2020-secular-octupole` likewise reads

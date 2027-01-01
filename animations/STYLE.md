@@ -83,7 +83,9 @@ format spec such as `'{:.2f} km'`. Comparison precedence is:
 
 1. `comparison: '@comparison'` resolves the Rust-exported object
    `{kind, within, note}`. `within` is a boolean for upper/lower limits or
-   ranges, or null for context-only quantities. Null means UNCOMPARED:
+   ranges (the paper's bound, testing our value) and for an `interval` (our
+   small-count confidence interval, testing the paper's value), or null for
+   context-only quantities. Null means UNCOMPARED:
    neutral colour, no tick/delta, and exclusion from comparison counts and
    the Scorecard ratio axis. Limits/ranges have a verdict but no ratio;
    the Adds row describes the bound and shows `note` in SUBTLE text.
