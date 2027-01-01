@@ -124,10 +124,12 @@ def main():
             sys.exit("these lines overrun their scenes; shorten them:\n" + "\n".join(late))
 
     out_path = os.path.join(assembler.OUT, stem + "_sound.mp4")
+    # FFmpeg 9.1 can choose a movie timescale that overflows long chapter
+    # packet durations; milliseconds preserve chapter markers during audio muxing.
     mux = subprocess.Popen(
         ["ffmpeg", "-y", "-v", "error", "-i", film, "-f", "s16le", "-ar", str(SR), "-ac", "2",
          "-i", "-", "-map", "0:v", "-map", "1:a", "-c:v", "copy", "-c:a", "aac", "-b:a", "160k",
-         "-movflags", "+faststart", out_path], stdin=subprocess.PIPE)
+         "-movie_timescale", "1000", "-movflags", "+faststart", out_path], stdin=subprocess.PIPE)
     parts = score.sections(scenes, finale_first())
     bounds = [samples(start) for _, start, _ in parts] + [samples(total)]
     carry = np.zeros((0, 2), dtype=np.float32)

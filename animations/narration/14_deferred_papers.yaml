@@ -7,6 +7,13 @@
 - scene: Claim_p9_2023_radial_distribution
   say: A passing star in the Sun's birth cluster could spread the distant disk.
 - scene: RadialDistribution2023
-  say: This archived run follows the first ten million years in the birth cluster. The star leaves bodies beyond Neptune's reach, and the observed distribution depends strongly on survey selection. The green curve is the observed sample, while the blue curve includes our simplified detection bias. Seven implanted bodies are a noisy count, consistent with the published fraction at the stated Poisson confidence level. The full Solar System evolution is a different experiment. Their goodness-of-fit probabilities cannot be scored as a like-for-like reproduction.
+  say: >-
+    This archived run follows ten million years in the birth cluster. A star leaves
+    bodies beyond Neptune's reach. Green shows the observed distribution; blue
+    includes our simplified detection bias. Seven implanted bodies are a noisy
+    count, consistent with the published fraction at the stated Poisson confidence
+    level. Full Solar System evolution is a different experiment: its
+    goodness-of-fit probabilities are not a like-for-like comparison.
+
 - scene: Adds_p9_2023_radial_distribution
   say: Drawing encounter histories from the paper's cluster recipe gives a twenty-four percent chance of a star passing within two hundred astronomical units, against the paper's twenty-five. The paper's full evolution and survey comparison remain outside this reduced calculation.

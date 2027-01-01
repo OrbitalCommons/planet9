@@ -8,15 +8,12 @@
 
 - scene: LsstStrategy2023
   say: >-
-    Every dot is a place Planet Nine could be. Rubin surveys the south, and
-    inside its footprint this forecast images essentially every one often
-    enough to search for it. Rubin's own moving-object pipeline will not find
-    it: a planet that far creeps too slowly, so it needs a search of its own.
-    The other catch is the word inside: about half of them sit too far
-    north. Now turn the
-    knobs. Deeper images, a modest gain. Stricter linking, barely a flicker.
-    Moving the northern limit, everything. The telescope is good enough. It
-    only has to be pointed at the planet.
+    These dots are possible Planet Nine locations. Within Rubin's southern
+    footprint, this forecast gets enough visits to search. But the planet moves too
+    slowly for Rubin's ordinary moving-object pipeline: it needs a dedicated search.
+    About half the locations lie too far north. Deeper images give a modest gain;
+    stricter linking changes little. Moving the northern limit matters most. The
+    telescope must point where the planet is.
 
 - scene: Adds_p9_2023_lsst_strategy
   say: >-
@@ -39,11 +36,9 @@
 
 - scene: Adds_p9_2024_panstarrs
   say: >-
-    After three searches our model rules out
-    {papers.p9-2024-panstarrs.cumulative|.0%} of the reference population. The
-    paper says seventy eight. Same direction, several points short, and we
-    mark it as a difference rather than round it away. Later searches are not
-    counted yet.
+    Three searches rule out {papers.p9-2024-panstarrs.cumulative|.0%} of our
+    reference population; the paper says seventy eight. That shortfall remains a
+    difference. Later searches are not counted here.
 
 - scene: Claim_p9_2025_simons_forecast
   say: >-
@@ -182,11 +177,9 @@
 
 - scene: Adds_p9_2025_stacking
   say: >-
-    The paper forecasts reaching another eighteen percent of the original
-    population. Our sampled forecast is
-    {papers.p9-2025-stacking.p9_new|.1%}, with sampling uncertainty and a
-    different image-noise model. The paper lies above our sampling interval,
-    so this remains a miss.
+    The paper forecasts another eighteen percent. Our model gives
+    {papers.p9-2025-stacking.p9_new|.1%}, using different image noise. The paper
+    exceeds our sampling interval, so the result remains a miss.
 
 - scene: Claim_p9_2026_alpha_slope
   say: >-

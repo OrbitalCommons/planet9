@@ -33,14 +33,12 @@
 
 - scene: Constraints2016
   say: >-
-    The follow-up predicts where to look using a range of orbits, sizes and
-    albedos. We sample those assumptions and compute brightness across the
-    sky. The dots are random observation times, not a fitted posterior.
-    On one orbit, an illustrative brightness threshold separates red from
-    teal. Equal time steps then show why aphelion matters: the planet spends
-    more time where it is faint. But brightness alone is not a search. The
-    paper combines different survey bands, actual sky coverage and Saturn
-    constraints. We have not reproduced that joint exclusion.
+    We sample the paper's orbits, sizes and albedos to predict brightness. These
+    dots represent random observation times, not a fitted posterior. A brightness
+    threshold separates red from teal. Equal time steps show why aphelion matters:
+    the planet lingers where it is faint. But brightness is not a search. The paper
+    combines survey bands, sky coverage and Saturn constraints. We have not
+    reproduced that joint exclusion.
 
 - scene: Adds_p9_2016_constraints
   say: >-
@@ -66,11 +64,10 @@
 
 - scene: Adds_p9_2016_sheppard_etnos
   say: >-
-    The sample grows from six to eight and gains its first anti-aligned orbit.
-    And note that exactly opposite is not the same as random. Opposite is
-    still a pattern. The paper also correlates the two angles across fifteen
-    objects, but never says which fifteen. Every reasonable guess is
-    consistent with its number, within the noise of fifteen points. None of them is its sample, so no score.
+    The sample grows from six to eight, adding an anti-aligned orbit. Opposite is
+    still a pattern, not randomness. The paper also correlates two angles across
+    fifteen unidentified objects. Plausible samples agree within the noise, but none
+    is verified as the paper's sample. That comparison remains ungraded.
 
 - scene: Claim_p9_2017_bias
   say: >-
@@ -377,21 +374,18 @@
 
 - scene: ApsidalClustering2026
   say: >-
-    Two models for where the perihelia point. A flat line: no clustering. Or a
-    bump. Each object votes, according to whether it sits where the bump is
-    high. On our ten objects, the bump wins. Now add the two discoveries from
-    2025. Both sit where the bump is low, so both vote against, and the
-    refitted bump sags. That is our simple fit. The paper reports a similar
-    slide with its own estimator on a larger sample, which we cannot reproduce.
+    Two models describe the perihelia: a flat line or a bump. Each object votes
+    according to where it sits. On our ten objects, the bump wins. Add two
+    discoveries from 2025: both sit where the bump is low, and the refitted bump
+    sags. This is our simple fit. The paper reports a similar decline using its own
+    estimator on a larger sample, which we cannot reproduce.
 
 - scene: Adds_p9_2026_apsidal_clustering
   say: >-
-    The paper's survey-aware fit falls from two point seven sigma to one point
-    nine as its sample grows. We do not reproduce that: the positions it needs
-    are not printed, and two of the four new objects lack the needed orbits here. What we
-    grade is the simpler test in the paper's table, on its twenty-one objects:
-    two point eight sigma, as printed. On eleven objects it is close too. Our
-    own plain fit on a smaller sample is context. More orbits, less certainty.
+    The paper's survey-aware fit falls from two point seven to one point nine sigma.
+    Missing positions and orbits prevent reproducing that result. We grade its
+    simpler table test on twenty-one objects: two point eight sigma, as printed. Our
+    smaller-sample fit remains context.
 
 - scene: ActRecap_I
   say: >-
