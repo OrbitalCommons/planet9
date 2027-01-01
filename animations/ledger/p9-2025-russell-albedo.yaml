@@ -8,7 +8,7 @@ kind: physical
 headline: A mini-Neptune at magnitude 22
 claim: Cold exoplanets of measured mass and radius show what a 6.6 Earth-mass planet is made
   of, and therefore how large and how reflective Planet9 should be.
-adds: 'The paper models a 6.6 Earth-mass planet with radius 2–2.6 Earths and a 0.6%–3.5% gas envelope: albedo 0.33–0.47, H = −6.1 to −5.2 and V = 21.9–22.7 at a 630 AU aphelion. Its low albedo comes from a power law through the four giant planets'' albedos, carried out to 630 AU; refitting those albedos gives the same law and 0.333, which re-runs the paper''s arithmetic rather than testing it. The radius and envelope are medians of the paper''s own exoplanet table, not re-derived here.'
+adds: 'The paper models a 6.6 Earth-mass planet with radius 2–2.6 Earths and a 0.6%–3.5% gas envelope: albedo 0.33–0.47 and V = 21.9–22.7 at a 630 AU aphelion. The low albedo is a power law through the four giant planets, carried out to 630 AU; refitting it gives 0.333 again, the paper''s arithmetic re-run. Radius and envelope are medians of its own exoplanet table.'
 track: none
 result:
   # Sect. 5b and Fig. 1: a two-parameter power law through the V-band
