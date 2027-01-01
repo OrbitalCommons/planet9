@@ -1,0 +1,29 @@
+{
+  "sources": [
+    {
+      "group": "navigation",
+      "url": "https://www.geoazur.fr/astrogeo/observations/base/podb/DATABASE/JPL/APDB/cassini_apdb/Cass_Nav.txt",
+      "sha256": "e0fc74f34cc68055042ddf9c84d78ea82a13b530a8f5e57d33086db82371428b",
+      "rows": 572
+    },
+    {
+      "group": "titan",
+      "url": "https://www.geoazur.fr/astrogeo/observations/base/podb/DATABASE/JPL/APDB/cassini_apdb/Cass_TGF.txt",
+      "sha256": "b9af93cc490df319d0e6eff948b59bcb111237dc56c93d56d82beef184040cdc",
+      "rows": 42
+    },
+    {
+      "group": "grand_finale",
+      "url": "https://www.geoazur.fr/astrogeo/observations/base/podb/DATABASE/JPL/APDB/cassini_apdb/Cass_GF.txt",
+      "sha256": "6105089627c03597c26a95b23c543e0e666caf1648805329d3b5d573f097f480",
+      "rows": 9
+    }
+  ],
+  "derived_sha256": "3c5b0810cd0e52ac8c9dc561d21c2e790f33ed9c0d8158406fa8eff3c050f178",
+  "rows": 623,
+  "ephemeris": "INPOP19a",
+  "units": "metres of two-way range residual",
+  "uncertainties": "not supplied per point",
+  "readme_url": "https://www.geoazur.fr/astrogeo/observations/base/podb/DATABASE/JPL/APDB/cassini_apdb/ReadMe.txt",
+  "readme_sha256": "3f52cd957ff41e94ce50cd4c037e9bafb048a073262cba2c30ccacba68ff774f"
+}
