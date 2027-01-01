@@ -585,7 +585,7 @@ The showcase is Table 1 run 43: m9 = 10, e9 = 0.5, i9 = 20°, a9,f = 445.4 AU, a
 
 **Found:** nothing beyond REBOUND/REBOUNDx.
 
-**Use:** none. The event-rate gap (f_duty 0.06 vs 0.21) cannot be checked against the authors' code. Verdict: NOTHING FOUND.
+**Follow-up:** Murray (2023), directly cited for albedos, publishes a CC-BY-4.0 catalogue at [DOI 10.5281/zenodo.7796841](https://zenodo.org/records/7796841). The reproduction now uses a compact conditional distribution derived from its predicted log-albedos and intrinsic scatter. This changes 906 events/clear hour to 883 and does not close the 2000–3000 gap. The survey code is still unavailable; telescope doubling does not establish duty cycle as the cause. [Input recipe and audit](../crates/p9-2024-occultation-network/data/albedo-source.md).
 
 ## p9-2024-panstarrs — Brown, Holman & Batygin 2024 (AJ 167, 146)
 

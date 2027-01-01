@@ -8,9 +8,9 @@ kind: forecast
 headline: Occultations measure a distant tide
 claim: Could an automated telescope network detect Planet9 through occultation timing
   of smaller bodies?
-adds: The survey and Fisher calculation fall short of the headline sky coverage. Our
-  event rate is lower than the paper's; the full model keeps this discrepancy rather
-  than rescaling it away.
+adds: Catalogue-based asteroid albedos leave our forecast short of the paper's sky
+  coverage. They barely change the lower event rate; the missing survey inputs and
+  reduced dynamical model remain unresolved.
 track: none
 result:
   label: mass uncertainty covering 90% of sky

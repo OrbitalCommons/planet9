@@ -28,11 +28,14 @@
 //!   parameters, and the Fisher matrix of historical planetary ranging →
 //!   the giant planets on fixed orbits, with the Earth's state, the solar
 //!   GM, radiation pressure and two Kuiper-belt rings free;
-//! * the main-belt albedo distribution of Murray (2023), a neural-network
-//!   model with no closed form → the Table 1 albedo, 0.10;
+//! * Murray (2023) albedos now use the public catalogue: conditional
+//!   log-albedo mixtures in coarse (a, e, sin i) cells, with intrinsic
+//!   scatter. Synthetic osculating elements proxy its proper elements;
+//!   the original MPC/albedo pairing is still unavailable;
 //! * stellar angular diameters (Section 4.2.4), which the paper finds
 //!   unimportant → left out.
 
+use crate::albedo::Albedo;
 use crate::array::fresnel_scale_m;
 use crate::dynamics::{
     earth_state, Rails, Trajectory, COL_GM_SUN, COL_RINGS, COL_TIDES, GRID_DAYS, N_COLS, N_RINGS,
@@ -51,7 +54,7 @@ use crate::population::Population;
 use crate::stars::Stars;
 use nalgebra::Vector3;
 use p9_core::constants::{AU_KM, AU_M, DAY_S, GM_SUN, TWO_PI, YEAR_DAYS};
-use p9_core::types::{elements_to_cartesian, OrbitalElements, StateVector};
+use p9_core::types::{cartesian_to_elements, elements_to_cartesian, OrbitalElements, StateVector};
 use rand::rngs::StdRng;
 use rand::{Rng, SeedableRng};
 use rand_distr::{Distribution, Poisson, StandardNormal};
@@ -123,8 +126,8 @@ pub struct Survey {
     /// Section 3.2 (Appendix B says "σ_γ ≳ d_T / 2 will not be reliably
     /// detected").
     pub detection_ratio: f64,
-    /// Albedo given to every main-belt occulter (Table 1: 0.10).
-    pub main_belt_albedo: f64,
+    /// Main-belt albedo model (Section 4.1); fixed 0.10 is a legacy control.
+    pub main_belt_albedo: Albedo,
     pub seed: u64,
     /// Worker threads.
     pub threads: usize,
@@ -142,7 +145,7 @@ impl Survey {
             body_fraction: 1.0,
             stars: Stars::GaiaDr3,
             detection_ratio: DETECTION_RATIO,
-            main_belt_albedo: ALBEDO_DEFAULT,
+            main_belt_albedo: Albedo::Murray2023,
             seed: 2410_16348,
             threads: 6,
         }
@@ -175,6 +178,11 @@ pub struct Outcome {
     pub bodies_seen: f64,
     /// Bodies with at least four, which is where information starts.
     pub bodies_tracked: f64,
+    /// Events intersecting a station before the photon-detection cut,
+    /// counted once per occultation (including weather thinning).
+    pub candidate_events: f64,
+    /// Detected telescope-chords; one multi-station event can contribute several.
+    pub chord_observations: f64,
     /// Detected occultations.
     pub events: f64,
     /// Detected occultations per hour of a clear night: the 10th, 50th and
@@ -471,6 +479,8 @@ impl Track {
 
 /// Tally of one orbit's bodies.
 struct Tally {
+    candidates: f64,
+    chords: f64,
     fisher: SharedMatrix,
     seen: f64,
     tracked: f64,
@@ -484,6 +494,8 @@ impl Tally {
     fn new(days: usize) -> Self {
         Self {
             fisher: SharedMatrix::zeros(),
+            candidates: 0.0,
+            chords: 0.0,
             seen: 0.0,
             tracked: 0.0,
             events: vec![0.0; days],
@@ -544,8 +556,8 @@ impl Survey {
         let weight = bodies / (self.orbits * per_orbit) as f64;
         let albedo = match population {
             Population::MainBelt => self.main_belt_albedo,
-            Population::Trojan => ALBEDO_TROJAN,
-            Population::Tno => ALBEDO_DEFAULT,
+            Population::Trojan => Albedo::Fixed(ALBEDO_TROJAN),
+            Population::Tno => Albedo::Fixed(ALBEDO_DEFAULT),
         };
         let tag = match population {
             Population::MainBelt => 1,
@@ -567,13 +579,16 @@ impl Survey {
                     );
                     let initial = sample_orbit(population, jupiter_longitude, &mut rng);
                     let track = Track::new(&initial, &calendar, self);
-                    self.orbit_tally(&track, &sizes, albedo, per_orbit, &mut rng)
+                    let elements = cartesian_to_elements(&initial, GM_SUN);
+                    self.orbit_tally(&track, &sizes, (albedo, &elements), per_orbit, &mut rng)
                 })
                 .collect()
         });
         let mut total = Tally::new(self.days());
         for t in &tallies {
             total.fisher += t.fisher;
+            total.candidates += t.candidates;
+            total.chords += t.chords;
             total.seen += t.seen;
             total.tracked += t.tracked;
             for (sum, arc) in total.arcs.iter_mut().zip(&t.arcs) {
@@ -603,6 +618,8 @@ impl Survey {
             bodies_seen: weight * total.seen,
             bodies_tracked: weight * total.tracked,
             events: weight * total.events.iter().sum::<f64>(),
+            candidate_events: weight * total.candidates,
+            chord_observations: weight * total.chords,
             hourly_rate: [quantile(0.1), quantile(0.5), quantile(0.9)],
             arc_deg_per_year: total
                 .arcs
@@ -614,10 +631,11 @@ impl Survey {
         &self,
         track: &Track,
         sizes: &SizeTable,
-        albedo: f64,
+        albedo_input: (Albedo, &OrbitalElements),
         bodies: usize,
         rng: &mut StdRng,
     ) -> Tally {
+        let (albedo, elements) = albedo_input;
         let array = self.array;
         let mut tally = Tally::new(track.days.len());
         tally.arcs = track.arcs;
@@ -625,7 +643,14 @@ impl Survey {
         let sky_dark = sky_rate_hz(array.telescope_m, 1.0);
         for _ in 0..bodies {
             let h = sizes.draw(rng);
-            let d_km = diameter_km(h, albedo);
+            // Preserve the historical RNG stream for the fixed-albedo control.
+            let p = match albedo {
+                Albedo::Fixed(value) => value,
+                Albedo::Murray2023 => {
+                    albedo.quantile(elements.a, elements.e, elements.i.sin(), rng.gen())
+                }
+            };
+            let d_km = diameter_km(h, p);
             let d_m = 1.0e3 * d_km;
             let width_km = array.telescopes * d_km.min(array.spacing_km);
             let mean = CLEAR_FRACTION * width_km * swept;
@@ -633,6 +658,7 @@ impl Survey {
                 continue;
             }
             let candidates = Poisson::new(mean).expect("positive mean").sample(rng) as usize;
+            tally.candidates += candidates as f64;
             let mut fisher = BodyFisher::default();
             let mut detected = 0;
             for _ in 0..candidates {
@@ -673,6 +699,7 @@ impl Survey {
                 } else {
                     1.0
                 };
+                tally.chords += chords;
                 let shape = d_m
                     * if chords > 1.5 {
                         SHAPE_NOISE_MULTI_CHORD
