@@ -2,30 +2,23 @@
 //!
 //! Provenance: Bernardinelli et al. (2021), "A search for trans-Neptunian
 //! objects with the six-year Dark Energy Survey" (arXiv:2109.03758). The full
-//! catalog has 815 TNOs; the paper isolates 16 *extreme* TNOs (a > 150 AU,
+//! journal catalog has 812 TNOs; the paper isolates 16 *extreme* TNOs (a > 150 AU,
 //! q > 30 AU) for the clustering / Planet-Nine discussion.
 //!
-//! We encode the extreme-TNO orbital elements that are also published in the
-//! DES isotropy table (Bernardinelli et al. 2020, reproduced in
-//! `p9-2020-des-isotropy::des_sample`): seven Y4-discovery extreme TNOs plus
-//! the DES recovery 2013 RF98. These are the well-vetted DES eTNOs with
-//! published elements; they form a documented subset of the paper's 16.
-//! Absolute magnitudes H are carried for the completeness analysis. Element
-//! 1σ fit uncertainties are dropped (central values pinned).
-//!
-//! Residual: this table has 8 objects vs the paper's full 16 extreme TNOs (the
-//! remaining 8 are fainter / lower-significance detections without a single
-//! widely cross-referenced element set). The clustering conclusion —
-//! consistency with isotropy under the DES selection — is robust across the
-//! vetted subset; see `super::reference::N_EXTREME_TNOS` for the labelled 16.
+//! All 16 objects are selected directly from the published journal Table 3
+//! with a>150 AU and q>30 AU. Barycentric J2000-ecliptic elements at 2016.0;
+//! journal H_r, with separately labelled 2023 colours for exploratory replay.
+//! See data/source.json and data/README.md for provenance and version caveats.
 
 use p9_core::constants::{DEG2RAD, TWO_PI};
 use p9_core::units::{self, au, degrees, radians, Length};
+use serde::Deserialize;
+use std::sync::LazyLock;
 
 /// A DES extreme TNO with the elements needed for clustering and completeness.
-#[derive(Debug, Clone, Copy, PartialEq)]
+#[derive(Debug, Clone, PartialEq, Deserialize)]
 pub struct DesTno {
-    pub name: &'static str,
+    pub name: String,
     /// Semi-major axis (AU).
     pub a: f64,
     /// Eccentricity.
@@ -38,6 +31,9 @@ pub struct DesTno {
     pub argp_deg: f64,
     /// Absolute magnitude H (r-band).
     pub h_mag: f64,
+    pub g_minus_r: f64,
+    pub r_minus_i: f64,
+    pub r_minus_z: f64,
 }
 
 impl DesTno {
@@ -87,82 +83,10 @@ pub const EXTREME_A_MIN_AU: f64 = 150.0;
 /// Perihelion cut defining an *extreme* TNO (AU; q > 30 AU).
 pub const EXTREME_Q_MIN_AU: f64 = 30.0;
 
-/// The vetted DES extreme-TNO subset (a > 150 AU, q > 30 AU). Elements from
-/// the DES eTNO table; H magnitudes from the DES discovery photometry.
-pub const DES_EXTREME_TNOS: [DesTno; 8] = [
-    DesTno {
-        name: "2013 RA109",
-        a: 463.3,
-        e: 0.901,
-        i_deg: 12.39,
-        node_deg: 104.79,
-        argp_deg: 262.91,
-        h_mag: 6.5,
-    },
-    DesTno {
-        name: "2015 BP519",
-        a: 449.38,
-        e: 0.922,
-        i_deg: 54.11,
-        node_deg: 135.21,
-        argp_deg: 348.06,
-        h_mag: 4.3,
-    },
-    DesTno {
-        name: "2013 SL102",
-        a: 314.31,
-        e: 0.879,
-        i_deg: 6.50,
-        node_deg: 94.73,
-        argp_deg: 265.49,
-        h_mag: 6.4,
-    },
-    DesTno {
-        name: "2014 WB556",
-        a: 289.3,
-        e: 0.853,
-        i_deg: 24.15,
-        node_deg: 114.89,
-        argp_deg: 234.53,
-        h_mag: 6.9,
-    },
-    DesTno {
-        name: "2016 SG58",
-        a: 233.0,
-        e: 0.849,
-        i_deg: 13.22,
-        node_deg: 118.97,
-        argp_deg: 296.29,
-        h_mag: 7.0,
-    },
-    DesTno {
-        name: "2016 QV89",
-        a: 171.6,
-        e: 0.767,
-        i_deg: 21.38,
-        node_deg: 173.21,
-        argp_deg: 281.08,
-        h_mag: 7.6,
-    },
-    DesTno {
-        name: "508338 (2015 SO20)",
-        a: 164.7,
-        e: 0.799,
-        i_deg: 23.41,
-        node_deg: 33.63,
-        argp_deg: 354.78,
-        h_mag: 6.8,
-    },
-    DesTno {
-        name: "2013 RF98",
-        a: 358.2,
-        e: 0.90,
-        i_deg: 23.54,
-        node_deg: 67.63,
-        argp_deg: 312.05,
-        h_mag: 8.7,
-    },
-];
+/// Journal Table 3: all 16 extreme TNOs, without a hand-selected subset.
+pub static DES_EXTREME_TNOS: LazyLock<Vec<DesTno>> = LazyLock::new(|| {
+    serde_json::from_str(include_str!("../data/extreme_tnos.json")).expect("archived DES rows")
+});
 
 /// The three orbital angles tested for clustering.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -210,7 +134,7 @@ mod tests {
 
     #[test]
     fn all_objects_are_extreme_tnos() {
-        for o in &DES_EXTREME_TNOS {
+        for o in DES_EXTREME_TNOS.iter() {
             assert!(o.a > EXTREME_A_MIN_AU, "{}: a = {}", o.name, o.a);
             let q = (o.perihelion_typed() / au(1.0)).value;
             assert!(q > EXTREME_Q_MIN_AU, "{}: q = {:.1}", o.name, q);
@@ -218,10 +142,11 @@ mod tests {
     }
 
     #[test]
-    fn vetted_subset_within_paper_count() {
-        // 8 vetted objects, a documented subset of the paper's 16 extreme TNOs.
-        assert_eq!(DES_EXTREME_TNOS.len(), 8);
-        assert!(DES_EXTREME_TNOS.len() <= crate::reference::N_EXTREME_TNOS);
+    fn full_journal_selection_has_all_sixteen() {
+        // Full journal sample; RF98 is not a Y6-catalogue member.
+        assert_eq!(DES_EXTREME_TNOS.len(), 16);
+        assert_eq!(DES_EXTREME_TNOS.len(), crate::reference::N_EXTREME_TNOS);
+        assert!(!DES_EXTREME_TNOS.iter().any(|o| o.name == "2013 RF98"));
     }
 
     #[test]
@@ -230,7 +155,7 @@ mod tests {
         use uom::si::angle::{degree, radian};
         use uom::si::length::astronomical_unit;
 
-        let o = DES_EXTREME_TNOS[0];
+        let o = &DES_EXTREME_TNOS[0];
         assert_relative_eq!(
             o.semi_major_axis().get::<astronomical_unit>(),
             o.a,

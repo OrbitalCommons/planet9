@@ -103,3 +103,13 @@ with model seed 2023 produces 448 different labels (TP/FP/FN/TN = 9,964 /
 variation, but this is not proof that all 627 differences are stochastic.
 The remaining per-object discrepancies are retained and not used to tune
 parameters or promote the authors' flags into our model outputs.
+
+## Shared configurable exposure replay
+
+`observations_for_orbit` accepts a heliocentric orbit epoch, absolute g magnitude
+and four g-minus-band offsets. It uses this same camera, exposure index and
+probability code; the BB21 entry point binds its original physical-photometry
+model. The seed-2022 10,184-recovery regression remains unchanged.
+`recoverable_at_distance` adds Y6's 60-day near-TNO triplet gaps (distance at
+most 50 AU); the distant Planet Nine API retains its original 90-day cut.
+The full-catalogue consumer documents its discovery-distance convention.

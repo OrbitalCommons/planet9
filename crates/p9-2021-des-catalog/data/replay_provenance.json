@@ -1,0 +1,13 @@
+{
+  "command": "RAYON_NUM_THREADS=6 cargo run --release -p p9-2021-des-catalog --example replay -- 1000000 2021",
+  "input_sha256": {
+    "extreme_tnos.json": "8f8b85d724274e3522f0ec5e32b9174277b721085f7c232a8f4284e30eb527e4",
+    "source.json": "3c9a6a4179a4dcfadfd5022e7d1f27fd09bbbb456741690d6b28a1fb50090692"
+  },
+  "executable_sha256": "dd09eb6c09b3313083827c018c6a7862ee2dd659db71be19527ca1ba04db60c0",
+  "note": "Run from the working implementation before archive-loading helpers and regression tests were added. The later varpi_deg field is derived from the same angles and unused by the sampler.",
+  "result_sha256": "8f5c6af66c4a70236f26a91e1bd15eada27d1f1186513b64fade648e15e36cc9",
+  "run_log": "   Compiling p9-2022-des v0.1.0 (/home/meawoppl/repos/planet9/.worktrees/astra-scenes/crates/p9-2022-des)\n   Compiling p9-2021-des-catalog v0.1.0 (/home/meawoppl/repos/planet9/.worktrees/astra-scenes/crates/p9-2021-des-catalog)\n    Finished `release` profile [optimized] target(s) in 3.64s\n     Running `/home/meawoppl/.cache/p9-target-astra-scenes/release/examples/replay 1000000 2021`\nelapsed_seconds=1080.706\n",
+  "raw_stdout_sha256": "dadb9e4911567199c16b26a042935283e9eba24cfae39e9f4abc26b73623a261",
+  "serialization_note": "Histogram arrays compacted after validation; JSON values exactly equal to raw stdout."
+}
