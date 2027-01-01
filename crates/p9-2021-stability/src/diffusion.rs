@@ -93,9 +93,18 @@ pub fn measure_diffusion(ensemble: &[Vec<f64>], dt_yr: f64) -> Option<DiffusionF
     if n_max < 8 || dt_yr <= 0.0 {
         return None;
     }
-    let max_lag = (n_max / 4).max(2);
+    let pairs: Vec<(f64, f64)> = fit_lags(n_max)
+        .iter()
+        .filter_map(|&lag| msd_at_lag(ensemble, lag).map(|msd| (lag as f64 * dt_yr, msd)))
+        .filter(|&(_, msd)| msd > 0.0)
+        .collect();
+    fit_msd(&pairs)
+}
 
-    // Up to 64 distinct lags, log-spaced between 1 and max_lag.
+/// The lags (in samples) the MSD fit uses for series of up to `n_max`
+/// samples: up to 64 distinct lags, log-spaced between 1 and n_max/4.
+fn fit_lags(n_max: usize) -> Vec<usize> {
+    let max_lag = (n_max / 4).max(2);
     let mut lags: Vec<usize> = Vec::new();
     let n_pts = 64usize;
     for k in 0..n_pts {
@@ -106,12 +115,12 @@ pub fn measure_diffusion(ensemble: &[Vec<f64>], dt_yr: f64) -> Option<DiffusionF
             lags.push(lag);
         }
     }
+    lags
+}
 
-    let pairs: Vec<(f64, f64)> = lags
-        .iter()
-        .filter_map(|&lag| msd_at_lag(ensemble, lag).map(|msd| (lag as f64 * dt_yr, msd)))
-        .filter(|&(_, msd)| msd > 0.0)
-        .collect();
+/// Fit MSD(τ) = D·τ through the origin and the log-log exponent to
+/// (τ, MSD) pairs with MSD > 0.
+fn fit_msd(pairs: &[(f64, f64)]) -> Option<DiffusionFit> {
     if pairs.len() < 2 {
         return None;
     }
@@ -187,6 +196,97 @@ pub fn measurement_from_ensemble(
         q_initial: q,
         d_measured: fit.d,
         d_analytical: neptune_diffusion_coefficient(q),
+    })
+}
+
+/// A diffusion coefficient with a bootstrap interval over trajectories.
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct DiffusionInterval {
+    /// Fit to the whole ensemble (AU²/yr), MSD(τ) = D·τ as in
+    /// [`measure_diffusion`].
+    pub d: f64,
+    /// Two-sided 95% percentile bootstrap interval on `d` (AU²/yr).
+    pub d_lo: f64,
+    pub d_hi: f64,
+    /// Log-log MSD exponent of the whole-ensemble fit.
+    pub exponent: f64,
+    /// Trajectories in the ensemble and bootstrap resamples drawn.
+    pub n_series: usize,
+    pub n_boot: usize,
+}
+
+/// [`measure_diffusion`] with a 95% percentile bootstrap interval: the
+/// trajectories are resampled with replacement `n_boot` times (seeded) and
+/// the MSD fit repeated on each resample. Per-trajectory sums of squared
+/// displacements are tabulated once per lag, so each resample is cheap.
+pub fn bootstrap_diffusion(
+    ensemble: &[Vec<f64>],
+    dt_yr: f64,
+    n_boot: usize,
+    seed: u64,
+) -> Option<DiffusionInterval> {
+    use rand::rngs::StdRng;
+    use rand::{Rng, SeedableRng};
+
+    let n_max = ensemble.iter().map(|s| s.len()).max().unwrap_or(0);
+    if n_max < 8 || dt_yr <= 0.0 || ensemble.is_empty() || n_boot == 0 {
+        return None;
+    }
+    let lags = fit_lags(n_max);
+    // table[k][l] = (Σ Δa², count) of trajectory k at lag l.
+    let table: Vec<Vec<(f64, usize)>> = ensemble
+        .iter()
+        .map(|series| {
+            lags.iter()
+                .map(|&lag| {
+                    if series.len() <= lag {
+                        return (0.0, 0);
+                    }
+                    let sum = (0..series.len() - lag)
+                        .map(|t0| (series[t0 + lag] - series[t0]).powi(2))
+                        .sum();
+                    (sum, series.len() - lag)
+                })
+                .collect()
+        })
+        .collect();
+    let fit_of = |members: &mut dyn Iterator<Item = usize>| {
+        let mut sums = vec![(0.0, 0usize); lags.len()];
+        for k in members {
+            for (acc, &(s, c)) in sums.iter_mut().zip(&table[k]) {
+                acc.0 += s;
+                acc.1 += c;
+            }
+        }
+        let pairs: Vec<(f64, f64)> = lags
+            .iter()
+            .zip(&sums)
+            .filter(|(_, &(_, c))| c > 0)
+            .map(|(&lag, &(s, c))| (lag as f64 * dt_yr, s / c as f64))
+            .filter(|&(_, msd)| msd > 0.0)
+            .collect();
+        fit_msd(&pairs)
+    };
+
+    let whole = fit_of(&mut (0..ensemble.len()))?;
+    let mut rng = StdRng::seed_from_u64(seed);
+    let n = ensemble.len();
+    let mut draws: Vec<f64> = (0..n_boot)
+        .filter_map(|_| fit_of(&mut (0..n).map(|_| rng.gen_range(0..n))).map(|f| f.d))
+        .collect();
+    if draws.is_empty() {
+        return None;
+    }
+    draws.sort_by(|a, b| a.total_cmp(b));
+    let pick =
+        |p: f64| draws[((p * (draws.len() - 1) as f64).round() as usize).min(draws.len() - 1)];
+    Some(DiffusionInterval {
+        d: whole.d,
+        d_lo: pick(0.025),
+        d_hi: pick(0.975),
+        exponent: whole.exponent,
+        n_series: n,
+        n_boot,
     })
 }
 
@@ -272,6 +372,36 @@ mod tests {
             "D = {:.4}, expected {:.4}",
             fit.d,
             expected
+        );
+    }
+
+    #[test]
+    fn test_bootstrap_interval_brackets_random_walk_d() {
+        // Same walk as above: the whole-ensemble fit equals the plain
+        // estimator's and the 95% interval contains the true s².
+        let mut rng = StdRng::seed_from_u64(7);
+        let s = 0.5_f64;
+        let ensemble: Vec<Vec<f64>> = (0..60)
+            .map(|_| {
+                let mut a = 200.0;
+                (0..2000)
+                    .map(|_| {
+                        a += s * if rng.gen::<bool>() { 1.0 } else { -1.0 };
+                        a
+                    })
+                    .collect()
+            })
+            .collect();
+        let plain = measure_diffusion(&ensemble, 1.0).unwrap();
+        let boot = bootstrap_diffusion(&ensemble, 1.0, 400, 3).unwrap();
+        assert_relative_eq!(boot.d, plain.d, max_relative = 1e-9);
+        assert!(boot.d_lo < boot.d && boot.d < boot.d_hi);
+        assert!(
+            (boot.d_lo..=boot.d_hi).contains(&(s * s)),
+            "[{:.4}, {:.4}] misses {:.4}",
+            boot.d_lo,
+            boot.d_hi,
+            s * s
         );
     }
 

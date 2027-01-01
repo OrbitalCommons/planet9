@@ -47,6 +47,14 @@
 //! coverage from them, and reproduces the published *direction* and *scale* of
 //! every comparison (reach ↑ with mass, SO > ACT, fraction ∈ (0,1), SO > ACT
 //! over the box).
+//!
+//! The paper's own depth is its Table 3: the co-added 1σ point-source noise
+//! per band, 1.8 mJy (goal) and 2.5 mJy (baseline) at 280 GHz
+//! ([`bands::SO_280_COADDED_1SIGMA_GOAL_MJY`]). It is a survey average, and
+//! the paper prints neither the shallow and deep depths behind 500 and
+//! 900 AU nor the threshold or band choice, so the reach computed from it
+//! (about 990 AU at 2σ, 620 AU at 5σ, goal level) is context, not a
+//! reproduction of 500 or 900 AU.
 
 pub mod bands;
 pub mod forecast;
