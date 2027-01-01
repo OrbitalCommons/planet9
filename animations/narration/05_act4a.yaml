@@ -207,16 +207,18 @@
     such pairings. Unrelated sources lining up by accident could supply all of
     them. Checking the raw scans leaves exactly one. At forty kelvin, its
     brightness puts it nearer than the paper's two hundred and twenty five A
-    U. Then the map. Predicted Planet Nines hug the ecliptic. This candidate
+    U. Fitting the paper's parallax loop to its three printed positions gives
+    {papers.p9-2022-iras-candidate.orbit_fit_distance_au|.0f} A U. Then the
+    map. Predicted Planet Nines hug the ecliptic. This candidate
     sits {papers.p9-2022-iras-candidate.candidate.ecliptic_lat_deg|.0f}
     degrees off it. An interesting dot, in the wrong sky.
 
 - scene: Adds_p9_2022_iras_candidate
   say: >-
-    One survivor out of hundreds. Our flux model puts it at
-    {papers.p9-2022-iras-candidate.implied_distance_au|.0f} A U, not the
-    paper's two hundred and twenty five. A different estimate, not a
-    refutation. It sits in galactic cirrus, and remains unconfirmed.
+    One survivor out of hundreds. Refitting the paper's orbit to its three
+    positions gives {papers.p9-2022-iras-candidate.orbit_fit_distance_au|.0f}
+    A U, in line with the paper's two hundred and twenty five. It sits in
+    galactic cirrus, and remains unconfirmed.
 
 - scene: Claim_p9_2022_des
   say: >-

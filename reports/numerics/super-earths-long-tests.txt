@@ -1,0 +1,30 @@
+    Finished `release` profile [optimized] target(s) in 0.17s
+     Running tests/coagulation.rs (/home/meawoppl/.cache/p9-target-astra-scenes/release/deps/coagulation-acad532d967a8150)
+
+running 7 tests
+test fiducial_125au ... a=125 AU r0=1e0 cm b=1.125 q=3.5: t(100 km)=8.819e7 yr t(1000 km)=3.447e8 yr t(1 Mearth)=never r_max(300 Myr)=514 km r_max(10 Gyr)=5389 km (0.165 Mearth) n(>1000 km)=76 lost=84.1% steps=48354 wall=256 s
+ok
+test fiducial_paper_spacing ... delta = 2^(1/4): t(10 cm) = 4.216e4 yr
+delta = 2^(1/4): t(1 m) = 6.949e5 yr
+delta = 2^(1/4): t(10 m) = 7.147e6 yr
+delta = 2^(1/4): t(100 m) = 1.676e7 yr
+delta = 2^(1/4): t(1 km) = 1.985e7 yr
+delta = 2^(1/4): t(10 km) = 2.069e7 yr
+delta = 2^(1/4): t(100 km) = 2.158e7 yr
+delta = 2^(1/4): t(1000 km) not reached
+delta = 2^(1/4): e_rel(small) = 5.06 at r_max = 1 km, 0.39 at 30 km; r_max(60 Myr) = 438 km; steps = 2489, wall = 38 s
+ok
+test fragmentation_b1 ... a=125 AU r0=1e0 cm b=1 q=3.5: t(100 km)=9.332e7 yr t(1000 km)=2.763e8 yr t(1 Mearth)=never r_max(300 Myr)=2179 km r_max(10 Gyr)=3454 km (0.043 Mearth) n(>1000 km)=92 lost=91.3% steps=57101 wall=254 s
+ok
+test fragmentation_q45 ... a=125 AU r0=1e0 cm b=1.125 q=4.5: t(100 km)=1.036e8 yr t(1000 km)=4.014e8 yr t(1 Mearth)=never r_max(300 Myr)=336 km r_max(10 Gyr)=7119 km (0.380 Mearth) n(>1000 km)=138 lost=69.7% steps=77274 wall=522 s
+ok
+test initial_radius_100km_and_1000km ... a=125 AU r0=1e7 cm b=1.125 q=3.5: t(100 km)=0.000e0 yr t(1000 km)=never t(1 Mearth)=never r_max(300 Myr)=202 km r_max(10 Gyr)=327 km (0.000 Mearth) n(>1000 km)=-0 lost=0.0% steps=71 wall=0 s
+a=125 AU r0=1e8 cm b=1.125 q=3.5: t(100 km)=0.000e0 yr t(1000 km)=0.000e0 yr t(1 Mearth)=never r_max(300 Myr)=1561 km r_max(10 Gyr)=2354 km (0.014 Mearth) n(>1000 km)=11381 lost=0.0% steps=56 wall=0 s
+ok
+test initial_radius_1km ... a=125 AU r0=1e5 cm b=1.125 q=3.5: t(100 km)=1.815e9 yr t(1000 km)=4.462e9 yr t(1 Mearth)=never r_max(300 Myr)=6 km r_max(10 Gyr)=2922 km (0.026 Mearth) n(>1000 km)=13 lost=67.4% steps=53457 wall=387 s
+ok
+test ring_250au ... a=250 AU r0=1e0 cm b=1.125 q=3.5: t(100 km)=1.308e9 yr t(1000 km)=4.474e9 yr t(1 Mearth)=never r_max(300 Myr)=12 km r_max(10 Gyr)=4514 km (0.097 Mearth) n(>1000 km)=28 lost=89.5% steps=49527 wall=267 s
+ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 6 filtered out; finished in 1724.12s
+

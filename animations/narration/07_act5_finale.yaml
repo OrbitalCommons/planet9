@@ -68,9 +68,11 @@
 
 - scene: Adds_p9_2023_mond_efe
   say: >-
-    A theory that names a direction in advance deserves credit. The ten
-    orbits sit a little closer to that axis than chance would put them. With
-    ten arrows, a little is not a result.
+    A theory that names a direction in advance deserves credit. The paper's
+    own test uses six orbits that Neptune cannot disturb, and measures them
+    in three dimensions. We get the same answer it does: all six point away
+    from the Galactic centre. But six arrows are a small sample, and the ten
+    in our scene sit only a little closer to the axis than chance.
 
 - scene: Claim_p9_2024_primordial_alignment
   say: >-
