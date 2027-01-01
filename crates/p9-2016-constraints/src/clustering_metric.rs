@@ -9,14 +9,13 @@
 //! Circular statistics (R̄, Rayleigh p-value with the small-n correction)
 //! come from `p9_core::analysis::circular`; the observed-sample comparison
 //! values come from the vetted ETNO table (`p9_core::data::etno`) and the
-//! 6 stable B&B 2016 KBOs (`p9_core::data::stable_kbos`).
+//! six distant objects in Brown & Batygin (2016), Figure 1.
 
 use std::f64::consts::PI;
 
 use p9_core::analysis::circular::{mean_resultant_length, wrap_to_pi};
 use p9_core::constants::*;
-use p9_core::data::etno::longitudes_of_perihelion;
-use p9_core::data::stable_kbos::{longitude_of_perihelion, stable_kbos};
+use p9_core::data::etno::{longitudes_of_perihelion, BB2016_DISTANT_SIX_REFERENCE};
 use p9_core::types::OrbitalElements;
 use uom::si::length::astronomical_unit;
 
@@ -82,14 +81,14 @@ pub fn evaluate_clustering(
 }
 
 /// Observed mean resultant length R̄ of the longitudes of perihelion of the
-/// 6 stable a > 250 AU, q > 30 AU KBOs from Batygin & Brown (2016)
-/// (≈ 0.84 from the catalog elements, i.e. circular σ ≈ 34°; the paper's
+/// six distant a > 250 AU objects from Brown & Batygin (2016), Figure 1
+/// (≈ 0.802 from the catalog elements, i.e. circular σ ≈ 38°; the paper's
 /// headline "ϖ = 71° ± 16°" corresponds to a tighter dispersion than the
 /// full sample's circular statistics give).
 pub fn observed_six_kbo_r_bar() -> f64 {
-    let varpis: Vec<f64> = stable_kbos()
+    let varpis: Vec<f64> = BB2016_DISTANT_SIX_REFERENCE
         .iter()
-        .map(|k| longitude_of_perihelion(&k.elements))
+        .map(|k| k.longitude_of_perihelion())
         .collect();
     mean_resultant_length(&varpis)
 }
@@ -106,7 +105,7 @@ pub fn observed_etno_r_bar() -> f64 {
 /// From the paper: randomly draw `n_draw` objects from the qualifying
 /// survivors (a ∈ [300,700], q < 80 AU, i < 50°) and check whether their Δϖ
 /// concentration reaches the *observed* 6-KBO mean resultant length
-/// (R̄ ≈ 0.84 from `observed_six_kbo_r_bar`, replacing a previous invented
+/// (R̄ ≈ 0.802 from `observed_six_kbo_r_bar`, replacing a previous invented
 /// R̄ > 0.5 cut). Returns the fraction of draws at least as confined as the
 /// observations.
 pub fn confinement_probability(
@@ -213,10 +212,12 @@ mod tests {
     #[test]
     fn test_observed_r_bars() {
         // The 6-KBO sample is tightly confined: the catalog elements give
-        // R̄ ≈ 0.84 (circular σ ≈ 34°; the paper's "ϖ = 71 ± 16°" quote
+        // R̄ ≈ 0.802 (circular σ ≈ 38°; the paper's "ϖ = 71 ± 16°" quote
         // corresponds to a tighter dispersion than the full sample shows).
         let r6 = observed_six_kbo_r_bar();
-        assert!((r6 - 0.84).abs() < 0.02, "6-KBO R̄ = {r6:.3}");
+        // Independent sum of cos/sin for the six Figure 1 angles; not a
+        // paper-agreement tolerance. The former stable-six subset gave .84.
+        assert!((r6 - 0.802043563846688).abs() < 1e-12, "6-KBO R̄ = {r6:.3}");
 
         // The 10-object ETNO sample is clustered but looser
         let r10 = observed_etno_r_bar();

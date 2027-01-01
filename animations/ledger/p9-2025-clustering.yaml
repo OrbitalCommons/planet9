@@ -19,4 +19,4 @@ result:
   comparison:
     kind: context_only
     within: null
-    note: catalogue mean; the stability cut removed nothing
+    note: reduced reference sample with assumed uncertainties

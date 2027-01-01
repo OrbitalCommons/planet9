@@ -1,5 +1,5 @@
 //! Labelled reference constants from Cáceres & Gomes (2018) and the canonical
-//! Brown & Batygin orbit, plus the vetted ETNO sample (reused from p9-core,
+//! Brown & Batygin orbit, plus the Brown reference ETNO sample (reused from p9-core,
 //! never re-tabulated here).
 
 use p9_core::data::etno::BROWN_2017_SAMPLE;
@@ -45,7 +45,7 @@ pub const LOW_Q9_MIN_AU: f64 = BB_A9_AU * (1.0 - E9_SWEEP_HI);
 /// deepening survives a 2× softening change.
 pub const TEST_ETNO_A_AU: f64 = 500.0;
 
-/// Median semi-major axis of the vetted ETNO sample (AU), computed from the
+/// Median semi-major axis of the Brown reference ETNO sample (AU), computed from the
 /// p9-core Brown (2017) table — a data-derived cross-check on TEST_ETNO_A_AU.
 pub fn etno_median_a() -> f64 {
     let mut a: Vec<f64> = BROWN_2017_SAMPLE.iter().map(|k| k.a).collect();
@@ -94,7 +94,7 @@ mod tests {
             .map(|k| k.a)
             .fold(f64::NEG_INFINITY, f64::max);
         assert!(TEST_ETNO_A_AU >= amin && TEST_ETNO_A_AU <= amax);
-        // The vetted sample is the 10-object Brown (2017) clustering table.
+        // The reference sample is the 10-object Brown (2017) clustering table.
         assert_eq!(etno_count(), 10);
         assert!(etno_median_a() > 250.0);
     }

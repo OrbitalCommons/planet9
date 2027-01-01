@@ -30,7 +30,7 @@
 //!   the metric stays non-zero (libration persists) down to a documented
 //!   low-q9 minimum.
 //! - [`reference`] holds the canonical B&B q9 and the explored low-q9 range as
-//!   labelled constants, plus the vetted ETNO sample reused from p9-core.
+//!   labelled constants, plus the Brown reference ETNO sample reused from p9-core.
 //!
 //! The secular forcing rate is cross-checked against the p9-core numerical ring
 //! average directly (same kernel) and against the analytic coplanar quadrupole

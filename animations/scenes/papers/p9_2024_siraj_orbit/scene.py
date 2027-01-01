@@ -91,11 +91,11 @@ class SirajOrbit2024(Scene):
         cells = density_cells(ax, grid["a"], grid["mass"], grid["density"], P.TEAL)
         here = Dot(ax.c2p(d["map_a"], d["map_mass"]), radius=0.09, color=P.GREEN).set_z_index(5)
         here_lab = layout.label(
-            f"best fit here\n{d['map_mass']:.1f} M⊕ at {d['map_a']:.0f} AU", font_size=17,
+            f"calibrated estimate here\n{d['map_mass']:.1f} M⊕ at {d['map_a']:.0f} AU", font_size=17,
             color=P.GREEN, weight="BOLD", line_spacing=0.9)
         here_lab.next_to(ridge_lab, DOWN, buff=0.4, aligned_edge=LEFT)
         cap = layout.say(
-            self, f"The paper's distance prior, {d['a_prior']:.0f} ± {d['a_prior_sigma']:.0f} AU, "
+            self, f"Our distance prior, {d['a_prior']:.0f} ± {d['a_prior_sigma']:.0f} AU, "
                   "picks a point on that ridge", cap, hold=False)
         self.play(FadeIn(cells, lag_ratio=0.002), run_time=1.4)
         self.play(FadeIn(here), FadeIn(here_lab))
@@ -108,7 +108,8 @@ class SirajOrbit2024(Scene):
         old = error_cross(ax, bb["a"], bb["a_sigma"], bb["mass"], bb["mass_sigma"], P.FG)
         ps = d["paper_sample"]
         pub_lab = layout.label(
-            f"paper: {ps['n']} stable objects beyond {ps['a_min']:.0f} AU,\n"
+            f"paper: {ps['n']} stable objects\n"
+            f"beyond {ps['a_min']:.0f} AU\n"
             f"R = {ps['r_bar']:.2f} (dashed ridge)\n{d['mass']:.1f} ± {d['mass_sigma']:.1f} M⊕ "
             f"at {d['a']:.0f} ± {d['a_sigma']:.0f} AU", font_size=17, color=P.BLUE,
             weight="BOLD", line_spacing=0.9)
@@ -118,7 +119,7 @@ class SirajOrbit2024(Scene):
             color=P.FG, line_spacing=0.9)
         old_lab.next_to(pub_lab, DOWN, buff=0.4, aligned_edge=LEFT)
         cap = layout.say(
-            self, "The paper's larger sample is less tightly aligned, so its planet is lighter",
+            self, "In this calibrated model, a less aligned sample gives a lighter planet",
             cap, hold=False)
         self.play(Create(paper_line), FadeIn(pub), FadeIn(pub_lab), run_time=1.4)
         timing.hold_to_read(self, cap, settle=0)

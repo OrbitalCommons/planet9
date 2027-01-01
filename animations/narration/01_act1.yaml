@@ -307,15 +307,14 @@
 
 - scene: SirajOrbit2024
   say: >-
-    How tightly the orbits are confined pins down just one thing: the planet's
+    In our calibrated model, how tightly the orbits are confined pins down one thing: the planet's
     mass divided by its distance cubed. A ridge, not a point: heavy and far
     does the job of light and near. A prior on distance picks a spot
     on the ridge. With our ten objects, the spot is heavier than the paper's.
-    Their sample is larger and less tightly aligned, so their planet is
-    lighter. Drawn as orbits: the 2021 planet, wide and tilted. The 2024
+    Their sample is larger and less tightly aligned; feeding it back into our
+    calibration returns their lighter planet by construction. Drawn as orbits: the 2021 planet, wide and tilted. The 2024
     planet, closer, lighter and nearly flat. By the paper's own reckoning the
-    two barely overlap. Same solar system, two planets. At most one of them
-    exists.
+    two barely overlap. These are competing explanations of the same system.
 
 - scene: Adds_p9_2024_siraj_orbit
   say: >-
@@ -333,11 +332,12 @@
   say: >-
     Neptune gives a distant orbit a small kick at every perihelion passage, and
     the kicks add up to a slow wander. We measure it by integrating clones of
-    each object, far fewer and for far less time than the paper did. All ten
-    of ours wander slowly enough to count as stable. So where do stable orbits
+    each object, far fewer and for far less time than the paper did.
+    {papers.p9-2025-clustering.n_stable|.0f} of our reference objects count as stable.
+    So where do stable orbits
     point? One way. Our fitted bump is centred close to the paper's, though
     broader. The paper also finds its unstable orbits split into two groups.
-    We found none, so there we have nothing to say. Last, the poles: on
+    Our unstable subset is too small to test that split. Last, the poles: on
     average, tilted together away from the plane of the planets.
 
 - scene: Adds_p9_2025_clustering

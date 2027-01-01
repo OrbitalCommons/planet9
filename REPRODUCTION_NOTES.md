@@ -286,15 +286,15 @@ Applying the paper's own clustering thresholds (a > 150 AU and q > 35 AU, with t
 cloud body 2014 FE72 treated separately) to the six newly discovered objects leaves only two in
 the clustering sample: 2014 SR349 (ω = 341.3°, aligned ~1° from the published 340° center) and
 2013 FT28 (ω = 40.2°, the anti-aligned object). Two angles is too thin for a standalone Rayleigh
-test (computed p ≈ 0.25 despite R̄ = 0.87), so the headline ω/ϖ statistics are pinned on the
-combined sample (new discoveries + `p9_core::data::etno::BROWN_2017_SAMPLE`), where the new
-objects act as corroborating data points exactly as the paper frames them. The combined ω mean is
-344.4° (R̄ 0.45, Rayleigh p 0.036) and the combined ϖ mean is 41.8° (R̄ 0.43, Rayleigh p 0.048).
-Caveat documented in code: 2014 SR349 and 2013 FT28 also appear in the Brown (2017) table, so the
-16-object concatenation double-counts them; `combined_sample_dedup()` (14 objects) confirms the
-ϖ clustering and the ~340° ω center survive deduplication.
-- Pinned: `crates/p9-2016-sheppard-etnos/src/clustering.rs` (`computed_headline_values_are_pinned`,
-  `dedup_combined_still_clusters`, `combined_omega_clusters_near_published_340`).
+test (computed p ≈ 0.25 despite R̄ = 0.87). The former combined statistic
+concatenated six discoveries and a mislabeled later ten, double-counting objects.
+Its omega 344.4° / varpi p=0.0477 are superseded. The contemporaneous Table 3
+with the strict Section 4.3.1 q>35 AU cut gives 14 unique objects: omega mean
+345.193966°, R=0.783542, but pooled unimodal varpi p=0.312881. The latter is
+not significant; it does not reproduce the paper's bimodal/correlated-angle
+analysis. [Input audit](reports/brown-2017-sample-audit.md).
+- Pinned: `computed_table3_statistics_match_independent_trigonometric_sum`,
+  `pooled_varpi_is_not_a_significant_unimodal_detection`, and unique membership.
 
 ### 16. p9-2017-resonance-hopping — the analytic n:1 chain overlaps only near P9; hopping at 300–500 AU is an N-body/penetration effect
 
@@ -426,21 +426,21 @@ drives the spin near 90°.
 ### 20. p9-2016-commensurabilities — angle grouping is significant; the commensurability statistic does NOT beat a random control
 
 de la Fuente Marcos, de la Fuente Marcos & Aarseth (2016) argue the ETNOs are dynamically grouped
-in their orbital angles AND near mean-motion commensurabilities. Computing both from the vetted
-`p9_core::data::etno` sample against a seeded uniform control splits the claim cleanly:
+in their orbital angles AND near mean-motion commensurabilities. Computing both from the paper's six Table 1 objects
+(`p9-2016-commensurabilities::sample::INTEGRATED_SIX`) against a seeded uniform control splits the claim cleanly:
 
 - **Angle grouping reproduces and is strong.** Using `p9_core::analysis::circular`, the longitude
-  of perihelion ϖ has R̄ ≈ 0.45 and a small-n-corrected Rayleigh p ≈ 0.02; the node Ω is the
-  weaker grouping (p < 0.2). A seeded uniform-angle Monte Carlo gives an exceedance of a few
+  of perihelion ϖ has R̄ ≈ 0.80188 and a small-n-corrected Rayleigh p ≈ 0.01379; the node Ω is the
+  stronger grouping (p ≈ 0.00497). A seeded uniform-angle Monte Carlo gives an exceedance of a few
   percent, agreeing with the analytic Rayleigh p to within a factor of ~3. This is the robust,
   distribution-free signal.
 
 - **The commensurability statistic does NOT survive a random control.** The observed ETNO period
   ratios sit close to small-integer ratios in absolute terms (mean pairwise distance to nearest
-  p/q ≈ 0.04 at max integer 9, planet-scan best ≈ 0.03 at a₉ ≈ 600 AU), but a uniform random
+  p/q ≈ 0.04 at max integer 9, planet-scan best ≈ 0.01698 at a₉ = 594.4 AU), but a uniform random
   population drawn over the same semi-major-axis range is *at least as commensurate* ~97% of the
   time (pairwise), and the a₉ scan finds a comparably commensurate planet for random sets too
-  (exceedance ≈ 0.53 at max integer 9, worse at low order). This is the Bailey, Brown & Batygin
+  (exceedance ≈ 0.416 at max integer 9, worse at low order). This is the Bailey, Brown & Batygin
   (2018) degeneracy made quantitative: the small-integer ratio grid is dense enough that "near a
   commensurability" is not a rare event. The tests assert the honest direction — observed small in
   absolute terms, random control NOT beaten — rather than manufacture significance.
@@ -624,7 +624,7 @@ Implementation/tests: `crates/p9-2021-act-mm/src/fortney.rs`.
 | Review-paper critical a (5 M⊕, 500 AU, e=0.25) | 250 AU | 200–300 AU band | `p9-2019-review/src/parameter_survey.rs` |
 | IRAS/AKARI candidate 47.46′ → distance | ~694 AU (DE421 ephemeris), ~675 AU (circular fallback) | 500–700 AU | `p9-2025-iras-akari/src/orbital_constraints.rs` |
 | vZLK evolutionary timescale (nominal IOC) | > 4.5 Gyr | ≫ 4.5 Gyr | `p9-2024-oort-selfgrav/src/vzlk.rs` |
-| S&T 2016 combined ω cluster center | 344.4° | ~340° | `p9-2016-sheppard-etnos/src/clustering.rs` (within published spread) |
+| S&T 2016 Table 3 q>35 ω center | 345.194° | ~340° | `p9-2016-sheppard-etnos/src/clustering.rs` (within published spread) |
 | S&T 2016 combined ϖ Rayleigh p | 0.048 | significant | `p9-2016-sheppard-etnos/src/clustering.rs` (< 0.1) |
 
 ---
@@ -749,16 +749,18 @@ derived quantities:
 - No shared simulation snapshot driver in p9-core; the 2016-crate run loops were harmonized in
   place but remain three copies.
 
-### 23b. p9-2024-siraj-orbit — MAP 5.95 M⊕ from the vetted 10-object sample vs the published 4.4 M⊕
+### 23b. p9-2024-siraj-orbit — MAP 5.53 M⊕ from the Brown 10-object reference sample vs the published 4.4 M⊕
 
 The ridge normalization is a one-point calibration: the von Mises κ of the paper's own
 clustered sample, the 20 Table 1 objects beyond a_sep = 170 AU (R = 0.537, κ_REF = 1.275;
 Table 1 archived in the crate), is mapped to the published 4.4 M⊕/290 AU³. Until 2026-12-31
 the anchor was κ_REF ≈ 1.09 from "2.7σ at n = 21", numbers that belong to the later Siraj,
-Chyba & Tremaine (2026) paper (`p9-2026-apsidal-clustering`), not to this one. The vetted
-`p9_core::data::etno` 10-object ϖ sample is more concentrated (κ̂ = 1.725), so the inferred
-MAP is κ̂/κ_REF = 1.35× heavier at the same a_p (was 6.96 M⊕ with the old anchor) — a sample
-difference, not a modeling residual. Fed Table 1 itself, the posterior returns 4.4 M⊕ by
+Chyba & Tremaine (2026) paper (`p9-2026-apsidal-clustering`), not to this one. The Brown reference
+`p9_core::data::etno` 10-object ϖ sample is more concentrated (κ̂ = 1.603), so the inferred
+MAP is κ̂/κ_REF = 1.26× heavier at the same a_p (was 6.96 M⊕ with the old anchor) — a sample
+difference, not an independent posterior reproduction. The old incorrect
+CR105/RX245 ten gave 5.95 M⊕; corrected Brown membership gives 5.53093 M⊕.
+Fed Table 1 itself, the posterior returns 4.4 M⊕ by
 construction. A previous version calibrated from the live sample's κ̂, which cancelled the
 data identically and returned the published orbit for any input; falsifiability tests
 (uniform input ⇒ collapsed mass, tighter input ⇒ heavier MAP) pin the behavior.

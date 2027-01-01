@@ -1,0 +1,2280 @@
+{
+  "description": "Full anim export before/after sample correction. Named-object arrays matched by unique name; other arrays by index. Numeric changes below 1e-12 ignored. Removed/added named records retained; array summaries are not inference error bars. Added/removed records retain metadata; arrays longer than 12 are represented by length and SHA-256 of compact JSON.",
+  "baseline_commit": "4d36fe0354b3dbadecf0e8a203592155bf9f02a7",
+  "before_sha256": "8f812e6d35f52bb63defa4e0d4c919bfa8c1ffd1a7fc8153f695e0fcd028d6d5",
+  "after_sha256": "43d7609612573b5e125e5319b11db18059f93d1c278fd16f8c8fe33d13dcd915",
+  "changed_sections": {
+    "anim.etno_sample": 7,
+    "anim.papers.p9-2016-commensurabilities": 3563,
+    "anim.papers.p9-2016-constraints": 2,
+    "anim.papers.p9-2017-bias": 157,
+    "anim.papers.p9-2017-resonance-hopping": 25,
+    "anim.papers.p9-2018-bp519": 8,
+    "anim.papers.p9-2018-chaotic-dynamics": 6,
+    "anim.papers.p9-2018-low-perihelion": 5,
+    "anim.papers.p9-2019-clustering": 4,
+    "anim.papers.p9-2019-selfgrav-disk": 5,
+    "anim.papers.p9-2020-clement-precession": 212,
+    "anim.papers.p9-2021-napier-critique": 12,
+    "anim.papers.p9-2021-stability": 16,
+    "anim.papers.p9-2023-mond-efe": 8,
+    "anim.papers.p9-2024-primordial-alignment": 504,
+    "anim.papers.p9-2024-siraj-orbit": 1649,
+    "anim.papers.p9-2025-clustering": 206,
+    "anim.papers.p9-2025-new-discoveries": 22,
+    "anim.papers.p9-2025-perturbation": 4,
+    "anim.papers.p9-2026-apsidal-clustering": 409,
+    "anim.preface.a_foundations": 6,
+    "anim.preface.b_elements": 619,
+    "anim.preface.c_dynamics": 193,
+    "anim.preface.d_mechanism": 6,
+    "anim.synthesis.census": 37
+  },
+  "unchanged_paper_sections": [
+    "p9-2009-iorio-saturn",
+    "p9-2009-iorio-tidal",
+    "p9-2013-iorio-new-horizons",
+    "p9-2014-iorio-vp113",
+    "p9-2015-periodic-extinctions",
+    "p9-2015-super-earths",
+    "p9-2016-cassini-ranging",
+    "p9-2016-cowan-thermal",
+    "p9-2016-evidence",
+    "p9-2016-fortney-thermal",
+    "p9-2016-holman-payne",
+    "p9-2016-inclination-instability",
+    "p9-2016-inclined-tnos",
+    "p9-2016-iorio-precession",
+    "p9-2016-linder-evolution",
+    "p9-2016-obliquity",
+    "p9-2016-obliquity-gomes",
+    "p9-2016-obliquity-lai",
+    "p9-2016-resonance-prediction",
+    "p9-2016-secular-resonance",
+    "p9-2016-sheppard-etnos",
+    "p9-2016-wise-coadd",
+    "p9-2017-bimodal-nodes",
+    "p9-2017-binary-stripping",
+    "p9-2017-dynamics",
+    "p9-2017-ossos-bias",
+    "p9-2017-planet-x-audit",
+    "p9-2017-vn112-pair",
+    "p9-2018-cmb-optical",
+    "p9-2018-kuiper-belt",
+    "p9-2018-lsst-detectability",
+    "p9-2018-resonance",
+    "p9-2018-secular-dynamics",
+    "p9-2018-similar-orbits",
+    "p9-2018-wise-search",
+    "p9-2019-ossos-scattering",
+    "p9-2019-review",
+    "p9-2019-tess-yield",
+    "p9-2020-brute-force",
+    "p9-2020-des-isotropy",
+    "p9-2020-engineering-orbit",
+    "p9-2020-hd106906-motion",
+    "p9-2020-hierarchical-triples",
+    "p9-2020-ism-forces",
+    "p9-2020-resonance-hopping",
+    "p9-2020-secular-octupole",
+    "p9-2020-solar-sail-precursor",
+    "p9-2020-tess-shiftstack",
+    "p9-2021-act-mm",
+    "p9-2021-close-encounters",
+    "p9-2021-des-catalog",
+    "p9-2021-detached-inclinations",
+    "p9-2021-oort-cloud",
+    "p9-2021-orbit",
+    "p9-2021-perihelion-gap",
+    "p9-2021-ztf",
+    "p9-2022-des",
+    "p9-2022-gomes-tracking",
+    "p9-2022-iras-candidate",
+    "p9-2022-low-inclination",
+    "p9-2022-messenger",
+    "p9-2022-mirror-planet",
+    "p9-2022-selfgrav-disk",
+    "p9-2022-solar-barycentre",
+    "p9-2022-tess-matched-filter",
+    "p9-2022-uranus-tilt",
+    "p9-2023-axion-star",
+    "p9-2023-dark-satellites",
+    "p9-2023-lsst-strategy",
+    "p9-2023-radial-distribution",
+    "p9-2023-small-spacecraft",
+    "p9-2023-uranus-ranging",
+    "p9-2024-neptune-crossing",
+    "p9-2024-neptune-discovery",
+    "p9-2024-occultation-network",
+    "p9-2024-oort-selfgrav",
+    "p9-2024-panstarrs",
+    "p9-2025-akari-refutation",
+    "p9-2025-iras-akari",
+    "p9-2025-oort-structures",
+    "p9-2025-parallax-search",
+    "p9-2025-planet-y",
+    "p9-2025-ps1-holman",
+    "p9-2025-russell-albedo",
+    "p9-2025-simons-forecast",
+    "p9-2025-stacking",
+    "p9-2025-stellar-flybys",
+    "p9-2026-alpha-slope",
+    "p9-2026-cluster-inclinations",
+    "p9-2026-cold-classical",
+    "p9-2026-earth-class",
+    "p9-2026-flyby-evolution",
+    "p9-2026-flyby-survival",
+    "p9-2026-forced-planes",
+    "p9-2026-iorio-precession",
+    "p9-2026-orbit-disruption",
+    "p9-2026-pulsar-accelerometer",
+    "p9-2026-pulsar-orbit",
+    "p9-2026-stellar-companions",
+    "p9-2026-variable-galactic-tides"
+  ],
+  "scalar_and_record_changes": [
+    {
+      "key": "anim.etno_sample.mean_varpi_deg",
+      "before": 52.25532953037258,
+      "after": 53.22269455434588
+    },
+    {
+      "key": "anim.etno_sample.objects.2000 CR105",
+      "before": {
+        "a": 228.0,
+        "e": 0.81,
+        "i_deg": 22.7,
+        "name": "2000 CR105",
+        "varpi_deg": 85.50000000000003
+      },
+      "after": null
+    },
+    {
+      "key": "anim.etno_sample.objects.2013 SY99",
+      "before": null,
+      "after": {
+        "a": 733.0,
+        "e": 0.9317871759890859,
+        "i_deg": 4.2,
+        "name": "2013 SY99",
+        "varpi_deg": 61.7
+      }
+    },
+    {
+      "key": "anim.etno_sample.objects.2014 FE72",
+      "before": null,
+      "after": {
+        "a": 2155.0,
+        "e": 0.9831554524361948,
+        "i_deg": 20.6,
+        "name": "2014 FE72",
+        "varpi_deg": 111.16999999999996
+      }
+    },
+    {
+      "key": "anim.etno_sample.objects.2015 RX245",
+      "before": {
+        "a": 430.0,
+        "e": 0.89,
+        "i_deg": 12.2,
+        "name": "2015 RX245",
+        "varpi_deg": 73.8
+      },
+      "after": null
+    },
+    {
+      "key": "anim.etno_sample.r_bar_varpi",
+      "before": 0.648523989636528,
+      "after": 0.6222416649399748
+    },
+    {
+      "key": "anim.etno_sample.rayleigh_p",
+      "before": 0.01113790694621388,
+      "after": 0.016684112949740645
+    },
+    {
+      "key": "anim.papers.p9-2016-commensurabilities.n_stable",
+      "before": 3,
+      "after": 4
+    },
+    {
+      "key": "anim.papers.p9-2016-commensurabilities.n_unstable",
+      "before": 3,
+      "after": 2
+    },
+    {
+      "key": "anim.papers.p9-2016-commensurabilities.objects.2004 VN112.a_excursion",
+      "before": 0.14191751348164544,
+      "after": 0.04911992983258548
+    },
+    {
+      "key": "anim.papers.p9-2016-commensurabilities.objects.2004 VN112.e0",
+      "before": 0.85,
+      "after": 0.8525664
+    },
+    {
+      "key": "anim.papers.p9-2016-commensurabilities.objects.2004 VN112.unstable_myr",
+      "before": 21.0,
+      "after": null
+    },
+    {
+      "key": "anim.papers.p9-2016-commensurabilities.objects.2004 VN112.varpi0_deg",
+      "before": 33.10000000000003,
+      "after": 33.18140000000001
+    },
+    {
+      "key": "anim.papers.p9-2016-commensurabilities.objects.2007 TG422.a_au.length",
+      "before": 145,
+      "after": 151
+    },
+    {
+      "key": "anim.papers.p9-2016-commensurabilities.objects.2007 TG422.a_excursion",
+      "before": 3.848413882620333,
+      "after": 0.3533848715837143
+    },
+    {
+      "key": "anim.papers.p9-2016-commensurabilities.objects.2007 TG422.e0",
+      "before": 0.93,
+      "after": 0.9277916
+    },
+    {
+      "key": "anim.papers.p9-2016-commensurabilities.objects.2007 TG422.i_deg.length",
+      "before": 145,
+      "after": 151
+    },
+    {
+      "key": "anim.papers.p9-2016-commensurabilities.objects.2007 TG422.lost_myr",
+      "before": 29.0,
+      "after": null
+    },
+    {
+      "key": "anim.papers.p9-2016-commensurabilities.objects.2007 TG422.omega_deg.length",
+      "before": 145,
+      "after": 151
+    },
+    {
+      "key": "anim.papers.p9-2016-commensurabilities.objects.2007 TG422.q_au.length",
+      "before": 145,
+      "after": 151
+    },
+    {
+      "key": "anim.papers.p9-2016-commensurabilities.objects.2007 TG422.t_myr.length",
+      "before": 145,
+      "after": 151
+    },
+    {
+      "key": "anim.papers.p9-2016-commensurabilities.objects.2007 TG422.unstable_myr",
+      "before": 4.4,
+      "after": 0.2
+    },
+    {
+      "key": "anim.papers.p9-2016-commensurabilities.objects.2007 TG422.varpi0_deg",
+      "before": 38.69999999999998,
+      "after": 38.74830000000003
+    },
+    {
+      "key": "anim.papers.p9-2016-commensurabilities.objects.2010 GB174.a_excursion",
+      "before": 0.02372400977420469,
+      "after": 0.032122022681780826
+    },
+    {
+      "key": "anim.papers.p9-2016-commensurabilities.objects.2010 GB174.e0",
+      "before": 0.86,
+      "after": 0.868709
+    },
+    {
+      "key": "anim.papers.p9-2016-commensurabilities.objects.2010 GB174.varpi0_deg",
+      "before": 118.39999999999996,
+      "after": 118.42430000000007
+    },
+    {
+      "key": "anim.papers.p9-2016-commensurabilities.objects.2012 VP113.a_excursion",
+      "before": 0.007397540858395667,
+      "after": 0.011616424246710973
+    },
+    {
+      "key": "anim.papers.p9-2016-commensurabilities.objects.2012 VP113.e0",
+      "before": 0.69,
+      "after": 0.6896024
+    },
+    {
+      "key": "anim.papers.p9-2016-commensurabilities.objects.2012 VP113.varpi0_deg",
+      "before": 24.600000000000048,
+      "after": 24.53470000000001
+    },
+    {
+      "key": "anim.papers.p9-2016-commensurabilities.objects.2013 RF98.a_au.length",
+      "before": 76,
+      "after": 151
+    },
+    {
+      "key": "anim.papers.p9-2016-commensurabilities.objects.2013 RF98.a_excursion",
+      "before": 0.3902705856266374,
+      "after": 0.2638279458563385
+    },
+    {
+      "key": "anim.papers.p9-2016-commensurabilities.objects.2013 RF98.e0",
+      "before": 0.89,
+      "after": 0.8826022
+    },
+    {
+      "key": "anim.papers.p9-2016-commensurabilities.objects.2013 RF98.i_deg.length",
+      "before": 76,
+      "after": 151
+    },
+    {
+      "key": "anim.papers.p9-2016-commensurabilities.objects.2013 RF98.lost_myr",
+      "before": 15.2,
+      "after": null
+    },
+    {
+      "key": "anim.papers.p9-2016-commensurabilities.objects.2013 RF98.omega_deg.length",
+      "before": 76,
+      "after": 151
+    },
+    {
+      "key": "anim.papers.p9-2016-commensurabilities.objects.2013 RF98.q_au.length",
+      "before": 76,
+      "after": 151
+    },
+    {
+      "key": "anim.papers.p9-2016-commensurabilities.objects.2013 RF98.t_myr.length",
+      "before": 76,
+      "after": 151
+    },
+    {
+      "key": "anim.papers.p9-2016-commensurabilities.objects.2013 RF98.unstable_myr",
+      "before": 4.6,
+      "after": 2.4
+    },
+    {
+      "key": "anim.papers.p9-2016-commensurabilities.objects.2013 RF98.varpi0_deg",
+      "before": 24.100000000000026,
+      "after": 24.01959999999998
+    },
+    {
+      "key": "anim.papers.p9-2016-commensurabilities.objects.Sedna.a_excursion",
+      "before": 0.016699915788984433,
+      "after": 0.014751718846540663
+    },
+    {
+      "key": "anim.papers.p9-2016-commensurabilities.objects.Sedna.e0",
+      "before": 0.85,
+      "after": 0.8501824
+    },
+    {
+      "key": "anim.papers.p9-2016-commensurabilities.objects.Sedna.varpi0_deg",
+      "before": 96.00000000000003,
+      "after": 96.0077
+    },
+    {
+      "key": "anim.papers.p9-2016-commensurabilities.omega_r_bar_end",
+      "before": 0.8228509585603666,
+      "after": 0.8159085807235383
+    },
+    {
+      "key": "anim.papers.p9-2016-commensurabilities.omega_r_bar_start",
+      "before": 0.9370242245048704,
+      "after": 0.9370012747759796
+    },
+    {
+      "key": "anim.papers.p9-2016-constraints.r_bar_six",
+      "before": 0.8389645932932316,
+      "after": 0.8020435638466878
+    },
+    {
+      "key": "anim.papers.p9-2016-constraints.r_bar_ten",
+      "before": 0.648523989636528,
+      "after": 0.6222416649399748
+    },
+    {
+      "key": "anim.papers.p9-2017-bias.chance.p_biased",
+      "before": 0.038525,
+      "after": 0.05375
+    },
+    {
+      "key": "anim.papers.p9-2017-bias.chance.p_uniform",
+      "before": 0.01085,
+      "after": 0.0158
+    },
+    {
+      "key": "anim.papers.p9-2017-bias.mean_varpi_deg",
+      "before": 52.25532953037258,
+      "after": 53.22269455434588
+    },
+    {
+      "key": "anim.papers.p9-2017-bias.objects.2000 CR105",
+      "before": {
+        "a": 228.0,
+        "e": 0.81,
+        "i_deg": 22.7,
+        "name": "2000 CR105",
+        "node_deg": 128.3,
+        "omega_deg": 317.2,
+        "peri_dec_deg": 8.222140568584667,
+        "peri_ra_deg": 87.84852155410886,
+        "peri_xyz": [
+          1.6095836516487976,
+          41.773383040582836,
+          -11.35852586443723
+        ],
+        "q": 43.319999999999986,
+        "track": {
+          "array_length": 97,
+          "sha256_json": "ea12e3fcb1477656c6206d4ac96f23fdfd7f2970cc45f592d1b79d1a9b785a51"
+        },
+        "varpi_deg": 85.50000000000003
+      },
+      "after": null
+    },
+    {
+      "key": "anim.papers.p9-2017-bias.objects.2013 SY99",
+      "before": null,
+      "after": {
+        "a": 733.0,
+        "e": 0.9317871759890859,
+        "i_deg": 4.2,
+        "name": "2013 SY99",
+        "node_deg": 29.500000000000004,
+        "omega_deg": 32.2,
+        "peri_dec_deg": 22.677567223671044,
+        "peri_ra_deg": 59.03093800286301,
+        "peri_xyz": [
+          23.739644623017252,
+          43.96159148964681,
+          1.9513448875753219
+        ],
+        "q": 50.00000000000004,
+        "track": {
+          "array_length": 97,
+          "sha256_json": "a14d9579d1c4bb277c48626d29dd19a5299aa3b1c75f62da81597fcd1588717b"
+        },
+        "varpi_deg": 61.7
+      }
+    },
+    {
+      "key": "anim.papers.p9-2017-bias.objects.2014 FE72",
+      "before": null,
+      "after": {
+        "a": 2155.0,
+        "e": 0.9831554524361948,
+        "i_deg": 20.6,
+        "name": "2014 FE72",
+        "node_deg": 336.77,
+        "omega_deg": 134.4,
+        "peri_dec_deg": 35.79390836858526,
+        "peri_ra_deg": 117.86843543930199,
+        "peri_xyz": [
+          -13.7633290404486,
+          32.32634541974925,
+          9.125139205919334
+        ],
+        "q": 36.30000000000011,
+        "track": {
+          "array_length": 97,
+          "sha256_json": "cade9dcebfb0d7a2f2a5b79ac5af3620beb0a3ff1eae3821475bd289d82e1e17"
+        },
+        "varpi_deg": 111.16999999999996
+      }
+    },
+    {
+      "key": "anim.papers.p9-2017-bias.objects.2015 RX245",
+      "before": {
+        "a": 430.0,
+        "e": 0.89,
+        "i_deg": 12.2,
+        "name": "2015 RX245",
+        "node_deg": 8.6,
+        "omega_deg": 65.2,
+        "peri_dec_deg": 33.361909345045056,
+        "peri_ra_deg": 70.26281835528778,
+        "peri_xyz": [
+          13.341285757239557,
+          44.46308091949427,
+          9.073837638517709
+        ],
+        "q": 47.3,
+        "track": {
+          "array_length": 97,
+          "sha256_json": "df5f75f526f596fe87da583f3550b77257de00d3e35eec0b3afda6a676167483"
+        },
+        "varpi_deg": 73.8
+      },
+      "after": null
+    },
+    {
+      "key": "anim.papers.p9-2017-bias.p_combined",
+      "before": 0.00015,
+      "after": 0.0017
+    },
+    {
+      "key": "anim.papers.p9-2017-bias.p_omega",
+      "before": 0.00421,
+      "after": 0.031605
+    },
+    {
+      "key": "anim.papers.p9-2017-bias.p_varpi",
+      "before": 0.0379175,
+      "after": 0.0529675
+    },
+    {
+      "key": "anim.papers.p9-2017-bias.r_bar",
+      "before": 0.648523989636528,
+      "after": 0.6222416649399748
+    },
+    {
+      "key": "anim.papers.p9-2017-bias.sigma",
+      "before": 3.6153000031622557,
+      "after": 2.9290497493609116
+    },
+    {
+      "key": "anim.papers.p9-2017-bias.sigma_varpi",
+      "before": 1.775380996311112,
+      "after": 1.616737292611717
+    },
+    {
+      "key": "anim.papers.p9-2017-resonance-hopping.n_hopping",
+      "before": 6,
+      "after": 4
+    },
+    {
+      "key": "anim.papers.p9-2017-resonance-hopping.n_sample",
+      "before": 10,
+      "after": 8
+    },
+    {
+      "key": "anim.papers.p9-2017-resonance-hopping.sample.length",
+      "before": 10,
+      "after": 8
+    },
+    {
+      "key": "anim.papers.p9-2017-resonance-hopping.sample.2000 CR105",
+      "before": {
+        "a_au": 228.0,
+        "big_q_au": 412.68,
+        "e": 0.81,
+        "name": "2000 CR105",
+        "published_verdict": null,
+        "q_au": 43.319999999999986,
+        "state": "Locked"
+      },
+      "after": null
+    },
+    {
+      "key": "anim.papers.p9-2017-resonance-hopping.sample.2004 VN112.a_au",
+      "before": 327.0,
+      "after": 318.0
+    },
+    {
+      "key": "anim.papers.p9-2017-resonance-hopping.sample.2004 VN112.big_q_au",
+      "before": 604.95,
+      "after": 588.3000000000001
+    },
+    {
+      "key": "anim.papers.p9-2017-resonance-hopping.sample.2004 VN112.q_au",
+      "before": 49.050000000000004,
+      "after": 47.70000000000001
+    },
+    {
+      "key": "anim.papers.p9-2017-resonance-hopping.sample.2004 VN112.state",
+      "before": "Hopping",
+      "after": "Locked"
+    },
+    {
+      "key": "anim.papers.p9-2017-resonance-hopping.sample.2007 TG422.a_au",
+      "before": 501.0,
+      "after": 482.0
+    },
+    {
+      "key": "anim.papers.p9-2017-resonance-hopping.sample.2007 TG422.big_q_au",
+      "before": 966.9300000000001,
+      "after": 930.2600000000001
+    },
+    {
+      "key": "anim.papers.p9-2017-resonance-hopping.sample.2007 TG422.q_au",
+      "before": 35.06999999999998,
+      "after": 33.739999999999974
+    },
+    {
+      "key": "anim.papers.p9-2017-resonance-hopping.sample.2010 GB174.a_au",
+      "before": 351.0,
+      "after": 371.0
+    },
+    {
+      "key": "anim.papers.p9-2017-resonance-hopping.sample.2010 GB174.big_q_au",
+      "before": 652.8599999999999,
+      "after": 693.7700000000001
+    },
+    {
+      "key": "anim.papers.p9-2017-resonance-hopping.sample.2010 GB174.e",
+      "before": 0.86,
+      "after": 0.87
+    },
+    {
+      "key": "anim.papers.p9-2017-resonance-hopping.sample.2010 GB174.q_au",
+      "before": 49.14000000000001,
+      "after": 48.230000000000004
+    },
+    {
+      "key": "anim.papers.p9-2017-resonance-hopping.sample.2013 RF98.big_q_au",
+      "before": 614.25,
+      "after": 611.0
+    },
+    {
+      "key": "anim.papers.p9-2017-resonance-hopping.sample.2013 RF98.e",
+      "before": 0.89,
+      "after": 0.88
+    },
+    {
+      "key": "anim.papers.p9-2017-resonance-hopping.sample.2013 RF98.q_au",
+      "before": 35.74999999999999,
+      "after": 39.0
+    },
+    {
+      "key": "anim.papers.p9-2017-resonance-hopping.sample.2014 SR349.a_au",
+      "before": 289.0,
+      "after": 288.0
+    },
+    {
+      "key": "anim.papers.p9-2017-resonance-hopping.sample.2014 SR349.big_q_au",
+      "before": 531.76,
+      "after": 529.92
+    },
+    {
+      "key": "anim.papers.p9-2017-resonance-hopping.sample.2014 SR349.q_au",
+      "before": 46.24000000000001,
+      "after": 46.08000000000001
+    },
+    {
+      "key": "anim.papers.p9-2017-resonance-hopping.sample.2015 RX245",
+      "before": {
+        "a_au": 430.0,
+        "big_q_au": 812.7,
+        "e": 0.89,
+        "name": "2015 RX245",
+        "published_verdict": null,
+        "q_au": 47.3,
+        "state": "Hopping"
+      },
+      "after": null
+    },
+    {
+      "key": "anim.papers.p9-2017-resonance-hopping.sample.Sedna.a_au",
+      "before": 506.0,
+      "after": 499.0
+    },
+    {
+      "key": "anim.papers.p9-2017-resonance-hopping.sample.Sedna.big_q_au",
+      "before": 936.1,
+      "after": 923.1500000000001
+    },
+    {
+      "key": "anim.papers.p9-2017-resonance-hopping.sample.Sedna.q_au",
+      "before": 75.9,
+      "after": 74.85000000000001
+    },
+    {
+      "key": "anim.papers.p9-2018-bp519.cluster_varpi_deg",
+      "before": 52.25532953037258,
+      "after": 53.22269455434588
+    },
+    {
+      "key": "anim.papers.p9-2018-bp519.r_bar_after",
+      "before": 0.6254632754246264,
+      "after": 0.6031615964997163
+    },
+    {
+      "key": "anim.papers.p9-2018-bp519.r_bar_before",
+      "before": 0.648523989636528,
+      "after": 0.6222416649399748
+    },
+    {
+      "key": "anim.papers.p9-2018-bp519.sample.2000 CR105",
+      "before": {
+        "a": 228.0,
+        "e": 0.81,
+        "i_deg": 22.7,
+        "name": "2000 CR105",
+        "node_deg": 128.3,
+        "omega_deg": 317.2,
+        "peri_dec_deg": 8.222140568584667,
+        "peri_ra_deg": 87.84852155410886,
+        "peri_xyz": [
+          1.6095836516487976,
+          41.773383040582836,
+          -11.35852586443723
+        ],
+        "q": 43.319999999999986,
+        "track": {
+          "array_length": 97,
+          "sha256_json": "ea12e3fcb1477656c6206d4ac96f23fdfd7f2970cc45f592d1b79d1a9b785a51"
+        },
+        "varpi_deg": 85.50000000000003
+      },
+      "after": null
+    },
+    {
+      "key": "anim.papers.p9-2018-bp519.sample.2013 SY99",
+      "before": null,
+      "after": {
+        "a": 733.0,
+        "e": 0.9317871759890859,
+        "i_deg": 4.2,
+        "name": "2013 SY99",
+        "node_deg": 29.500000000000004,
+        "omega_deg": 32.2,
+        "peri_dec_deg": 22.677567223671044,
+        "peri_ra_deg": 59.03093800286301,
+        "peri_xyz": [
+          23.739644623017252,
+          43.96159148964681,
+          1.9513448875753219
+        ],
+        "q": 50.00000000000004,
+        "track": {
+          "array_length": 97,
+          "sha256_json": "a14d9579d1c4bb277c48626d29dd19a5299aa3b1c75f62da81597fcd1588717b"
+        },
+        "varpi_deg": 61.7
+      }
+    },
+    {
+      "key": "anim.papers.p9-2018-bp519.sample.2014 FE72",
+      "before": null,
+      "after": {
+        "a": 2155.0,
+        "e": 0.9831554524361948,
+        "i_deg": 20.6,
+        "name": "2014 FE72",
+        "node_deg": 336.77,
+        "omega_deg": 134.4,
+        "peri_dec_deg": 35.79390836858526,
+        "peri_ra_deg": 117.86843543930199,
+        "peri_xyz": [
+          -13.7633290404486,
+          32.32634541974925,
+          9.125139205919334
+        ],
+        "q": 36.30000000000011,
+        "track": {
+          "array_length": 97,
+          "sha256_json": "cade9dcebfb0d7a2f2a5b79ac5af3620beb0a3ff1eae3821475bd289d82e1e17"
+        },
+        "varpi_deg": 111.16999999999996
+      }
+    },
+    {
+      "key": "anim.papers.p9-2018-bp519.sample.2015 RX245",
+      "before": {
+        "a": 430.0,
+        "e": 0.89,
+        "i_deg": 12.2,
+        "name": "2015 RX245",
+        "node_deg": 8.6,
+        "omega_deg": 65.2,
+        "peri_dec_deg": 33.361909345045056,
+        "peri_ra_deg": 70.26281835528778,
+        "peri_xyz": [
+          13.341285757239557,
+          44.46308091949427,
+          9.073837638517709
+        ],
+        "q": 47.3,
+        "track": {
+          "array_length": 97,
+          "sha256_json": "df5f75f526f596fe87da583f3550b77257de00d3e35eec0b3afda6a676167483"
+        },
+        "varpi_deg": 73.8
+      },
+      "after": null
+    },
+    {
+      "key": "anim.papers.p9-2018-bp519.varpi_offset_deg",
+      "before": 70.74467046962741,
+      "after": 69.7773054456541
+    },
+    {
+      "key": "anim.papers.p9-2018-chaotic-dynamics.etno_regular_fraction",
+      "before": 0.875,
+      "after": 1.0
+    },
+    {
+      "key": "anim.papers.p9-2018-chaotic-dynamics.etnos.length",
+      "before": 8,
+      "after": 6
+    },
+    {
+      "key": "anim.papers.p9-2018-chaotic-dynamics.etnos.2000 CR105",
+      "before": {
+        "a": 228.0,
+        "chaotic_neptune": false,
+        "chaotic_p9": false,
+        "e": 0.81,
+        "name": "2000 CR105"
+      },
+      "after": null
+    },
+    {
+      "key": "anim.papers.p9-2018-chaotic-dynamics.etnos.2015 RX245",
+      "before": {
+        "a": 430.0,
+        "chaotic_neptune": false,
+        "chaotic_p9": true,
+        "e": 0.89,
+        "name": "2015 RX245"
+      },
+      "after": null
+    },
+    {
+      "key": "anim.papers.p9-2018-chaotic-dynamics.n_etno",
+      "before": 8,
+      "after": 6
+    },
+    {
+      "key": "anim.papers.p9-2018-chaotic-dynamics.n_etno_regular",
+      "before": 7,
+      "after": 6
+    },
+    {
+      "key": "anim.papers.p9-2018-low-perihelion.etno_median_a_au",
+      "before": 326.0,
+      "after": 339.0
+    },
+    {
+      "key": "anim.papers.p9-2018-low-perihelion.etnos.2000 CR105",
+      "before": {
+        "a": 228.0,
+        "e": 0.81,
+        "name": "2000 CR105",
+        "q": 43.319999999999986,
+        "varpi_deg": 85.50000000000003
+      },
+      "after": null
+    },
+    {
+      "key": "anim.papers.p9-2018-low-perihelion.etnos.2013 SY99",
+      "before": null,
+      "after": {
+        "a": 733.0,
+        "e": 0.9317871759890859,
+        "name": "2013 SY99",
+        "q": 50.00000000000004,
+        "varpi_deg": 61.7
+      }
+    },
+    {
+      "key": "anim.papers.p9-2018-low-perihelion.etnos.2014 FE72",
+      "before": null,
+      "after": {
+        "a": 2155.0,
+        "e": 0.9831554524361948,
+        "name": "2014 FE72",
+        "q": 36.30000000000011,
+        "varpi_deg": 111.16999999999996
+      }
+    },
+    {
+      "key": "anim.papers.p9-2018-low-perihelion.etnos.2015 RX245",
+      "before": {
+        "a": 430.0,
+        "e": 0.89,
+        "name": "2015 RX245",
+        "q": 47.3,
+        "varpi_deg": 73.8
+      },
+      "after": null
+    },
+    {
+      "key": "anim.papers.p9-2019-clustering.objects.2000 CR105.in_2017",
+      "before": true,
+      "after": false
+    },
+    {
+      "key": "anim.papers.p9-2019-clustering.objects.2013 SY99.in_2017",
+      "before": false,
+      "after": true
+    },
+    {
+      "key": "anim.papers.p9-2019-clustering.objects.2014 FE72.in_2017",
+      "before": false,
+      "after": true
+    },
+    {
+      "key": "anim.papers.p9-2019-clustering.objects.2015 RX245.in_2017",
+      "before": true,
+      "after": false
+    },
+    {
+      "key": "anim.papers.p9-2020-clement-precession.clone_parents",
+      "before": null,
+      "after": [
+        {
+          "a_au": 266.0,
+          "giant_period_gyr": 0.9381357755582741,
+          "i_deg": 24.1,
+          "name": "2012 VP113",
+          "q_au": 80.3
+        },
+        {
+          "a_au": 507.0,
+          "giant_period_gyr": 2.624847800405562,
+          "i_deg": 11.9,
+          "name": "Sedna",
+          "q_au": 76.0
+        },
+        {
+          "a_au": 1200.0,
+          "giant_period_gyr": 7.733660528929292,
+          "i_deg": 11.7,
+          "name": "2015 TG387",
+          "q_au": 65.0
+        },
+        {
+          "a_au": 730.0,
+          "giant_period_gyr": 2.1311534967459886,
+          "i_deg": 4.2,
+          "name": "2013 SY99",
+          "q_au": 49.9
+        },
+        {
+          "a_au": 351.0,
+          "giant_period_gyr": 0.6307448054255804,
+          "i_deg": 21.5,
+          "name": "2010 GB174",
+          "q_au": 48.8
+        },
+        {
+          "a_au": 299.0,
+          "giant_period_gyr": 0.4616474131775138,
+          "i_deg": 18.0,
+          "name": "2014 SR349",
+          "q_au": 47.6
+        },
+        {
+          "a_au": 327.0,
+          "giant_period_gyr": 0.5296288568779773,
+          "i_deg": 25.6,
+          "name": "2004 VN112",
+          "q_au": 47.3
+        },
+        {
+          "a_au": 430.0,
+          "giant_period_gyr": 0.7702753277266898,
+          "i_deg": 12.2,
+          "name": "2015 RX245",
+          "q_au": 45.5
+        }
+      ]
+    },
+    {
+      "key": "anim.papers.p9-2020-clement-precession.giant_period_fastest_gyr",
+      "before": 0.24615664313805669,
+      "after": 0.31108279097511127
+    },
+    {
+      "key": "anim.papers.p9-2020-clement-precession.giant_period_slowest_gyr",
+      "before": 2.609925006265196,
+      "after": 6.029383707755156
+    },
+    {
+      "key": "anim.papers.p9-2020-clement-precession.objects.2000 CR105",
+      "before": {
+        "a_au": 228.0,
+        "e": 0.81,
+        "giant_period_gyr": 0.24615664313805669,
+        "name": "2000 CR105",
+        "p9_period_gyr": 4.989987503433655,
+        "q_au": 43.319999999999986,
+        "varpi_deg": 85.50000000000003
+      },
+      "after": null
+    },
+    {
+      "key": "anim.papers.p9-2020-clement-precession.objects.2013 SY99",
+      "before": null,
+      "after": {
+        "a_au": 733.0,
+        "e": 0.9317871759890859,
+        "giant_period_gyr": 2.1532267805718783,
+        "name": "2013 SY99",
+        "p9_period_gyr": 1.3984572676029567,
+        "q_au": 50.00000000000004,
+        "varpi_deg": 61.7
+      }
+    },
+    {
+      "key": "anim.papers.p9-2020-clement-precession.objects.2014 FE72",
+      "before": null,
+      "after": {
+        "a_au": 2155.0,
+        "e": 0.9831554524361948,
+        "giant_period_gyr": 6.029383707755156,
+        "name": "2014 FE72",
+        "p9_period_gyr": 0.5509838257668871,
+        "q_au": 36.30000000000011,
+        "varpi_deg": 111.16999999999996
+      }
+    },
+    {
+      "key": "anim.papers.p9-2020-clement-precession.objects.2015 RX245",
+      "before": {
+        "a_au": 430.0,
+        "e": 0.89,
+        "giant_period_gyr": 0.8287505274395317,
+        "name": "2015 RX245",
+        "p9_period_gyr": 2.477923465472728,
+        "q_au": 47.3,
+        "varpi_deg": 73.8
+      },
+      "after": null
+    },
+    {
+      "key": "anim.papers.p9-2020-clement-precession.p_observed_by_chance",
+      "before": 0.0115,
+      "after": 0.01655
+    },
+    {
+      "key": "anim.papers.p9-2020-clement-precession.r_bar_after_4gyr",
+      "before": 0.18089630741867518,
+      "after": 0.23576245867282317
+    },
+    {
+      "key": "anim.papers.p9-2020-clement-precession.r_bar_observed",
+      "before": 0.648523989636528,
+      "after": 0.6222416649399748
+    },
+    {
+      "key": "anim.papers.p9-2020-clement-precession.sample_provenance",
+      "before": null,
+      "after": "Brown 2017 reference control; not the paper's 17-object comparison or eight clone parents"
+    },
+    {
+      "key": "anim.papers.p9-2021-napier-critique.consistency_p",
+      "before": 0.2039398030098495,
+      "after": 0.25643717814109296
+    },
+    {
+      "key": "anim.papers.p9-2021-napier-critique.mean_varpi_deg",
+      "before": 52.25532953037258,
+      "after": 53.22269455434588
+    },
+    {
+      "key": "anim.papers.p9-2021-napier-critique.objects.2000 CR105",
+      "before": {
+        "a": 228.0,
+        "e": 0.81,
+        "name": "2000 CR105",
+        "varpi_deg": 85.50000000000003
+      },
+      "after": null
+    },
+    {
+      "key": "anim.papers.p9-2021-napier-critique.objects.2013 SY99",
+      "before": null,
+      "after": {
+        "a": 733.0,
+        "e": 0.9317871759890859,
+        "name": "2013 SY99",
+        "varpi_deg": 61.7
+      }
+    },
+    {
+      "key": "anim.papers.p9-2021-napier-critique.objects.2014 FE72",
+      "before": null,
+      "after": {
+        "a": 2155.0,
+        "e": 0.9831554524361948,
+        "name": "2014 FE72",
+        "varpi_deg": 111.16999999999996
+      }
+    },
+    {
+      "key": "anim.papers.p9-2021-napier-critique.objects.2015 RX245",
+      "before": {
+        "a": 430.0,
+        "e": 0.89,
+        "name": "2015 RX245",
+        "varpi_deg": 73.8
+      },
+      "after": null
+    },
+    {
+      "key": "anim.papers.p9-2021-napier-critique.p_directional_aligned",
+      "before": 0.5593720313984301,
+      "after": 0.6505174741262937
+    },
+    {
+      "key": "anim.papers.p9-2021-napier-critique.p_directional_rotated",
+      "before": 0.0007499625018749063,
+      "after": 0.000999950002499875
+    },
+    {
+      "key": "anim.papers.p9-2021-napier-critique.r_bar",
+      "before": 0.648523989636528,
+      "after": 0.6222416649399748
+    },
+    {
+      "key": "anim.papers.p9-2021-napier-critique.rayleigh_p",
+      "before": 0.01113790694621388,
+      "after": 0.016684112949740645
+    },
+    {
+      "key": "anim.papers.p9-2021-napier-critique.sigma",
+      "before": 0.8276308234989257,
+      "after": 0.6543686046733909
+    },
+    {
+      "key": "anim.papers.p9-2021-napier-critique.sigma_naive",
+      "before": 2.2856317019043666,
+      "after": 2.127624537781384
+    },
+    {
+      "key": "anim.papers.p9-2021-stability.n_chaotic",
+      "before": 1,
+      "after": 3
+    },
+    {
+      "key": "anim.papers.p9-2021-stability.n_chaotic_in_plot",
+      "before": null,
+      "after": 2
+    },
+    {
+      "key": "anim.papers.p9-2021-stability.n_objects_in_plot",
+      "before": null,
+      "after": 9
+    },
+    {
+      "key": "anim.papers.p9-2021-stability.n_objects_outside_plot",
+      "before": null,
+      "after": 1
+    },
+    {
+      "key": "anim.papers.p9-2021-stability.objects.2000 CR105",
+      "before": {
+        "a_au": 228.0,
+        "chaotic": false,
+        "name": "2000 CR105",
+        "q_au": 43.319999999999986
+      },
+      "after": null
+    },
+    {
+      "key": "anim.papers.p9-2021-stability.objects.2004 VN112.in_boundary_plot",
+      "before": null,
+      "after": true
+    },
+    {
+      "key": "anim.papers.p9-2021-stability.objects.2007 TG422.in_boundary_plot",
+      "before": null,
+      "after": true
+    },
+    {
+      "key": "anim.papers.p9-2021-stability.objects.2010 GB174.in_boundary_plot",
+      "before": null,
+      "after": true
+    },
+    {
+      "key": "anim.papers.p9-2021-stability.objects.2012 VP113.in_boundary_plot",
+      "before": null,
+      "after": true
+    },
+    {
+      "key": "anim.papers.p9-2021-stability.objects.2013 FT28.in_boundary_plot",
+      "before": null,
+      "after": true
+    },
+    {
+      "key": "anim.papers.p9-2021-stability.objects.2013 RF98.in_boundary_plot",
+      "before": null,
+      "after": true
+    },
+    {
+      "key": "anim.papers.p9-2021-stability.objects.2013 SY99",
+      "before": null,
+      "after": {
+        "a_au": 733.0,
+        "chaotic": true,
+        "in_boundary_plot": true,
+        "name": "2013 SY99",
+        "q_au": 50.00000000000004
+      }
+    },
+    {
+      "key": "anim.papers.p9-2021-stability.objects.2014 FE72",
+      "before": null,
+      "after": {
+        "a_au": 2155.0,
+        "chaotic": true,
+        "in_boundary_plot": false,
+        "name": "2014 FE72",
+        "q_au": 36.30000000000011
+      }
+    },
+    {
+      "key": "anim.papers.p9-2021-stability.objects.2014 SR349.in_boundary_plot",
+      "before": null,
+      "after": true
+    },
+    {
+      "key": "anim.papers.p9-2021-stability.objects.2015 RX245",
+      "before": {
+        "a_au": 430.0,
+        "chaotic": false,
+        "name": "2015 RX245",
+        "q_au": 47.3
+      },
+      "after": null
+    },
+    {
+      "key": "anim.papers.p9-2021-stability.objects.Sedna.in_boundary_plot",
+      "before": null,
+      "after": true
+    },
+    {
+      "key": "anim.papers.p9-2023-mond-efe.mean_direction_sep_deg",
+      "before": 34.58419583814243,
+      "after": 33.61683081416913
+    },
+    {
+      "key": "anim.papers.p9-2023-mond-efe.mean_line_sep_deg",
+      "before": 36.14371522110899,
+      "after": 39.652810147405994
+    },
+    {
+      "key": "anim.papers.p9-2023-mond-efe.mean_varpi_deg",
+      "before": 52.25532953037258,
+      "after": 53.22269455434588
+    },
+    {
+      "key": "anim.papers.p9-2023-mond-efe.objects.2000 CR105",
+      "before": {
+        "a_au": 228.0,
+        "e": 0.81,
+        "in_lobe": true,
+        "line_sep_deg": 1.3395253685149913,
+        "name": "2000 CR105",
+        "varpi_deg": 85.50000000000003
+      },
+      "after": null
+    },
+    {
+      "key": "anim.papers.p9-2023-mond-efe.objects.2013 SY99",
+      "before": null,
+      "after": {
+        "a_au": 733.0,
+        "e": 0.9317871759890859,
+        "in_lobe": true,
+        "line_sep_deg": 25.139525368515013,
+        "name": "2013 SY99",
+        "varpi_deg": 61.7
+      }
+    },
+    {
+      "key": "anim.papers.p9-2023-mond-efe.objects.2014 FE72",
+      "before": null,
+      "after": {
+        "a_au": 2155.0,
+        "e": 0.9831554524361948,
+        "in_lobe": true,
+        "line_sep_deg": 24.33047463148494,
+        "name": "2014 FE72",
+        "varpi_deg": 111.16999999999996
+      }
+    },
+    {
+      "key": "anim.papers.p9-2023-mond-efe.objects.2015 RX245",
+      "before": {
+        "a_au": 430.0,
+        "e": 0.89,
+        "in_lobe": true,
+        "line_sep_deg": 13.039525368515028,
+        "name": "2015 RX245",
+        "varpi_deg": 73.8
+      },
+      "after": null
+    },
+    {
+      "key": "anim.papers.p9-2023-mond-efe.r_bar_varpi",
+      "before": 0.648523989636528,
+      "after": 0.6222416649399748
+    },
+    {
+      "key": "anim.papers.p9-2024-primordial-alignment.brown2017.best_r_bar",
+      "before": 0.648523989636528,
+      "after": 0.6222416649399748
+    },
+    {
+      "key": "anim.papers.p9-2024-primordial-alignment.brown2017.r_bar_now",
+      "before": 0.648523989636528,
+      "after": 0.6222416649399748
+    },
+    {
+      "key": "anim.papers.p9-2024-primordial-alignment.mechanism.r_bar_today",
+      "before": 0.352402304934322,
+      "after": 0.31922965756872673
+    },
+    {
+      "key": "anim.papers.p9-2024-siraj-orbit.kappa",
+      "before": 1.7248604343894658,
+      "after": 1.6032097918369266
+    },
+    {
+      "key": "anim.papers.p9-2024-siraj-orbit.map_mass",
+      "before": 5.950423687499999,
+      "after": 5.530930000000001
+    },
+    {
+      "key": "anim.papers.p9-2024-siraj-orbit.r_bar",
+      "before": 0.648523989636528,
+      "after": 0.6222416649399748
+    },
+    {
+      "key": "anim.papers.p9-2025-clustering.bias_mc_p",
+      "before": 0.020598970051497426,
+      "after": 0.03529823508824559
+    },
+    {
+      "key": "anim.papers.p9-2025-clustering.kappa",
+      "before": 1.7248604343894658,
+      "after": 1.6811589643519107
+    },
+    {
+      "key": "anim.papers.p9-2025-clustering.mean_pole.i_deg",
+      "before": 13.492352189210134,
+      "after": 10.97299876785807
+    },
+    {
+      "key": "anim.papers.p9-2025-clustering.mean_pole.offset_deg",
+      "before": 11.96013699626112,
+      "after": 9.565083317904438
+    },
+    {
+      "key": "anim.papers.p9-2025-clustering.mean_pole.scatter_deg",
+      "before": 15.903252258651895,
+      "after": 17.0978740795628
+    },
+    {
+      "key": "anim.papers.p9-2025-clustering.mean_pole.x_deg",
+      "before": -1.0486718795690262,
+      "after": 1.4104867583096705
+    },
+    {
+      "key": "anim.papers.p9-2025-clustering.mean_pole.y_deg",
+      "before": 13.451537268531231,
+      "after": 10.881968069427872
+    },
+    {
+      "key": "anim.papers.p9-2025-clustering.mean_varpi_deg",
+      "before": 52.25532953037256,
+      "after": 44.752950880047194
+    },
+    {
+      "key": "anim.papers.p9-2025-clustering.n_kept",
+      "before": 10,
+      "after": 9
+    },
+    {
+      "key": "anim.papers.p9-2025-clustering.n_stable",
+      "before": 10,
+      "after": 9
+    },
+    {
+      "key": "anim.papers.p9-2025-clustering.n_unstable",
+      "before": 0,
+      "after": 1
+    },
+    {
+      "key": "anim.papers.p9-2025-clustering.objects.2000 CR105",
+      "before": {
+        "a": 228.0,
+        "class": "stable",
+        "d_analytical": 0.0003202262391988724,
+        "d_mean": 2.8466388633724503e-07,
+        "d_std": 2.4093588080369588e-08,
+        "e": 0.81,
+        "i_deg": 22.7,
+        "n_escaped": 0,
+        "name": "2000 CR105",
+        "node_deg": 128.3,
+        "pole_offset_deg": 21.22953882150675,
+        "pole_x_deg": -14.068984021749682,
+        "pole_y_deg": 17.81442361110098,
+        "q": 43.319999999999986,
+        "varpi_deg": 85.50000000000003
+      },
+      "after": null
+    },
+    {
+      "key": "anim.papers.p9-2025-clustering.objects.2007 TG422.d_mean",
+      "before": 0.00036098643767269067,
+      "after": 0.00041097356654543494
+    },
+    {
+      "key": "anim.papers.p9-2025-clustering.objects.2007 TG422.d_std",
+      "before": 0.00015501558637889012,
+      "after": 0.00019100558485150108
+    },
+    {
+      "key": "anim.papers.p9-2025-clustering.objects.2013 FT28.d_mean",
+      "before": 1.1301346242571651e-05,
+      "after": 5.98599647425407e-06
+    },
+    {
+      "key": "anim.papers.p9-2025-clustering.objects.2013 FT28.d_std",
+      "before": 4.800307161600096e-06,
+      "after": 4.0355776599902945e-06
+    },
+    {
+      "key": "anim.papers.p9-2025-clustering.objects.2013 SY99",
+      "before": null,
+      "after": {
+        "a": 733.0,
+        "class": "stable",
+        "d_analytical": 0.00022685643664407756,
+        "d_mean": 1.8929129956582375e-05,
+        "d_std": 4.49765867135561e-06,
+        "e": 0.9317871759890859,
+        "i_deg": 4.2,
+        "n_escaped": 0,
+        "name": "2013 SY99",
+        "node_deg": 29.500000000000004,
+        "pole_offset_deg": 4.171374660276136,
+        "pole_x_deg": 3.655493922947579,
+        "pole_y_deg": 2.0681789524345624,
+        "q": 50.00000000000004,
+        "varpi_deg": 61.7
+      }
+    },
+    {
+      "key": "anim.papers.p9-2025-clustering.objects.2014 FE72",
+      "before": null,
+      "after": {
+        "a": 2155.0,
+        "class": "unstable",
+        "d_analytical": 0.0004362003759080298,
+        "d_mean": 0.005564283436004913,
+        "d_std": 0.0026597893344805132,
+        "e": 0.9831554524361948,
+        "i_deg": 20.6,
+        "n_escaped": 0,
+        "name": "2014 FE72",
+        "node_deg": 336.77,
+        "pole_offset_deg": 21.664507353930485,
+        "pole_x_deg": 18.929936282863178,
+        "pole_y_deg": -8.125116142353914,
+        "q": 36.30000000000011,
+        "varpi_deg": 111.16999999999996
+      }
+    },
+    {
+      "key": "anim.papers.p9-2025-clustering.objects.2014 SR349.d_mean",
+      "before": 1.7682523809838253e-06,
+      "after": 3.300114858299147e-06
+    },
+    {
+      "key": "anim.papers.p9-2025-clustering.objects.2014 SR349.d_std",
+      "before": 5.203105127038678e-07,
+      "after": 1.8780199184006528e-06
+    },
+    {
+      "key": "anim.papers.p9-2025-clustering.objects.2015 RX245",
+      "before": {
+        "a": 430.0,
+        "class": "stable",
+        "d_analytical": 0.00026232617079272134,
+        "d_mean": 7.241757478886417e-06,
+        "d_std": 2.757461469505405e-06,
+        "e": 0.89,
+        "i_deg": 12.2,
+        "n_escaped": 0,
+        "name": "2015 RX245",
+        "node_deg": 8.6,
+        "pole_offset_deg": 12.54361912421633,
+        "pole_x_deg": 12.062827848773471,
+        "pole_y_deg": 1.8243311900132564,
+        "q": 47.3,
+        "varpi_deg": 73.8
+      },
+      "after": null
+    },
+    {
+      "key": "anim.papers.p9-2025-clustering.r_bar",
+      "before": 0.648523989636528,
+      "after": 0.6393863625245264
+    },
+    {
+      "key": "anim.papers.p9-2025-clustering.rayleigh_p",
+      "before": 0.01113790694621388,
+      "after": 0.020434450331977765
+    },
+    {
+      "key": "anim.papers.p9-2025-clustering.sigma",
+      "before": 2.041532365421492,
+      "after": 1.8080644522072877
+    },
+    {
+      "key": "anim.papers.p9-2025-clustering.spread_rad",
+      "before": 0.930651689311759,
+      "after": 0.9457762643826464
+    },
+    {
+      "key": "anim.papers.p9-2025-new-discoveries.ammonite.offset_deg",
+      "before": 141.47232953037258,
+      "after": 142.4396945543459
+    },
+    {
+      "key": "anim.papers.p9-2025-new-discoveries.baseline.2000 CR105",
+      "before": {
+        "a": 228.0,
+        "aphelion": 412.68,
+        "e": 0.81,
+        "h_mag": 6.3,
+        "i_deg": 22.7,
+        "name": "2000 CR105",
+        "path": {
+          "array_length": 161,
+          "sha256_json": "5c863e240f0d0b327d876c94fbc6c8f98ab7bce4df39f26597a20e69273d7267"
+        },
+        "q": 43.319999999999986,
+        "varpi_deg": 85.50000000000003
+      },
+      "after": null
+    },
+    {
+      "key": "anim.papers.p9-2025-new-discoveries.baseline.2013 SY99",
+      "before": null,
+      "after": {
+        "a": 733.0,
+        "aphelion": 1416.0,
+        "e": 0.9317871759890859,
+        "h_mag": 6.83,
+        "i_deg": 4.2,
+        "name": "2013 SY99",
+        "path": {
+          "array_length": 161,
+          "sha256_json": "9f25a1c1c419b0340b7fc9f7f2d6ec7a33b9de3052f557cf6cbbc79518840615"
+        },
+        "q": 50.00000000000004,
+        "varpi_deg": 61.7
+      }
+    },
+    {
+      "key": "anim.papers.p9-2025-new-discoveries.baseline.2014 FE72",
+      "before": null,
+      "after": {
+        "a": 2155.0,
+        "aphelion": 4273.7,
+        "e": 0.9831554524361948,
+        "h_mag": 6.19,
+        "i_deg": 20.6,
+        "name": "2014 FE72",
+        "path": {
+          "array_length": 161,
+          "sha256_json": "b1c60d781f3a240fee5d48e1272e8e5116ddc54f7fd1bb1497147681a72f5097"
+        },
+        "q": 36.30000000000011,
+        "varpi_deg": 111.16999999999996
+      }
+    },
+    {
+      "key": "anim.papers.p9-2025-new-discoveries.baseline.2015 RX245",
+      "before": {
+        "a": 430.0,
+        "aphelion": 812.7,
+        "e": 0.89,
+        "h_mag": 6.2,
+        "i_deg": 12.2,
+        "name": "2015 RX245",
+        "path": {
+          "array_length": 161,
+          "sha256_json": "654734de4d81cfad58604562f6623990bdf49fecc2d8dbff96d80ead9cae097c"
+        },
+        "q": 47.3,
+        "varpi_deg": 73.8
+      },
+      "after": null
+    },
+    {
+      "key": "anim.papers.p9-2025-new-discoveries.of201.offset_deg",
+      "before": 105.66032953037255,
+      "after": 106.62769455434582
+    },
+    {
+      "key": "anim.papers.p9-2025-perturbation.objects.2000 CR105",
+      "before": {
+        "a_au": 228.0,
+        "class": "bounded_chaos",
+        "name": "2000 CR105",
+        "q_au": 43.319999999999986
+      },
+      "after": null
+    },
+    {
+      "key": "anim.papers.p9-2025-perturbation.objects.2013 SY99",
+      "before": null,
+      "after": {
+        "a_au": 733.0,
+        "class": "unstable",
+        "name": "2013 SY99",
+        "q_au": 50.00000000000004
+      }
+    },
+    {
+      "key": "anim.papers.p9-2025-perturbation.objects.2014 FE72",
+      "before": null,
+      "after": {
+        "a_au": 2155.0,
+        "class": "unstable",
+        "name": "2014 FE72",
+        "q_au": 36.30000000000011
+      }
+    },
+    {
+      "key": "anim.papers.p9-2025-perturbation.objects.2015 RX245",
+      "before": {
+        "a_au": 430.0,
+        "class": "unstable",
+        "name": "2015 RX245",
+        "q_au": 47.3
+      },
+      "after": null
+    },
+    {
+      "key": "anim.papers.p9-2026-apsidal-clustering.real.kappa",
+      "before": 1.7248604343894658,
+      "after": 1.6032097918369266
+    },
+    {
+      "key": "anim.papers.p9-2026-apsidal-clustering.real.lambda",
+      "before": 4.798866852543198,
+      "after": 4.35988275702857
+    },
+    {
+      "key": "anim.papers.p9-2026-apsidal-clustering.real.mu_deg",
+      "before": 52.25532953037258,
+      "after": 53.22269455434588
+    },
+    {
+      "key": "anim.papers.p9-2026-apsidal-clustering.real.p",
+      "before": 0.008239077851547911,
+      "after": 0.01277988591350262
+    },
+    {
+      "key": "anim.papers.p9-2026-apsidal-clustering.real.r_bar",
+      "before": 0.648523989636528,
+      "after": 0.6222416649399748
+    },
+    {
+      "key": "anim.papers.p9-2026-apsidal-clustering.real.sigma_two_sided",
+      "before": 2.642112114284937,
+      "after": 2.489844884090441
+    },
+    {
+      "key": "anim.papers.p9-2026-apsidal-clustering.real_plus.kappa",
+      "before": 1.0676450296573043,
+      "after": 1.0012266060993371
+    },
+    {
+      "key": "anim.papers.p9-2026-apsidal-clustering.real_plus.lambda",
+      "before": 2.8396304977252074,
+      "after": 2.546230646521569
+    },
+    {
+      "key": "anim.papers.p9-2026-apsidal-clustering.real_plus.mu_deg",
+      "before": 35.98397970859703,
+      "after": 36.27121267450887
+    },
+    {
+      "key": "anim.papers.p9-2026-apsidal-clustering.real_plus.p",
+      "before": 0.058447258369956775,
+      "after": 0.07837653879125488
+    },
+    {
+      "key": "anim.papers.p9-2026-apsidal-clustering.real_plus.r_bar",
+      "before": 0.47164123228169624,
+      "after": 0.4480983932566172
+    },
+    {
+      "key": "anim.papers.p9-2026-apsidal-clustering.real_plus.sigma_two_sided",
+      "before": 1.8923282544605966,
+      "after": 1.760184445105217
+    },
+    {
+      "key": "anim.papers.p9-2026-apsidal-clustering.sigma",
+      "before": 1.5679426509455943,
+      "after": 1.4160766039466002
+    },
+    {
+      "key": "anim.papers.p9-2026-apsidal-clustering.sigma_real_plus_two_sided",
+      "before": 1.8923282544605966,
+      "after": 1.760184445105217
+    },
+    {
+      "key": "anim.papers.p9-2026-apsidal-clustering.sigma_real_two_sided",
+      "before": 2.642112114284937,
+      "after": 2.489844884090441
+    },
+    {
+      "key": "anim.preface.a_foundations.hook.etnos.2000 CR105",
+      "before": {
+        "a": 228.0,
+        "big_q": 412.68,
+        "e": 0.81,
+        "i_deg": 22.7,
+        "name": "2000 CR105",
+        "q": 43.319999999999986,
+        "varpi_deg": 85.50000000000003,
+        "xyz": {
+          "array_length": 161,
+          "sha256_json": "1958ce2876f73d971cbb2e739d140991e82eb4be09591ce2582a4e973cb8d4cd"
+        }
+      },
+      "after": null
+    },
+    {
+      "key": "anim.preface.a_foundations.hook.etnos.2013 SY99",
+      "before": null,
+      "after": {
+        "a": 733.0,
+        "big_q": 1416.0,
+        "e": 0.9317871759890859,
+        "i_deg": 4.2,
+        "name": "2013 SY99",
+        "q": 50.00000000000004,
+        "varpi_deg": 61.7,
+        "xyz": {
+          "array_length": 161,
+          "sha256_json": "cc64142de727747bed6d8826c87093927a8bdd0057a4a4d8009e81680be5f025"
+        }
+      }
+    },
+    {
+      "key": "anim.preface.a_foundations.hook.etnos.2014 FE72",
+      "before": null,
+      "after": {
+        "a": 2155.0,
+        "big_q": 4273.7,
+        "e": 0.9831554524361948,
+        "i_deg": 20.6,
+        "name": "2014 FE72",
+        "q": 36.30000000000011,
+        "varpi_deg": 111.16999999999996,
+        "xyz": {
+          "array_length": 161,
+          "sha256_json": "bad90714a2013fae1603d712e2abd17c47c6f9b4ab640da0f5695bc9bf33b373"
+        }
+      }
+    },
+    {
+      "key": "anim.preface.a_foundations.hook.etnos.2015 RX245",
+      "before": {
+        "a": 430.0,
+        "big_q": 812.7,
+        "e": 0.89,
+        "i_deg": 12.2,
+        "name": "2015 RX245",
+        "q": 47.3,
+        "varpi_deg": 73.8,
+        "xyz": {
+          "array_length": 161,
+          "sha256_json": "14f3ee207dd829ff02b47f0d60507b5eaf7bb11a1885d768c60f254767ebb420"
+        }
+      },
+      "after": null
+    },
+    {
+      "key": "anim.preface.a_foundations.hook.mean_varpi_deg",
+      "before": 52.25532953037258,
+      "after": 53.22269455434588
+    },
+    {
+      "key": "anim.preface.a_foundations.hook.r_bar",
+      "before": 0.648523989636528,
+      "after": 0.6222416649399748
+    },
+    {
+      "key": "anim.preface.b_elements.geography.aq.length",
+      "before": 29,
+      "after": 28
+    },
+    {
+      "key": "anim.preface.b_elements.geography.aq.2000 CR105.a",
+      "before": 228.0,
+      "after": 228.8
+    },
+    {
+      "key": "anim.preface.b_elements.geography.aq.2000 CR105.q",
+      "before": 43.319999999999986,
+      "after": 44.272800000000004
+    },
+    {
+      "key": "anim.preface.b_elements.geography.aq.2013 SY99.a",
+      "before": 813.0,
+      "after": 733.0
+    },
+    {
+      "key": "anim.preface.b_elements.geography.aq.2013 SY99.q",
+      "before": 49.593000000000046,
+      "after": 50.00000000000004
+    },
+    {
+      "key": "anim.preface.b_elements.geography.aq.2014 FE72.a",
+      "before": 2690.0,
+      "after": 2155.0
+    },
+    {
+      "key": "anim.preface.b_elements.geography.aq.2014 FE72.q",
+      "before": 34.970000000000034,
+      "after": 36.30000000000011
+    },
+    {
+      "key": "anim.preface.b_elements.geography.aq.2015 RX245",
+      "before": {
+        "a": 430.0,
+        "name": "2015 RX245",
+        "q": 47.3
+      },
+      "after": null
+    },
+    {
+      "key": "anim.preface.b_elements.geography.distant.length",
+      "before": 20,
+      "after": 21
+    },
+    {
+      "key": "anim.preface.b_elements.geography.distant.2000 CR105.a",
+      "before": 228.0,
+      "after": 228.8
+    },
+    {
+      "key": "anim.preface.b_elements.geography.distant.2000 CR105.e",
+      "before": 0.81,
+      "after": 0.8065
+    },
+    {
+      "key": "anim.preface.b_elements.geography.distant.2000 CR105.i_deg",
+      "before": 22.7,
+      "after": 22.75
+    },
+    {
+      "key": "anim.preface.b_elements.geography.distant.2000 CR105.q",
+      "before": 43.319999999999986,
+      "after": 44.272800000000004
+    },
+    {
+      "key": "anim.preface.b_elements.geography.distant.2000 CR105.source",
+      "before": "Brown 2017",
+      "after": "Batygin & Brown 2016"
+    },
+    {
+      "key": "anim.preface.b_elements.geography.distant.2013 SY99",
+      "before": null,
+      "after": {
+        "a": 733.0,
+        "e": 0.9317871759890859,
+        "i_deg": 4.2,
+        "name": "2013 SY99",
+        "q": 50.00000000000004,
+        "source": "Brown 2017",
+        "xyz": {
+          "array_length": 201,
+          "sha256_json": "428aa01271b93055ee8cfef44e963fcc8506331cd4ab8662a6ecba66ddb9cd84"
+        }
+      }
+    },
+    {
+      "key": "anim.preface.b_elements.geography.distant.2014 FE72",
+      "before": null,
+      "after": {
+        "a": 2155.0,
+        "e": 0.9831554524361948,
+        "i_deg": 20.6,
+        "name": "2014 FE72",
+        "q": 36.30000000000011,
+        "source": "Brown 2017",
+        "xyz": {
+          "array_length": 201,
+          "sha256_json": "3e0f81dd0d090344b0c445c607848f57d77075a9ae271438fdad16137e113f6e"
+        }
+      }
+    },
+    {
+      "key": "anim.preface.b_elements.geography.distant.2015 RX245",
+      "before": {
+        "a": 430.0,
+        "e": 0.89,
+        "i_deg": 12.2,
+        "name": "2015 RX245",
+        "q": 47.3,
+        "source": "Brown 2017",
+        "xyz": {
+          "array_length": 201,
+          "sha256_json": "bb3388cd13a253caa7cbb087aa75d0bde556aff3a43c9689b9eb6a5f77c36db6"
+        }
+      },
+      "after": null
+    },
+    {
+      "key": "anim.preface.c_dynamics.clustering.mc_frac_beat",
+      "before": 0.01125,
+      "after": 0.016715
+    },
+    {
+      "key": "anim.preface.c_dynamics.clustering.objects.2000 CR105",
+      "before": {
+        "a": 228.0,
+        "e": 0.81,
+        "name": "2000 CR105",
+        "q": 43.3,
+        "varpi_deg": 85.5
+      },
+      "after": null
+    },
+    {
+      "key": "anim.preface.c_dynamics.clustering.objects.2013 SY99",
+      "before": null,
+      "after": {
+        "a": 733.0,
+        "e": 0.9317871759890859,
+        "name": "2013 SY99",
+        "q": 50.0,
+        "varpi_deg": 61.7
+      }
+    },
+    {
+      "key": "anim.preface.c_dynamics.clustering.objects.2014 FE72",
+      "before": null,
+      "after": {
+        "a": 2155.0,
+        "e": 0.9831554524361948,
+        "name": "2014 FE72",
+        "q": 36.3,
+        "varpi_deg": 111.17
+      }
+    },
+    {
+      "key": "anim.preface.c_dynamics.clustering.objects.2015 RX245",
+      "before": {
+        "a": 430.0,
+        "e": 0.89,
+        "name": "2015 RX245",
+        "q": 47.3,
+        "varpi_deg": 73.8
+      },
+      "after": null
+    },
+    {
+      "key": "anim.preface.c_dynamics.clustering.r_bar",
+      "before": 0.649,
+      "after": 0.622
+    },
+    {
+      "key": "anim.preface.c_dynamics.clustering.rayleigh_p",
+      "before": 0.01113790694621388,
+      "after": 0.016684112949740645
+    },
+    {
+      "key": "anim.preface.c_dynamics.precession.frac_time_above_observed",
+      "before": 0.0066,
+      "after": 0.0358
+    },
+    {
+      "key": "anim.preface.c_dynamics.precession.objects.2000 CR105",
+      "before": {
+        "a": 228.0,
+        "e": 0.81,
+        "name": "2000 CR105",
+        "period_myr": 246.5,
+        "rate_deg_per_myr": 1.4607
+      },
+      "after": null
+    },
+    {
+      "key": "anim.preface.c_dynamics.precession.objects.2013 SY99",
+      "before": null,
+      "after": {
+        "a": 733.0,
+        "e": 0.9317871759890859,
+        "name": "2013 SY99",
+        "period_myr": 2155.9,
+        "rate_deg_per_myr": 0.167
+      }
+    },
+    {
+      "key": "anim.preface.c_dynamics.precession.objects.2014 FE72",
+      "before": null,
+      "after": {
+        "a": 2155.0,
+        "e": 0.9831554524361948,
+        "name": "2014 FE72",
+        "period_myr": 6036.9,
+        "rate_deg_per_myr": 0.0596
+      }
+    },
+    {
+      "key": "anim.preface.c_dynamics.precession.objects.2015 RX245",
+      "before": {
+        "a": 430.0,
+        "e": 0.89,
+        "name": "2015 RX245",
+        "period_myr": 829.8,
+        "rate_deg_per_myr": 0.4338
+      },
+      "after": null
+    },
+    {
+      "key": "anim.preface.c_dynamics.precession.r_bar_observed",
+      "before": 0.649,
+      "after": 0.622
+    },
+    {
+      "key": "anim.preface.c_dynamics.precession.t_half_myr",
+      "before": 182.1,
+      "after": 185.8
+    },
+    {
+      "key": "anim.preface.d_mechanism.etno_r_bar",
+      "before": 0.649,
+      "after": 0.622
+    },
+    {
+      "key": "anim.synthesis.census.samples.Frozen paper sample.stats.kappa",
+      "before": 1.7248604343894658,
+      "after": 1.6032097918369266
+    },
+    {
+      "key": "anim.synthesis.census.samples.Frozen paper sample.stats.mu_deg",
+      "before": 52.25532953037258,
+      "after": 53.22269455434588
+    },
+    {
+      "key": "anim.synthesis.census.samples.Frozen paper sample.stats.r_bar",
+      "before": 0.648523989636528,
+      "after": 0.6222416649399748
+    },
+    {
+      "key": "anim.synthesis.census.samples.Frozen paper sample.stats.rayleigh_p",
+      "before": 0.01113790694621388,
+      "after": 0.016684112949740645
+    },
+    {
+      "key": "anim.synthesis.census.samples.Frozen paper sample.stats.sigma_gauss",
+      "before": 2.642112114284937,
+      "after": 2.489844884090441
+    }
+  ],
+  "array_changes": {
+    "anim.papers.p9-2016-commensurabilities.objects.2004 VN112.a_au[]": {
+      "changed_elements": 151,
+      "max_absolute_delta": 50.30899282061415
+    },
+    "anim.papers.p9-2016-commensurabilities.objects.2004 VN112.i_deg[]": {
+      "changed_elements": 151,
+      "max_absolute_delta": 0.651253725243162
+    },
+    "anim.papers.p9-2016-commensurabilities.objects.2004 VN112.omega_deg[]": {
+      "changed_elements": 151,
+      "max_absolute_delta": 351.29435670323664
+    },
+    "anim.papers.p9-2016-commensurabilities.objects.2004 VN112.q_au[]": {
+      "changed_elements": 151,
+      "max_absolute_delta": 1.75489055041119
+    },
+    "anim.papers.p9-2016-commensurabilities.objects.2007 TG422.a_au[]": {
+      "changed_elements": 145,
+      "max_absolute_delta": 2005.0270038758442
+    },
+    "anim.papers.p9-2016-commensurabilities.objects.2007 TG422.i_deg[]": {
+      "changed_elements": 145,
+      "max_absolute_delta": 1.8462331669275471
+    },
+    "anim.papers.p9-2016-commensurabilities.objects.2007 TG422.omega_deg[]": {
+      "changed_elements": 145,
+      "max_absolute_delta": 335.6343132482811
+    },
+    "anim.papers.p9-2016-commensurabilities.objects.2007 TG422.q_au[]": {
+      "changed_elements": 145,
+      "max_absolute_delta": 1.467342028800168
+    },
+    "anim.papers.p9-2016-commensurabilities.objects.2010 GB174.a_au[]": {
+      "changed_elements": 151,
+      "max_absolute_delta": 23.202084276719347
+    },
+    "anim.papers.p9-2016-commensurabilities.objects.2010 GB174.i_deg[]": {
+      "changed_elements": 151,
+      "max_absolute_delta": 1.266240825616272
+    },
+    "anim.papers.p9-2016-commensurabilities.objects.2010 GB174.omega_deg[]": {
+      "changed_elements": 151,
+      "max_absolute_delta": 359.44420526571224
+    },
+    "anim.papers.p9-2016-commensurabilities.objects.2010 GB174.q_au[]": {
+      "changed_elements": 151,
+      "max_absolute_delta": 2.0264051872391633
+    },
+    "anim.papers.p9-2016-commensurabilities.objects.2012 VP113.a_au[]": {
+      "changed_elements": 151,
+      "max_absolute_delta": 4.49748784149665
+    },
+    "anim.papers.p9-2016-commensurabilities.objects.2012 VP113.i_deg[]": {
+      "changed_elements": 151,
+      "max_absolute_delta": 0.5161387764088268
+    },
+    "anim.papers.p9-2016-commensurabilities.objects.2012 VP113.omega_deg[]": {
+      "changed_elements": 151,
+      "max_absolute_delta": 3.4296895966219836
+    },
+    "anim.papers.p9-2016-commensurabilities.objects.2012 VP113.q_au[]": {
+      "changed_elements": 151,
+      "max_absolute_delta": 0.6304662939718781
+    },
+    "anim.papers.p9-2016-commensurabilities.objects.2013 RF98.a_au[]": {
+      "changed_elements": 76,
+      "max_absolute_delta": 157.89892139378225
+    },
+    "anim.papers.p9-2016-commensurabilities.objects.2013 RF98.i_deg[]": {
+      "changed_elements": 76,
+      "max_absolute_delta": 0.7267256397001027
+    },
+    "anim.papers.p9-2016-commensurabilities.objects.2013 RF98.omega_deg[]": {
+      "changed_elements": 76,
+      "max_absolute_delta": 8.36948192549221
+    },
+    "anim.papers.p9-2016-commensurabilities.objects.2013 RF98.q_au[]": {
+      "changed_elements": 76,
+      "max_absolute_delta": 0.6287088650591457
+    },
+    "anim.papers.p9-2016-commensurabilities.objects.Sedna.a_au[]": {
+      "changed_elements": 151,
+      "max_absolute_delta": 9.346923252622219
+    },
+    "anim.papers.p9-2016-commensurabilities.objects.Sedna.i_deg[]": {
+      "changed_elements": 151,
+      "max_absolute_delta": 0.10957182172458602
+    },
+    "anim.papers.p9-2016-commensurabilities.objects.Sedna.omega_deg[]": {
+      "changed_elements": 151,
+      "max_absolute_delta": 0.6929191317005348
+    },
+    "anim.papers.p9-2016-commensurabilities.objects.Sedna.q_au[]": {
+      "changed_elements": 151,
+      "max_absolute_delta": 0.6171410709961123
+    },
+    "anim.papers.p9-2016-commensurabilities.omega_grouping.n[]": {
+      "changed_elements": 75,
+      "max_absolute_delta": 2
+    },
+    "anim.papers.p9-2016-commensurabilities.omega_grouping.r_bar[]": {
+      "changed_elements": 151,
+      "max_absolute_delta": 0.026278928025670667
+    },
+    "anim.papers.p9-2017-bias.bias.weight[]": {
+      "changed_elements": 71,
+      "max_absolute_delta": 0.00017444579227532397
+    },
+    "anim.papers.p9-2017-bias.chance.biased[]": {
+      "changed_elements": 38,
+      "max_absolute_delta": 0.0027249999999997
+    },
+    "anim.papers.p9-2017-bias.chance.uniform[]": {
+      "changed_elements": 35,
+      "max_absolute_delta": 0.0019500000000000559
+    },
+    "anim.papers.p9-2019-selfgrav-disk.etno_eccentricities[]": {
+      "changed_elements": 5,
+      "max_absolute_delta": 0.14315545243619487
+    },
+    "anim.papers.p9-2020-clement-precession.drift.r_bar[]": {
+      "changed_elements": 201,
+      "max_absolute_delta": 0.2865985476706136
+    },
+    "anim.papers.p9-2024-primordial-alignment.brown2017.r_bar[]": {
+      "changed_elements": 501,
+      "max_absolute_delta": 0.37357826217019807
+    },
+    "anim.papers.p9-2024-siraj-orbit.grid.density[]": {
+      "changed_elements": 1545,
+      "max_absolute_delta": 0.09859185427098827
+    },
+    "anim.papers.p9-2024-siraj-orbit.ridge.mass[]": {
+      "changed_elements": 101,
+      "max_absolute_delta": 4.726101496904299
+    },
+    "anim.papers.p9-2025-clustering.fit.density[]": {
+      "changed_elements": 181,
+      "max_absolute_delta": 0.046730108201216036
+    },
+    "anim.papers.p9-2025-new-discoveries.stress[].mean_varpi_deg": {
+      "changed_elements": 4,
+      "max_absolute_delta": 0.9673650239733007
+    },
+    "anim.papers.p9-2025-new-discoveries.stress[].r_bar": {
+      "changed_elements": 4,
+      "max_absolute_delta": 0.026282324696553228
+    },
+    "anim.papers.p9-2025-new-discoveries.stress[].rayleigh_p": {
+      "changed_elements": 4,
+      "max_absolute_delta": 0.021370604332467652
+    },
+    "anim.papers.p9-2025-new-discoveries.stress[].sigma": {
+      "changed_elements": 4,
+      "max_absolute_delta": 0.15800716412298277
+    },
+    "anim.papers.p9-2026-apsidal-clustering.real.density[]": {
+      "changed_elements": 181,
+      "max_absolute_delta": 0.02143047683794047
+    },
+    "anim.papers.p9-2026-apsidal-clustering.real.varpi_deg[]": {
+      "changed_elements": 5,
+      "max_absolute_delta": 241.79999999999998
+    },
+    "anim.papers.p9-2026-apsidal-clustering.real.votes[]": {
+      "changed_elements": 10,
+      "max_absolute_delta": 3.055305738048962
+    },
+    "anim.papers.p9-2026-apsidal-clustering.real_plus.density[]": {
+      "changed_elements": 181,
+      "max_absolute_delta": 0.012565978042109904
+    },
+    "anim.papers.p9-2026-apsidal-clustering.real_plus.varpi_deg[]": {
+      "changed_elements": 5,
+      "max_absolute_delta": 241.79999999999998
+    },
+    "anim.papers.p9-2026-apsidal-clustering.real_plus.votes[]": {
+      "changed_elements": 12,
+      "max_absolute_delta": 1.7832175847130287
+    },
+    "anim.preface.b_elements.geography.distant.2000 CR105.xyz[][]": {
+      "changed_elements": 602,
+      "max_absolute_delta": 3.740000000000009
+    },
+    "anim.preface.c_dynamics.precession.decohere_r_bar[]": {
+      "changed_elements": 179,
+      "max_absolute_delta": 0.293
+    },
+    "anim.preface.d_mechanism.etno_dvarpi_deg[]": {
+      "changed_elements": 5,
+      "max_absolute_delta": 241.8
+    },
+    "anim.synthesis.census.samples.Frozen paper sample.directions[][]": {
+      "changed_elements": 10,
+      "max_absolute_delta": 1.6033902570695107
+    },
+    "anim.synthesis.census.samples.Frozen paper sample.mean_vector[]": {
+      "changed_elements": 2,
+      "max_absolute_delta": 0.0244498349652863
+    },
+    "anim.synthesis.census.samples.Frozen paper sample.prefix_stats[].mean_vector[]": {
+      "changed_elements": 10,
+      "max_absolute_delta": 0.2821521334952763
+    },
+    "anim.synthesis.census.samples.Frozen paper sample.prefix_stats[].r_bar": {
+      "changed_elements": 5,
+      "max_absolute_delta": 0.25162508033856235
+    },
+    "anim.synthesis.census.samples.Frozen paper sample.prefix_stats[].rayleigh_p": {
+      "changed_elements": 5,
+      "max_absolute_delta": 0.10387629021968012
+    }
+  }
+}

@@ -45,7 +45,7 @@ class Dial(VGroup):
             a, b = self.p(deg, radius), self.p(deg, radius + (0.12 if deg % 90 == 0 else 0.06))
             self.add(Line(a, b, color=P.MUTED, stroke_width=1.2))
         for deg in (0, 90, 180, 270):
-            lab = layout.label(f"{deg}°", font_size=16, color=P.MUTED)
+            lab = layout.label(f"{deg}°", font_size=16, color=P.SUBTLE)
             self.add(lab.move_to(self.p(deg, radius + 0.4)))
         if title:
             t = layout.label(title, font_size=17, color=P.FG)
@@ -108,7 +108,7 @@ class NewDiscoveries2025(Scene):
         bar_au = 500.0
         bar = Line([0, 0, 0], [s * bar_au, 0, 0], color=P.MUTED, stroke_width=2)
         bar.move_to([-5.6, -2.55, 0])
-        bar_lab = layout.label(f"{bar_au:.0f} AU", font_size=16, color=P.MUTED)
+        bar_lab = layout.label(f"{bar_au:.0f} AU", font_size=16, color=P.SUBTLE)
         bar_lab.next_to(bar, UP, buff=0.08)
 
         dial = Dial(radius=1.35, centre=(4.2, 0.75, 0.0), title="longitude of perihelion ϖ")
@@ -124,7 +124,7 @@ class NewDiscoveries2025(Scene):
         # 1. the sample as it stood
         self.play(FadeIn(sun), FadeIn(bar), FadeIn(bar_lab), FadeIn(dial))
         cap = layout.say(
-            self, f"The {before['n']} distant orbits seen from above: perihelia bunched on one side",
+            self, f"Our {before['n']} reference orbits seen from above have perihelia bunched on one side",
             hold=False)
         self.play(LaggedStart(*[Create(c) for c in swarm], lag_ratio=0.1),
                   LaggedStart(*[FadeIn(x, scale=1.8) for x in dots], lag_ratio=0.1),
@@ -156,7 +156,7 @@ class NewDiscoveries2025(Scene):
             f"Ammonite\na = {am['a']:.0f} AU,  q = {am['q']:.0f} AU", font_size=16,
             color=P.RED, weight="BOLD", line_spacing=0.9)
         am_tip = far_point(am["path"], s, origin)
-        am_tag.move_to([-0.3, am_tip[1] + 0.3, 0])
+        am_tag.move_to([-0.3, 1.7, 0])
         am_ptr = Line(am_tag.get_left() + LEFT * 0.08, am_tip, color=P.RED, stroke_width=1.5)
         am_tag = VGroup(am_tag, am_ptr)
         cap = layout.say(

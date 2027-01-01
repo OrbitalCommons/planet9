@@ -1,18 +1,14 @@
 //! Clustering statistics for the Sheppard & Trujillo (2016) extreme TNOs.
 //!
-//! Reproduces the paper's headline claim — that the newly discovered
-//! high-perihelion ETNOs corroborate the argument-of-perihelion (ω) and
-//! longitude-of-perihelion (ϖ = ω + Ω) clustering of a distant perturber — by
-//! computing real circular statistics with `p9_core::analysis::circular`.
-//! Nothing here is hard-coded: every reported number is derived from the
-//! encoded elements in [`crate::discoveries`] and the vetted
-//! `p9_core::data::etno::BROWN_2017_SAMPLE`.
+//! New discoveries and the contemporaneous Table 3, q>35 AU subset.
+//! The pooled unimodal varpi test is not the paper's bimodal significance.
 
+use crate::sample::clustering_sample;
 use p9_core::analysis::circular::{
     circular_mean, circular_std, mean_resultant_length, rayleigh_p_value, wrap_to_pi,
 };
 use p9_core::constants::{DEG2RAD, RAD2DEG};
-use p9_core::data::etno::{Etno, BROWN_2017_SAMPLE};
+use p9_core::data::etno::Etno;
 use p9_core::units::{degrees, Angle};
 
 use crate::discoveries::{clustering_subset, SHEPPARD_2016_DISCOVERIES};
@@ -66,40 +62,6 @@ pub fn longitudes_of_perihelion(objs: &[Etno]) -> Vec<f64> {
     objs.iter().map(|o| o.longitude_of_perihelion()).collect()
 }
 
-/// The full set used for the combined analysis: the six new discoveries
-/// followed by the vetted Brown (2017) sample.
-///
-/// Honest caveat (documented, not papered over): two of the new objects —
-/// 2014 SR349 and 2013 FT28 — were *also* later folded into the Brown (2017)
-/// table this workspace pins, so a naive concatenation double-counts them. We
-/// keep the full 16-object concatenation as the headline combined sample
-/// because it matches "new discoveries appended to the established sample" as
-/// the paper frames the corroboration, and the duplication only strengthens
-/// signals these two objects already carry (one aligned near 340°, one
-/// anti-aligned) — it does not manufacture clustering that is not there. The
-/// deduplicated 14-object set is available via [`combined_sample_dedup`] for
-/// the sensitivity cross-check.
-pub fn combined_sample() -> Vec<Etno> {
-    SHEPPARD_2016_DISCOVERIES
-        .iter()
-        .copied()
-        .chain(BROWN_2017_SAMPLE.iter().copied())
-        .collect()
-}
-
-/// The combined sample with the two objects shared between the new discoveries
-/// and the Brown (2017) table (2014 SR349, 2013 FT28) counted once. Used to
-/// confirm the clustering result is not an artifact of double-counting.
-pub fn combined_sample_dedup() -> Vec<Etno> {
-    let mut out: Vec<Etno> = SHEPPARD_2016_DISCOVERIES.to_vec();
-    for b in BROWN_2017_SAMPLE.iter() {
-        if !out.iter().any(|o| o.name == b.name) {
-            out.push(*b);
-        }
-    }
-    out
-}
-
 /// Signed separation in longitude of perihelion of one object from a reference
 /// mean direction (degrees, in (−180, 180]). Used to flag anti-aligned bodies.
 pub fn varpi_separation_deg(obj: &Etno, mean_varpi_rad: f64) -> f64 {
@@ -108,7 +70,7 @@ pub fn varpi_separation_deg(obj: &Etno, mean_varpi_rad: f64) -> f64 {
 
 /// The four headline clustering summaries requested by the reproduction:
 ///   - ω and ϖ for the new objects alone, and
-///   - ω and ϖ for the combined (new + Brown 2017) sample.
+///   - ω and ϖ for the Table 3 q>35 AU sample.
 #[derive(Debug, Clone, Copy)]
 pub struct Headline {
     /// ω stats for the new objects in the paper's clustering sample
@@ -127,13 +89,23 @@ pub struct Headline {
 /// Compute every headline statistic from the encoded elements.
 pub fn headline() -> Headline {
     let subset = clustering_subset();
-    let combined = combined_sample();
+    let combined = clustering_sample();
     Headline {
         omega_new_subset: summarize(&arguments_of_perihelion(&subset)),
         omega_new_all: summarize(&arguments_of_perihelion(&SHEPPARD_2016_DISCOVERIES)),
         varpi_new_all: summarize(&longitudes_of_perihelion(&SHEPPARD_2016_DISCOVERIES)),
-        omega_combined: summarize(&arguments_of_perihelion(&combined)),
-        varpi_combined: summarize(&longitudes_of_perihelion(&combined)),
+        omega_combined: summarize(
+            &combined
+                .iter()
+                .map(|o| o.omega_deg.to_radians())
+                .collect::<Vec<_>>(),
+        ),
+        varpi_combined: summarize(
+            &combined
+                .iter()
+                .map(|o| (o.omega_deg + o.node_deg).to_radians())
+                .collect::<Vec<_>>(),
+        ),
     }
 }
 
@@ -189,7 +161,7 @@ mod tests {
         // ~340°, well within the stated spread.
         let h = headline();
         let stats = h.omega_combined;
-        assert_eq!(stats.n, 16);
+        assert_eq!(stats.n, 14);
         assert!(
             stats.r_bar > 0.3,
             "combined ω R̄ = {:.3} (want elevated)",
@@ -222,27 +194,27 @@ mod tests {
     }
 
     #[test]
-    fn combined_varpi_clustering_is_significant() {
-        // The paper's claim: adding the new objects to the established sample
-        // preserves significant longitude-of-perihelion clustering.
-        let h = headline();
-        let stats = h.varpi_combined;
-        assert_eq!(stats.n, 16);
-        assert!(stats.r_bar > 0.3, "combined ϖ R̄ = {:.3}", stats.r_bar);
-        assert!(
-            stats.rayleigh_p < 0.1,
-            "combined ϖ Rayleigh p = {:.4} (want < 0.1)",
-            stats.rayleigh_p
-        );
-        assert!(stats.mean_deg.is_some());
+    fn pooled_varpi_is_not_a_significant_unimodal_detection() {
+        // Table 3, q>35: the old duplicated mixture gave p=0.0477.
+        // The correct sample misses that claim; do not widen a passing gate.
+        // This is distinct from the paper's bimodal/correlated-angle test.
+        let stats = headline().varpi_combined;
+        assert_eq!(stats.n, 14);
+        assert!(stats.rayleigh_p > 0.05);
+        assert_relative_eq!(stats.rayleigh_p, 0.312881145455, epsilon = 1e-9);
     }
 
     #[test]
     fn anti_aligned_object_is_opposite_the_mean() {
         // 2013 FT28 sits ~180° from the combined ϖ mean direction.
-        let combined = combined_sample();
-        let mean_varpi = circular_mean(&longitudes_of_perihelion(&combined))
-            .expect("combined ϖ has a mean direction");
+        let combined = clustering_sample();
+        let mean_varpi = circular_mean(
+            &combined
+                .iter()
+                .map(|o| (o.omega_deg + o.node_deg).to_radians())
+                .collect::<Vec<_>>(),
+        )
+        .expect("combined ϖ has a mean direction");
         let ft28 = SHEPPARD_2016_DISCOVERIES
             .iter()
             .find(|o| o.name == ANTI_ALIGNED_NAME)
@@ -255,59 +227,37 @@ mod tests {
     }
 
     #[test]
-    fn brown_sample_unchanged_reused() {
-        // We reuse the vetted core sample verbatim — no duplication.
-        assert_eq!(BROWN_2017_SAMPLE.len(), 10);
-        let combined = combined_sample();
-        assert_eq!(combined.len(), 16);
-        assert!(combined.iter().any(|o| o.name == "Sedna"));
-        assert!(combined.iter().any(|o| o.name == "2014 SR349"));
+    fn table3_membership_is_unique_and_uses_printed_q() {
+        let selected = clustering_sample();
+        assert_eq!(selected.len(), 14);
+        let names: std::collections::HashSet<_> = selected.iter().map(|o| o.name).collect();
+        assert_eq!(names.len(), selected.len());
+        assert!(names.contains("2013 GP136"));
+        assert!(!names.contains("2013 UH15")); // printed q=35, strict cut
+        assert!(!names.contains("2014 FE72")); // outer Oort, not Table 3
+        assert!(!names.contains("2013 SY99")); // discovered after this paper
     }
 
     #[test]
-    fn computed_headline_values_are_pinned() {
-        // Pin the actually-computed numbers (provenance: arXiv:1608.08772
-        // Table 2 elements + Brown 2017 sample, ar5iv read 2026-06-14).
+    fn computed_table3_statistics_match_independent_trigonometric_sum() {
+        // Independently summed printed Table 3 angles (14 objects).
+        // Supersedes 16-entry mixture: omega 344.40/R=.4501/p=.0365;
+        // varpi 41.80/R=.4324/p=.0477, which double-counted FT28/SR349.
         let h = headline();
-
-        // Combined ω: mean 344.4°, R̄ 0.450, Rayleigh p 0.0365.
-        let m = h.omega_combined.mean_deg.unwrap();
-        assert_relative_eq!(m, 344.40, epsilon = 0.1);
-        assert_relative_eq!(h.omega_combined.r_bar, 0.4501, epsilon = 1e-3);
-        assert_relative_eq!(h.omega_combined.rayleigh_p, 0.0365, epsilon = 1e-3);
-
-        // Combined ϖ: mean 41.8°, R̄ 0.432, Rayleigh p 0.0477 (< 0.1).
-        assert_relative_eq!(h.varpi_combined.mean_deg.unwrap(), 41.80, epsilon = 0.1);
-        assert_relative_eq!(h.varpi_combined.r_bar, 0.4324, epsilon = 1e-3);
-        assert_relative_eq!(h.varpi_combined.rayleigh_p, 0.0477, epsilon = 1e-3);
-
-        // New clustering subset (2 objects) ω: tightly aligned, R̄ 0.871.
+        assert_relative_eq!(
+            h.omega_combined.mean_deg.unwrap(),
+            345.1939660073,
+            epsilon = 1e-8
+        );
+        assert_relative_eq!(h.omega_combined.r_bar, 0.783541728455, epsilon = 1e-10);
+        assert_relative_eq!(
+            h.varpi_combined.mean_deg.unwrap(),
+            26.8244236834,
+            epsilon = 1e-8
+        );
+        assert_relative_eq!(h.varpi_combined.r_bar, 0.290307715290, epsilon = 1e-10);
         assert_eq!(h.omega_new_subset.n, 2);
         assert_relative_eq!(h.omega_new_subset.r_bar, 0.8708, epsilon = 1e-3);
-    }
-
-    #[test]
-    fn dedup_combined_still_clusters() {
-        // The clustering is not an artifact of double-counting 2014 SR349 /
-        // 2013 FT28: with them counted once (14 objects), ϖ still clusters
-        // significantly and ω still centers near 340°.
-        let dedup = combined_sample_dedup();
-        assert_eq!(dedup.len(), 14);
-
-        let varpi = summarize(&longitudes_of_perihelion(&dedup));
-        assert!(
-            varpi.rayleigh_p < 0.1,
-            "dedup ϖ Rayleigh p = {:.4}",
-            varpi.rayleigh_p
-        );
-
-        let omega = summarize(&arguments_of_perihelion(&dedup));
-        let mean = omega.mean_deg.unwrap();
-        let sep = (wrap_to_pi((mean - published::CLUSTERED_OMEGA_DEG) * DEG2RAD) * RAD2DEG).abs();
-        assert!(
-            sep < published::CLUSTERED_OMEGA_SPREAD_DEG,
-            "dedup ω mean {mean:.1}° is {sep:.1}° from 340°"
-        );
     }
 
     #[test]

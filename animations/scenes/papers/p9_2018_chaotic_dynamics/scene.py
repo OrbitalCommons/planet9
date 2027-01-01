@@ -202,14 +202,13 @@ class ChaoticDynamics2018(Scene):
                 ring_names.add(layout.label(o["name"], font_size=16, color=P.GREEN)
                                .next_to(rings[-1], RIGHT, buff=0.1).set_z_index(5))
         tally = paper.result_readout(
-            "known objects on regular orbits",
+            "regular reference orbits",
             f"{d['n_etno_regular']} of {d['n_etno']}", color=P.GREEN).scale(0.8)
         tally[1][0].set_color(P.FG)
         tally.next_to(panel, DOWN, buff=0.6).to_edge(RIGHT, buff=0.4)
         self.play(FadeIn(dots, lag_ratio=0.1), run_time=1.2)
         cap = layout.say(
-            self, f"{d['n_etno_regular']} of the {d['n_etno']} known distant objects "
-            "sit clear of the chaos.", cap, hold=False)
+            self, f"In this interior reference subset, {d['n_etno_regular']} of {d['n_etno']} orbits avoid chaos.", cap, hold=False)
         self.play(Create(rings), FadeIn(ring_names), FadeIn(tally), run_time=1.0)
         self.wait(2.4)
         self.play(FadeOut(cap), run_time=0.3)

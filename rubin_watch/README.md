@@ -82,7 +82,9 @@ tables or re-fit the Planet Nine posterior; adoption remains a reviewed step.
   none enter the vetted statistic. Cut-defined vetted sample: n = 20 →
   19, R̄ = 0.175 → 0.229, Rayleigh p = 0.55 → 0.37; vetted+provisional
   n = 22 → 28, R̄ = 0.203 → 0.126, p = 0.41 → 0.64; frozen baseline
-  unchanged (n = 10, R̄ = 0.649, p = 0.011). **The vetted move is not a
+  unchanged within that archived run (n = 10, R̄ = 0.649, p = 0.011).
+  A later membership audit corrected this reference to Brown 2017's ten
+  (R̄ = 0.622242, p = 0.016684); it does not change the vetted-ledger result. **The vetted move is not a
   discovery effect**: it is entirely the demotion of 2015 DR370, whose
   selected JPL solution changed from a 4,080-day, 48-observation fit (U = 4)
   to a 5-day, 6-observation discovery-arc fit (U = 9, epoch in 2015).
@@ -143,7 +145,8 @@ tables or re-fit the Planet Nine posterior; adoption remains a reviewed step.
   discoverer-name aliases poisoned the join). Inaugural delta report at
   `reports/rubin-watch/2026-07-16-mpc.md`: the cut-defined vetted ETNO
   sample is now n = 20 with R̄ = 0.175 (Rayleigh p = 0.55) vs the curated
-  10-object baseline's R̄ = 0.649 (2.64σ) — the clustering question now has
+  then-frozen 10-object baseline's R̄ = 0.649 (2.64σ; its incorrect Brown
+  membership is now superseded by R̄ = 0.622242, 2.49σ) — the clustering question now has
   a live, reproducible dashboard. 11 gap-band and 61 Neptune-crossing-class
   curation candidates surfaced; posterior-staleness flag set (16-object
   sample diff). Fink scaffold at `scripts/rubin_watch/fink_pull.py`

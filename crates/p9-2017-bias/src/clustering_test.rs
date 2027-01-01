@@ -15,7 +15,7 @@ use p9_core::analysis::circular::mean_resultant_length;
 use rand::Rng;
 
 use crate::bias_function::{self, BiasParams};
-use crate::kbo_sample::Etno;
+use p9_core::data::etno::Etno;
 
 /// Published combined ϖ + ω clustering probability (Brown 2017: 0.025%,
 /// with orbital poles). The paper-number regression test checks against it.
