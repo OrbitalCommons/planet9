@@ -688,6 +688,8 @@ The showcase is Table 1 run 43: m9 = 10, e9 = 0.5, i9 = 20°, a9,f = 445.4 AU, a
 
 **Use:** the 78% "already excluded" figure can be taken from the population's own flags instead of our survey union; the per-orbit H10 limit (Eq. 13) still needs the ZTF pointing history. Effort: 2-4 days for a pointing-based depth map; exact Fig. 6 needs their code.
 
+**Round 11 outcome:** a fixed sample of 64 original prior survivors now uses 47,112 real IRSA science-image intersections, with independent propagation, colours and weighted SNR. The derived table is 3.1 MB, with query/checksum recipe. Reach is 13.93% of the original population versus 18%; sampling-only interval 11.27–16.24%, still DIFFERS. Public science-image depth is not the paper's difference-image pixel MAD; per-image noise/calibration and a recovery run remain missing. The 27th-magnitude forecast was also corrected from ZTF to Rubin. See `crates/p9-2025-stacking/data/README.md`.
+
 ## p9-2026-cold-classical — Siraj, Chyba & Tremaine 2026
 
 **Missing:** (a) M_CC: Eq. 4 integrates to 1.7e-3 M_Earth, paper quotes ~3e-3 (paper-internal); (b) the free-element catalogue behind Eqs. 20-23 (N = 741).

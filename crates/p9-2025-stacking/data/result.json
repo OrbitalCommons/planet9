@@ -1,0 +1,18 @@
+{
+  "population": 100000,
+  "published_prior_survivors": 21740,
+  "sample_size": 64,
+  "visits": 47112,
+  "reached": 41,
+  "without_visits": 9,
+  "conditional_fraction": 0.640625,
+  "newly_reachable_fraction": 0.13927187500000002,
+  "sampling_interval_95": [
+    0.11265852922565978,
+    0.16242301341838392
+  ],
+  "independent_numpy": {
+    "checked_nonempty_orbits": 55,
+    "maximum_relative_snr_error": 2.257860565180181e-12
+  }
+}

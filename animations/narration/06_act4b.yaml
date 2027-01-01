@@ -169,19 +169,20 @@
 
 - scene: Stacking2025
   say: >-
-    Stack more images and fainter things appear. Enough Z T F frames reach
-    about as deep as one from Rubin. But only along the right orbit.
-    Over six years a slightly wrong motion smears the signal away, so the
-    trial orbits must be packed closely. That means a great many trials,
-    and with that many tries noise gets lucky, so the bar rises. It costs
-    little. The payoff: most planets not yet ruled out come within
-    reach.
+    Stacking follows a proposed orbit through every useful exposure. The gain
+    depends on the observing history, and a wrong track smears the signal.
+    We now use real public image metadata for a fixed sample of surviving
+    reference planets. The older survey results are inputs, not fresh
+    reproductions. Science-image depths still cannot replace the paper's
+    measured difference-image noise or test its recovery pipeline.
 
 - scene: Adds_p9_2025_stacking
   say: >-
-    The paper puts another eighteen percent of its original population within
-    a six year stack. Our model says {papers.p9-2025-stacking.p9_new|.0%}.
-    Near, not matching, and marked so. Mind the denominators.
+    The paper forecasts reaching another eighteen percent of the original
+    population. Our sampled forecast is
+    {papers.p9-2025-stacking.p9_new|.1%}, with sampling uncertainty and a
+    different image-noise model. The paper lies above our sampling interval,
+    so this remains a miss.
 
 - scene: Claim_p9_2026_alpha_slope
   say: >-
