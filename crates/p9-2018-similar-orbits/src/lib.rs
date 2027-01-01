@@ -8,7 +8,7 @@
 //! orbital-element distance, and integrates clones with Mercury6 to study
 //! their diffusion and resonances.
 //!
-//! # Headline numbers reproduced
+//! # Published numbers checked
 //!
 //! - **Table 1**: perihelion and aphelion of each object follow from its
 //!   (a, e): q = 35.0 / 39.95 / 35.249 AU and Q = 312 / 303.45 / 307.63 AU
