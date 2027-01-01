@@ -79,7 +79,7 @@ says which.
 | p9-2025-stacking | Geringer-Sameth+ 2025, arXiv:2509.25428 | UNDERLYING TOOL PUBLIC (SSAPy; search code promised, not released) | https://github.com/LLNL/SSAPy | partly |
 | p9-2026-cold-classical | Siraj+ 2026, arXiv:2612.08196 | DATA PUBLIC (free-element catalogue) | https://content.cld.iop.org/journals/2041-8205/994/2/L36/revision1/apjlae1ca4t1_mrt.txt | partly (not the M_CC arithmetic) |
 | p9-2026-earth-class | Lykawka+ 2026, arXiv:2611.39197 (MNRAS 553) | AVAILABLE ON REQUEST | https://doi.org/10.1093/mnras/stag2033 | no (without a request) |
-| p9-2026-flyby-evolution | Pfalzner+ 2026, arXiv:2609.03575 | DATA PUBLIC (post-flyby disc and 1 Gyr run; files not opened) | https://destiny.fz-juelich.de/datasets/ | partly |
+| p9-2026-flyby-evolution | Pfalzner+ 2026, arXiv:2609.03575 | DATA PUBLIC (post-flyby disc and 1 Gyr run; DOIs resolve, files and licence unverified: Jülich DATA 503/403 on 2026-12-31) | https://destiny.fz-juelich.de/datasets/ | partly |
 | p9-2026-flyby-survival | Dahlen+ 2026, arXiv:2611.41595 | CODE PUBLIC (earlier snapshot than the paper) | https://github.com/NickDahlen/Astro_Research | yes, mostly |
 | p9-2026-orbit-disruption | Zeebe 2026, arXiv:2612.02363 | UNDERLYING TOOL PUBLIC (orbitN) | https://github.com/rezeebe/orbitN | no |
 | p9-2026-pulsar-accelerometer | Wang+ 2026, arXiv:2609.29162 | DATA PUBLIC (full McMillan chain; Donlon table) | https://zenodo.org/records/6219842 | partly |
@@ -612,6 +612,8 @@ The showcase is Table 1 run 43: m9 = 10, e9 = 0.5, i9 = 20°, a9,f = 445.4 AU, a
 
 **Use:** switch to the paper's Table 1 sample and compare our ridge with Table 2's simulations (1–2 days). The likelihood itself needs the 300 runs (12,960 particles each, 4 Gyr), which are not released; a full re-run is weeks of compute.
 
+**Outcome:** Tables 1 and 2 read from the arXiv v2 LaTeX source (`https://arxiv.org/e-print/2410.18170v2`; the journal's ASCII files still returned empty) and archived in `crates/p9-2024-siraj-orbit/data/` with checksums; Table 1's counts (51 objects, 11 asterisks, 24 beyond 150 AU, 30 with 35.4 ≤ q ≤ 42 AU) match the text. Corrected: the calibration anchor κ 1.09 → 1.275 ("2.7σ at n = 21" is from the 2026 follow-up, arXiv:2604.25990, not this paper; Table 1 has 20 objects beyond 170 AU, R = 0.537), mass 1σ 1.0 → 1.1 and inclination 1σ 1.7° → 5.0° (Sect. 4), and p9-survey's assumed e = 0.30 ± 0.10 → the published 0.29 ± 0.13. The headline moves from 6.96 to 5.95 Earth masses against 4.4 (still a miss; 4.4 on the paper's own sample by construction). The quadrature tension against Brown & Batygin 2021 drops from 2.11σ to 1.75σ; under the published covariance the 2021 point is at Mahalanobis 4.46. Table 2: ln(m/a_p³) scatters 0.22 across the 58 runs, q_p/m_p 0.12.
+
 ## p9-2025-akari-refutation — Chen, Goto, Yamamura et al. 2025 (PASA)
 
 **Missing:** where "10 to 25 arcmin" comes from (we get 22.918′ at 300 AU).
@@ -731,6 +733,16 @@ The showcase is Table 1 run 43: m9 = 10, e9 = 0.5, i9 = 20°, a9,f = 445.4 AU, a
 
 **Use:** load their post-flyby particles as our initial conditions and compare our loss fractions with theirs at 1 Gyr before spending three weeks on 4.56 Gyr. Effort: 1-2 days once the files can be opened in a browser.
 
+**Re-checked 2026-12-31**
+- `https://doi.org/10.26165/JUELICH-DATA/9Z9K47` and `.../LGBORQ`: both HTTP 302 to `https://data.fz-juelich.de/citation?persistentId=doi:10.26165/JUELICH-DATA/<id>`. The DOIs are registered and resolve.
+- DataCite REST API (`https://api.datacite.org/dois/10.26165/juelich-data/<id>`): HTTP 200 for both. Verified fields: publisher "Jülich DATA", issued 2025, type Dataset, creators Wagner, F. W. and Pfalzner, S. (Forschungszentrum Jülich). 9Z9K47 title: "Simulation data on the effects of a stellar encounter on the protoplanetary disk of the early Solar System" (150 au disc, mass ratio 0.8, periastron 110 au, 70 deg inclination, 80 deg argument of periastron). LGBORQ title: "Simulation data on the long-term evolution of the Solar System following a stellar flyby" (starts 12,000 yr after periastron, Sun plus four giants, "several thousand massless test particles", 1 Gyr). Both descriptions say "The data can be used for visualising particle properties. The data are openly available via the DESTINY project." `rightsList`, `sizes`, `formats` and `relatedIdentifiers` are all empty, and `contentUrl` and `version` are null. DataCite therefore gives no licence, no file list and no link to the paper.
+- Jülich DATA landing pages (`/citation?...`, `/dataset.xhtml?persistentId=...`) and the site root: HTTP 503, a maintenance page ("This service is currently under maintenance ... We wish you all a pleasant Christmas and a Happy New Year!", `Retry-After: 3600`).
+- Dataverse API (`/api/datasets/:persistentId/?persistentId=doi:...` for both records, `/api/datasets/export?exporter=dataverse_json|schema.org`, `/api/search`, `/api/info/version`, `/oai?verb=Identify`): HTTP 403, body `Forbidden` (9 bytes).
+- https://destiny.fz-juelich.de/datasets/ (HTTP 200): it mirrors files only for 331BQM (eight `dataset_m*.hdf5`, 244-446 MB) and HWRH30 (eight `r3bp_m*.hdf5`, 80-106 MB). For 9Z9K47 and LGBORQ it says only "The dataset is available at the Forschungszentrum Jülich Dataverse"; no direct files are given, and the server serves no directory listing ("File not found").
+- Wayback Machine: no snapshot of either landing page or of the API record. The CDX query was rate-limited (HTTP 429). B2FIND has no entry for either DOI. arXiv still lists only v1 with no journal reference.
+
+**Outcome:** not used. Both records resolve as DOIs and their DataCite metadata is confirmed, but file names, sizes, formats and the licence remain **unverified**: the repository was down for maintenance (503) and its API refused access (403) on 2026-12-31. The metadata alone describes LGBORQ as "several thousand" particles over 1 Gyr, so it can at best supply the authors' post-flyby initial conditions and a 1 Gyr check (the Table 1 0.1 and 1 Gyr columns, already in `reference`). It cannot supply the 4.5 Gyr numbers or the 10 Myr 30-40 AU loss that the ledger grades. Nothing in the crate, ledger or film changed. Retry after the Jülich DATA maintenance window, then check the licence before downloading anything.
+
 ## p9-2026-flyby-survival — Dahlen, Edelman & Martin 2026
 
 **Missing:** the stellar population actually simulated (Salpeter limits, speed law) and classification details; our rates are 2.75-3 times the paper's.
@@ -787,6 +799,8 @@ Corrections to the list above, from the re-read:
 **Found:** the complete chain, with a checksum to validate the manifest we hold.
 
 **Use:** download the chain, verify the md5, and draw rows weighted by `N_chain` across the whole chain instead of 512 rows. This removes one of the four listed causes of the Table I offsets, mainly for the McMillan2017 row; the MW2014 X-sign difference is a normalisation question the chain does not touch. Effort: half a day plus GalPot field regeneration.
+
+**Outcome (2026-12-31):** done, and it did not close the offset. The chain was downloaded (md5 and the manifest's sha256 both confirmed) and 4,096 models drawn systematically in chain steps, weighted by `N_chain`, across all 5,731,769 steps (seed 20261231). The size came from the chain alone: it holds about 430 independent samples, so its own means are uncertain by 0.048 sd, and 4,096 is the smallest doubling whose worst mean shift from the whole chain is below that. GalPot (same commit) regenerated the force grids; it first reproduced the old 512-row grids byte for byte. McMillan2017 Table I mean: published (-.058, .086, .254), 512-row subset (-.0930, .1035, .2749), full chain (-.0964, .1046, .2755) µas/yr; standard deviations (.147, .096, .167), (.1519, .0968, .1674), (.1539, .0975, .1676). The mean moved by at most .0035, away from the paper. MW2014 and Gala2022 do not use the chain and are unchanged. Limits: .198026 / .269647 / .724391 before, .197732 / .269726 / .724391 after, against .198 / .262 / .693; the half-sky reach is .3912 pc against .391 and the ledger entry still matches. The posterior sample is therefore ruled out as a cause; the three remaining ones (adopted timing columns, MWPotential2014 normalisation, the random stream) stand, and how the paper sampled the chain is still not stated. Only the 445 kB table of drawn lines is archived, with its manifest.
 
 ## p9-2026-stellar-companions — Benakli 2026
 

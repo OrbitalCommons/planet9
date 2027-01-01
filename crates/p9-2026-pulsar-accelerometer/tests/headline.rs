@@ -10,7 +10,7 @@ fn limit(index: usize, published: f64) {
     let r = archived();
     assert_eq!(
         (r.draws, r.sky_points, r.posterior_draws),
-        (1_000_000, 2048, 512)
+        (1_000_000, 2048, 4096)
     );
     let ours = r.conservative_envelope[index];
     // Retain the pre-deepening 5% comparison tolerance; do not widen it.

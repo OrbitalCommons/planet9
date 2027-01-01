@@ -51,9 +51,12 @@ pub const PREFERRED_TRUE_ANOMALY_SIGMA_DEG: f64 = 10.5;
 pub const TRUE_ANOMALY_TOLERANCE_DEG: f64 = 30.0;
 
 /// Published reference values from Siraj, Chyba & Tremaine (2024),
-/// "Orbit of a Possible Planet X" (arXiv:2410.18170). This independent
-/// inference yields a markedly different perturber than Brown & Batygin (2021):
-/// a lower mass, a smaller semi-major axis, and a lower inclination.
+/// "Orbit of a Possible Planet X" (arXiv:2410.18170; ApJ 978, 139). This
+/// independent inference yields a markedly different perturber than Brown &
+/// Batygin (2021): a lower mass, a smaller semi-major axis, and a lower
+/// inclination. Means and 1σ are those of the paper's quadrivariate Gaussian
+/// (abstract and Sect. 4): m = 4.4 ± 1.1 M⊕, a = 290 ± 30 AU, e = 0.29 ± 0.13,
+/// i = 6.8 ± 5.0°.
 /// Inferred perturber mass (Earth masses).
 pub const SIRAJ_2024_MASS_EARTH: f64 = 4.4;
 
@@ -63,15 +66,22 @@ pub const SIRAJ_2024_A_AU: f64 = 290.0;
 /// Inferred perturber inclination (degrees).
 pub const SIRAJ_2024_I_DEG: f64 = 6.8;
 
-/// Approximate 1σ uncertainty on the inferred mass (Earth masses). Used as the
-/// Siraj-side scatter when computing the tension against Brown & Batygin 2021.
-pub const SIRAJ_2024_MASS_SIGMA_EARTH: f64 = 1.0;
+/// Inferred perturber eccentricity.
+pub const SIRAJ_2024_E: f64 = 0.29;
 
-/// Approximate 1σ uncertainty on the inferred semi-major axis (AU).
+/// 1σ on the inferred mass (Earth masses). Was 1.0 here until 2026-12-31;
+/// the paper prints 1.1.
+pub const SIRAJ_2024_MASS_SIGMA_EARTH: f64 = 1.1;
+
+/// 1σ on the inferred semi-major axis (AU).
 pub const SIRAJ_2024_A_SIGMA_AU: f64 = 30.0;
 
-/// Approximate 1σ uncertainty on the inferred inclination (degrees).
-pub const SIRAJ_2024_I_SIGMA_DEG: f64 = 1.7;
+/// 1σ on the inferred eccentricity.
+pub const SIRAJ_2024_E_SIGMA: f64 = 0.13;
+
+/// 1σ on the inferred inclination (degrees). Was 1.7 here until 2026-12-31;
+/// the paper prints 5.0.
+pub const SIRAJ_2024_I_SIGMA_DEG: f64 = 5.0;
 
 #[cfg(test)]
 mod tests {
@@ -82,8 +92,9 @@ mod tests {
         assert_eq!(SIRAJ_2024_MASS_EARTH, 4.4);
         assert_eq!(SIRAJ_2024_A_AU, 290.0);
         assert!((SIRAJ_2024_I_DEG - 6.8).abs() < 1e-9);
-        assert_eq!(SIRAJ_2024_MASS_SIGMA_EARTH, 1.0);
+        assert_eq!(SIRAJ_2024_MASS_SIGMA_EARTH, 1.1);
         assert_eq!(SIRAJ_2024_A_SIGMA_AU, 30.0);
-        assert!((SIRAJ_2024_I_SIGMA_DEG - 1.7).abs() < 1e-9);
+        assert!((SIRAJ_2024_I_SIGMA_DEG - 5.0).abs() < 1e-9);
+        assert_eq!((SIRAJ_2024_E, SIRAJ_2024_E_SIGMA), (0.29, 0.13));
     }
 }

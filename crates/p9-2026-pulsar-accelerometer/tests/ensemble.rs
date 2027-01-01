@@ -56,6 +56,7 @@ fn shared_potential_is_one_draw_for_all_sources() {
             rank: 1,
             sources: 6,
             grid_points: 3,
+            posterior_draws: 2,
             max_compression_error: 0.,
         },
     };
@@ -122,11 +123,34 @@ fn adopted_catalogue_and_posterior_dimensions() {
             count
         );
     }
-    assert_eq!(input.posterior.coefficients.len(), 512);
+    assert_eq!(input.posterior.coefficients.len(), 4096);
     assert!(input.posterior.max_compression_error < 1e-5);
     for s in &input.sources {
         assert!((Vector3::from(s.direction).norm() - 1.).abs() < 1e-12);
     }
+}
+
+#[test]
+fn posterior_draws_span_the_whole_chain() {
+    // The chain has 499,999 lines and mixes slowly (its README warns against
+    // sampling a small part of it), so the archived draw must reach both ends
+    // and leave no long stretch unvisited.
+    let lines: Vec<usize> = include_str!("../data/mcmillan-draws.csv")
+        .lines()
+        .skip(1)
+        .map(|row| row.split(',').next().unwrap().parse().unwrap())
+        .collect();
+    assert_eq!(lines.len(), inputs().posterior.coefficients.len());
+    assert!(lines.windows(2).all(|pair| pair[0] < pair[1]));
+    // Draws are 5,731,769 / 4096 = 1399.4 chain steps apart and every line
+    // holds at least one step, so no two draws can be 1400 lines apart.
+    assert!(lines[0] < 1400 && lines[lines.len() - 1] > 499_999 - 1400);
+    let longest_gap = lines
+        .windows(2)
+        .map(|pair| pair[1] - pair[0])
+        .max()
+        .unwrap();
+    assert!(longest_gap < 1400, "longest gap {longest_gap} lines");
 }
 
 #[test]

@@ -13,6 +13,10 @@ result:
   key: extended_f_ej_0deg
   fmt: pct1
   published: '@published_extended_f_ej_0deg'
-  # 3σ of the difference of two binomial samples at the published 20.2%:
-  # our 400 particles and the paper's 1000.
-  tolerance_absolute: 0.071
+  # Absolute tolerance: 3σ of the difference of two binomial fractions at the
+  # published p = 20.2%, over our 400 particles and the paper's 1000,
+  # 3·sqrt(p(1-p)(1/400 + 1/1000)) = 0.071 (exported by the crate's film
+  # export). Both runs draw finite disks, so counting noise alone allows a gap
+  # of about 7 percentage points; ours, 18.75% (ratio 0.93), is 1.45 points
+  # below the paper, well inside it.
+  tolerance_absolute: '@extended_tol_3sigma_0deg'

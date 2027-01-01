@@ -12,7 +12,7 @@ fn main() {
         "sky_2048",
         "sky_8192",
         "seed_20270101",
-        "posterior_256",
+        "posterior_every_second",
         "grid_4097",
         "J0437_DR3",
         "J0737_2.5PN",
@@ -30,7 +30,16 @@ fn main() {
             20261231
         };
         match case {
-            "posterior_256" => input.posterior.coefficients.truncate(256),
+            // Every second draw still spans the whole chain; a truncation
+            // would keep only its first half.
+            "posterior_every_second" => {
+                input.posterior.coefficients = input
+                    .posterior
+                    .coefficients
+                    .into_iter()
+                    .step_by(2)
+                    .collect();
+            }
             "grid_4097" => {
                 input.distances_kpc = input.distances_kpc.iter().step_by(2).copied().collect();
                 for m in &mut input.models {

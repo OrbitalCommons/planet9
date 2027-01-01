@@ -20,5 +20,5 @@ fn main() {
             m.name, m.mean, m.correlation
         );
     }
-    println!("Table-I means are not exactly recovered. See README for source-column ambiguities, potential normalization, the 512-draw posterior subset, and convergence. Rerun with --bin full_ensemble or the ignored million_draw_source_ensemble test.");
+    println!("Table-I means are not exactly recovered. See README for source-column ambiguities, potential normalization, the draw from the full McMillan chain, and convergence. Rerun with --bin full_ensemble or the ignored million_draw_source_ensemble test.");
 }
