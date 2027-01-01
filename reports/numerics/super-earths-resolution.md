@@ -81,3 +81,13 @@ regressions), archive generation/checksum verification, 23 anim-data tests,
 strict Clippy, workspace formatting and 25 Python tests. Both 12-frame film
 sheets were inspected: SuperEarths2015 (33.0 s) and its Adds beat (14.9 s).
 The merged-tree ledger remains **38 match / 29 differ / 52 uncompared**.
+
+## Explicit fiducial miss assertion
+
+The follow-up `fiducial_125au_regression_and_paper_miss` test removes the
+misleading expanded 3000–5600 km paper window. It pins our own fixed-seed
+radius to 5389 km within 0.1%, then separately requires it to exceed the
+paper's actual 4500 km upper endpoint. This is a numerical regression plus
+an explicit recorded miss, not a statistical interval or a claimed paper
+match. The renamed test was rerun and passed in 226 seconds; the numerical
+output and film verdict are unchanged.
