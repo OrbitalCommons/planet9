@@ -114,6 +114,7 @@ members = [
     "crates/p9-search-hull", "crates/p9-rubin-watch", "crates/p9-space-strategy",
     "crates/p9-2026-cluster-inclinations",
     "crates/p9-2026-flyby-evolution",
+    "crates/p9-2022-resonance-landscape",
     "crates/p9-2026-earth-class",
     "crates/p9-2026-cold-classical",
     "crates/p9-2026-forced-planes",

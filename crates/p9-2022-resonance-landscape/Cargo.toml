@@ -1,0 +1,13 @@
+[package]
+name = "p9-2022-resonance-landscape"
+version = "0.1.0"
+edition = "2021"
+description = "Reproduction of Volk & Malhotra (2022) 'Orbital dynamics landscape near the most distant known trans-Neptunian objects' (arXiv:2208.02248)"
+
+[dependencies]
+nalgebra.workspace = true
+p9-core = { version = "0.1.0", path = "../p9-core" }
+rayon.workspace = true
+
+[dev-dependencies]
+approx.workspace = true

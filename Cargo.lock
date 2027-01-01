@@ -2025,6 +2025,16 @@ dependencies = [
 ]
 
 [[package]]
+name = "p9-2022-resonance-landscape"
+version = "0.1.0"
+dependencies = [
+ "approx",
+ "nalgebra",
+ "p9-core",
+ "rayon",
+]
+
+[[package]]
 name = "p9-2022-selfgrav-disk"
 version = "0.1.0"
 dependencies = [
