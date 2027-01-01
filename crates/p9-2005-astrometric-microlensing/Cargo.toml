@@ -1,0 +1,8 @@
+[package]
+name = "p9-2005-astrometric-microlensing"
+version = "0.1.0"
+edition = "2021"
+description = "Reproduction of Gaudi & Bloom (2005) 'Astrometric Microlensing Constraints on a Massive Body in the Outer Solar System with Gaia' (arXiv:astro-ph/0506426)"
+
+[dependencies]
+p9-core = { version = "0.1.0", path = "../p9-core" }

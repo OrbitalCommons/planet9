@@ -1181,6 +1181,13 @@ dependencies = [
 ]
 
 [[package]]
+name = "p9-2005-astrometric-microlensing"
+version = "0.1.0"
+dependencies = [
+ "p9-core",
+]
+
+[[package]]
 name = "p9-2009-iorio-saturn"
 version = "0.1.0"
 dependencies = [
