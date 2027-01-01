@@ -72,15 +72,31 @@ tightly clustered core rather than the full six-object circular dispersion. Acce
 the data-derived 0.84.
 - Pinned: `crates/p9-2016-constraints/src/clustering_metric.rs:83,213-216`.
 
-### 6. p9-2021-oort-cloud — 67%/88% ϖ-confinement fractions: deliberately NOT asserted
+### 6. p9-2021-oort-cloud — compare time footprints, not surviving end states
 
-The reduced-scale secular model (P9 as a static dwell-time-weighted Gauss ring) produces the
-qualitative result — the P9 run confines the distant belt more than the P9-free control, robust
-across 5 seeds — but the injected-IOC subset trends *aligned* rather than the paper's 67%
-*anti-aligned*. Reproducing the sign of the IOC confinement requires the apsidal precession of
-P9 and the giants (full N-body), which the static-ring model cannot represent. The published
-numbers are documented as out of reach of this model rather than asserted.
-- Documented: `crates/p9-2021-oort-cloud/src/injection_simulation.rs:437-443`.
+The old mass-boosted static-ring result (31.9%/62.2%) counted selected surviving
+end states. Batygin & Brown's 67%/88% describes dynamical time footprints after
+2 Gyr with a > 250 AU, 40 < q < 100 AU and i < 40 degrees. Those are different
+observables, so the old comparison is superseded, not a quantitative failure
+of the paper's footprint calculation. The earlier claim that adding apsidal
+precession would fix its sign was not established by a controlled experiment.
+
+`footprints` integrates Neptune and Planet Nine directly at physical mass/time,
+with the core JSU J2/J4 field and vertical Galactic tide. It applies the paper's
+orbital/time cuts and retains counts for each contributing body. Multiple time
+samples of one body are correlated, not additional independent evidence.
+The initial IOC is still synthetic and field-star encounters are omitted; this
+is a bounded reduced-population experiment, not the paper's cluster-generated
+ensemble. The crate README and archived run provenance record the actual
+integration length, counts, cost and remaining limitations.
+
+The completed synthetic cloud yields 145/212 anti-aligned footprints (68.3962%)
+from just 14 bodies, versus the paper's 67%. Removing one contributing body at
+a time gives 50.0%–77.1%; that is not a confidence interval. This is context-only,
+not a MATCH. The disk gives 2963/4264 = 69.4887% from 42 bodies against
+88%, retaining an 18.5-point shortfall. The paper's 21-point population contrast
+is not reproduced (ours is only 1.1 points). Both 4.5 Gyr runs finished within
+46 minutes on six threads, with zero unresolved numerical retirements.
 
 ### 7. p9-2025-iras-akari — expected chance pairs: λ ≈ 22 vs the paper's 22 raw window pairs
 

@@ -419,7 +419,7 @@ says which.
 
 ## p9-2021-oort-cloud (Batygin & Brown 2021, arXiv:2104.05799)
 
-**Missing:** the full-scale ensemble (cluster-phase IOC formation, then 4 Gyr with giants and P9) behind f_ϖ = 67% vs 88%.
+**Missing:** the full-scale ensemble (cluster-phase IOC formation, then 4.5 Gyr with Neptune, P9, passing stars and the Galactic tide) behind f_ϖ = 67% vs 88%.
 
 **Checked**
 - https://arxiv.org/abs/2104.05799: one version, no ancillary files, DOI 10.3847/2041-8213/abee1f. Confirmed.
@@ -431,7 +431,7 @@ says which.
 
 **Found:** only Mercury6. No initial conditions, IOC particle lists or outputs are released.
 
-**Use:** none. Closing the miss means running the paper-scale ensemble ourselves from the text description.
+**Use:** the observable is the fraction of late-time dynamical footprints, not surviving end states. A bounded direct Neptune/P9 calculation now measures this statistic with JSU J2/J4 and the vertical Galactic tide. Synthetic initial conditions and omitted field-star passages still prevent a full reconstruction; see the crate README for the run provenance, cost and results. The completed 96-body cloud gives 68.3962% (145/212 footprints from 14 bodies), versus 67%; this small synthetic sample is context-only, with leave-one-body-out fractions of 50.0%–77.1% and no unresolved retirements. The disk gives 69.4887% (2963/4264 footprints from 42 bodies), below the paper's 88%; the 21-point population contrast is not reproduced. Both 4.5 Gyr runs completed in under 46 minutes on six threads, with zero unresolved retirements.
 
 ## p9-2021-orbit (Brown & Batygin 2021, arXiv:2108.09868)
 
@@ -585,7 +585,7 @@ The showcase is Table 1 run 43: m9 = 10, e9 = 0.5, i9 = 20°, a9,f = 445.4 AU, a
 
 **Found:** nothing beyond REBOUND/REBOUNDx.
 
-**Use:** none. The event-rate gap (f_duty 0.06 vs 0.21) cannot be checked against the authors' code. Verdict: NOTHING FOUND.
+**Follow-up:** Murray (2023), directly cited for albedos, publishes a CC-BY-4.0 catalogue at [DOI 10.5281/zenodo.7796841](https://zenodo.org/records/7796841). The reproduction now uses a compact conditional distribution derived from its predicted log-albedos and intrinsic scatter. This changes 906 events/clear hour to 883 and does not close the 2000–3000 gap. The survey code is still unavailable; telescope doubling does not establish duty cycle as the cause. [Input recipe and audit](../crates/p9-2024-occultation-network/data/albedo-source.md).
 
 ## p9-2024-panstarrs — Brown, Holman & Batygin 2024 (AJ 167, 146)
 

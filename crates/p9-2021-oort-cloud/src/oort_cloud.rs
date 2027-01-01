@@ -1,11 +1,9 @@
 //! Inner Oort Cloud model.
 //!
-//! Generates a synthetic inner Oort cloud (IOC) population based on the
-//! birth cluster environment described in Batygin & Brown (2021). The Sun's
-//! birth cluster is modeled as a Plummer sphere with M ~ 1200 Msun and
-//! characteristic radius ~ 0.35 pc. Stellar encounters within this cluster
-//! lift planetesimals from the protoplanetary disk into IOC orbits with
-//! semi-major axes in the range 2000-20000 AU.
+//! Draws an assumed synthetic inner Oort cloud (IOC), not the outcome of a
+//! simulated birth cluster. The cluster mass/radius follow Batygin & Brown
+//! (2021), but the uniform a/q ranges and half-Gaussian inclination law are
+//! this crate's choices. They do not reconstruct the paper's cluster snapshots.
 
 use rand::Rng;
 use rand_distr::{Distribution, Normal, Uniform};
@@ -30,14 +28,14 @@ pub struct OortCloudConfig {
     pub q_min: f64,
     /// Maximum perihelion distance (AU)
     pub q_max: f64,
-    /// Inclination dispersion (radians) — isotropic for IOC
+    /// Half-Gaussian inclination scale (radians), not an isotropic distribution
     pub sigma_i: f64,
     /// Number of particles to generate
     pub n_particles: usize,
 }
 
 impl OortCloudConfig {
-    /// Nominal configuration from Batygin & Brown (2021).
+    /// Synthetic cloud choices; only the cluster mass/radius are paper values.
     pub fn nominal() -> Self {
         Self {
             cluster_mass_msun: 1200.0,
@@ -124,8 +122,8 @@ impl OortCloudConfig {
 ///
 /// Creates IOC objects with semi-major axes uniformly distributed in
 /// [a_min, a_max], perihelion distances in [q_min, q_max], and
-/// isotropic angular distributions appropriate for a population
-/// emplaced by stellar encounters in the birth cluster.
+/// uniform angular phases and half-Gaussian inclinations. This is an assumed
+/// population, not a cluster-encounter simulation or an isotropic cloud.
 pub fn generate_ioc_population<R: Rng>(
     config: &OortCloudConfig,
     rng: &mut R,
