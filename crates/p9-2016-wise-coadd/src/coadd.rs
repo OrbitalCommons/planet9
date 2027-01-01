@@ -1,8 +1,8 @@
 //! Coadd depth gain from √N frame stacking.
 //!
 //! Meisner, Bromley, Kenyon & Anderson (2016) build *inertial coadds* of W1
-//! exposures binned into ∼1-day intervals, then shift-and-stack those daily
-//! coadds along trial Planet Nine motions. Stacking N independent,
+//! exposures binned into ∼1-day intervals, then find difference-image
+//! transients and link them across epochs along trial Keplerian orbits. Stacking N independent,
 //! background-limited frames raises the signal-to-noise by √N (signal adds as
 //! N, noise as √N), so the limiting flux drops by √N and the limiting
 //! *magnitude* deepens by

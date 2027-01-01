@@ -3,8 +3,8 @@
 //! (arXiv:1611.00015).
 //!
 //! Meisner et al. build *inertial coadds* of WISE/NEOWISE W1 exposures binned
-//! into ∼1-day intervals and shift-and-stack them along trial Planet Nine
-//! motions. Coadding deepens the limiting magnitude by the √N stacking law,
+//! into ∼1-day intervals, subtract reference images, and link transients
+//! across epochs along trial Keplerian orbits. Coadding deepens the limiting magnitude by the √N stacking law,
 //! extending the search from a single-exposure reach of ~430 AU to ~800 AU over
 //! ∼2000 deg² (W1 < 16.66 at 90% completeness). The non-detection of a moving
 //! source excludes a region of P9 (mass, distance) space. For a *cold* body the
