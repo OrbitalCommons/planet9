@@ -19,6 +19,23 @@
 //!   break distances D_b = (4470, 1550, 780) AU.
 //! * Sec. 3.1 and Fig. 2: 3000 M_earth at 10^4 AU gives a total S/N of 94.4
 //!   near the bulge, 16.5 near the anticentre and 1.4 near the pole.
+//!
+//! # What reproduces
+//!
+//! * Simulating Eq. 5 gives the 1/D, sqrt(Sigma) and sqrt(N) scalings of Eq. 6
+//!   within 20% when many stars are in reach.
+//! * It does not give Eq. 6's size or its latitude factor. The median S/N is
+//!   0.55 of Eq. 6 on the ecliptic and 0.29 at its pole, because the simulated
+//!   value hardly changes with latitude. With few stars in reach it is 0.18.
+//!   The cause is not known.
+//! * Eq. 9 gives a Jupiter mass at 2000 AU an S/N of 4.1 over the whole sky, a
+//!   little short of the abstract's 5, and agrees with Fig. 2 near the pole.
+//! * For Fig. 2, star counts rising as 10^(slope V) replace the paper's Galaxy
+//!   model. Slopes of 0.2 to 0.4 in Eq. 6 span the published bulge and
+//!   anticentre values, but give at most half the one near the pole.
+//!
+//! The sky fractions behind Eq. 9 need the Galaxy model and are not derived
+//! here; Eq. 9 is checked only against the paper's other numbers.
 
 pub mod gaia;
 pub mod lens;
