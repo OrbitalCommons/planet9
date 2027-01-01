@@ -671,6 +671,8 @@ The showcase is Table 1 run 43: m9 = 10, e9 = 0.5, i9 = 20°, a9,f = 445.4 AU, a
 
 **Use:** nothing new closes the 0.864 vs 0.758 gap. The paper says the weak regions are the Galactic plane where w-band coverage is absent (Fig. 8), which a PS1 exposure-count map could approximate. Effort: days, and still a model.
 
+**Round 11 correction:** the former reproduction was not just a reduced spatial model: it incorrectly described image shift-and-stack, invented a depth gain and combined overlapping PS1 searches independently. The paper uses catalogue injections and a trained linking model, and defers that combination. The corrected original-population brightness diagnostic is context-only (93.12% above its threshold; paper 75.769% above a linking threshold). Its mean efficiency is a separate 92.123912%. The actual trained model/detections remain missing; see `crates/p9-2025-ps1-holman/data/README.md`.
+
 ## p9-2025-stacking — Geringer-Sameth, Golovich & Iwabuchi 2025
 
 **Missing:** the Fig. 6 selection: 78% of the reference population already excluded, 18% newly reachable by ZTF stacking; ours 0.21 from a simplified survey union and a single depth cut.
