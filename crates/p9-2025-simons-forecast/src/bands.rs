@@ -47,14 +47,16 @@ pub const ACT_SENSITIVITY: MmSensitivity = MmSensitivity {
     reference: "Naess et al. (2021), ACT P9 search, 4–12 mJy (median ~8)",
 };
 
-/// SO Planet Nine search depth in its deepest regions (arXiv:2503.00636). SO's
-/// enhanced LAT delivers ~10× the map depth of Planck and, over large parts of
-/// the sky, a point-source sensitivity deeper than ACT's first P9 search. We
-/// adopt a deep point-source limit of 4.4 mJy at 280 GHz — the value that
-/// places a 5 M⊕ Planet Nine's reach at the paper's headline ~900 AU (see
-/// `crate::published::SO_REACH_5ME_DEEP_AU`); the shallow-region limit
-/// `SO_SENSITIVITY_SHALLOW` reproduces the 500 AU floor over the other half of
-/// the sky.
+/// SO Planet Nine search depth in its deepest regions (arXiv:2503.00636).
+///
+/// CALIBRATED, UNGRADED DISPLAY LIMIT. The paper prints no deep-region depth.
+/// 4.4 mJy at 280 GHz is chosen so that a 5 M⊕ Planet Nine's reach lands on
+/// the paper's headline ~900 AU (`crate::published::SO_REACH_5ME_DEEP_AU`),
+/// so a reach computed from it cannot test that number. It draws the scene's
+/// deep curve and feeds `p9-viability`. The ledger instead shows the reach
+/// from the paper's printed Table 3 goal noise (`so_280_from_table3`,
+/// `SO_280_COADDED_1SIGMA_GOAL_MJY`), context only. `SO_SENSITIVITY_SHALLOW`
+/// is calibrated the same way to the 500 AU floor.
 pub const SO_SENSITIVITY: MmSensitivity = MmSensitivity {
     survey: "SO (deep)",
     nu_hz: SO_280,
