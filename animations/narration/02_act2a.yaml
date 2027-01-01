@@ -229,5 +229,7 @@
 - scene: Adds_p9_2018_resonance
   say: >-
     So the result that opened this act is quietly retired. The neat peak near
-    six hundred and sixty A U came from allowing only neat ratios. Our share
-    is from a short run. The paper's is far longer.
+    six hundred and sixty A U came from allowing only neat ratios. Even at the
+    least favourable eccentricity, our short run puts the chance of six neat
+    ratios at {papers.p9-2018-resonance.p_all6_max_e9|.1%}, inside the paper's
+    five percent bound. The paper's runs are far longer.

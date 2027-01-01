@@ -8,9 +8,15 @@
 //! particle by libration of its resonant angle, and computes the crate's
 //! implied-a9 distributions for the six Batygin & Brown (2016) objects with
 //! the Farey F5 catalogue and with the full catalogue.
+//!
+//! The ledger grades the paper's one number: P(N/1 or N/2)^6 < 0.05 for six
+//! independently drawn resonant objects (Sec. 4, Fig. 5). Fig. 5 draws the
+//! fraction per e9, so the graded value is the largest per-e9 sixth power
+//! from our census, compared as an upper limit.
 
 use std::thread;
 
+use crate::comparison::Comparison;
 use p9_2018_resonance::probability_analysis::{
     compare_distributions, observed_kbo_axes, p_all_simple,
 };
@@ -32,6 +38,11 @@ const N_PARTICLES: usize = 100;
 const T_YR: f64 = 4.0e5;
 /// Resonant-angle samples per run.
 const N_SAMPLES: f64 = 150.0;
+/// Bailey+ (2018), Sec. 4 and the Fig. 5 caption: the probability that six
+/// independently chosen objects all have N/1 or N/2 period ratios,
+/// P(P9/P in {N/1, N/2})^6, "is less than 0.05". Fig. 5 plots the
+/// single-object fraction against e9 = 0.1 to 0.7.
+const PUBLISHED_P_ALL6_UPPER_BOUND: f64 = 0.05;
 
 struct Run {
     e9: f64,
@@ -81,6 +92,8 @@ pub fn export() -> Value {
     });
 
     let catalog = extended_catalog();
+    let kbo_axes = observed_kbo_axes();
+    let mut p_all6_max_e9 = 0.0f64;
     let mut resonant = Vec::new();
     let mut n_total = 0usize;
     let mut n_simple = 0usize;
@@ -122,16 +135,32 @@ pub fn export() -> Value {
             }));
         }
         n_simple += simple_e;
+        // Fig. 5 plots the fraction per e9, over the resonant particles of
+        // that run, and bounds its sixth power.
+        let p_simple_e = simple_e as f64 / res_e.max(1) as f64;
+        let p_all6_e = p_all_simple(p_simple_e, kbo_axes.len());
+        p_all6_max_e9 = p_all6_max_e9.max(p_all6_e);
         per_e.push(json!({
             "e9": r.e9,
             "n_particles": r.result.total_count,
             "n_survivors": r.result.active_count,
             "n_resonant": res_e,
             "n_simple": simple_e,
+            "p_simple": p_simple_e,
+            "p_all6": p_all6_e,
         }));
     }
     let n_resonant = resonant.len();
     let p_simple = n_simple as f64 / n_resonant.max(1) as f64;
+    let within = p_all6_max_e9 <= PUBLISHED_P_ALL6_UPPER_BOUND;
+    let comparison = Comparison::UpperLimit(PUBLISHED_P_ALL6_UPPER_BOUND).evaluate(
+        p_all6_max_e9,
+        if within {
+            "largest of the seven eccentricity runs; 0.4 Myr here, 4 Gyr in the paper"
+        } else {
+            "above the paper's bound at some eccentricity; 0.4 Myr here, 4 Gyr in the paper"
+        },
+    );
 
     let example = |slot: Option<(usize, usize, Resonance, f64)>| -> Value {
         match slot {
@@ -155,7 +184,6 @@ pub fn export() -> Value {
             .collect()
     };
 
-    let kbo_axes = observed_kbo_axes();
     let cmp = compare_distributions(&kbo_axes);
 
     json!({
@@ -167,6 +195,8 @@ pub fn export() -> Value {
         "n_simple": n_simple,
         "p_simple": p_simple,
         "p_all6": p_all_simple(p_simple, kbo_axes.len()),
+        "p_all6_max_e9": p_all6_max_e9,
+        "comparison": comparison,
         "resonant": resonant,
         "example_simple": example(example_simple),
         "example_high": example(example_high),
@@ -176,11 +206,9 @@ pub fn export() -> Value {
         // the arguments of reproduction resonance_catalog::extended_catalog.
         "catalog_p_max": catalog.iter().map(|r| r.p).max().unwrap(),
         "catalog_q_max": catalog.iter().map(|r| r.q).max().unwrap(),
-        // Bailey+ (2018), Sec. 4; repository IMPLEMENTATION.md resonance tests:
-        // bound on ALL SIX being N/1 or N/2, not the single-object fraction.
-        "published_p_all6_upper_bound": 0.05,
+        "published_p_all6_upper_bound": PUBLISHED_P_ALL6_UPPER_BOUND,
         "published_run_gyr": ResonanceSimConfig::for_eccentricity(E9[0]).t_total / GYR_DAYS,
-        "kbo_axes": observed_kbo_axes(),
+        "kbo_axes": kbo_axes,
         "a9_dist": {
             "a9_au": cmp.f5_distribution.bins,
             "f5": cmp.f5_distribution.density,
