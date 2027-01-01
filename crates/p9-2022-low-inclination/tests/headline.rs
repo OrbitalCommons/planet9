@@ -117,8 +117,7 @@ fn quadrupole_nodal_period_misses_100_myr() {
 /// the fit noise of a 1 Myr baseline.
 #[test]
 fn nbody_reduced_clones_survive_with_small_dq() {
-    let bodies = giant_planets_j2000();
-    let clones = sample_clones(4, 2022, &bodies);
+    let clones = sample_clones(4, 2022);
     let hist = integrate_clones(&clones, 1.0e6, DT_DAYS, 200);
     for (k, h) in hist.iter().enumerate() {
         assert!(h.survived, "clone {k} lost");
@@ -139,8 +138,7 @@ fn nbody_reduced_clones_survive_with_small_dq() {
 #[test]
 #[ignore = "320 Myr N-body run, ~15 CPU-minutes"]
 fn nbody_full_cycle_inclination_and_period() {
-    let bodies = giant_planets_j2000();
-    let clones = sample_clones(1, 2022, &bodies);
+    let clones = sample_clones(1, 2022);
     let h = &integrate_clones(&clones, 3.2e8, DT_DAYS, 200)[0];
     assert!(h.survived);
     assert!(h.max_dq() < 1.0, "Δq = {:.3} au", h.max_dq());

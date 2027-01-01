@@ -128,14 +128,14 @@ mod tests {
             paper_crate: "p9-2022-low-inclination",
             file: "best_fit_320myr.json",
             test: "papers::p9_2022_low_inclination::tests::regenerate_nbody_archive",
-            inputs: json!({"call":"clones::integrate_clones(&sample_clones(1, 2022, &giant_planets_j2000()), 3.2e8, DT_DAYS, 200)[0]",
+            inputs: json!({"call":"clones::integrate_clones(&sample_clones(1, 2022), 3.2e8, DT_DAYS, 200)[0]",
                            "seed":SEED,"t_years":NBODY_YEARS,"dt_days":DT_DAYS,
-                           "n_samples":NBODY_SAMPLES}),
+                           "n_samples":NBODY_SAMPLES,"input_frame":"heliocentric (paper Section II)","epoch_assumption":"J2000; paper epoch unpublished"}),
             crate_pool_threads: Some(1),
             count_tolerance: 0,
         };
         check_or_write(spec, ARCHIVE, || {
-            let clones = sample_clones(1, SEED, &giant_planets_j2000());
+            let clones = sample_clones(1, SEED);
             let h = &integrate_clones(&clones, NBODY_YEARS, DT_DAYS, NBODY_SAMPLES)[0];
             serde_json::to_value(History::of(h)).expect("serialises")
         });
