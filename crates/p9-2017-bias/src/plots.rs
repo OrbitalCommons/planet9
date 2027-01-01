@@ -3,7 +3,7 @@
 use std::fmt::Write;
 
 use crate::clustering_test::ClusteringResult;
-use crate::kbo_sample::Etno;
+use p9_core::data::etno::Etno;
 
 /// Generate a plot showing KBO ϖ distribution with clustering statistic.
 pub fn varpi_distribution_plot(

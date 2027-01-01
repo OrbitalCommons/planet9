@@ -12,7 +12,8 @@
 use p9_core::data::refresh::{fetch_live_elements, refresh_etno_from_sbdb, Element};
 use starfield::sbdb::SbdbClient;
 
-/// Orbit-solution drift documented at the 2026-06-12 live check (see the
+/// Orbit-solution drift documented at the 2026-06-12 live check, supplemented
+/// by stored 2026-07-16 snapshots for the two corrected members (see the
 /// `data::etno` module docs): the table pins the Brown (2017) paper-epoch
 /// solutions, and JPL's a–e fit degeneracy has since moved a/e on 8 of the
 /// 10 objects (plus ω of the short-arc 2013 RF98) while q, i, Ω and H stayed
@@ -34,7 +35,10 @@ const KNOWN_DRIFT: &[(&str, Element)] = &[
     ("2013 FT28", Element::Eccentricity),
     ("2014 SR349", Element::SemiMajorAxis),
     ("2014 SR349", Element::ArgPerihelion),
-    ("2015 RX245", Element::SemiMajorAxis),
+    // Added members: discovery-paper a versus the stored 2026-07-16 SBDB
+    // snapshots (FE72 2155 -> 2687 AU; SY99 733 -> 812.9 AU).
+    ("2014 FE72", Element::SemiMajorAxis),
+    ("2013 SY99", Element::SemiMajorAxis),
 ];
 
 #[test]

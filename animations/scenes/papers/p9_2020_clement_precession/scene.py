@@ -79,7 +79,7 @@ class ClementPrecession2020(Scene):
 
         self.add(paper.scene_header(CRATE))
 
-        # 1. the real sample, and what "clustered" means
+        # 1. the Brown reference control, not Clement's observed 17 or clone eight
         sun = orbits.sun().move_to(CENTRE)
         t = ValueTracker(0.0)
 
@@ -99,7 +99,7 @@ class ClementPrecession2020(Scene):
         rkey = layout.label("0 = random, 1 = all aligned", font_size=17, color=P.SUBTLE)
         rkey.move_to([-6.6, 2.5, 0], aligned_edge=LEFT)
         self.play(FadeIn(sun), Create(live), run_time=1.4)
-        cap = layout.say(self, f"{len(objs)} distant orbits whose long axes lean one way.",
+        cap = layout.say(self, f"These {len(objs)} Brown reference orbits illustrate clustered long axes.",
                          hold=False)
         self.play(FadeIn(arrow), FadeIn(rlab), FadeIn(rkey), run_time=0.8)
         cap = layout.say(self, "The arrow averages their directions: longer means more "

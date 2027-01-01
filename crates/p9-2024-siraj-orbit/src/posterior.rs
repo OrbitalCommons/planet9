@@ -7,7 +7,8 @@
 //! node confinement and a perihelion-distance scale that, together, localize
 //! a_p. We encode that independent constraint as a Gaussian prior on a_p
 //! centered on the inclination-derived semi-major axis (the published 290 AU),
-//! with a width broad enough that the forcing likelihood still shapes the MAP.
+//! with an assumed 20% width (58 AU), not the published 30 AU interval.
+//! This prior is a reduced modelling choice, not an independent reproduction.
 //!
 //! Posterior (up to a constant):
 //!
@@ -16,9 +17,9 @@
 //!
 //! The first term is the apsidal-confinement likelihood (a Gaussian in ln S,
 //! producing the m ∝ a_p³ ridge); the second is the independent a_p prior.
-//! The MAP is found by a numerical grid search — nothing about the answer is
-//! hard-coded; `k_cal` is the *only* calibration, fixed so that the observed
-//! ETNO confinement maps the ridge through the published reference orbit.
+//! The MAP is found by a numerical grid search. Both the ridge calibration
+//! and prior centre use the published reference orbit, so returning that
+//! orbit on the calibration sample is not independent agreement.
 
 use crate::confinement::{kappa_from_angles, observed_forcing};
 use crate::forcing::forcing_strength;
@@ -158,7 +159,8 @@ pub fn calibrated_posterior(angles: &[f64]) -> ForcingPosterior {
     let k_cal = kappa_reference() * SIRAJ_2024_A_AU.powi(3) / SIRAJ_2024_MASS_EARTH;
     // Independent a_p prior: centered on the paper's inclination/node-derived
     // semi-major-axis scale (a labelled paper input, distinct from the ridge
-    // normalization), with a 20% width — broad enough that the forcing
+    // normalization), with an assumed 20% width (not the paper's 30 AU) —
+    // broad enough that the forcing
     // likelihood meaningfully shapes the MAP, tight enough to break the
     // m ∝ a_p³ degeneracy.
     let sigma_a = 0.20 * SIRAJ_2024_A_AU;

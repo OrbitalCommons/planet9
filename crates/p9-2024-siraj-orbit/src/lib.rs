@@ -36,11 +36,11 @@
 //! and return the published orbit for any input; fed the paper's own sample,
 //! the anchor returns the published orbit by construction.
 //!
-//! The workspace's vetted 10-object sample (Brown 2017, in `p9_core::data::etno`)
-//! is more concentrated (κ̂ = 1.725) than the paper's 20 and infers 5.95 M⊕ at
-//! a_p ≈ 290 AU (κ̂/κ_REF = 1.35× the published mass on the same ridge). Eight
-//! of those ten are in Table 1; 2013 RF98 and 2007 TG422 are not (the paper
-//! does not list them as stable or metastable).
+//! The workspace's Brown 10-object reference sample (Brown 2017, in `p9_core::data::etno`)
+//! is more concentrated (κ̂ = 1.603) than the paper's 20 and infers 5.53 M⊕ at
+//! a_p ≈ 290 AU (κ̂/κ_REF = 1.26× the published mass on the same ridge). Seven
+//! of those ten are in Table 1; 2013 RF98, 2007 TG422 and 2014 FE72 are not
+//! listed as stable or metastable.
 //!
 //! The ridge assumes m/a_p³ is what the confinement fixes. Across the paper's
 //! 58 plausible top-2σ simulations (Table 2), ln(m/a_p³) scatters by 0.22,
@@ -108,18 +108,21 @@ mod tests {
     #[test]
     fn test_map_tracks_sample_concentration() {
         // With the calibration anchored on the paper's Table 1 sample beyond
-        // 170 AU (κ_REF = 1.275, n = 20), the vetted 10-object ϖ sample — MORE
-        // concentrated (κ̂ = 1.725) — infers a proportionally stronger
-        // perturber: MAP 5.95 M⊕ at a_p ≈ 290 AU, κ̂/κ_REF = 1.35× the
+        // 170 AU (κ_REF = 1.275, n = 20), the Brown-reference 10-object ϖ sample — MORE
+        // concentrated (κ̂ = 1.603) — infers a proportionally stronger
+        // perturber: MAP 5.53 M⊕ at a_p ≈ 290 AU, κ̂/κ_REF = 1.26× the
         // published 4.4 M⊕ on the same ridge. This is a sample difference;
         // the published orbit comes back by construction when the input is
         // the paper's own sample (see `posterior`).
         let map = infer_from_etnos(&longitudes_of_perihelion());
-        assert!(
-            (5.8..6.1).contains(&map.mass_earth),
-            "MAP mass {:.3} M⊕",
-            map.mass_earth
-        );
+        // The incorrect CR105/RX245 mixture gave 5.95; corrected Brown
+        // membership gives 5.53093, still distinct from published 4.4.
+        // Verify the calibration's analytic ridge, not a widened mass gate.
+        let expected = SIRAJ_2024_MASS_EARTH
+            * confinement::kappa_from_angles(&longitudes_of_perihelion())
+            / posterior::kappa_reference();
+        assert!((map.mass_earth - expected).abs() < 0.01);
+        assert!((map.mass_earth / SIRAJ_2024_MASS_EARTH - 1.0).abs() > 0.05);
         let da = (map.a_p - SIRAJ_2024_A_AU).abs() / SIRAJ_2024_A_AU;
         assert!(
             da < 0.15,

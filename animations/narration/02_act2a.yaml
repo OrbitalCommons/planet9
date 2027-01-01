@@ -35,14 +35,17 @@
     Six real orbits in green, and in blue the planet proposed to shepherd
     them. Now run the clock forward tens of millions of years and watch each
     closest approach. The dashed line is Neptune, and whatever sinks to it
-    gets kicked. Three hold. Three drift, or are thrown out altogether. A
-    shepherd that loses half the flock invites questions.
+    gets kicked. {papers.p9-2016-commensurabilities.n_stable|.0f} hold;
+    {papers.p9-2016-commensurabilities.n_unstable|.0f} drift. This reduced run
+    unsettles fewer objects than the paper reports. This short run misses its
+    instability count.
 
 - scene: Adds_p9_2016_commensurabilities
   say: >-
-    Our reduced run unsettles the same three objects the paper did. The moral
-    is not that the planet is wrong. It is that the planet cannot sit exactly
-    where the first paper put it.
+    Our reduced run unsettles {papers.p9-2016-commensurabilities.n_unstable|.0f}
+    objects, fewer than the paper reports. We count that as a miss.
+    The paper challenges the nominal orbit; this short run does not reproduce
+    its instability count.
 
 - scene: Claim_p9_2016_secular_resonance
   say: >-

@@ -7,7 +7,7 @@
 //! galactic crossings, and a floored two-crossing suppression); this module
 //! is the single home for that family, each member labeled with its origin,
 //! and the verdict sensitivity is pinned by a test below: the same data give
-//! p ≪ 0.05 under the plane-avoidance members and p ≫ 0.05 under the
+//! different sides of 0.05 under the two plane-avoidance members, and larger p under the
 //! cluster-aligned lobe. The choice of stand-in IS the verdict, which is why
 //! every consumer must say which member it uses.
 
@@ -156,9 +156,9 @@ mod tests {
 
     #[test]
     fn verdict_depends_on_the_selection_stand_in() {
-        // THE point of housing the family in one place: on the same vetted
-        // ETNO ϖ sample, the plane-avoidance members leave the clustering
-        // significant, while the cluster-aligned lobe dissolves it. Any
+        // THE point of housing the family in one place: on the same reference
+        // ETNO ϖ sample, the unfloored crossing dips leave clustering significant, while
+        // the floored member and cluster-aligned lobe do not. Any
         // consumer quoting a selection-debiased p must therefore name its
         // member; the numbers below pin the spread.
         let varpi = longitudes_of_perihelion();
@@ -184,6 +184,14 @@ mod tests {
 
         assert!(p_lobe > 0.10, "cluster-aligned lobe: p = {p_lobe}");
         assert!(p_dips < 0.05, "crossing dips: p = {p_dips}");
-        assert!(p_floored < 0.05, "floored dips: p = {p_floored}");
+        // Corrected Brown membership: 231/4000 = .05775. The former
+        // CR105/RX245 mixture was below .05. Retain the changed verdict;
+        // this is a stand-in selection model, not the paper's bias test.
+        let se = (p_floored * (1.0 - p_floored) / 4000.0).sqrt();
+        assert!(
+            p_floored - 1.96 * se > 0.05,
+            "floored dips: p={p_floored}, se={se}"
+        );
+        assert!(p_lobe > p_floored && p_floored > p_dips);
     }
 }
