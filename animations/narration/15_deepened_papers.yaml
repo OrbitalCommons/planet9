@@ -45,8 +45,10 @@
     Earth.
 - scene: EarthClass2026
   say: Neptune scatters the inner disk, and the distant planet slowly lifts perihelia
-    clear of it. The paper runs for four and a half billion years. This run stops
-    at one hundred million, so the table it is set beside is context, not a test.
+    clear of it. Run for the paper's full four and a half billion years, only sixteen
+    objects remain, and four of them are on extreme orbits. With so few, the share
+    could lie anywhere from about seven to fifty-two percent. The paper's fifty-nine
+    percent is outside that range.
 - scene: Adds_p9_2026_earth_class
-  say: The longer run in the crate misses the extreme shares. Its agreements rest
-    on a handful of objects.
+  say: A real miss, not counting noise. Our starting disk keeps too many objects close
+    in, where the planet cannot reach them.

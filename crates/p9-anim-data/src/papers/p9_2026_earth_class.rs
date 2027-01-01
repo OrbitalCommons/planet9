@@ -1,29 +1,39 @@
 //! Lykawka, Bernardinelli & Horner (2026), arXiv:2611.39197: the crate's
 //! direct N-body model (Neptune and Planet X2 massive, Jupiter–Uranus
-//! orbit-averaged) on its default-suite fixture, the first 16 particles of
-//! the paper-scale disk in each of the five Table 2 models for 100 Myr
-//! (about a minute at four threads). The paper's Table 2 is at 4.5 Gyr; the
-//! crate's 4.5 Gyr run (56 particles per model) costs about 11 CPU-hours
-//! and is not repeated here, so every number below is a 100 Myr state set
-//! beside the published 4.5 Gyr values as context, not a reproduction.
-//!
-//! The five runs (one to two minutes at four threads) are archived particle
-//! by particle in `data/p9-2026-earth-class/table2_16p_100myr.json` (see
-//! [`crate::archive`]) and rebuilt into the crate's `NbodyResult`, whose
+//! orbit-averaged), in two archived runs (see [`crate::archive`]), each
+//! rebuilt particle by particle into the crate's `NbodyResult`, whose
 //! `stats()` gives every number below.
+//!
+//! - The graded run: PX2 #7 (2 M⊕, a = 350 au, q = 200 au, i = 1°, one of
+//!   the paper's preferred planets) at the crate's paper scale, 56 particles
+//!   for the paper's 4.5 Gyr (`paper_scale_configs()`, the PX2 #7 row of the
+//!   ignored `paper_scale_table2` test), in
+//!   `data/p9-2026-earth-class/px2_7_56p_4500myr.json`. Its extreme-orbit
+//!   share F_ext is graded against Table 2's 59.3%: with so few objects in
+//!   the Table 2 domain the grade asks whether the published value lies in
+//!   our two-sided 95% Clopper-Pearson interval, not whether our central
+//!   value is near it. r_sca/det, F_hi and F_Si30 from the same run are
+//!   exported beside it as context.
+//! - The scene's early picture: the first 16 particles of the same disk in
+//!   each of the five Table 2 models for 100 Myr (about a minute at four
+//!   threads), in `data/p9-2026-earth-class/table2_16p_100myr.json`. These
+//!   are a 100 Myr state, not a reproduction of the 4.5 Gyr table.
 
 use crate::archive;
 use crate::comparison::Comparison;
+use p9_2026_earth_class::model::T_END_YEARS;
 use p9_2026_earth_class::nbody::{Fate, NbodyResult};
-use p9_2026_earth_class::published::ROWS;
+use p9_2026_earth_class::published::{PX2_7, ROWS};
+use p9_2026_earth_class::{N_PAPER, SEED};
+use p9_core::analysis::stats::clopper_pearson_95;
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
 
 const N_PARTICLES: usize = 16;
 const T_YEARS: f64 = 1.0e8;
-/// Paper integration length (Section 2.3).
-const PAPER_T_YEARS: f64 = 4.5e9;
 const ARCHIVE: &str = include_str!("../../data/p9-2026-earth-class/table2_16p_100myr.json");
+/// PX2 #7 at paper scale: [`N_PAPER`] particles for [`T_END_YEARS`].
+const PX2_7_ARCHIVE: &str = include_str!("../../data/p9-2026-earth-class/px2_7_56p_4500myr.json");
 
 type Aqi = (f64, f64, f64);
 
@@ -129,22 +139,53 @@ pub fn export() -> Value {
             })
         })
         .collect();
-    // Headline readout: PX2 #7, one of the paper's preferred planets.
-    let k7 = ROWS
-        .iter()
-        .position(|r| r.label == "PX2 #7")
-        .expect("PX2 #7 row");
-    let s7 = results[k7].stats();
+    // Headline: PX2 #7, one of the paper's preferred planets, at 4.5 Gyr.
+    let run7: Run = archive::result(PX2_7_ARCHIVE);
+    let r7 = run7.result();
+    assert_eq!(
+        r7.initial.len(),
+        N_PAPER,
+        "archive holds the paper-scale disk"
+    );
+    let s7 = r7.stats();
+    let n_ext = (s7.f_ext * s7.n as f64).round() as usize;
+    let (ci_lo, ci_hi) = clopper_pearson_95(n_ext, s7.n);
+    let pct = |x: f64| format!("{:.1}%", 100.0 * x);
+    let note = format!(
+        "Table 2's {} {} our 95% Clopper-Pearson interval {}-{} ({n_ext} of {} objects at 4.5 Gyr)",
+        pct(PX2_7.f_ext),
+        if (ci_lo..=ci_hi).contains(&PX2_7.f_ext) {
+            "lies inside"
+        } else {
+            "lies outside"
+        },
+        pct(ci_lo),
+        pct(ci_hi),
+        s7.n
+    );
+    // The grade asks whether the published share lies in our interval.
+    let comparison = Comparison::Interval {
+        lower: ci_lo,
+        upper: ci_hi,
+    }
+    .evaluate(PX2_7.f_ext, &note);
     json!({
         "models":models,"n_particles":N_PARTICLES,"t_myr":T_YEARS / 1e6,
-        "paper_t_myr":PAPER_T_YEARS / 1e6,"fraction_of_paper_run":T_YEARS / PAPER_T_YEARS,
-        "px2_7_f_ext":s7.f_ext,"px2_7_n":s7.n,"px2_7_n_detached":s7.n_detached,
-        "published_px2_7_f_ext":ROWS[k7].f_ext,
-        "comparison":Comparison::ContextOnly.evaluate(
-            s7.f_ext,
-            "100 Myr with 16 particles against the paper's 4.5 Gyr Table 2",
-        ),
-        "scope":"16 particles per model for 100 Myr (2% of the paper's 4.5 Gyr); no grainy migration"
+        "paper_t_myr":T_END_YEARS / 1e6,"fraction_of_paper_run":T_YEARS / T_END_YEARS,
+        "px2_7":{
+            "n_particles":N_PAPER,"t_myr":T_END_YEARS / 1e6,"seed":SEED,
+            "n":s7.n,"n_resonant":s7.n_resonant,"n_scattered":s7.n_scattered,
+            "n_detached":s7.n_detached,"n_ext":n_ext,"n_sednoids":s7.n_sednoids,
+            "n_removed":r7.n_removed(),"n_unresolved":r7.n_unresolved(),
+            "f_ext":s7.f_ext,"f_ext_ci95":[ci_lo,ci_hi],
+            "r_sca_det":finite(s7.r_sca_det),"f_hi":s7.f_hi,"f_s_i30":finite(s7.f_s_i30),
+            "published":{"r_sca_det":PX2_7.r_sca_det,"f_hi":PX2_7.f_hi,"f_ext":PX2_7.f_ext,
+                         "f_s_i30":PX2_7.f_s_i30}
+        },
+        "px2_7_f_ext":s7.f_ext,
+        "published_px2_7_f_ext":PX2_7.f_ext,
+        "comparison":comparison,
+        "scope":"PX2 #7, 56 particles for 4.5 Gyr from a primordial scattered disk (no grainy migration); the paper co-adds 6-10 runs of ~138,500 particles"
     })
 }
 
@@ -153,14 +194,43 @@ mod tests {
     use super::*;
     use crate::archive::regenerate::{Spec, check_or_write};
     use p9_2026_earth_class::nbody::{Giants, run_models};
-    use p9_2026_earth_class::{SEED, table2_configs};
+    use p9_2026_earth_class::{paper_scale_configs, table2_configs};
 
     #[test]
     fn export_reads_the_archive() {
-        assert_eq!(
-            export()["models"].as_array().map(Vec::len),
-            Some(ROWS.len())
-        );
+        let d = export();
+        assert_eq!(d["models"].as_array().map(Vec::len), Some(ROWS.len()));
+        assert_eq!(d["px2_7"]["n_particles"], N_PAPER);
+        assert!(d["comparison"]["within"].is_boolean());
+    }
+
+    /// Rerun PX2 #7 at paper scale (56 particles, 4.5 Gyr; the PX2 #7 row of
+    /// the crate's ignored `paper_scale_table2` test) and compare it,
+    /// particle by particle, with the archive. Chunks are integrated
+    /// independently and collected in order, so the comparison is exact.
+    #[test]
+    #[ignore = "reruns PX2 #7 for 4.5 Gyr, about an hour at three threads"]
+    fn regenerate_px2_7_paper_scale_archive() {
+        let k7 = ROWS
+            .iter()
+            .position(|r| r.label == PX2_7.label)
+            .expect("PX2 #7 row");
+        let config = paper_scale_configs()[k7].clone();
+        let spec = Spec {
+            paper_crate: "p9-2026-earth-class",
+            file: "px2_7_56p_4500myr.json",
+            test: "papers::p9_2026_earth_class::tests::regenerate_px2_7_paper_scale_archive",
+            inputs: json!({"call":"nbody::run_models(&[paper_scale_configs()[2].clone()])",
+                           "model":PX2_7.label,"n_particles":N_PAPER,
+                           "t_years":T_END_YEARS,"seed":SEED,
+                           "giants":"Giants::NeptuneDirect"}),
+            crate_pool_threads: None,
+            count_tolerance: 0,
+        };
+        check_or_write(spec, PX2_7_ARCHIVE, || {
+            let results = run_models(&[config]);
+            serde_json::to_value(Run::of(&results[0])).expect("serialises")
+        });
     }
 
     /// Rerun the five 100 Myr models and compare them, particle by

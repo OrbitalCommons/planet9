@@ -3,8 +3,9 @@
 //!
 //! Each archive file is `{"provenance": {...}, "result": {...}}`. The
 //! provenance records the generator command, the git commits of the
-//! repository and of the paper crate, the seeds and sizes, the threads and
-//! the wall time. The result holds the crate's raw output (counts, orbits,
+//! repository and of the paper crate, the seeds and sizes, the threads, the
+//! wall time and (in archives written since it was added) a 64-bit FNV-1a
+//! checksum of the `result` line. The result holds the crate's raw output (counts, orbits,
 //! chain widths); the export derives every ratio and published comparison
 //! from it live, as it would from a fresh run.
 //!
@@ -72,6 +73,14 @@ pub mod regenerate {
         }
     }
 
+    /// 64-bit FNV-1a hash: the checksum of an archive's `result` line as
+    /// written (compact JSON), recorded in its provenance.
+    fn fnv1a64(bytes: &[u8]) -> u64 {
+        bytes.iter().fold(0xcbf2_9ce4_8422_2325, |h, &b| {
+            (h ^ u64::from(b)).wrapping_mul(0x0100_0000_01b3)
+        })
+    }
+
     fn git(args: &[&str]) -> String {
         Command::new("git")
             .args(args)
@@ -105,6 +114,7 @@ pub mod regenerate {
         }
         // Pathspec from the repository root (git runs in this crate's dir).
         let crate_path = format!(":(top)crates/{}", spec.paper_crate);
+        let result_text = serde_json::to_string(&fresh).expect("result serialises");
         let provenance = json!({
             "generator": format!(
                 "{WRITE_VAR}=1 taskset -c 0-3 cargo test -p p9-anim-data --release -- --ignored --exact {}",
@@ -119,11 +129,11 @@ pub mod regenerate {
                 None => json!({"rayon_global_pool": cpus, "cpus": cpus}),
             },
             "wall_time_s": (wall_s * 10.0).round() / 10.0,
+            "result_fnv1a64": format!("{:016x}", fnv1a64(result_text.as_bytes())),
         });
         let text = format!(
-            "{{\n\"provenance\": {},\n\"result\": {}\n}}\n",
+            "{{\n\"provenance\": {},\n\"result\": {result_text}\n}}\n",
             serde_json::to_string_pretty(&provenance).expect("provenance serialises"),
-            serde_json::to_string(&fresh).expect("result serialises")
         );
         let path: PathBuf = [
             env!("CARGO_MANIFEST_DIR"),

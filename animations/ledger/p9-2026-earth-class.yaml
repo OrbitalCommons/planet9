@@ -6,10 +6,29 @@ date: 2026-11
 kind: alternative
 headline: An Earth-mass planet instead of Planet9?
 claim: Can a 1-2 Earth-mass planet at a few hundred AU build the detached, high-inclination and extreme trans-Neptunian populations over 4.5 Gyr?
-adds: Neptune scatters the inner disk and the planet starts lifting perihelia, but this run is 2% of the paper's 4.5 Gyr. The crate's 4.5 Gyr run misses the 2 Earth-mass planets' extreme shares and scattered-to-detached ratios; its agreements rest on a few objects.
+adds: 'Over the full 4.5 Gyr, the preferred 2 Earth-mass planet puts 4 of our 16 surviving objects on extreme orbits, 25% (95% interval 7%-52%); the paper has 59.3%, outside that interval. Our disk is a primordial scattered disk, not the paper''s migration-built one, and it keeps too many close-in objects.'
 track: none
 result:
-  label: 'extreme-orbit share, PX2 #7 (100 Myr here)'
+  # Graded: F_ext, the fraction of extreme objects (Section 2.3 classes) among
+  # objects with a > 50 au and q > 25 au, for PX2 #7 (2 M⊕, a = 350 au,
+  # q = 200 au, i = 1°) at 4.5 Gyr: Table 2 gives 59.3%, the median over the
+  # model's selected runs. Ours is the crate's paper-scale N-body run of that
+  # model (56 particles, seed 2026, 4.5 Gyr, archived with provenance in
+  # crates/p9-anim-data/data/p9-2026-earth-class/px2_7_56p_4500myr.json).
+  # Both sides integrate the planet's effect on a disk and count extreme
+  # orbits, so this is a number each had to compute.
+  # Only 16 objects remain in the domain, so the grade is not the central
+  # value against 59.3%: the export asks whether 59.3% lies in our two-sided
+  # 95% Clopper-Pearson interval on 4 of 16 (7.3%-52.4%). It does not: a miss,
+  # 7 points beyond the interval's top and 34 points below the paper's value
+  # at our central 25%. Cause (crate docs): survivors that started inside
+  # ~150 au dominate our domain and almost never become extreme; the paper's
+  # population is built by grainy migration, whose a distribution it does
+  # not publish.
+  # Context, not graded (same run, same few objects): r_sca/det 8/4 = 2.0
+  # against 0.32; F_hi 0 of 16 against 7.2%; F_Si30 2 of 4 Sednoids against
+  # 74.7%.
+  label: 'extreme-orbit share, PX2 #7 after 4.5 Gyr (graded by 95% interval)'
   key: px2_7_f_ext
   fmt: pct0
   published: '@published_px2_7_f_ext'

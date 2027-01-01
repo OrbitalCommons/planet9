@@ -118,6 +118,13 @@
 //! | #8 A_i25 | 309.5 au | 405 au | 323 au (146-498, n = 4) ✓ |
 //! | #11 A_i25 | 447.1 au | 384 au | 243 au (n = 3, untested) |
 //!
+//! The PX2 #7 row was re-run on its own (the same 56-particle disk, 4.5 Gyr,
+//! 2578 s at three threads) and came out particle for particle as above; it
+//! is archived in `crates/p9-anim-data/data/p9-2026-earth-class/` and is
+//! the film ledger's graded number. There the 4 of 16 extreme objects are
+//! graded by their two-sided 95% Clopper-Pearson interval, 7.3%-52.4%,
+//! which does not contain the published 59.3%: a miss.
+//!
 //! Our control's set-up is closer to the paper's Control-L7 row (r_sca/det
 //! 4.2, F_hi 1.2%; [`published::CONTROL_L7_R_SCA_DET`]) than to
 //! Control-GM; against either, 0/10 high-i objects and 5 scattered to 0

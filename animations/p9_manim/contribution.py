@@ -165,7 +165,11 @@ def result_row(entry):
         parts.append(layout.label("paper: no number to compare", font_size=18, color=T.SUBTLE))
     if agree is not None:
         ratio, within = agree
-        if comparison:
+        if comparison and comparison["kind"] == "interval":
+            # Our small-count interval, tested for the paper's value.
+            wording = f"paper's value {'inside' if within else 'outside'} our interval"
+            parts.append(layout.label(wording, font_size=19, color=color))
+        elif comparison:
             bound = "range" if comparison["kind"] == "range" else "limit"
             wording = f"{'within' if within else 'outside'} the paper's {bound}"
             parts.append(layout.label(wording, font_size=19, color=color))
