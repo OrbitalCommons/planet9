@@ -68,11 +68,10 @@
 
 - scene: Adds_p9_2023_mond_efe
   say: >-
-    A theory that names a direction in advance deserves credit. The paper's
-    own test uses six orbits that Neptune cannot disturb, and measures them
-    in three dimensions. We get the same answer it does: all six point away
-    from the Galactic centre. But six arrows are a small sample, and the ten
-    in our scene sit only a little closer to the axis than chance.
+    The paper predicts a direction and tests six orbits beyond Neptune's influence
+    in three dimensions. We recover its result: all six point away from the Galactic
+    centre. That is a small sample. The ten orbits in our scene lie only slightly
+    closer to the axis than chance.
 
 - scene: Claim_p9_2024_primordial_alignment
   say: >-
@@ -123,16 +122,14 @@
 
 - scene: PlanetY2025
   say: >-
-    Each green dot is the pole of one distant orbit, circling a common
-    centre. Left alone, that centre is the planets' own pole. Add a small
-    tilted planet and the whole swarm slides aside. The paper measures about
-    fifteen degrees of tilt beyond eighty A U, and nothing significant closer
-    in. Our Earth mass sketch manages
-    {papers.p9-2025-planet-y.warp_bin_tilt_earth_deg|.0f} degrees, and was
-    never fitted to the measurement. Note what is proposed: small and close.
-    Not Planet Nine. A separate likelihood fit to the paper's forty six listed
-    objects, using newer M P C orbits, gives {papers.p9-2025-planet-y.measured_tilt_deg|.0f}
-    degrees. The original solutions and epoch are unverified.
+    Green dots are orbital poles circling a common centre. Add a tilted planet and
+    that centre shifts. The paper measures about fifteen degrees beyond eighty A U,
+    with no significant tilt closer in. Our unfitted Earth-mass illustration gives
+    {papers.p9-2025-planet-y.warp_bin_tilt_earth_deg|.0f} degrees. This proposed
+    planet is small and close, unlike Planet Nine. Separately, fitting the forty-six
+    published objects with newer M P C orbits gives
+    {papers.p9-2025-planet-y.measured_tilt_deg|.0f} degrees. The original solutions
+    and epoch are unverified.
 
 - scene: Adds_p9_2025_planet_y
   say: >-

@@ -87,11 +87,9 @@
 
 - scene: Adds_p9_2016_obliquity
   say: >-
-    Our easiest orbits need twelve degrees of mutual inclination. The paper
-    describes fifteen to thirty as typical, but its own equations also permit
-    lower values. The nominal planet gets about halfway. Mind the
-    direction of the argument: the Sun's tilt does not prove the planet. It
-    constrains it.
+    Twelve degrees works in our model. The paper calls fifteen to thirty typical,
+    but permits less. The nominal planet explains half the Sun's tilt: a constraint,
+    not proof.
 
 - scene: Claim_p9_2016_obliquity_gomes
   say: >-

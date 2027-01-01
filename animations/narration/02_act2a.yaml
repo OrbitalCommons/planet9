@@ -32,14 +32,13 @@
 
 - scene: Commensurabilities2016
   say: >-
-    Six real orbits in green, and in blue the planet proposed to shepherd
-    them. Now run the clock forward tens of millions of years and watch each
-    closest approach. The dashed line is Neptune, and whatever sinks to it
-    gets kicked. {papers.p9-2016-commensurabilities.n_stable|.0f} hold;
-    {papers.p9-2016-commensurabilities.n_unstable|.0f} drift. This reduced run
-    measures semimajor-axis drift, not the paper's severe instability events.
-    V N one twelve sits just below our threshold. Changing the duration or
-    timestep changes the count, so apparent agreement would not establish accuracy.
+    Six real orbits are green; their proposed shepherd is blue. Follow their closest
+    approaches as time advances. The dashed line marks Neptune.
+    {papers.p9-2016-commensurabilities.n_stable|.0f} hold;
+    {papers.p9-2016-commensurabilities.n_unstable|.0f} drift. Our reduced run
+    measures semimajor-axis drift, not the paper's severe instability. V N one
+    twelve sits below our threshold. Changing duration or timestep changes the
+    count, so apparent agreement would not establish accuracy.
 
 - scene: Adds_p9_2016_commensurabilities
   say: >-
@@ -65,12 +64,10 @@
 
 - scene: Adds_p9_2016_secular_resonance
   say: >-
-    The point is the idea: the planet's steady, averaged pull can hold orbits
-    opposite it. Resonance becomes one route to clustering, not the only one.
-    We recomputed the paper's table of series terms. Twenty-seven of
-    twenty-eight agree. The last is printed with the wrong sign and size,
-    and it contradicts the paper's own closed formula for that term. It
-    still counts as a miss.
+    A planet's averaged pull can hold orbits opposite it: one route to clustering.
+    We recomputed the paper's series terms. Twenty-seven of twenty-eight agree. The
+    last has the wrong printed sign and size, contradicting the paper's own closed
+    formula. It still counts as a miss.
 
 - scene: Claim_p9_2016_inclined_tnos
   say: >-
@@ -180,14 +177,13 @@
 
 - scene: SecularDynamics2018
   say: >-
-    A new kind of map. Each point on the left is a whole orbit, drawn on the
-    right. The arrow's length is how stretched it is, its direction which way
-    it points. Close in, the giant planets win, and the orbit swings all the
-    way round like a clock hand. Twice as far out, Planet Nine wins, and the
-    orbit only rocks, pinned opposite the planet. Where does the switch
-    happen? Each line marks where a pinned orbit sits, and starts where
-    Planet Nine takes over. The rounder Planet Nine's own orbit, the farther
-    out that is. The paper's circles land on our points.
+    Each point on the left represents an orbit drawn on the right. The arrow's
+    length shows its stretch; its direction shows where it points. Close in, the
+    giant planets win and the orbit swings all the way round. Twice as far out,
+    Planet Nine wins: the orbit rocks, pinned opposite the planet. Each line marks
+    where a pinned orbit sits, starting where Planet Nine takes over. A rounder
+    planetary orbit moves that transition farther out. The paper's circles land on
+    our points.
 
 - scene: Adds_p9_2018_secular_dynamics
   say: >-
@@ -235,9 +231,8 @@
 
 - scene: Adds_p9_2018_resonance
   say: >-
-    So the result that opened this act is quietly retired. The neat peak near
-    six hundred and sixty A U came from allowing only neat ratios. Even at the
-    least favourable eccentricity, and allowing for counting noise, our short
-    runs put the chance of six neat ratios at no more than
-    {papers.p9-2018-resonance.p_all6_upper95_max_e9|.1%}, inside the paper's
-    five percent bound. The paper's runs are far longer.
+    The peak near six hundred and sixty A U depended on allowing only neat ratios.
+    Even at the least favourable eccentricity, with counting noise included, our
+    short runs give at most {papers.p9-2018-resonance.p_all6_upper95_max_e9|.1%} for
+    six neat ratios, inside the paper's five percent bound. Its integrations were
+    much longer.

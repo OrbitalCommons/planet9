@@ -10,21 +10,19 @@
 
 - scene: CowanThermal2016
   say: >-
-    In visible light the planet has nothing of its own. It reflects the Sun,
-    and out there the Sun is not generous. Go to longer wavelengths and its
-    own heat takes over. Forty kelvin still counts as glowing. Cosmology
-    surveys scan at one to three millimetres, where the planet is faintly in
-    band. Now the catch. Our plain blackbody gives about
-    {papers.p9-2016-cowan-thermal.flux_1mm_mjy|.0f} millijanskys at seven
-    hundred A U. The paper scales Neptune's measured millimetre emission instead.
-    Its brighter estimate follows from a larger radius and a different spectrum.
+    Visible light is reflected sunlight, weak this far out. At longer wavelengths,
+    the planet's own heat takes over. Forty kelvin still glows. Cosmology surveys
+    scan at one to three millimetres, where the planet is faintly in band. Our
+    blackbody gives about {papers.p9-2016-cowan-thermal.flux_1mm_mjy|.0f}
+    millijanskys at seven hundred A U. The paper instead scales Neptune's measured
+    emission. Its brighter estimate comes from a larger radius and a different
+    spectrum.
 
 - scene: Adds_p9_2016_cowan_thermal
   say: >-
-    The first proposal to find it by warmth instead of reflection. Scaling
-    Neptune's measured emission recovers the paper's estimate. Our smaller
-    blackbody assumes a different size and spectrum. Distinguishing a planet
-    from the many millimetre-bright asteroids remains the challenge.
+    Scaling Neptune's measured emission recovers the paper's estimate. Our smaller
+    blackbody uses a different size and spectrum. Separating a planet from
+    millimetre-bright asteroids remains difficult.
 
 - scene: Claim_p9_2016_linder_evolution
   say: >-
@@ -95,14 +93,12 @@
 
 - scene: WiseSearch2018
   say: >-
-    Six hundred hypothetical Planet Nines, drawn from the predicted orbits.
-    WISE searched the sky outside the crowded galactic plane and found none of
-    them. Our footprint is simpler than the paper's, so it covers a little
-    more. Now slide the planet outward. By its own heat it stays visible past
-    eight hundred A U. In reflected sunlight it is gone by about two hundred.
-    So if it glows, WISE rules out
-    {papers.p9-2018-wise-search.fraction_luminous|.0%} of the predicted
-    orbits. If it only reflects, almost none.
+    WISE searched outside the crowded galactic plane and found no planet. These six
+    hundred hypothetical orbits test our simpler footprint. Slide the planet
+    outward: its heat remains visible beyond eight hundred A U, while reflected
+    sunlight fades near two hundred. If it glows, our model rules out
+    {papers.p9-2018-wise-search.fraction_luminous|.0%} of the predicted orbits. If
+    it only reflects, almost none.
 
 - scene: Adds_p9_2018_wise_search
   say: >-
@@ -141,13 +137,12 @@
 
 - scene: TessShiftstack2020
   say: >-
-    TESS has coarse pixels, and distant things crawl. Planet Nine would cross
-    ten to fifteen of them in a whole sector. Not knowing which way it goes,
-    the pipeline tries a grid of speeds and directions. Our grid needs
-    somewhat more trial tracks than the paper's own. Tested on known objects,
-    it found Sedna without being told where to look. But blind, the paper
-    says, it is reliable only for bright things within a hundred and fifty A
-    U. Planet Nine is bright enough. It is too far and too slow.
+    Distant objects cross few of TESS's coarse pixels. The search tries many speeds
+    and directions, shifting and adding images along each path. Our grid and
+    injected-source recovery check the algorithm, not real-data completeness. The
+    paper recovered Sedna blindly, but reports reliable blind searches only for
+    bright objects within a hundred and fifty A U. Planet Nine may be bright enough,
+    yet too distant and slow.
 
 - scene: Adds_p9_2020_tess_shiftstack
   say: >-

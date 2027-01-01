@@ -80,13 +80,11 @@
 
 - scene: Adds_p9_2021_oort_cloud
   say: >-
-    The paper finds a large difference between its two populations. Our
-    cloud is close to its fraction, but only
-    {papers.p9-2021-oort-cloud.ioc.n_distinct_observable|d} bodies contribute;
-    that small synthetic population is ungraded. The disk gives
-    {papers.p9-2021-oort-cloud.disk.fraction|.1%} against the paper's
-    {papers.p9-2021-oort-cloud.published.f_varpi_scattered|.0%}.
-    We have not reproduced the paper's population contrast.
+    Our cloud fraction is close to the paper's, but only
+    {papers.p9-2021-oort-cloud.ioc.n_distinct_observable|d} bodies contribute: it
+    remains ungraded. The disk gives {papers.p9-2021-oort-cloud.disk.fraction|.1%}
+    against the paper's {papers.p9-2021-oort-cloud.published.f_varpi_scattered|.0%}.
+    We have not reproduced the population contrast.
 
 - scene: Claim_p9_2021_perihelion_gap
   say: >-
@@ -198,13 +196,10 @@
 
 - scene: Adds_p9_2024_oort_selfgrav
   say: >-
-    A real effect, correctly calculated, and too slow to matter: the solar
-    system has not been open long enough. The paper calls the cloud's
-    self-gravity negligible out here, and our turning times agree. What we can
-    check is the giant planets' share of the pull. It matches farther out,
-    but for orbits reaching Neptune we get
-    {papers.p9-2024-oort-selfgrav.j2_share_q30|.0%} where the paper has
-    {papers.p9-2024-oort-selfgrav.published_j2_share_q30|.0%}.
+    The cloud's self-gravity acts too slowly to matter, as the paper concludes. We
+    also check the giant planets' share of the pull. It matches farther out, but for
+    orbits reaching Neptune we get {papers.p9-2024-oort-selfgrav.j2_share_q30|.0%}
+    against the paper's {papers.p9-2024-oort-selfgrav.published_j2_share_q30|.0%}.
 
 - scene: Claim_p9_2025_perturbation
   say: >-
