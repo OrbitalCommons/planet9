@@ -7,8 +7,9 @@
 //! and *lower* inclination (≈6.8°) than Brown & Batygin (2021)'s MCMC solution
 //! (≈6.2 M⊕, a ≈ 380–500 AU, i ≈ 16°). The two solutions are incompatible.
 //!
-//! This crate reconstructs that inference from real quantities, reusing the
-//! shared `p9-core` ETNO table and circular statistics:
+//! This crate implements a calibrated reduced model, reusing the shared
+//! `p9-core` ETNO table and circular statistics; it does not reconstruct the
+//! paper's simulated likelihoods:
 //!
 //! 1. [`forcing`] — the leading exterior-perturber secular forcing strength
 //!    S(m, a_p) = m / a_p³, and its m ∝ a_p³ degeneracy ridge.
@@ -20,6 +21,10 @@
 //!    constraint; the MAP is found numerically (grid + contraction).
 //! 4. [`tension`] — the incompatibility metric (separation in σ) between the
 //!    Siraj-2024 MAP and the Brown & Batygin 2021 point.
+//!
+//! 5. [`fit_step`] — a separately verified fit of the 58 published simulation
+//!    likelihoods, recovering their Gaussian mean and covariance. This checks
+//!    the final fitting step only and is not the graded mass estimate.
 //!
 //! Published reference values live in
 //! [`p9_core::data::ephemeris_constraint`] as labelled constants.
@@ -49,6 +54,7 @@
 //! constant only; this crate models the mass-distance plane.
 
 pub mod confinement;
+pub mod fit_step;
 pub mod forcing;
 pub mod posterior;
 pub mod tables;

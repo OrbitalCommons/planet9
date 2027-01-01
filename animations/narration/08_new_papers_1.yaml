@@ -23,10 +23,10 @@
 - scene: Claim_p9_2013_iorio_new_horizons
   say: A probe heading outward might also act as a distant gravity detector.
 - scene: IorioNewHorizons2013
-  say: The probe is not the only thing that accelerates. The Sun does too. Let both
-    fall, and much of the apparent range signal cancels. Our result is far below the
-    quoted precision. Holding the Sun fixed gives a larger signal, but that interpretation
-    is inferred.
+  say: Hold the Sun fixed and a distant planet changes the probe's distance by
+    {papers.p9-2013-iorio-new-horizons.pinned_amplitude_m|.0f} metres; the paper says
+    about ten. But the Sun accelerates too. Let both fall, and almost all of that
+    signal cancels.
 - scene: Adds_p9_2013_iorio_new_horizons
   say: The equations of motion matter. The paper does not state them, so the fixed-Sun
     explanation remains a reconstruction.
