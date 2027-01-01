@@ -35,8 +35,21 @@
 //!
 //! # Approximations (analytic proxy, not the full Cassini-data fit)
 //!
-//! Holman & Payne fit the actual Cassini range residual stream while floating
-//! Saturn's orbit; we use the sibling's quasi-static analytic proxy (double
+//! Holman & Payne did not fit the Cassini range measurements themselves. Their
+//! data set is the range residuals of Fienga et al. (2016)'s unperturbed INPOP
+//! model, "extract[ed] ... as a function of time directly from the plots in
+//! Figure 1 of F16" (Sect. 4), outlier-clipped to σ = 31.95 m. To those they
+//! Levenberg-Marquardt fit a tidal perturber at each of 12,288 HEALPix tiles
+//! (Sect. 5), floating Saturn's six initial-condition offsets. The Cassini-only
+//! global best fit is at (RA, Dec) = (170°, −57°) (Sect. 5.1); the abstract's
+//! (40°, −15°) region comes from the combined constraints, an MCMC over the
+//! Brown & Batygin (2016b) orbit swath with the Cassini fit (Sect. 6, Fig. 9).
+//! Redoing that fit would need the F16 Fig. 1 curves
+//! digitised by eye, so it is not attempted. The INPOP19a normal points in
+//! `p9_core::data::cassini` (Di Ruscio et al. 2020) are a later, different
+//! reduction, not the data the paper fitted.
+//!
+//! We use the sibling's quasi-static analytic proxy (double
 //! time-integration of the differential acceleration over Saturn's real
 //! Cassini-epoch arc, projected onto the line of sight, with the low-order
 //! polynomial the orbit fit absorbs removed). This reproduces the SHAPE of the

@@ -156,7 +156,7 @@ def result_row(entry):
     heading = layout.label(str(r["label"]), font_size=19, color=T.SUBTLE)
     parts = []
     if rep is not None:
-        parts.append(layout.label("reproduced here", font_size=18, color=T.SUBTLE))
+        parts.append(layout.label(ledger.value_heading(entry), font_size=18, color=T.SUBTLE))
         parts.append(layout.label(rep, font_size=24, color=color, weight="BOLD"))
     if pub is not None:
         parts.append(layout.label("paper", font_size=18, color=T.SUBTLE))

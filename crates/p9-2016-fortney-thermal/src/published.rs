@@ -1,12 +1,13 @@
 //! Labelled reference constants from Fortney et al. (2016), arXiv:1604.07424.
 //!
 //! These are the paper's stated values, kept as named constants so the model
-//! outputs can be checked against them as residuals. They are NOT used as
-//! inputs to the computation (the one model input is the internal-luminosity
-//! normalization in the crate root, documented there).
+//! outputs can be set beside them. They are not used as inputs, but the
+//! internal luminosity in the crate root is calibrated to put 10 M⊕ mid-band,
+//! so the crate's temperatures are not an independent test of these values.
 
-/// Lower edge of the predicted effective-temperature band (K), for the
-/// most massive / coldest interior cases at ~4.5 Gyr.
+/// Lower edge of the predicted effective-temperature band (K) at ~4.5 Gyr
+/// (abstract). In Table 1 the low end is the 5 M⊕ models (T_eff 36.7 K for a
+/// 3 M⊕ core with a 2 M⊕ envelope); the high end, 50.6 K, is a 20 M⊕ model.
 pub const TEFF_MIN_K: f64 = 35.0;
 
 /// Upper edge of the predicted effective-temperature band (K).

@@ -53,15 +53,16 @@
     Sunlight alone would leave the planet at
     {papers.p9-2016-fortney-thermal.t_solar_10me|.0f} kelvin. Heat left from
     its formation holds it near {papers.p9-2016-fortney-thermal.teff_10me|.0f}
-    instead, inside the paper's range. At that point the Sun is mostly there
+    instead. That figure is the paper's, not ours: we set the heat flow to land
+    in its range. At that point the Sun is mostly there
     for the gravity. A blackbody that cold emits essentially nothing where
     WISE looks. But a planet is not a blackbody. With its methane frozen out,
     the paper's atmosphere leaks light there, some twenty powers of ten more.
 
 - scene: Adds_p9_2016_fortney_thermal
   say: >-
-    Cold, blue and very reflective. Our temperature lands in the paper's
-    range, though we scaled the heat flow to their models. The news is the
+    Cold, blue and very reflective. Our temperature is not a check: without
+    an interior model, we scaled the heat flow to theirs. The news is the
     leak, which puts the planet on the edge of WISE's reach.
 
 - scene: Claim_p9_2016_wise_coadd

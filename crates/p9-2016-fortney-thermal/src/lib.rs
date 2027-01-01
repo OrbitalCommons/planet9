@@ -10,10 +10,10 @@
 //! is essentially invisible in the near-IR WISE bands (W1 3.4 µm, W2 4.6 µm)
 //! that probe the Wien tail.
 //!
-//! # What this crate computes (no hard-coded answers)
+//! # What this crate computes
 //!
 //! The headline number is the effective temperature from an energy balance
-//! between the internal luminosity `L_int` (a thermal-evolution model input)
+//! between the internal luminosity `L_int` (calibrated, see below)
 //! and the absorbed sunlight `L_absorbed`:
 //!
 //! ```text
@@ -36,17 +36,24 @@
 //! flux density in a near-IR band (WISE W2, 4.6 µm) versus a far-IR / mm band
 //! (350 µm) to show where the cold body is brightest.
 //!
-//! # Internal luminosity normalization (honest model input)
+//! # Internal luminosity: CALIBRATED, so the temperatures are ungraded
 //!
-//! Fortney et al.'s `L_int` comes from a full coupled atmosphere-interior
-//! cooling calculation; we cannot re-derive their cooling tracks here. Instead
-//! we **normalize** `L_int` so a nominal 10 M⊕, 4.5 Gyr Planet Nine lands at
-//! the middle of the published 35–50 K band, then let the energy balance carry
-//! the mass and distance dependence. The normalization constant
-//! ([`L_INT_REF_W`] at [`REF_MASS_EARTH`]) is a labelled reference, documented
-//! as a model input rather than a derived quantity. The published 35–50 K
-//! band and the WISE/Spitzer detectability conclusions are kept as labelled
-//! [`published`] constants and checked as residuals.
+//! Fortney et al.'s `L_int` comes from adiabatic interior cooling models
+//! (Sect. 2.1; their Table 1 lists T_eff and T_int at 4.5 Gyr for 5-50 M⊕);
+//! we have no interior model. Instead [`L_INT_REF_W`] is **calibrated**: chosen
+//! so a nominal 10 M⊕, 4.5 Gyr Planet Nine lands mid-band of the published
+//! 35–50 K, with an assumed `L_int ∝ M` for other masses. Every temperature
+//! this crate returns therefore inherits the paper's answer and is not a
+//! reproduction; the film ledger shows it as context only.
+//!
+//! The one published alternative to calibrating is another paper's cooling
+//! output: Linder & Mordasini (2016, A&A 589, A134, Sect. 4.1 and 4.3) print
+//! present-day intrinsic luminosities of 0.0018, 0.006 and 0.016 Jovian
+//! luminosities with radii 2.92, 3.66 and 4.62 R⊕ and T_eff 40, 47 and 54 K at
+//! 5, 10 and 20 M⊕. Feeding those in would only restate Linder & Mordasini's
+//! own temperatures (or, with our radius, a hybrid of two models), a cross-paper
+//! comparison that Fortney et al. already make in Sect. 2.2; it would not be a
+//! number our model computes. So it is not used.
 
 use p9_core::analysis::thermal::SIGMA_SB;
 use std::f64::consts::PI;
@@ -72,9 +79,10 @@ pub const FAR_IR_WAVELENGTH_M: f64 = 350.0e-6;
 pub const REF_MASS_EARTH: f64 = 10.0;
 
 /// Internal luminosity (W) of the reference [`REF_MASS_EARTH`] planet at
-/// ~4.5 Gyr. This is the single labelled **model input**: it is chosen so the
-/// energy balance places a nominal 10 M⊕ Planet Nine at ~42 K (mid-band of the
-/// published 35–50 K), reproducing Fortney et al.'s thermal-evolution result.
+/// ~4.5 Gyr. **Calibrated** to the paper's answer: chosen so the energy balance
+/// places a nominal 10 M⊕ Planet Nine at ~42 K (mid-band of the published
+/// 35–50 K). Temperatures derived from it are not a reproduction and are not
+/// graded against the paper.
 /// For reference, a 3.34 R⊕ body radiating as a 42 K blackbody has
 /// L = 4πR²σT⁴ ≈ 1.0×10¹⁵ W, the right order for a cooling few-Earth-mass ice
 /// giant (Neptune itself has L_int ≈ 3×10¹⁵ W at 17 M⊕).
@@ -225,8 +233,8 @@ mod tests {
 
     #[test]
     fn nominal_p9_effective_temp_in_published_band() {
-        // The headline: a 10 M⊕, 4.5 Gyr Planet Nine at the nominal ~500 AU
-        // sits in the published 35–50 K band.
+        // Calibration check, not a reproduction: L_INT_REF_W was chosen to put
+        // a 10 M⊕ Planet Nine at ~500 AU in the published 35–50 K band.
         let t = effective_temp(10.0, 500.0);
         assert!(
             (published::TEFF_MIN_K..=published::TEFF_MAX_K).contains(&t),
@@ -238,9 +246,10 @@ mod tests {
 
     #[test]
     fn five_to_twenty_earth_masses_span_the_band() {
-        // Fortney et al.: ~35–50 K for 5–20 M⊕. With L_int ∝ M and the
-        // mass-radius law, the whole 5–20 M⊕ range lands in (or just at the
-        // edge of) the published band.
+        // Fortney et al.: ~35–50 K for 5–20 M⊕. With the calibrated L_int, the
+        // assumed L_int ∝ M and the mass-radius law, the whole 5–20 M⊕ range
+        // lands in (or just at the edge of) the published band. Inherits the
+        // calibration, so it is a consistency check, not a reproduction.
         for &m in &[5.0, 10.0, 15.0, 20.0] {
             let t = effective_temp(m, 500.0);
             assert!(

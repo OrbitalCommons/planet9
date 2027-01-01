@@ -8,14 +8,34 @@ kind: physical
 headline: A mini-Neptune at magnitude 22
 claim: Cold exoplanets of measured mass and radius show what a 6.6 Earth-mass planet is made
   of, and therefore how large and how reflective Planet9 should be.
-adds: 'The paper models a 6.6 Earth-mass planet with radius 2–2.6 Earths and a 0.6%–3.5% gas envelope: albedo 0.33–0.47, H = −6.1 to −5.2 and V = 21.9–22.7. Our bright-end calculation gives H = −6.2.'
+adds: 'The paper models a 6.6 Earth-mass planet with radius 2–2.6 Earths and a 0.6%–3.5% gas envelope: albedo 0.33–0.47 and V = 21.9–22.7 at a 630 AU aphelion. The low albedo is a power law through the four giant planets, carried out to 630 AU; refitting it gives 0.333 again, the paper''s arithmetic re-run. Radius and envelope are medians of its own exoplanet table.'
 track: none
 result:
-  label: absolute magnitude, bright end
-  key: h_bright
-  fmt: '{:.1f}'
-  published: -6.1
+  # Sect. 5b and Fig. 1: a two-parameter power law through the V-band
+  # geometric albedos of Jupiter, Saturn, Uranus and Neptune from Mallama
+  # et al. (the paper's "Mallama et al., (2016)"; arXiv:1609.05048, Table 7,
+  # Johnson-Cousins V: 0.538, 0.499, 0.488, 0.442),
+  # "A(r) = .6343 r^-.1002, R2 = .9112" (Fig. 1 legend), extrapolated to the
+  # 630 au aphelion: "Using power law scaling A9 = 0.333". Ours fits the same
+  # four albedos against p9-core's giant-planet semi-major axes by least
+  # squares in log-log space and gets 0.6343, -0.1002, R2 0.9112 and
+  # A9 = 0.3326. Context only (lead decision): a four-point log-log
+  # regression on inputs the paper took from Mallama et al. is the paper's
+  # arithmetic re-run, and reproducing every printed digit (0.6343, -0.1002,
+  # R2 0.9112) shows exactly that; it is not an independent computation.
+  # Not graded: the radius (2.0 to 2.6) and envelope (0.6 to 3.5%) are
+  # medians of the 27 radii printed in Table 3 (ours 2.071, 2.444, 2.733
+  # against the printed 2.07, 2.44, 2.73), moved to 0.1 F_earth with the
+  # Lopez & Fortney (2014) tables and read off the paper's Table 2: arithmetic
+  # on printed tables. A fresh NASA Exoplanet Archive query would not be the
+  # same sample (Russell's own curated catalogue as of July 2025, one chosen
+  # solution per planet), so none was made. H and V (Tables 4 and 5) are the
+  # reflected-light law on those radii and albedos.
+  label: power-law albedo at the 630 AU aphelion
+  key: albedo_power_law_aphelion
+  fmt: '{:.3f}'
+  published: 0.333
   comparison:
     kind: context_only
     within: null
-    note: from the paper's own radius and albedo
+    note: the paper's own four-point fit re-run on its inputs

@@ -192,6 +192,21 @@ def agreement(e):
     return ratio, abs(ratio - 1.0) <= tol
 
 
+def value_heading(e):
+    """Heading over our number on a result card, following the verdict.
+
+    "reproduced here" only when our number agrees with the paper's;
+    "recomputed here" when we recomputed the paper's quantity and it differs;
+    "computed here" when there is no like-for-like comparison (context only,
+    calibrated, or no published number), where claiming a reproduction would
+    be false.
+    """
+    agree = agreement(e)
+    if agree is None:
+        return "computed here"
+    return "reproduced here" if agree[1] else "recomputed here"
+
+
 def format_value(value, fmt):
     """Format a result number: pct0/pct1 (fractions -> percent), sigma, deg, au,
     mearth, mag, or a plain ``{:...}`` format spec."""

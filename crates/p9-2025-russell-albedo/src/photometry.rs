@@ -3,8 +3,8 @@
 //!
 //! For each composition endpoint ([`crate::composition::Composition`]) this
 //! computes the absolute magnitude H from the radius and geometric albedo, then
-//! the apparent V magnitude at the most-likely heliocentric distance of
-//! Reference Population 3.0 ([`MOST_LIKELY_DISTANCE_AU`]).
+//! the apparent V magnitude at the paper's Planet Nine aphelion,
+//! [`APHELION_AU`].
 //!
 //! H is the IAU reflected-light absolute magnitude
 //!   H = 5 log10( 1329 km / (√p · D_km) ),  D = 2R,
@@ -17,16 +17,11 @@ use p9_core::constants::EARTH_RADIUS_KM;
 
 use crate::composition::Composition;
 
-/// Most-likely current heliocentric distance of Planet Nine from the Reference
-/// Population 3.0 orbit (AU).
-///
-/// BACK-SOLVED, not sourced: the paper publishes H and m but not this
-/// distance. Solved so that the two composition endpoints' apparent magnitudes straddle
-/// the published m = +21.9..+22.7 band: at this distance the bright (H = −6.1)
-/// endpoint sits at m ≈ 21.8 and the faint (H = −5.2) endpoint at m ≈ 22.7.
-/// This lands in the few-hundred-AU regime expected near the most-likely
-/// orbit's outer reach, consistent with both the H and the m ranges.
-pub const MOST_LIKELY_DISTANCE_AU: f64 = 625.0;
+/// Planet Nine's aphelion in Reference Population 3.0 (Brown et al. 2024),
+/// 630 (+290/−170) au. The paper places the planet there for its apparent
+/// magnitudes (Sect. 5, "We therefore use the aphelion location of 630 au";
+/// Table 5). An input, not a fitted value.
+pub const APHELION_AU: f64 = 630.0;
 
 /// Absolute magnitude H (V band) of a composition endpoint, via p9-core's
 /// reflected-light absolute-magnitude law.
@@ -43,10 +38,10 @@ pub fn apparent_v(comp: &Composition, distance_au: f64) -> f64 {
     apparent_magnitude(h, distance_au, opposition_delta(distance_au))
 }
 
-/// Apparent V magnitude of a composition endpoint at the Reference Population
-/// 3.0 most-likely distance ([`MOST_LIKELY_DISTANCE_AU`]).
-pub fn apparent_v_most_likely(comp: &Composition) -> f64 {
-    apparent_v(comp, MOST_LIKELY_DISTANCE_AU)
+/// Apparent V magnitude of a composition endpoint at the aphelion,
+/// [`APHELION_AU`].
+pub fn apparent_v_aphelion(comp: &Composition) -> f64 {
+    apparent_v(comp, APHELION_AU)
 }
 
 #[cfg(test)]
@@ -74,16 +69,10 @@ mod tests {
 
     #[test]
     fn apparent_v_brackets_published_band() {
-        // NOT an independent reproduction of the published +21.9..+22.7
-        // band: MOST_LIKELY_DISTANCE_AU (625 AU) is back-solved from that
-        // very band (the paper does not publish the distance), so this test
-        // certifies only the CONSISTENCY of the (H, distance, m) triangle —
-        // that the genuine H = −6.1/−5.2 pins, propagated through the
-        // shared distance law, land on the published magnitudes at one
-        // common distance. The independent physics pins are the H test
-        // above and the distance-scaling test below.
-        let m_bright = apparent_v_most_likely(&LARGE_COLD);
-        let m_faint = apparent_v_most_likely(&SMALL_WARM);
+        // The paper's own arithmetic (Table 5): m = H + 5 log10(r·Δ) at its
+        // 630 au aphelion. A consistency check, not a reproduction.
+        let m_bright = apparent_v_aphelion(&LARGE_COLD);
+        let m_faint = apparent_v_aphelion(&SMALL_WARM);
         assert!((m_bright - 21.9).abs() < 0.3, "m(bright) = {m_bright:.3}");
         assert!((m_faint - 22.7).abs() < 0.3, "m(faint) = {m_faint:.3}");
         // Brighter absolute magnitude ⇒ brighter (smaller) apparent magnitude.
@@ -93,8 +82,8 @@ mod tests {
     #[test]
     fn reflected_light_scaling_holds() {
         // Doubling the distance dims by ~10 log10(2) ≈ 3.01 mag.
-        let m = apparent_v(&LARGE_COLD, 625.0);
-        let m2 = apparent_v(&LARGE_COLD, 1250.0);
+        let m = apparent_v(&LARGE_COLD, 630.0);
+        let m2 = apparent_v(&LARGE_COLD, 1260.0);
         assert!((m2 - m - 3.01).abs() < 0.05, "Δm = {:.3}", m2 - m);
     }
 }
