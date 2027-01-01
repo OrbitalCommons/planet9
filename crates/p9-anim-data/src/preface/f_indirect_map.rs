@@ -115,7 +115,7 @@ fn obliquity() -> Value {
         find_required_inclination(m_earth, a9, e9, 6.0, 0.5).expect("a 6 deg solution exists");
     let l_gp = giant_planet_angular_momentum();
     let l_9 = p9_angular_momentum(m9, a9, e9);
-    let init = SpinOrbitState::from_inclinations(i9_req, std::f64::consts::PI, l_gp, l_9);
+    let init = SpinOrbitState::from_mutual_inclination(i9_req, std::f64::consts::PI, l_gp, l_9);
     let params = SecularParams {
         m9_solar: m9,
         a9,
@@ -133,7 +133,7 @@ fn obliquity() -> Value {
     // planets' normal (the obliquity); of the two solutions we follow the
     // one continuous with the start (spin aligned with the planets).
     let mut tips = Vec::with_capacity(snaps.len());
-    let mut prev_theta = (l_9 / l_gp * i9_req.sin()).asin();
+    let mut prev_theta = init.l_gp[2].clamp(-1.0, 1.0).acos();
     for s in &snaps {
         let i_gp = (l_9 / l_gp * s.i_9.sin()).asin();
         let phi_gp = s.omega_big_9 + std::f64::consts::PI;
