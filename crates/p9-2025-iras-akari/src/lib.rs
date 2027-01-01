@@ -3,7 +3,7 @@
 //! arXiv:2504.17288
 //!
 //! Searches for Planet Nine candidates by cross-matching far-infrared
-//! sources from the IRAS Faint Source Catalogue (~1983) and the AKARI
+//! sources from four IRAS catalogues (PSC/FSC and rejects, ~1983) and the AKARI
 //! Monthly Unconfirmed Source List (~2006), separated by ~23 years.
 //!
 //! At 500–700 AU, a 7–17 Earth-mass Planet Nine would drift ~3'/yr,
@@ -28,3 +28,6 @@ pub mod plots;
 pub mod proper_motion;
 pub mod survey_model;
 pub mod thermal_model;
+
+// MUSL is an author-request-only input, not the public AKARI BSC. The pair
+// search is not replayed here; see reports/numerics/iras-akari/README.md.
