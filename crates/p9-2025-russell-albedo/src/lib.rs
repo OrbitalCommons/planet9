@@ -12,8 +12,8 @@
 //! albedo from the Solar System giant planets (Planet Nine being colder and
 //! more reflective at the larger-radius end), obtaining **p = 0.33 → 0.47**.
 //! Folding radius and albedo through the reflected-light absolute-magnitude
-//! law gives **H(V) = −6.1 → −5.2**, and placing the planet at the most-likely
-//! orbit of Reference Population 3.0 gives an apparent magnitude of
+//! law gives **H(V) = −6.1 → −5.2**, and placing the planet at the 630 au
+//! aphelion of Reference Population 3.0 gives an apparent magnitude of
 //! **+21.9 → +22.7**.
 //!
 //! # Physics reproduced here
@@ -44,21 +44,32 @@
 //! (most negative H) one, and the smaller/warmer/darker endpoint is the faint
 //! end of the range.
 //!
-//! # Most-likely distance
+//! # Distance
 //!
-//! The apparent magnitude depends on the current heliocentric distance. The
-//! paper quotes m = +21.9..+22.7 at the most-likely orbit of Reference
-//! Population 3.0. Solving the reflected-light law for the single distance that
-//! places the bright endpoint near m = 21.9 and the faint endpoint near
-//! m = 22.7 gives [`photometry::MOST_LIKELY_DISTANCE_AU`] ≈ 625 AU (a few-
-//! hundred-AU heliocentric distance, consistent with the most-likely orbit's
-//! outer reach).
+//! The paper puts the planet at the Reference Population 3.0 aphelion,
+//! 630 au (Sect. 5; Table 5), [`photometry::APHELION_AU`], and evaluates
+//! m = H + 5 log10(r·Δ) there.
+//!
+//! # Where each published number comes from (Sect. 4 to 6)
+//!
+//! - Radius and envelope (Sect. 4, Table 3): medians of the radii of the 27
+//!   printed exoplanets (2.07, 2.44 and 2.73 R⊕ for the < 1% H-He group, all,
+//!   and the > 1% group), moved from about 10 F⊕ to 0.1 F⊕ with the Lopez &
+//!   Fortney (2014) tables (1.98, 2.31, 2.57 R⊕) and read against the
+//!   paper's Table 2 for 0.6%, 2% and 3.5% H-He. Arithmetic on printed
+//!   tables, so not reproduced as a comparison here.
+//! - Albedo (Sect. 5, Fig. 1): the Uranus-Neptune mean, 0.465, and a power
+//!   law fitted to the four giant planets' V albedos, 0.333 at 630 au. Both
+//!   are recomputed from Mallama et al.'s albedos in [`albedo`].
+//! - H and m (Tables 4 and 5): the reflected-light law on those radii and
+//!   albedos.
 
+pub mod albedo;
 pub mod composition;
 pub mod photometry;
 
 pub use composition::{Composition, LARGE_COLD, SMALL_WARM};
-pub use photometry::{absolute_h, apparent_v, apparent_v_most_likely, MOST_LIKELY_DISTANCE_AU};
+pub use photometry::{absolute_h, apparent_v, apparent_v_aphelion, APHELION_AU};
 
 /// Published Planet Nine mass prior (Brown et al. 2024): central value in Earth
 /// masses. Reference constant only.
@@ -82,6 +93,13 @@ pub const PUBLISHED_ENVELOPE_FRAC_MAX: f64 = 0.035;
 pub const PUBLISHED_ALBEDO_MIN: f64 = 0.33;
 /// Published geometric V-band albedo, upper bound. Reference only.
 pub const PUBLISHED_ALBEDO_MAX: f64 = 0.47;
+
+/// Published power-law albedo at the 630 au aphelion, A9 = 0.333 (Sect. 5b;
+/// Fig. 1). Reference only.
+pub const PUBLISHED_ALBEDO_POWER_LAW: f64 = 0.333;
+/// Published power-law fit, A(r) = 0.6343 r^−0.1002 with R² = 0.9112
+/// (Fig. 1 legend): coefficient, exponent, R². Reference only.
+pub const PUBLISHED_POWER_LAW_FIT: [f64; 3] = [0.6343, -0.1002, 0.9112];
 
 /// Published absolute magnitude H(V), bright (most negative) bound.
 /// Reference only.
