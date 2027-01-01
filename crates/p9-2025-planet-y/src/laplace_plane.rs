@@ -48,7 +48,7 @@
 //!   so the warp band's location is fixed by a_Y and m_Y.
 //!
 //! Reference: Murray & Dermott (1999) §7 (secular Laplace–Lagrange theory) and
-//! the Laplace-surface treatment of §5.3; Siraj, Loeb & Siegel (2025),
+//! the Laplace-surface treatment of §5.3; Siraj, Chyba & Tremaine (2025),
 //! arXiv:2508.14156.
 
 use p9_core::analysis::elements::mean_motion;
@@ -71,10 +71,10 @@ pub mod published {
     pub const A_Y_LOW_AU: f64 = 100.0;
     /// Upper semi-major-axis bound (AU).
     pub const A_Y_HIGH_AU: f64 = 200.0;
-    /// Inner edge of the warp band (AU).
-    pub const WARP_BAND_LOW_AU: f64 = 50.0;
-    /// Outer edge of the warp band (AU).
-    pub const WARP_BAND_HIGH_AU: f64 = 80.0;
+    /// Inner edge of the quiet 50-80 AU comparison band (AU).
+    pub const QUIET_BAND_LOW_AU: f64 = 50.0;
+    /// Outer edge of the quiet 50-80 AU comparison band (AU).
+    pub const QUIET_BAND_HIGH_AU: f64 = 80.0;
     /// Representative modest Planet Y inclination to the ecliptic (deg).
     pub const I_Y_DEG: f64 = 10.0;
 }
@@ -262,13 +262,11 @@ impl WarpFeature {
     }
 }
 
-/// Measure the warp feature in the 50–80 AU band: the rise of the forced tilt
-/// across the band and the location of the in-band peak. The "warp amplitude"
-/// is the increase from the inner to the outer band edge — the localized
-/// feature the paper attributes to Planet Y.
+/// Summarize the illustrative forced tilt across the quiet 50–80 AU bin.
+/// This legacy model diagnostic is not the observed 80–400 AU warp or its fit.
 pub fn warp_feature(planet_y: &PlanetY) -> WarpFeature {
-    let lo = published::WARP_BAND_LOW_AU;
-    let hi = published::WARP_BAND_HIGH_AU;
+    let lo = published::QUIET_BAND_LOW_AU;
+    let hi = published::QUIET_BAND_HIGH_AU;
     let n = 121;
     let profile = forced_profile(lo, hi, n, planet_y);
 
@@ -373,9 +371,9 @@ mod tests {
             w
         );
         // Monotone rise: the in-band peak sits at the outer edge.
-        assert!(w.a_peak_au >= published::WARP_BAND_LOW_AU);
-        assert!(w.a_peak_au <= published::WARP_BAND_HIGH_AU);
-        assert_relative_eq!(w.a_peak_au, published::WARP_BAND_HIGH_AU, epsilon = 0.5);
+        assert!(w.a_peak_au >= published::QUIET_BAND_LOW_AU);
+        assert!(w.a_peak_au <= published::QUIET_BAND_HIGH_AU);
+        assert_relative_eq!(w.a_peak_au, published::QUIET_BAND_HIGH_AU, epsilon = 0.5);
         // A real, localized warp of order a tenth of a degree for this case.
         assert!(
             w.amplitude_deg > 0.01 && w.amplitude_deg < 1.0,

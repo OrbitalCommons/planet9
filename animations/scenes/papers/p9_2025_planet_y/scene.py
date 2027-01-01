@@ -277,8 +277,8 @@ class PlanetY2025(Scene):
         self.play(FadeOut(cap), run_time=0.3)
 
         layout.show_takeaway(
-            self, f"An Earth-mass planet at {earth['a_au']:.0f} AU warps the belt {tilt:.0f}°. "
-            f"Paper: approximately {warp:.0f}°.", settle=1.2)
+            self, f"A fit to {d['measured_n']} newer orbits gives {d['measured_tilt_deg']:.0f}°; "
+            "the original measurement remains unverified.", settle=1.2)
 
 
 def AnimationGroupIn(*mobjects):
