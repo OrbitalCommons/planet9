@@ -1,5 +1,6 @@
 //! Film export for `p9-2016-obliquity`: the numbers its scene and ledger entry draw.
 
+use crate::comparison::Comparison;
 use p9_2016_obliquity::parameter_survey::find_required_inclination;
 use p9_2016_obliquity::secular_hamiltonian::{SecularParams, SpinOrbitState, integrate_obliquity};
 use p9_core::constants::{EARTH_MASS_SOLAR, GYR_DAYS, YEAR_DAYS};
@@ -38,8 +39,10 @@ const NOMINAL: (f64, f64, f64, f64) = (10.0, 700.0, 0.6, 30.0);
 /// Inclinations whose 4.5 Gyr histories are drawn (degrees).
 const HISTORY_INCLINATIONS_DEG: [f64; 3] = [10.0, 20.0, 30.0];
 
-/// Published: inclinations needed across the surveyed grid (degrees), and the
-/// tilt the nominal Batygin & Brown perturber reaches (degrees).
+/// Published, Section 3 (with Fig. 2): "For the considered range of m9, a9 and
+/// e9, characteristic inclinations of i9 ~ 15 - 30 deg are required" (degrees);
+/// and "spin-orbit misalignments of i ~ 3 - 5 deg are typically obtained" by
+/// the nominal Batygin & Brown perturber (degrees).
 const PUBLISHED_REQUIRED_I_DEG: (f64, f64) = (15.0, 30.0);
 const PUBLISHED_NOMINAL_TILT_DEG: (f64, f64) = (3.0, 5.0);
 
@@ -151,6 +154,19 @@ pub fn export() -> Value {
         .find(|c| c.mass_earth == SHOWCASE.0 && c.a_au == SHOWCASE.1 && c.e == SHOWCASE.2)
         .and_then(|c| c.required_i_deg);
     let nominal = history(NOMINAL.0, NOMINAL.1, NOMINAL.2, NOMINAL.3);
+    let median = *sorted
+        .get(sorted.len() / 2)
+        .expect("at least one survey cell reaches the observed tilt");
+    // The paper's "characteristic" 15-30 deg describes the bulk of its Fig. 2
+    // contours, not their extremes, so the survey's median is what is graded.
+    let comparison = Comparison::Range {
+        lower: PUBLISHED_REQUIRED_I_DEG.0,
+        upper: PUBLISHED_REQUIRED_I_DEG.1,
+    }
+    .evaluate(
+        median,
+        "grid median; the paper's 15-30 deg is a characteristic range",
+    );
 
     json!({
         "observed_obliquity_deg": OBSERVED_OBLIQUITY_DEG,
@@ -162,7 +178,8 @@ pub fn export() -> Value {
         "cells_solved": solved.len(),
         "required_i_min_deg": sorted.first(),
         "required_i_max_deg": sorted.last(),
-        "required_i_median_deg": sorted.get(sorted.len() / 2),
+        "required_i_median_deg": median,
+        "comparison": comparison,
         "showcase": {
             "mass_earth": SHOWCASE.0,
             "a_au": SHOWCASE.1,
@@ -177,4 +194,18 @@ pub fn export() -> Value {
             "nominal_tilt_deg": PUBLISHED_NOMINAL_TILT_DEG,
         },
     })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn grid_median_is_graded_against_the_published_range() {
+        let d = export();
+        assert_eq!(d["comparison"]["kind"], "range");
+        let median = d["required_i_median_deg"].as_f64().unwrap();
+        let (lower, upper) = PUBLISHED_REQUIRED_I_DEG;
+        assert_eq!(d["comparison"]["within"], (lower..=upper).contains(&median));
+    }
 }

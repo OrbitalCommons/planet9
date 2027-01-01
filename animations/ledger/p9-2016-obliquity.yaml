@@ -7,9 +7,20 @@ kind: indirect
 headline: Why is the Sun tilted?
 claim: Over 4.5 Gyr an inclined Planet9 torques the giant planets' plane out from under the
   Sun's equator, producing the unexplained 6° solar obliquity.
-adds: 'The paper finds inclinations of 15°–30° can produce the solar tilt; our solved grid spans 9°–28°. The nominal 700 AU planet gives 3.1° here, within the paper’s 3°–5° range. The Sun’s tilt constrains the planet.'
+adds: 'The paper needs characteristic inclinations of 15°–30°; our grid spans 9°–28° with a median of 16°, inside that range but low. The nominal 700 AU planet gives 3.1°, within the paper’s 3°–5°. The Sun’s tilt constrains the planet.'
 track: none
+# Graded: the paper's Section 3 result (its Fig. 2), "For the considered range of
+# m9, a9 and e9, characteristic inclinations of i9 ~ 15 - 30 deg are required to
+# produce the observed spin-orbit misalignment." The paper states a range of
+# characteristic values, not the extremes of its contours, so the median of our
+# root-solved survey cells is checked against 15-30 deg (kind: range, built in the
+# export). The pass is marginal: the median is about 16 deg, and 14 of the 33
+# solved cells, down to about 9 deg, lie below the paper's 15 deg.
+# Not graded: the nominal 10 M⊕, 700 AU, e = 0.6 planet's tilt against the
+# paper's "i ~ 3 - 5 deg are typically obtained" (Section 3); the paper does not
+# state the inclination it used for that planet, and the adds line quotes it.
 result:
-  label: 'tilt from the nominal planet (paper: 3°-5°)'
-  key: nominal_obliquity_deg
+  label: 'inclination needed for a 6° tilt, grid median (paper: 15°-30°)'
+  key: required_i_median_deg
   fmt: deg
+  comparison: '@comparison'
