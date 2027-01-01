@@ -31,7 +31,7 @@ Published values were read from the papers (arXiv abstract, HTML or PDF text), n
 
 Of the 10 COMPARABLE-NOW rows, not all would become matches: `p9-2016-cowan-thermal` is the paper's own scaling re-evaluated (arithmetic, so not a match under the rule), `p9-2022-low-inclination` and `p9-2024-oort-selfgrav` would be recorded misses, and `p9-2022-messenger` compares a side number rather than the paper's headline.
 
-The table above is the original audit. Counted from this file and the current ledger (round-15 follow-up, after #497):
+The table above is the original audit. Counted from this file and the current ledger (round-15 follow-up, main after #503):
 
 | Class | Original | Moved out | Still in the Entries table |
 |---|---:|---:|---:|
@@ -108,7 +108,7 @@ Rows moved out of the table above once their ledger entry was graded.
 | `p9-2024-oort-selfgrav` | `j2_share_q30`, giant planets' share of the Hamiltonian at a = 1000 AU, q = 30 AU on the paper's Eq. (4) action | 25% (Sect. 3) | 12.4 Gyr turning time, no published value → 29.2% | outside (tolerance 0.5 points, whole-percent printing); the other four printed shares agree | ledger compare batch 2 |
 | `p9-2026-flyby-evolution` | `belt_fraction`, cold plus hot Kuiper belt share of the census just after the flyby | 0.185 + 0.231 = 0.416 (Table 1, t = 0) | 9% loss at 5 Myr, context only → 0.440, context only | not graded: the hot-belt definition decides the number, 0.440 with the crate's grouping and 0.242 with Table 1's printed boxes (37% of bodies then unassigned), against 0.416 | #481 |
 | `p9-2026-earth-class` | `px2_7_f_ext`, PX2 #7 extreme-object fraction at 4.5 Gyr, 95% Clopper-Pearson interval (archived) | 59.3% (Table 2) | 0 at 100 Myr, context only → 25% (7.3%-52.4%) | outside, 6.9 points above the interval | #488 |
-| `p9-2016-obliquity` | `required_i_min_deg`, low end of the required Planet Nine inclination | 15° (Sect. 3, Fig. 2) | `nominal_obliquity_deg`, no published value → 9.17° | outside, 39% low | #482 |
+| `p9-2016-obliquity` | `required_i_min_deg`, low end of the required Planet Nine inclination | 15° (Sect. 3, Fig. 2) | `nominal_obliquity_deg`, no published value → 9.17°, then 12.12° after the mutual-inclination correction | outside, 19% low | #482, #500 |
 | `p9-2018-resonance` | `p_all6_upper95_max_e9`, upper limit on P(N/1 or N/2)^6 (archived) | < 0.05 (Sect. 4, Fig. 5 caption) | `p_simple`, no published value → 0.013 | within (an upper limit under the published bound) | #480 |
 | `p9-2023-radial-distribution` | `p_close_mc`, chance of a star inside 200 au in 10 Myr | 25% (Sect. 5) | `ks_p` 4.3% against 84%, not graded → 24.0% | within, ratio 0.961 | #477 |
 | `p9-2021-stability` | `d_measured_q35`, D_a at a = 500 AU, q = 35 AU, 95% bootstrap interval (archived) | 4.59e-4 AU²/yr (Sect. 3.5 formula) | 41.46 AU q_crit, context only → 1.46e-3 (1.37e-3-1.55e-3) | outside, 3.2 times the formula | #495 |
