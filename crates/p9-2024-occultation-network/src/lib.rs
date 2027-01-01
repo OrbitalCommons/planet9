@@ -31,6 +31,8 @@
 //! * [`noise`]: the photon noise of one occultation (Appendix B, Eqs.
 //!   B8-B13), the Gaia DR5 position error from the ESA performance formula
 //!   the paper cites, and shape noise.
+//! * [`albedo`]: Murray (2023) catalogue-based conditional visible-albedo
+//!   mixtures, including intrinsic scatter, in place of a fixed 0.10;
 //! * [`population`]: how many bodies LSST will know, by size: the LSST
 //!   Science Book law for the main belt, a reading of Fig. 1 for the
 //!   Trojans, the Bernardinelli et al. (2025) law for trans-Neptunian
@@ -63,22 +65,28 @@
 //!
 //! **The headline.** The paper finds σ_M ≤ 0.125 Earth masses over 90% of
 //! the sky for 200 telescopes of 40 cm, i.e. 5σ on 5 Earth masses at
-//! 800 AU over more than 90% of the sky. This model gives 0.21, and 5σ
-//! over 9% of the sky. The cause is the event rate: the simulation
-//! observes about 900 events per clear hour where Section 5 quotes
-//! 2000-3000. With the cuts of Section 4.1 applied night by night, a
-//! main-belt asteroid is observable on 6% of the arc it sweeps beyond 50°
-//! elongation, where Eq. (4) assumes f_duty = 0.21. Doubling the number of
-//! telescopes, which doubles the event rate, gives the published map
-//! (0.129 over 90% of the sky, 5σ over 89%). The paper's simulation code
-//! is not public, so which of its steps yields the higher rate cannot be
-//! checked. Other differences from the paper's model, all smaller: the
-//! giant planets are on fixed orbits and the ~400 planetary and asteroid
-//! parameters and the historical ranging data are replaced by the Earth's
-//! state, the solar GM, radiation pressure and two Kuiper-belt rings;
-//! orbits are synthetic rather than a Minor Planet Center sample; every
-//! main-belt body has albedo 0.10; the Kuiper-belt floor is rebuilt from
-//! three numbers in Gomes et al. (2023), Table 4.
+//! 800 AU over more than 90% of the sky. The catalogue-albedo model gives
+//! 0.20517, and 5σ over 9.93% of the sky (before: 0.20622 and 9.0%).
+//! Its sum of population median rates is 883 events per clear hour versus
+//! the paper's 2000–3000 (before: 906). Two extra seeds give 890 and 938,
+//! with mass uncertainty 0.2040 and 0.1975: all remain misses.
+//! Murray's public catalogue replaces fixed albedo 0.10 with conditional
+//! log-albedo distributions, including intrinsic diversity. This changes
+//! the default rate by only -2.6%, ruling it out as the dominant missing
+//! rate contribution in this model. See `data/albedo-source.md` for the
+//! source, recipe, raw comparisons, approximations and invalid-row exclusion.
+//!
+//! The observable fraction of the synthetic main-belt arc is about 6%,
+//! versus Eq. (4)'s parametric duty assumption 0.21. Doubling telescopes
+//! in the old model gives a similar map to the paper, but that sensitivity
+//! experiment does not prove duty cycle is the cause of the discrepancy.
+//! Giant planets remain on fixed orbits; the ~400 dynamical parameters and
+//! historical ranging data are replaced by Earth's state, solar GM,
+//! radiation pressure and two Kuiper-belt rings. Orbits are synthetic,
+//! stellar colours are unavailable, albedo is conditional on coarse proper-
+//! element cells selected by synthetic osculating elements, and the KBO
+//! floor is rebuilt from three numbers in Gomes et al. (2023), Table 4.
+//! The paper's event-producing code and exact selected inputs are not public.
 //!
 //! **σ_tot of the Trojan survey**: 31 cm against 23 cm. The Trojan size
 //! distribution is not printed in this paper or its predecessor and is
@@ -97,6 +105,7 @@
 //! 0.73 km is still a 38σ signal, so the paper's remark that such an array
 //! would constrain Planet X strongly survives.
 
+pub mod albedo;
 pub mod array;
 pub mod dynamics;
 pub mod fisher;
