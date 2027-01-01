@@ -82,3 +82,5 @@ the null distributions or the paper's numerical result.
 The byte checksums in `replay_provenance.json` identify the executable, inputs
 and result. The catalogue fetch recipe was rerun successfully. Only the small
 derived catalogue and replay histograms are retained in the repository.
+
+The follow-up [node convention audit](../../../../reports/numerics/des-node/README.md) checks all 16 frames, wrapping, clone angles, exposure indexing and an independent-seed null. It finds no convention bug; the node discrepancy persists, and finite-sample calibration limits are reported explicitly.
