@@ -8,17 +8,12 @@ kind: forecast
 headline: Probe deflections need a force budget
 claim: Which gravitational and non-gravitational effects compete with a distant planet's
   deflection of a small probe?
-adds: The paper's two-body formula gives a nominal deflection 23% above its one-digit
-  estimate. Gas drag and radiation pressure require separate treatment; the stated drag
-  trend does not reproduce under the crate's measurement-window definition.
+adds: 'The integrated magnetic deflection stays below the paper’s angular threshold. Three-body ratios are now exported; one flyby ordering partly misses, and the drag speed trend still differs.'
 track: none
 result:
-  label: nominal two-body deflection
-  key: deflection_rad
+  label: maximum integrated magnetic deflection
+  key: maximum_magnetic_rad
   fmt: '{:.2e} rad'
-  published: '@published'
-  # Eq. 15 is a one-significant-figure estimate of the same two-body formula.
-  comparison:
-    kind: context_only
-    within: null
-    note: the paper's formula at its own fiducial values
+  published: '@threshold_rad'
+  # Section 6 states the integrated magnetic effect is below the Section 2 threshold.
+  comparison: '@comparison'

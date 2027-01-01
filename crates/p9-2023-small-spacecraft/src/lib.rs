@@ -116,3 +116,5 @@ pub mod reference {
     /// Eq. (41): ... over the geodetic precession term.
     pub const P9_OVER_GEODETIC: f64 = 1.0e5;
 }
+
+pub mod integrated;
