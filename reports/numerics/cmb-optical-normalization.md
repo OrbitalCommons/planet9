@@ -62,3 +62,41 @@ cargo run --release -p p9-2018-cmb-optical --example flux_normalization
 The extraction rejects different source-PDF hashes. The JSON beside this
 report records the original hashes, endpoint coordinates, crossing heights,
 and derived values; the source PDFs themselves are not redistributed here.
+
+## Round 11: source history and the now-traced Cowan normalization
+
+The [arXiv record](https://arxiv.org/abs/1812.08701), checked 2026-12-31,
+still lists only v1. Its source bundle has TeX, bibliography/style files,
+PDF figures and flow-chart PNGs, but no numerical plotting program.
+`main.tex` SHA256 is
+`3e96a59a24b6e7ae504170d0136b33fd9668e6f59eb1ee5f94afe44b230ee663`.
+Reading the source confirms the printed 35/50 K temperatures, the unit
+emissivity assumption, and Table 1's 150 GHz survey limits; there is no
+hidden TeX macro supplying a different thermal normalization or radius.
+
+The Cowan follow-up now reconstructs that paper's empirical normalization
+from measured Neptune flux rather than its rounded Planet Nine headline:
+
+```text
+25 Jy × (30/700)² × (50/60) × (1 mm / 2 mm)²
+    = 0.00956632653 Jy = 9.56632653 mJy.
+```
+
+The inputs and their limitations are documented in
+[the Cowan crate](../../crates/p9-2016-cowan-thermal/src/lib.rs): a measured
+1 mm Neptune flux, rounded 30 AU reference distance, 60 K effective
+temperature, and linear-temperature/Rayleigh–Jeans extrapolation. This is
+within 4.3% of the Figure 3 reading, explaining why the previously noted
+rounded 8-to-10 mJy hypothesis is plausible. It is **not evidence that
+Baxter used that prescription**. In particular, that empirical spectral normalization is not implied by
+the effective temperatures and unit emissivity used in the paper’s
+thermal-balance model. Importing that normalization solely because it matches the
+figure would calibrate the answer.
+
+Published / before / after for the graded CMB-S4 reach therefore remains
+approximately 3500 / 2614.985 / 2614.985 AU. The report's old 3300 AU row was
+a stale rough graph reading and is corrected to the already-exported
+source-vector reference, not a new change to the model. The underlying
+normalization and Figure 4 SNR slope remain UNTRACED. No larger simulation
+can recover the missing plotting prescription; the next useful input is
+the authors' figure-generating code or a stated flux normalization.
