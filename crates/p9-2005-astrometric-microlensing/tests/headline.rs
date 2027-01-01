@@ -1,5 +1,8 @@
 //! Headline reproduction of Gaudi & Bloom (2005), arXiv:astro-ph/0506426.
 
+use p9_2005_astrometric_microlensing::gaia::{
+    ecliptic_lat_deg, measurements, sigma_uas, Field, FIGURE_2,
+};
 use p9_2005_astrometric_microlensing::lens::{fitted_snr, simulated_snr, Lens, Stars, KAPPA};
 use p9_2005_astrometric_microlensing::reach::REACH;
 use p9_core::analysis::thermal::C_LIGHT;
@@ -98,4 +101,56 @@ fn break_distances_have_one_star_in_reach() {
     let densities = REACH.map(|r| 1.0 / (PI * (ARCSEC_PER_RAD / r.break_au).powi(2)));
     assert!((3e-6..3e-5).contains(&densities[2]), "{densities:?}");
     assert!(densities[1] > densities[2] && densities[0] > densities[1]);
+}
+
+#[test]
+fn gaia_precision_and_sampling_match_the_text() {
+    // Sec. 3.1: 30 uas for bright stars and ~1400 uas at V = 20.
+    assert_eq!(sigma_uas(12.0), 30.0);
+    assert!((sigma_uas(20.0) / 1400.0 - 1.0).abs() < 0.02);
+    assert_eq!(measurements(-35.0), 400.0);
+}
+
+#[test]
+fn figure_2_brackets_two_of_three_fields() {
+    // The paper's Galaxy model is replaced by star counts rising as
+    // 10^(slope V). Eq. 6 with slopes of 0.2 to 0.4 spans the published S/N
+    // near the bulge (43-116 against 94.4) and anticentre (14-39 against 16.5),
+    // but gives at most 0.5 times the 1.4 near the pole.
+    for (name, l, b, density, published) in FIGURE_2 {
+        let [high, low] = [0.2, 0.4].map(|slope| {
+            Field {
+                lens: Lens {
+                    mass_earth: 3000.0,
+                    ..lens(1e4, ecliptic_lat_deg(l, b))
+                },
+                density,
+                slope,
+            }
+            .fitted()
+        });
+        if name == "pole" {
+            assert!((0.4..0.6).contains(&(high / published)), "{high}");
+        } else {
+            assert!(low < published && published < high, "{name}: {low} {high}");
+        }
+    }
+}
+
+#[test]
+fn simulated_figure_2_falls_short() {
+    // Eq. 5 itself gives medians below the published S/N in every field, even
+    // with the slope of 0.2 that favours bright stars: 32, 5.0 and 0.1.
+    for (name, l, b, density, published) in FIGURE_2 {
+        let field = Field {
+            lens: Lens {
+                mass_earth: 3000.0,
+                ..lens(1e4, ecliptic_lat_deg(l, b))
+            },
+            density,
+            slope: 0.2,
+        };
+        let median = field.simulated(2000).median;
+        assert!(median < 0.5 * published, "{name}: {median}");
+    }
 }

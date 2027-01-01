@@ -5,6 +5,7 @@ edition = "2021"
 description = "Reproduction of Gaudi & Bloom (2005) 'Astrometric Microlensing Constraints on a Massive Body in the Outer Solar System with Gaia' (arXiv:astro-ph/0506426)"
 
 [dependencies]
+nalgebra.workspace = true
 p9-core = { version = "0.1.0", path = "../p9-core" }
 rand.workspace = true
 rayon.workspace = true

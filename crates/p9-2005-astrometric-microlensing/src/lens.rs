@@ -63,7 +63,7 @@ pub fn fitted_snr(lens: &Lens, stars: &Stars) -> f64 {
         * (1e3 / lens.distance_au)
         * (stars.density / 1e-3).sqrt()
         * (stars.epochs as f64 / 40.0).sqrt()
-        * (1.0 + lens.ecliptic_lat_deg.to_radians().sin())
+        * (1.0 + lens.ecliptic_lat_deg.abs().to_radians().sin())
         * in_parallax_circle.sqrt().min(1.0)
 }
 
@@ -84,27 +84,33 @@ fn shift_power(track: &[(f64, f64)], x: f64, y: f64, einstein_sq: f64) -> f64 {
 }
 
 /// S/N of one random screen of stars, Eq. 5.
-fn snr(lens: &Lens, stars: &Stars, rng: &mut StdRng) -> f64 {
+fn snr(
+    lens: &Lens,
+    density: f64,
+    epochs: usize,
+    sigma_uas: impl Fn(&mut StdRng) -> f64,
+    rng: &mut StdRng,
+) -> f64 {
     let (phase, gamma) = (rng.gen_range(0.0..TAU), rng.gen_range(0.0..TAU));
-    let track: Vec<(f64, f64)> = (0..stars.epochs)
+    let track: Vec<(f64, f64)> = (0..epochs)
         .map(|i| {
-            let t = ((i as f64 + 0.5) / stars.epochs as f64 - 0.5) * MISSION_YR;
+            let t = ((i as f64 + 0.5) / epochs as f64 - 0.5) * MISSION_YR;
             lens.offset(t, phase, gamma)
         })
         .collect();
     // Far stars add S/N^2 as distance^-4, so a field that reaches several
     // parallaxes and always holds tens of stars loses little.
-    let half = (6.0 * lens.parallax_arcsec()).max(4.0 / stars.density.sqrt());
-    let mean_count = stars.density * (2.0 * half).powi(2);
+    let half = (6.0 * lens.parallax_arcsec()).max(4.0 / density.sqrt());
+    let mean_count = density * (2.0 * half).powi(2);
     let count = poisson(mean_count, rng);
     let einstein_sq = lens.einstein_sq();
     let total: f64 = (0..count)
         .map(|_| {
             let (x, y) = (rng.gen_range(-half..half), rng.gen_range(-half..half));
-            shift_power(&track, x, y, einstein_sq)
+            shift_power(&track, x, y, einstein_sq) / sigma_uas(rng).powi(2)
         })
         .sum();
-    (total / 2.0).sqrt() * 1e6 / stars.sigma_uas
+    (total / 2.0).sqrt() * 1e6
 }
 
 /// Poisson count as arrivals in unit-rate time.
@@ -129,9 +135,26 @@ pub struct Spread {
 }
 
 pub fn simulated_snr(lens: &Lens, stars: &Stars, trials: u64) -> Spread {
+    simulate(lens, stars.density, stars.epochs, trials, |_| {
+        stars.sigma_uas
+    })
+}
+
+/// S/N over `trials` random screens of `density` stars per square arcsecond,
+/// each star with an error per epoch (microarcsec) drawn from `sigma_uas`.
+pub fn simulate(
+    lens: &Lens,
+    density: f64,
+    epochs: usize,
+    trials: u64,
+    sigma_uas: impl Fn(&mut StdRng) -> f64 + Sync,
+) -> Spread {
     let mut values: Vec<f64> = (0..trials)
         .into_par_iter()
-        .map(|seed| snr(lens, stars, &mut StdRng::seed_from_u64(seed)))
+        .map(|seed| {
+            let rng = &mut StdRng::seed_from_u64(seed);
+            snr(lens, density, epochs, &sigma_uas, rng)
+        })
         .collect();
     values.sort_by(f64::total_cmp);
     let n = trials as f64;

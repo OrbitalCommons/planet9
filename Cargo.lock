@@ -1184,6 +1184,7 @@ dependencies = [
 name = "p9-2005-astrometric-microlensing"
 version = "0.1.0"
 dependencies = [
+ "nalgebra",
  "p9-core",
  "rand 0.8.5",
  "rayon",
