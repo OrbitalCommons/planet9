@@ -1988,10 +1988,12 @@ name = "p9-2022-iras-candidate"
 version = "0.1.0"
 dependencies = [
  "approx",
+ "nalgebra",
  "p9-2025-iras-akari",
  "p9-core",
  "serde",
  "serde_json",
+ "starfield",
  "uom 0.38.0",
 ]
 

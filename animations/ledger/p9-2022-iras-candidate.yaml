@@ -7,11 +7,31 @@ kind: search
 headline: One candidate in the 1983 IRAS scans
 claim: Planet9 could have been recorded by IRAS in 1983 as a faint 60 µm source that
   shifts by arcminutes between passes months apart.
-adds: 'The paper selects one of 683 paired detections: a 0.57 Jy source moving 20 arcmin in 12 weeks, fitted at 225 ± 15 AU. Our 40 K flux model gives 177 AU, a different distance estimate. The source remains unconfirmed in galactic cirrus.'
+adds: 'The paper selects one of 683 paired detections: a 0.57 Jy source moving 20 arcmin in 12 weeks, fitted at 225 ± 15 AU. Refitting its parallax-plus-drift model to the three printed positions gives 233 AU (68% range 193-247 AU), in agreement. Our 40 K flux model alone would put it at 177 AU. The source remains unconfirmed in galactic cirrus.'
 track: none
 result:
-  label: distance implied by 0.57 Jy at 40 K
-  key: implied_distance_au
+  # Graded: the Sect. 6.5 orbit fit, "d = 225 ± 15AU" (also in the
+  # abstract). Ours fits the paper's own model (parallactic ellipse from
+  # Earth's orbit plus a linear drift at position angle θ; free d, θ, λ0,
+  # β0) to the three single-HCON positions of Table 1 at the pass 1 and
+  # pass 4 epochs of Table 3 (astrometry.rs in the crate). Both sides fit
+  # the same positions, so this is a number each had to compute.
+  # Best fit 233 AU; 68% profile interval 192.5-247 AU (Δχ² = 1, with the
+  # per-coordinate error 0.87 arcmin estimated from the fit's 2 degrees of
+  # freedom, i.e. the 1.7 arcmin split of the pass-1 pair; the paper prints
+  # no positional errors). The grade is an interval: ours widened by the
+  # published ±15 AU in quadrature on each side, 190-254 AU, contains 225.
+  # The central values also agree within the 5% default (3.6% high).
+  # The drift rate is read as the circular orbital rate 2π d^-1.5 rad/yr,
+  # which reproduces the paper's Table 3 orbit positions to 0.09 arcmin rms
+  # (refit 222 AU); read literally as d^-1.5 rad/yr the Table 3 rms is 0.28
+  # arcmin and the Table 1 refit gives 219.5 AU (206.5-234.5), also in
+  # agreement, so the verdict does not hinge on that reading.
+  # Context, not graded: the 3-5 Earth masses come from comparing the
+  # 0.57 Jy flux with Fortney et al. (2019) models in Fig. 9; our 40 K
+  # blackbody puts a 4 Earth-mass body at 177 AU (implied_distance_au).
+  label: distance from refitting the parallax-plus-drift orbit
+  key: orbit_fit_distance_au
   fmt: au
   published: 225
   comparison: "@comparison"
