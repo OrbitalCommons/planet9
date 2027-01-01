@@ -591,8 +591,14 @@ impl Sim {
                 let pr = t.rows[j][i];
                 let (ei2, ii2) = (1.6 * h2[i] / vk2, 2.0 * v2[i] / vk2);
                 let (mi, mj) = (t.m[i], t.m[j]);
-                // Batch j stirred by batch i.
-                let c = nn[i] * mi;
+                // Batch j stirred by distinct partners in batch i. A body
+                // cannot stir or collisionally damp itself in the same bin.
+                let partners = if i == j {
+                    (nn[i] - 1.0).max(0.0)
+                } else {
+                    nn[i]
+                };
+                let c = partners * mi;
                 t.se[j] += c * mi * (pr.sv_p + ei2 * pr.sd_p);
                 t.de[j] += c * mj * pr.sd_p;
                 t.si[j] += c * mi * (pr.sv_q + ii2 * pr.sd_q);
@@ -610,7 +616,7 @@ impl Sim {
                 }
                 // Collisional damping of the larger batch j by batch i ≤ j,
                 // eqs. A3–A4: C_in [m_i h_i² − m_j h_j² − (m_i+m_j) h_j²].
-                let c = pr.a * nn[i] * mi / ((mi + mj) * (mi + mj));
+                let c = pr.a * partners * mi / ((mi + mj) * (mi + mj));
                 t.sh[j] += c * mi * h2[i];
                 t.sv[j] += c * mi * v2[i];
                 t.dd[j] += c * (2.0 * mj + mi);
