@@ -3,7 +3,7 @@
 //! The graded number is the nodal period of the best-fit orbit from the
 //! crate's 320 Myr four-giant N-body run (`clones::integrate_clones`, the
 //! ignored headline test `nbody_full_cycle_inclination_and_period`). That run
-//! takes about a quarter of an hour, so its sampled history is archived in
+//! was measured at 586 seconds, so its sampled history is archived in
 //! `data/p9-2022-low-inclination/best_fit_320myr.json` (see
 //! [`crate::archive`]) and the period and inclination range are computed from
 //! it here with the crate's own `CloneHistory` methods.
@@ -21,6 +21,8 @@ use serde_json::{Value, json};
 
 /// Length of the archived N-body run (years): one full nodal cycle.
 const NBODY_YEARS: f64 = 3.2e8;
+/// Chen et al. Section III: covariance clones in the no-extra-planet run.
+const PUBLISHED_CLONE_COUNT: usize = 1000;
 const ARCHIVE: &str = include_str!("../../data/p9-2022-low-inclination/best_fit_320myr.json");
 
 /// The crate's `CloneHistory`, as archived.
@@ -78,7 +80,8 @@ pub fn export() -> Value {
         })
         .collect();
 
-    // Section 3's ~100 Myr is an N-body estimate; this is ours, like for like.
+    // Independent nominal-orbit diagnostic; the author epoch/covariance and
+    // inclination-period estimator remain unavailable. Do not call it an exact replication.
     let nbody = archive::result::<History>(ARCHIVE).result();
     let (nb_lo, nb_hi) = nbody.i_range();
     json!({
@@ -86,6 +89,8 @@ pub fn export() -> Value {
         "period_myr":t,
         "nbody_period_myr":nbody.nodal_period_yr() / 1e6,
         "nbody_span_myr":NBODY_YEARS / 1e6,
+        "published_clone_count":PUBLISHED_CLONE_COUNT,
+        "initialization_note":"Heliocentric inputs; osculating epoch assumed J2000.",
         "nbody_survived":nbody.survived,
         "nbody_max_dq_au":nbody.max_dq(),
         "nbody_inclination_range_deg":[nb_lo * RAD2DEG, nb_hi * RAD2DEG],
@@ -115,27 +120,38 @@ mod tests {
         let d = export();
         let p = d["nbody_period_myr"].as_f64().unwrap();
         assert!(d["nbody_survived"].as_bool().unwrap());
-        // The crate's headline test holds the same run to 262 Myr ± 10%.
-        assert!((p / 262.0 - 1.0).abs() < 0.10, "nodal period = {p:.0} Myr");
+        // Own fixed-input regression, not a paper-agreement assertion.
+        assert!(
+            (p / 302.386_956_75 - 1.0).abs() < 0.001,
+            "own regression: {p}"
+        );
+        assert!(
+            p > 1.2 * d["published"].as_f64().unwrap(),
+            "paper miss: {p}"
+        );
+        assert!(d["nbody_max_dq_au"].as_f64().unwrap() < 1.0);
+        let range = d["nbody_inclination_range_deg"].as_array().unwrap();
+        assert!((range[0].as_f64().unwrap() - 4.0).abs() < 1.0);
+        assert!((range[1].as_f64().unwrap() - 7.0).abs() < 1.0);
     }
 
     /// Rerun the 320 Myr best-fit integration and compare it with the
-    /// archive. One particle, one thread; about a quarter of an hour.
+    /// archive. One particle, one thread; measured 586 seconds.
     #[test]
-    #[ignore = "320 Myr N-body run, about 15 CPU-minutes"]
+    #[ignore = "320 Myr N-body run, measured about 10 CPU-minutes"]
     fn regenerate_nbody_archive() {
         let spec = Spec {
             paper_crate: "p9-2022-low-inclination",
             file: "best_fit_320myr.json",
             test: "papers::p9_2022_low_inclination::tests::regenerate_nbody_archive",
-            inputs: json!({"call":"clones::integrate_clones(&sample_clones(1, 2022, &giant_planets_j2000()), 3.2e8, DT_DAYS, 200)[0]",
+            inputs: json!({"call":"clones::integrate_clones(&sample_clones(1, 2022), 3.2e8, DT_DAYS, 200)[0]",
                            "seed":SEED,"t_years":NBODY_YEARS,"dt_days":DT_DAYS,
-                           "n_samples":NBODY_SAMPLES}),
+                           "n_samples":NBODY_SAMPLES,"input_frame":"heliocentric (paper Section II)","epoch_assumption":"J2000; paper epoch unpublished"}),
             crate_pool_threads: Some(1),
             count_tolerance: 0,
         };
         check_or_write(spec, ARCHIVE, || {
-            let clones = sample_clones(1, SEED, &giant_planets_j2000());
+            let clones = sample_clones(1, SEED);
             let h = &integrate_clones(&clones, NBODY_YEARS, DT_DAYS, NBODY_SAMPLES)[0];
             serde_json::to_value(History::of(h)).expect("serialises")
         });

@@ -130,7 +130,7 @@ pub fn export() -> Value {
         .collect();
     let m9_solar = mass * EARTH_MASS_SOLAR;
     let snaps = integrate_obliquity(
-        SpinOrbitState::from_inclinations(
+        SpinOrbitState::from_mutual_inclination(
             inc.to_radians(),
             PI,
             giant_planet_angular_momentum(),
