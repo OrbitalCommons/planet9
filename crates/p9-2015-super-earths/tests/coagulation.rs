@@ -378,7 +378,7 @@ fn fiducial_paper_spacing() {
 /// model reaches 1000 km far earlier (`fiducial_paper_spacing`).
 #[test]
 #[ignore = "10 Gyr run, minutes"]
-fn fiducial_125au() {
+fn fiducial_125au_regression_and_paper_miss() {
     let out = long_run(125.0, 1.0, 9.0 / 8.0, 3.5);
     assert_rel(out.t_100km.expect("100 km"), 8.8e7, LONG_TOL, "t(100 km)");
     let t_1000 = out.t_1000km.expect("1000 km");
@@ -387,10 +387,15 @@ fn fiducial_125au() {
         (3.0e8..=1.0e9).contains(&t_1000),
         "t(1000 km) outside the published 0.3-1 Gyr"
     );
-    assert_rel(out.r_end_km, 4470.0, LONG_TOL, "r_max(10 Gyr)");
+    // Pin our corrected single-seed output to 0.1%; this is a numerical
+    // regression tolerance, not uncertainty on the paper or an ensemble.
+    assert_rel(out.r_end_km, 5389.0, 1e-3, "our r_max(10 Gyr) regression");
+    // The same output MISSES the actual paper range. Do not enlarge that
+    // range to make the reproduction pass; a changed verdict needs review.
     assert!(
-        (3000.0..=5600.0).contains(&out.r_end_km),
-        "r_max outside published 3000-4500 km by more than 25%"
+        out.r_end_km > 4500.0,
+        "known miss of paper 3000–4500 km changed: {} km",
+        out.r_end_km
     );
     assert_rel(out.lost, 0.80, 0.1, "mass lost vs published 80%");
 }
@@ -460,7 +465,7 @@ fn ring_250au() {
     let t_1000 = out.t_1000km.expect("1000 km");
     assert_rel(t_100, 1.31e9, LONG_TOL, "t(100 km)");
     assert_rel(t_1000, 4.47e9, LONG_TOL, "t(1000 km)");
-    // Ratios to the 125 AU values asserted in `fiducial_125au`.
+    // Ratios to the 125 AU values asserted in `fiducial_125au_regression_and_paper_miss`.
     assert_rel(t_100 / 8.8e7, 14.8, LONG_TOL, "t(100 km) ratio 250/125");
     assert_rel(t_1000 / 3.4e8, 13.0, LONG_TOL, "t(1000 km) ratio 250/125");
     assert_rel(out.r_end_km, 5200.0, LONG_TOL, "r_max(10 Gyr)");

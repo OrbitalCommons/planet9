@@ -81,14 +81,14 @@
     from under the Sun. The steeper the planet's orbit, the further it gets.
     The standard planet falls short. So survey a grid of
     orbits, each solved for the inclination that gives
-    the observed tilt. Red cells never get there. The rest need a little
-    less inclination here than in the paper.
+    the observed tilt. Red cells have no bracketed solution in our search.
+    The solved inclinations span a wider range than the paper’s typical values.
 
 - scene: Adds_p9_2016_obliquity
   say: >-
-    Our easiest orbits need only nine degrees of inclination, where the paper
-    says fifteen, so the low end is a miss. The nominal planet gets about
-    halfway, as the paper also found. Mind the
+    Our easiest orbits need twelve degrees of mutual inclination. The paper
+    describes fifteen to thirty as typical, but its own equations also permit
+    lower values. The nominal planet gets about halfway. Mind the
     direction of the argument: the Sun's tilt does not prove the planet. It
     constrains it.
 

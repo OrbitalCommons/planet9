@@ -419,7 +419,7 @@ class P12Obliquity(Scene):
                    layout.label("Sun's spin axis", font_size=17, color=P.SUN)).arrange(RIGHT,
                                                                                       buff=0.12),
             VGroup(Arrow(LEFT * 0.2, RIGHT * 0.2, buff=0, color=P.BLUE, stroke_width=4),
-                   layout.label(f"toward Planet9's axis ({d['i9_required_deg']:.0f}° off)",
+                   layout.label(f"toward Planet9's axis ({d['i9_required_deg']:.0f}° from planets)",
                                 font_size=17, color=P.BLUE)).arrange(RIGHT, buff=0.12),
         ).arrange(DOWN, aligned_edge=LEFT, buff=0.12)
         keys.move_to([1.5, 3.0, 0], aligned_edge=UP + LEFT)

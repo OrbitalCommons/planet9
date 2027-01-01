@@ -1,0 +1,15 @@
+{"a_au": 400.0, "e": 0.3, "legacy_i_deg": 19.892065674066544, "mass_earth": 10.0, "mutual_i_deg": 23.053459376096725, "fixed_required_deg": 23.141489599320174, "paper_required_deg": 23.226798020229424}
+{"a_au": 400.0, "e": 0.4, "legacy_i_deg": 19.545020014047623, "mass_earth": 10.0, "mutual_i_deg": 22.531324476003647, "fixed_required_deg": 22.6868330891851, "paper_required_deg": 22.785128622564272}
+{"a_au": 400.0, "e": 0.5, "legacy_i_deg": 20.7537280023098, "mass_earth": 10.0, "mutual_i_deg": 23.742564469575882, "fixed_required_deg": 24.041886054572238, "paper_required_deg": 24.171477741382343}
+{"a_au": 500.0, "e": 0.5, "legacy_i_deg": 27.626550644636154, "mass_earth": 10.0, "mutual_i_deg": 32.00168415904045, "fixed_required_deg": 31.839485082473747, "paper_required_deg": 31.929919542751726}
+{"a_au": 600.0, "e": 0.6, "legacy_i_deg": null, "mass_earth": 10.0, "mutual_i_deg": null, "fixed_required_deg": null, "paper_required_deg": null}
+{"a_au": 400.0, "e": 0.3, "legacy_i_deg": 12.515390068292618, "mass_earth": 15.0, "mutual_i_deg": 15.53545281291008, "fixed_required_deg": 15.683709660973335, "paper_required_deg": 15.746093550400897}
+{"a_au": 400.0, "e": 0.4, "legacy_i_deg": 12.715257555246353, "mass_earth": 15.0, "mutual_i_deg": 15.662356168031693, "fixed_required_deg": 15.87280647554995, "paper_required_deg": 15.949396910245186}
+{"a_au": 400.0, "e": 0.5, "legacy_i_deg": 14.419643133878708, "mass_earth": 15.0, "mutual_i_deg": 17.570426017045975, "fixed_required_deg": 17.956460652503594, "paper_required_deg": 18.07051526380541}
+{"a_au": 500.0, "e": 0.5, "legacy_i_deg": 15.550518780946732, "mass_earth": 15.0, "mutual_i_deg": 19.343768507242203, "fixed_required_deg": 19.398068276087468, "paper_required_deg": 19.447510144646934}
+{"a_au": 600.0, "e": 0.6, "legacy_i_deg": 21.062292009592056, "mass_earth": 15.0, "mutual_i_deg": 26.21112748980522, "fixed_required_deg": 26.176600695076047, "paper_required_deg": 26.227215900383914}
+{"a_au": 400.0, "e": 0.3, "legacy_i_deg": 9.180140942335129, "mass_earth": 20.0, "mutual_i_deg": 12.144639045000076, "fixed_required_deg": 12.303416640560819, "paper_required_deg": 12.357087560002919}
+{"a_au": 400.0, "e": 0.4, "legacy_i_deg": 9.580154865980148, "mass_earth": 20.0, "mutual_i_deg": 12.551334351301193, "fixed_required_deg": 12.777518188050369, "paper_required_deg": 12.846264047906068}
+{"a_au": 400.0, "e": 0.5, "legacy_i_deg": 11.536767333745956, "mass_earth": 20.0, "mutual_i_deg": 14.91099700331688, "fixed_required_deg": 15.36237885332047, "paper_required_deg": 15.475133440702706}
+{"a_au": 500.0, "e": 0.5, "legacy_i_deg": 10.864852517843246, "mass_earth": 20.0, "mutual_i_deg": 14.42059263586998, "fixed_required_deg": 14.50001221067061, "paper_required_deg": 14.53902917343348}
+{"a_au": 600.0, "e": 0.6, "legacy_i_deg": 14.000735729932785, "mass_earth": 20.0, "mutual_i_deg": 18.62107679247856, "fixed_required_deg": 18.65685954358163, "paper_required_deg": 18.692470034225238}
