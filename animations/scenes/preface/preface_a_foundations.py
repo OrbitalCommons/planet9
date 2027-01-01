@@ -80,21 +80,22 @@ class P00Hook(Scene):
         etnos = d["etnos"]
         allx = [p[0] for o in etnos for p in o["xyz"]] + [p[0] for p in d["p9"]["xyz"]]
         ally = [p[1] for o in etnos for p in o["xyz"]] + [p[1] for p in d["p9"]["xyz"]]
-        s = 5.6 / (max(ally) - min(ally))
+        s = min(7.8 / (max(allx) - min(allx)), 4.2 / (max(ally) - min(ally)))
         origin = np.array([-1.6 - s * (max(allx) + min(allx)) / 2,
-                           0.2 - s * (max(ally) + min(ally)) / 2, 0.0])
+                           -0.2 - s * (max(ally) + min(ally)) / 2, 0.0])
 
         # start close in on Neptune's orbit, then pull back to the true scale
         big = 2.1 / (nep_a * s)
-        sun = orbits.sun(radius=0.06).move_to(origin)
-        nep = Circle(radius=nep_a * s, color=P.FG, stroke_width=1.8).move_to(origin)
-        nep.scale(big, about_point=origin)
+        close_origin = np.array([-2.2, 0.1, 0.0])
+        sun = orbits.sun(radius=0.06).move_to(close_origin)
+        nep = Circle(radius=nep_a * s, color=P.FG, stroke_width=1.8).move_to(close_origin)
+        nep.scale(big, about_point=close_origin)
         nep_lbl = layout.label(f"Neptune's orbit: {nep_a:.0f} AU", font_size=22)
         nep_lbl.next_to(nep, DOWN, buff=0.2)
         nep_dot = Dot(nep.point_at_angle(0.0), radius=0.09, color=P.FG)
         self.play(Create(nep), FadeIn(sun), FadeIn(nep_lbl), FadeIn(nep_dot))
         cap = layout.say(self, "Neptune's orbit marks the edge of the known planets.", hold=False)
-        self.play(Rotate(nep_dot, angle=0.9 * PI, about_point=origin),
+        self.play(Rotate(nep_dot, angle=0.9 * PI, about_point=close_origin),
                   run_time=timing.reading_time(cap) + 0.4, rate_func=rate_functions.linear)
 
         legend = panel([
@@ -109,13 +110,15 @@ class P00Hook(Scene):
                          for o in etnos])
         cap = layout.say(self, f"Zoom out to scale: {len(etnos)} real orbits far beyond it (Brown 2017).",
                          cap, hold=False)
-        self.play(FadeOut(nep_lbl), FadeOut(nep_dot), nep.animate.scale(1 / big, about_point=origin),
+        self.play(FadeOut(nep_lbl), FadeOut(nep_dot), nep.animate.scale(1 / big, about_point=close_origin).move_to(origin),
+                  sun.animate.move_to(origin),
                   FadeIn(legend[0], shift=LEFT * 0.1), run_time=2.0)
         self.play(Create(swarm, lag_ratio=0.15), FadeIn(legend[1], shift=LEFT * 0.1), run_time=3.0)
         timing.hold_to_read(self, cap, settle=0.0)
 
         # each orbit's closest-approach direction
-        arrows = _pointers([o["varpi_deg"] for o in etnos], origin, P.GREEN)
+        arrow_length = min(1.6, 2.7 - origin[1])
+        arrows = _pointers([o["varpi_deg"] for o in etnos], origin, P.GREEN, length=arrow_length)
         cap = layout.say(self, "Arrows: where each orbit comes closest to the Sun.", cap, hold=False)
         self.play(swarm.animate.set_stroke(opacity=0.3), GrowArrow(arrows[0]),
                   *[GrowArrow(a) for a in arrows[1:]], run_time=1.6)
@@ -126,7 +129,7 @@ class P00Hook(Scene):
         p9 = d["p9"]
         p9_orbit = DashedVMobject(poly(_pts(p9["xyz"], s, origin), P.BLUE, width=3.0),
                                   num_dashes=70)
-        p9_arrow = _pointers([p9["varpi_deg"]], origin, P.BLUE, width=5)
+        p9_arrow = _pointers([p9["varpi_deg"]], origin, P.BLUE, length=arrow_length, width=5)
         cap = layout.say(self, "A hidden planet, pointing the opposite way, could hold them there.",
                          cap, hold=False)
         self.play(Create(p9_orbit), run_time=2.2)

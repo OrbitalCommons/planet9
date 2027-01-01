@@ -29,7 +29,7 @@
 use rand::SeedableRng;
 use rand_distr::{Distribution, Uniform};
 
-use p9_core::data::etno::semi_major_axes;
+use crate::sample::INTEGRATED_SIX;
 use p9_core::units::{julian_year, Time};
 
 /// Highest integer considered on either side of a small-integer period ratio
@@ -203,9 +203,9 @@ pub fn best_planet_control_exceedance(
     n_at_least_as as f64 / n_iterations as f64
 }
 
-/// The vetted ETNO semi-major axes (AU) — the single source for the analysis.
+/// The paper Table 1 semi-major axes (AU) — the single source for the analysis.
 pub fn observed_semi_major_axes() -> Vec<f64> {
-    semi_major_axes()
+    INTEGRATED_SIX.iter().map(|o| o.a).collect()
 }
 
 fn gcd(mut a: u32, mut b: u32) -> u32 {

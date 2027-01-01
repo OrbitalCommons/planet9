@@ -37,7 +37,7 @@ from p9_manim import dataio, layout, orbits, paper, widgets
 
 CRATE = "p9-2018-low-perihelion"
 
-SUN_POS = np.array([-4.55, 0.0, 0.0])
+SUN_POS = np.array([-4.55, 1.0, 0.0])
 AU_SCALE = 0.0023          # scene units per AU in the top view
 PLOT_CENTRE = np.array([2.75, 0.3, 0.0])
 DOWNWARD = -np.pi / 2      # P9's perihelion points down the column
@@ -69,16 +69,25 @@ class LowPerihelion2018(Scene):
         etnos = VGroup(*[
             orbits.ellipse_orbit(o["a"] * s, o["e"], color=P.GREEN,
                                  varpi=np.radians(o["varpi_deg"]) + turn,
-                                 stroke_width=1.6, opacity=0.85).shift(SUN_POS)
+                                 stroke_width=1.6, opacity=0.85)
             for o in d["etnos"]])
+        # Fit every reference ellipse inside the left panel. FE72 extends far
+        # beyond the former sample; keep one common AU scale for P9 and TNOs.
+        fit = min(1.0,
+                  (SUN_POS[0] + 6.8) / max(1e-6, -etnos.get_left()[0]),
+                  (-2.0 - SUN_POS[0]) / max(1e-6, etnos.get_right()[0]),
+                  (2.8 - SUN_POS[1]) / max(1e-6, etnos.get_top()[1]),
+                  (SUN_POS[1] + 2.2) / max(1e-6, -etnos.get_bottom()[1]))
+        s *= fit
+        etnos.scale(fit, about_point=np.zeros(3)).shift(SUN_POS)
         nep = Circle(radius=dataio.body("Neptune")["a_au"] * s, color=P.FG,
                      stroke_width=1.2).move_to(SUN_POS)
         sun = orbits.sun(radius=0.045).move_to(SUN_POS)
-        etno_lab = layout.label(f"{len(d['etnos'])} real distant orbits", font_size=16,
+        etno_lab = layout.label(f"{len(d['etnos'])} reference orbits", font_size=16,
                                 color=P.GREEN)
         etno_lab.move_to([SUN_POS[0] - 0.3, -2.45, 0])
         self.play(FadeIn(sun), Create(nep), run_time=0.6)
-        cap = layout.say(self, f"{len(d['etnos'])} real distant orbits, seen from above. "
+        cap = layout.say(self, f"{len(d['etnos'])} reference orbits, seen from above. "
                          "They lean the same way.", hold=False)
         self.play(Create(etnos, lag_ratio=0.1), FadeIn(etno_lab), run_time=2.4)
         self.wait(0.8)
@@ -108,7 +117,7 @@ class LowPerihelion2018(Scene):
 
         q_lab = always_redraw(q_tag)
         p9_lab = layout.label("Planet9's orbit", font_size=17, color=P.BLUE, weight="BOLD")
-        p9_lab.move_to(SUN_POS + np.array([2.1, 2.35, 0]))
+        p9_lab.move_to(np.array([SUN_POS[0] + 2.1, 2.35, 0]))
         self.play(Create(p9_orbit), FadeIn(p9_lab), run_time=1.2)
         cap = layout.say(
             self, f"The favoured Planet9 keeps its distance: never closer than "

@@ -423,6 +423,12 @@ mod tests {
             assert!(all.contains(&e.a));
         }
         // longest_period_etnos still returns the strict high-a tail.
-        assert_eq!(longest_period_etnos(1)[0].name, "Sedna");
+        let tail = longest_period_etnos(BROWN_2017_SAMPLE.len());
+        assert!(tail.windows(2).all(|w| w[0].a >= w[1].a));
+        assert_eq!(
+            tail[0].a,
+            BROWN_2017_SAMPLE.iter().map(|o| o.a).fold(0.0, f64::max)
+        );
+        assert_eq!(tail[0].name, "2014 FE72"); // not one of Malhotra's four
     }
 }

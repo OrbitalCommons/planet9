@@ -11,8 +11,8 @@
 use std::thread;
 
 use p9_2016_commensurabilities::clustering::grouping_of;
+use p9_2016_commensurabilities::sample::INTEGRATED_SIX;
 use p9_core::constants::{DEG2RAD, GM_SUN, RAD2DEG, YEAR_DAYS};
-use p9_core::data::etno::BROWN_2017_SAMPLE;
 use p9_core::forces::ExtraForce;
 use p9_core::initial_conditions::planets::neptune_j2000;
 use p9_core::integrator::hybrid::hybrid_step_with_forces;
@@ -87,10 +87,10 @@ impl Track {
 }
 
 fn integrate(name: &'static str) -> Track {
-    let etno = BROWN_2017_SAMPLE
+    let etno = INTEGRATED_SIX
         .iter()
         .find(|e| e.name == name)
-        .unwrap_or_else(|| panic!("{name} missing from BROWN_2017_SAMPLE"));
+        .unwrap_or_else(|| panic!("{name} missing from INTEGRATED_SIX"));
     let mut particles = vec![etno.elements().to_state_vector(GM_SUN)];
     let mut active = vec![true];
     let mut bodies = vec![neptune_j2000(), nominal_planet().to_body()];

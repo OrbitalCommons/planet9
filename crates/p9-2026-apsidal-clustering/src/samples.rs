@@ -20,7 +20,7 @@
 //! Wrapped-normal draws are used (σ ↔ κ via R̄ = exp(−σ²/2)); the von Mises
 //! fit then recovers an effective κ from the realized sample.
 
-/// The REAL vetted ETNO ϖ sample from `p9_core::data::etno` (10 objects,
+/// The observed Brown reference ETNO ϖ sample from `p9_core::data::etno` (10 objects,
 /// Brown 2017 selection) — the workspace's actual data, previously never fed
 /// to the estimator (only tuned synthetics were). Not the paper's exact
 /// stable-21/25 tables (those element lists are not transcribed here), but a
@@ -112,7 +112,7 @@ mod tests {
 
     #[test]
     fn real_etno_sample_is_significantly_clustered() {
-        // The genuine data test issue #248 asked for: the vetted 10-object
+        // The genuine data test issue #248 asked for: the reference 10-object
         // ϖ sample (p9-core, Brown 2017 selection) through the SAME
         // estimator gives κ ≈ 1.73 and σ ≈ 2.64 — independently landing at
         // the paper's ~2.7σ scale with real data, unlike the tuned

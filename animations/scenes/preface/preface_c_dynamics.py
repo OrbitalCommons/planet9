@@ -87,7 +87,7 @@ def _swatch_row(text, color, circle=False):
 
 class P05Clustering(Scene):
     """Learning goal: the distant orbits point the same way, and ten random
-    directions line up that well only ~1% of the time."""
+    directions provide the explicit uniform-angle control."""
 
     def construct(self):
         d = _data()["clustering"]
@@ -109,7 +109,7 @@ class P05Clustering(Scene):
         legend.move_to(np.array([-6.75, 3.05, 0]), aligned_edge=UP + LEFT)
         self.play(FadeIn(sun), Create(nep), FadeIn(legend), run_time=0.8)
 
-        cap = layout.say(self, f"The {n} most distant well-measured orbits, seen from above", hold=False)
+        cap = layout.say(self, f"The {n} Brown reference orbits, seen from above", hold=False)
         orbs = VGroup(*[
             _mapped_orbit(o["a"], o["e"], np.deg2rad(o["varpi_deg"]), k, C, P.GREEN, 1.8, 0.75)
             for o in objs
@@ -322,24 +322,25 @@ class P06Precession(Scene):
                   rate_func=rate_functions.linear)
 
         # ---- beat 2: precession period vs distance, real ETNOs ----------------
+        a_log_max = np.ceil(2 * np.log10(max(o["a"] for o in d["objects"]))) / 2
         ax, ax_lbls = stage.plot_axes(
-            [2.0, 3.0, 0.5], [1.0, 4.0, 1.0], 7.2, 3.9, np.array([-0.9, 0.3, 0]),
-            [(np.log10(v), f"{v:,}") for v in (100, 200, 500, 1000)],
+            [2.0, a_log_max, 0.5], [1.0, 4.0, 1.0], 7.2, 3.9, np.array([-0.9, 0.3, 0]),
+            [(np.log10(v), f"{v:,}") for v in (100, 300, 1000, 3000) if np.log10(v) <= a_log_max],
             [(1, "10"), (2, "100"), (3, "1,000"), (4, "10,000")],
             "semi-major axis a (AU)", "one turn of the apse (Myr)")
         curve = widgets.curve(ax, np.log10(d["curve_a_au"]), np.log10(d["curve_period_myr"]),
                               color=P.ORANGE, stroke_width=3.5)
         c_lbl = layout.label(f"line: any orbit with perihelion {d['curve_q_au']:.0f} AU", font_size=18,
                              color=P.ORANGE)
-        c_lbl.move_to(ax.c2p(2.98, 1.35), aligned_edge=RIGHT)
-        age = DashedLine(ax.c2p(2.0, np.log10(d["age_myr"])), ax.c2p(3.0, np.log10(d["age_myr"])),
+        c_lbl.move_to(ax.c2p(a_log_max - 0.02, 1.35), aligned_edge=RIGHT)
+        age = DashedLine(ax.c2p(2.0, np.log10(d["age_myr"])), ax.c2p(a_log_max, np.log10(d["age_myr"])),
                          color=P.MUTED, stroke_width=2)
         age_lbl = layout.label("age of the Solar System", font_size=18, color=P.FG)
         age_lbl.next_to(ax.c2p(2.02, np.log10(d["age_myr"])), UP, buff=0.08, aligned_edge=LEFT)
         pts = VGroup(*[Dot(ax.c2p(np.log10(o["a"]), np.log10(o["period_myr"])), radius=0.08,
                            color=P.GREEN) for o in d["objects"]])
-        pts_lbl = layout.label("dots: the ten real distant objects", font_size=18, color=P.GREEN)
-        pts_lbl.move_to(ax.c2p(2.98, 1.75), aligned_edge=RIGHT)
+        pts_lbl = layout.label(f"dots: {len(d['objects'])} reference orbits", font_size=18, color=P.GREEN)
+        pts_lbl.move_to(ax.c2p(a_log_max - 0.02, 1.75), aligned_edge=RIGHT)
         rate = MathTex(r"\dot\varpi \;\propto\; \frac{1}{a^{7/2}\,(1-e^2)^2}", color=P.ORANGE).scale(0.8)
         rate.move_to(np.array([4.75, 0.9, 0]))
         cap = layout.say(self, "The turning rate falls steeply with distance a", cap, hold=False)
@@ -392,7 +393,7 @@ class P06Precession(Scene):
         self.play(Create(half), FadeIn(half_lbl))
         obs = DashedLine(ax2.c2p(0, d["r_bar_observed"]), ax2.c2p(4500, d["r_bar_observed"]),
                          color=P.GREEN, stroke_width=1.5).set_stroke(opacity=0.7)
-        obs_lbl = layout.label(f"today's sky: {d['r_bar_observed']:.2f}", font_size=18, color=P.GREEN)
+        obs_lbl = layout.label(f"reference sky: {d['r_bar_observed']:.2f}", font_size=18, color=P.GREEN)
         obs_lbl.next_to(ax2.c2p(4500, d["r_bar_observed"]), UP, buff=0.08, aligned_edge=RIGHT)
         cap = layout.say(self, f"Over {d['age_myr'] / 1000:.1f} Gyr, today's alignment recurs only "
                                f"{100 * d['frac_time_above_observed']:.1f}% of the time", cap, hold=False)

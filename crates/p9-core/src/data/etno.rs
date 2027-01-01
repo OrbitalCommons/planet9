@@ -1,33 +1,30 @@
-//! Extreme trans-Neptunian object (ETNO) observational table.
+//! Brown (2017) ten-object membership with frozen reference elements.
 //!
-//! Single vetted source for the workspace. Four crates previously carried
-//! their own copies of this sample; the p9-2018-resonance copy had scrambled
-//! semi-major axes (e.g. 2013 RF98 at 780 AU instead of ~325 AU) that
-//! displaced every implied-a₉ resonance peak by tens of AU.
+//! Membership: Brown (2017), arXiv:1706.04175v1, Section IV and Figures 1–2:
+//! the six BB16 objects plus 2013 FT28, 2014 SR349, 2014 FE72 and 2013 SY99.
+//! The former table incorrectly substituted 2000 CR105 and 2015 RX245. Brown
+//! has no orbital-element Table 1; the old attribution to one was false.
 //!
-//! Provenance: Brown (2017) Table 1 (the a > 230 AU clustering sample, with
-//! 2000 CR105 at a ≈ 228 AU included as in the paper), cross-checked against
-//! the JPL Small-Body Database (osculating elements; angles rounded to
-//! 0.1 deg, a to the AU). Mean anomalies are not part of the clustering
-//! analyses and are set to 0.
+//! The eight retained reference rows are unchanged. The two added objects use
+//! published discovery-era elements: Sheppard & Trujillo (2016) Table 2 for
+//! FE72 and Bannister et al. (2017), arXiv:1704.01952 Table 1, for SY99.
+//! For both, e is derived from the more useful printed q and a to avoid a
+//! heavily rounded e shifting q. SY99's source is barycentric at MJD 57793;
+//! this heterogeneous reference table is not an exact common-epoch fit and
+//! must not be advertised as Brown's unpublished numerical input catalogue.
+//! FE72's discovery a=2155 AU also differs from Brown's Figure 2 value 2055 AU.
 //!
-//! This table deliberately pins the *paper-epoch* orbit solutions — the
-//! analyses in this workspace reproduce the 2016–2018 papers, which used the
-//! solutions available then. JPL keeps refitting as arcs lengthen, so live
-//! SBDB elements drift away from these values over time (see
-//! `data::refresh` for the live diff tooling). Live check 2026-06-12: q, i,
-//! Ω and H of all 10 objects match the current JPL solutions within
-//! tolerance; a and e have drifted along their fit degeneracy on 8 objects
-//! (a by +1.9% to +16%, e.g. Sedna 506 → 544 AU at JPL soln 51, 2013 RF98
-//! 325 → 376 AU at soln 9; 2013 RF98 ω also moved 316.5° → 312.0°). That is
-//! orbit-solution drift, not transcription error — do not "fix" these values
-//! to current JPL without re-pinning every downstream regression that
-//! depends on them.
+//! H for the new members is the stored SBDB H field (2026-07-16 snapshot in
+//! rubin_watch/etno_ledger.json), not the discovery paper's r-band H silently
+//! relabelled V. Original Brown 2017 photometry is unavailable. These H values
+//! are ancillary reference inputs, not historical photometric reproductions.
+//! Mean anomalies are zero because the clustering analyses do not use them.
+//! See data/brown2017/README.md for provenance and the consumer audit.
 
 use crate::constants::{DEG2RAD, TWO_PI};
 use crate::types::OrbitalElements;
 
-/// An ETNO in the vetted sample.
+/// An ETNO reference record; provenance and sample membership are separate.
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct Etno {
     pub name: &'static str,
@@ -69,7 +66,8 @@ impl Etno {
     }
 }
 
-/// The 10 ETNOs with a ≳ 230 AU from Brown (2017) Table 1.
+/// The ten objects named by Brown (2017), Section IV / Figures 1–2.
+/// Membership is exact; reference elements have the provenance above.
 pub const BROWN_2017_SAMPLE: [Etno; 10] = [
     Etno {
         name: "Sedna",
@@ -117,15 +115,6 @@ pub const BROWN_2017_SAMPLE: [Etno; 10] = [
         h_mag: 6.5,
     },
     Etno {
-        name: "2000 CR105",
-        a: 228.0,
-        e: 0.81,
-        i_deg: 22.7,
-        omega_deg: 317.2,
-        omega_big_deg: 128.3,
-        h_mag: 6.3,
-    },
-    Etno {
         name: "2007 TG422",
         a: 501.0,
         e: 0.93,
@@ -153,14 +142,72 @@ pub const BROWN_2017_SAMPLE: [Etno; 10] = [
         h_mag: 6.6,
     },
     Etno {
-        name: "2015 RX245",
-        a: 430.0,
-        e: 0.89,
-        i_deg: 12.2,
-        omega_deg: 65.2,
-        omega_big_deg: 8.6,
-        h_mag: 6.2,
+        name: "2014 FE72",
+        a: 2155.0,
+        e: 1.0 - 36.3 / 2155.0,
+        i_deg: 20.60,
+        omega_deg: 134.4,
+        omega_big_deg: 336.77,
+        h_mag: 6.19,
     },
+    Etno {
+        name: "2013 SY99",
+        a: 733.0,
+        e: 1.0 - 50.0 / 733.0,
+        i_deg: 4.2,
+        omega_deg: 32.2,
+        omega_big_deg: 29.5,
+        h_mag: 6.83,
+    },
+];
+
+/// Former mixed-sample reference row, retained for broader catalogues.
+/// Not a member of Brown (2017). Values unchanged from the pre-correction table.
+pub const CR105_REFERENCE: Etno = Etno {
+    name: "2000 CR105",
+    a: 228.0,
+    e: 0.81,
+    i_deg: 22.7,
+    omega_deg: 317.2,
+    omega_big_deg: 128.3,
+    h_mag: 6.3,
+};
+
+/// Former mixed-sample reference row, retained for broader catalogues.
+/// Not a member of Brown (2017). Values unchanged from the pre-correction table.
+pub const RX245_REFERENCE: Etno = Etno {
+    name: "2015 RX245",
+    a: 430.0,
+    e: 0.89,
+    i_deg: 12.2,
+    omega_deg: 65.2,
+    omega_big_deg: 8.6,
+    h_mag: 6.2,
+};
+
+/// Six a>250 AU objects highlighted in Brown & Batygin (2016), Figure 1,
+/// arXiv:1603.05712. Reference elements (not an epoch-matched paper table).
+/// Distinct from the six stable objects in Batygin & Brown's earlier paper.
+pub const BB2016_DISTANT_SIX_REFERENCE: [Etno; 6] = [
+    BROWN_2017_SAMPLE[0],
+    BROWN_2017_SAMPLE[1],
+    BROWN_2017_SAMPLE[2],
+    BROWN_2017_SAMPLE[3],
+    BROWN_2017_SAMPLE[4],
+    BROWN_2017_SAMPLE[5],
+];
+
+/// Seven objects shown in Brown & Batygin (2016), Section II / Figure 1:
+/// the six distant objects plus CR105. The 227 AU cut reflects historical
+/// orbit fits; these are frozen workspace reference elements.
+pub const BB2016_FIGURE1_SEVEN_REFERENCE: [Etno; 7] = [
+    BB2016_DISTANT_SIX_REFERENCE[0],
+    BB2016_DISTANT_SIX_REFERENCE[1],
+    BB2016_DISTANT_SIX_REFERENCE[2],
+    BB2016_DISTANT_SIX_REFERENCE[3],
+    BB2016_DISTANT_SIX_REFERENCE[4],
+    BB2016_DISTANT_SIX_REFERENCE[5],
+    CR105_REFERENCE,
 ];
 
 /// Longitudes of perihelion ϖ (radians) for the whole sample.
@@ -188,6 +235,35 @@ mod tests {
         let names: Vec<&str> = BROWN_2017_SAMPLE.iter().map(|k| k.name).collect();
         assert!(names.contains(&"Sedna"));
         assert!(names.contains(&"2012 VP113"));
+        assert!(names.contains(&"2014 FE72"));
+        assert!(names.contains(&"2013 SY99"));
+        assert!(!names.contains(&"2000 CR105"));
+        assert!(!names.contains(&"2015 RX245"));
+        assert!(BROWN_2017_SAMPLE.iter().all(|o| o.a > 230.0));
+    }
+
+    #[test]
+    fn constraints_figure1_subsets_are_not_the_earlier_stable_six() {
+        let names: Vec<_> = BB2016_DISTANT_SIX_REFERENCE
+            .iter()
+            .map(|o| o.name)
+            .collect();
+        assert_eq!(
+            names,
+            [
+                "Sedna",
+                "2012 VP113",
+                "2013 RF98",
+                "2004 VN112",
+                "2010 GB174",
+                "2007 TG422"
+            ]
+        );
+        assert_eq!(
+            BB2016_FIGURE1_SEVEN_REFERENCE[..6],
+            BB2016_DISTANT_SIX_REFERENCE
+        );
+        assert_eq!(BB2016_FIGURE1_SEVEN_REFERENCE[6].name, "2000 CR105");
     }
 
     #[test]

@@ -79,7 +79,7 @@ class PerihelionGap2021(Scene):
         ).arrange(DOWN, buff=0.1, aligned_edge=LEFT)
         high_l.next_to(pl.p(a_hi, (g_hi + q_hi) / 2), RIGHT, buff=0.25)
         self.play(FadeIn(pl), run_time=0.8)
-        cap = layout.say(self, f"The {len(old)} distant orbits the paper had, by closest "
+        cap = layout.say(self, f"Our {len(old)} reference orbits before RR205, by closest "
                          "approach to the Sun.", hold=False)
         self.play(FadeIn(dots, lag_ratio=0.25), run_time=3.2)
         self.wait(0.6)

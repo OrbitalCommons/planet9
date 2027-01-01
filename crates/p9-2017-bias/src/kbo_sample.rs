@@ -1,18 +1,13 @@
-//! KBO sample from Brown (2017).
-//!
-//! Thin re-export of the single vetted ETNO table in
-//! `p9_core::data::etno`. The paper's primary sample is the 10 objects with
-//! a ≳ 230 AU; note that 2000 CR105 (a ≈ 228 AU) is included as in the
-//! paper even though it sits just below the nominal 230 AU cut — the sample
-//! membership follows the paper's Table 1, not a strict numerical threshold.
+//! Brown (2017) sample membership from Section IV / Figures 1–2.
+//! The canonical core table carries the source and reference-element caveats.
 
-pub use p9_core::data::etno::{Etno, BROWN_2017_SAMPLE};
+use p9_core::constants::DEG2RAD;
+use p9_core::data::etno::{Etno, BROWN_2017_SAMPLE};
 
-/// Nominal semimajor-axis cut of the paper's sample (AU; Brown 2017, Table 1:
-/// a > 230 AU). 2000 CR105 at a ≈ 228 AU is the paper's one exception.
+/// Paper sample semimajor-axis cut (AU); no CR105 exception.
 pub const SAMPLE_A_MIN_AU: f64 = 230.0;
 
-/// The 10 KBOs used in the paper's primary analysis (Brown 2017, Table 1).
+/// The 10 KBOs used in the paper's primary analysis (Brown 2017, Section IV).
 pub fn paper_sample_a230() -> Vec<Etno> {
     BROWN_2017_SAMPLE.to_vec()
 }
@@ -24,9 +19,7 @@ pub fn longitudes_of_perihelion(kbos: &[Etno]) -> Vec<f64> {
 
 /// Extract arguments of perihelion ω for each KBO (in radians).
 pub fn arguments_of_perihelion(kbos: &[Etno]) -> Vec<f64> {
-    kbos.iter()
-        .map(|k| k.omega_deg * p9_core::constants::DEG2RAD)
-        .collect()
+    kbos.iter().map(|k| k.omega_deg * DEG2RAD).collect()
 }
 
 #[cfg(test)]
@@ -42,19 +35,8 @@ mod tests {
 
     #[test]
     fn test_all_distant() {
-        // The paper's sample is "a > 230 AU" with 2000 CR105 (a ≈ 228 AU)
-        // included; everything else clears 230 AU.
         for kbo in &paper_sample_a230() {
-            if kbo.name == "2000 CR105" {
-                assert!((kbo.a - 228.0).abs() < 1.0);
-            } else {
-                assert!(
-                    kbo.a > SAMPLE_A_MIN_AU,
-                    "{} has a = {:.0} (expected > {SAMPLE_A_MIN_AU})",
-                    kbo.name,
-                    kbo.a
-                );
-            }
+            assert!(kbo.a > SAMPLE_A_MIN_AU, "{}: a={}", kbo.name, kbo.a);
         }
     }
 

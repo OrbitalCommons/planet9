@@ -128,7 +128,7 @@ class Clustering2025(Scene):
                      ax.c2p(o["q"], ylog(o["d_mean"] + o["d_std"])), color=col, stroke_width=2),
                 Dot(ax.c2p(o["q"], ylog(o["d_mean"])), radius=0.075, color=col).set_z_index(3)))
         fastest = max(objs, key=lambda o: o["d_mean"])
-        tag = layout.label(fastest["name"], font_size=16, color=P.GREEN)
+        tag = layout.label(fastest["name"], font_size=16, color=CLASS_COLOUR[fastest["class"]])
         tag.next_to(ax.c2p(fastest["q"], ylog(fastest["d_mean"])), RIGHT, buff=0.2)
         tag.shift(DOWN * 0.25)
         counts = VGroup(
@@ -144,7 +144,7 @@ class Clustering2025(Scene):
         ).arrange(DOWN, buff=0.25, aligned_edge=LEFT)
         counts.move_to([5.0, 0.6, 0])
         cap = layout.say(
-            self, f"Measured on clones of {n} real objects: all wander slowly enough to be stable",
+            self, f"{d['n_stable']} of {n} reference objects pass this reduced stability test.",
             cap, hold=False)
         self.play(LaggedStart(*[FadeIn(x) for x in marks], lag_ratio=0.12), FadeIn(tag),
                   run_time=1.8)
@@ -177,8 +177,8 @@ class Clustering2025(Scene):
             layout.label("paper: its unstable orbits split into "
                          f"{layout.count_word(len(d['paper_unstable_modes_deg']))}\ngroups, near "
                          + " and ".join(f"{m:.0f}°" for m in d["paper_unstable_modes_deg"])
-                         + f" (red ticks)\nhere: {d['n_unstable']} unstable, so nothing to "
-                         "compare", font_size=17, color=P.RED, line_spacing=0.9),
+                         + f" (red ticks)\nhere: {d['n_unstable']} unstable, too few to "
+                         "test the split", font_size=17, color=P.RED, line_spacing=0.9),
         ).arrange(DOWN, buff=0.35, aligned_edge=LEFT)
         modes = VGroup(*[
             Line(dial.p(m, dial.radius - 0.25), dial.p(m, dial.radius + 0.25), color=P.RED,
@@ -195,7 +195,7 @@ class Clustering2025(Scene):
         self.play(FadeIn(rows[2]))
         timing.hold_to_read(self, cap, settle=0)
         cap = layout.say(
-            self, "The paper also sorts out unstable orbits; this reproduction finds none",
+            self, "This reduced sample cannot test the paper's split into unstable groups.",
             cap, hold=False)
         self.play(FadeIn(rows[3]), Create(modes))
         timing.hold_to_read(self, cap, settle=0.3)
@@ -242,5 +242,5 @@ class Clustering2025(Scene):
         self.play(FadeOut(cap))
 
         layout.show_takeaway(
-            self, f"Long-lived orbits point toward ϖ = {d['mean_varpi_deg']:.0f}°, "
-                  f"their planes tilted {mp['offset_deg']:.0f}° together.", settle=1.5)
+            self, f"The {d['n_kept']} retained reference orbits point toward "
+                  f"longitude {d['mean_varpi_deg']:.0f}°.", settle=1.5)
