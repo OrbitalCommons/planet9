@@ -56,7 +56,7 @@ pub mod matched_filter {
         use super::*;
         use approx::assert_relative_eq;
 
-        // Labelled reference numbers from the paper (regression comparison only).
+        // Illustrative depths for an inverse-function check, not a survey forecast.
         const ZTF_SINGLE_DEPTH: f64 = 20.5;
         const STACKED_DEPTH_REACH: f64 = 27.0;
 
@@ -86,10 +86,10 @@ pub mod matched_filter {
         }
 
         #[test]
-        fn ztf_stack_reaches_27th_magnitude() {
-            // The paper reaches ~27th mag for TNOs; from a 20.5-mag single ZTF
-            // exposure that needs N ≈ 1.6e5 frames (thousands per field accumulated
-            // over the six-year baseline).
+        fn ideal_depth_inverse_round_trip() {
+            // In ideal equal-depth noise, a 6.5-mag gain needs N ≈ 1.6e5.
+            // This is not the paper's ZTF exposure count or forecast: its
+            // 27-mag statement concerns dense Rubin observations in one night.
             let n = frames_to_reach_depth(ZTF_SINGLE_DEPTH, STACKED_DEPTH_REACH);
             assert!(
                 (1.0e5..3.0e5).contains(&n),

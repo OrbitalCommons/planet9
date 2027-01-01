@@ -1,6 +1,9 @@
 //! Original BB21 orbit/physical inputs, without the later DES recovery labels.
 //! Source, epoch and binary layout are documented in data/bb21/README.md.
-use crate::types::OrbitalElements;
+use crate::analysis::photometry::{absolute_magnitude, apparent_magnitude};
+use crate::constants::{EARTH_RADIUS_KM, GM_SUN};
+use crate::coords::sky::ecliptic_to_equatorial_matrix;
+use crate::types::{elements_to_cartesian, OrbitalElements};
 use std::sync::LazyLock;
 
 pub const POPULATION_EPOCH_JD: f64 = 2458270.0;
@@ -13,6 +16,30 @@ pub struct PublishedPlanet {
     /// Earlier survey's published outcome, a conditional prior for DES only.
     /// This is never presented as a new ZTF reproduction.
     pub published_ztf_detected: bool,
+}
+/// Geometric position and zero-phase reflected magnitude at the stored epoch.
+/// The observer vector is heliocentric equatorial J2000, in AU. This does not
+/// propagate to survey dates or apply aberration/light time.
+/// Returns (RA degrees, declination degrees, heliocentric AU, V magnitude).
+pub fn catalogue_observables(
+    planet: &PublishedPlanet,
+    observer_icrs_au: [f64; 3],
+) -> (f64, f64, f64, f64) {
+    let position = elements_to_cartesian(&planet.elements, GM_SUN).pos;
+    let mut geo = ecliptic_to_equatorial_matrix() * position;
+    for (k, x) in observer_icrs_au.iter().enumerate() {
+        geo[k] -= x;
+    }
+    let delta = geo.norm();
+    let ra = geo.y.atan2(geo.x).to_degrees().rem_euclid(360.0);
+    let dec = (geo.z / delta).asin().to_degrees();
+    let h = absolute_magnitude(planet.radius_earth * EARTH_RADIUS_KM, planet.albedo);
+    (
+        ra,
+        dec,
+        position.norm(),
+        apparent_magnitude(h, position.norm(), delta),
+    )
 }
 pub static BB21_POPULATION: LazyLock<Vec<PublishedPlanet>> = LazyLock::new(|| {
     let bytes = include_bytes!("../../data/bb21/inputs.bin");

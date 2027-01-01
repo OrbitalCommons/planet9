@@ -2,7 +2,7 @@
 name = "p9-2022-uranus-tilt"
 version = "0.1.0"
 edition = "2021"
-description = "Reproduction of Lu & Laughlin (2022) 'The Primordial Spin-Orbit Resonance Origin of Uranus' Obliquity'"
+description = "Reproduction of Lu & Laughlin (2022) 'Tilting Uranus via Spin-Orbit Resonance with Planet Nine'"
 
 [dependencies]
 p9-core = { path = "../p9-core" }

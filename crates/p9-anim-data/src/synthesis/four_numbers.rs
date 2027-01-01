@@ -6,12 +6,7 @@ use serde_json::{Value, json};
 /// Brown, Holman & Batygin (2024), arXiv:2401.17977, combined searches.
 const PUBLISHED_BROWN_2024: f64 = 0.785;
 pub fn export(papers: &Value) -> Value {
-    for name in [
-        "p9-2021-ztf",
-        "p9-2022-des",
-        "p9-2024-panstarrs",
-        "p9-2025-ps1-holman",
-    ] {
+    for name in ["p9-2021-ztf", "p9-2022-des", "p9-2024-panstarrs"] {
         assert!(
             papers[name]["cumulative"].is_number(),
             "missing film gauge: {name}"
@@ -40,11 +35,11 @@ pub fn export(papers: &Value) -> Value {
         {"name":"Shared population", "fraction":combined.combined, "detail":"BB21 population • ZTF + DES + PS1 • per-orbit OR"},
         {"name":"Space strategy", "fraction":strategy, "detail":"Oriented BB21 prior • ZTF + DES + PS1 • crowding"},
         {"name":"Published", "fraction":PUBLISHED_BROWN_2024, "detail":"Brown, Holman & Batygin (2024) • reported searches"}],
+        // Holman 2025 explicitly defers combining the correlated PS1 searches.
         "film_chain": [
             {"label":"ZTF", "fraction": papers["p9-2021-ztf"]["cumulative"]},
             {"label":"+ DES", "fraction": papers["p9-2022-des"]["cumulative"]},
-            {"label":"+ PS1", "fraction": papers["p9-2024-panstarrs"]["cumulative"]},
-            {"label":"+ PS1 stack", "fraction": papers["p9-2025-ps1-holman"]["cumulative"]}],
+            {"label":"+ PS1", "fraction": papers["p9-2024-panstarrs"]["cumulative"]}],
         "nu_weighted":hull["summary"]["nu_weighted"]["excluded_prob"],
         "population_n":4000, "population_seed":2024, "strategy_n":N_DRAWS,
         "historical_notes_fraction":archived_notes,

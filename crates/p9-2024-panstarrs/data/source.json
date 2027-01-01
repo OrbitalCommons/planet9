@@ -1,0 +1,19 @@
+{
+  "url": "https://data.caltech.edu/records/8fjad-x7y61/files/reference_population.csv?download=1",
+  "raw_sha256": "050b68182ecbf7fd76f280d8cc43c0683d207499aba1488a68092b834420a422",
+  "prior_sha256": "dbebaf8d9a39cca758a325ed9780884480be7db91e2b08072e3dfcd1e550f9ae",
+  "held_out_sha256": "499fb82dcf119e1b9288b4482cce6951954abcfa720dedeafb29b11de6723af0",
+  "rows": 100000,
+  "epoch_jd_tdb": 2458270.0,
+  "observer_icrs_au": [
+    -0.3510124166165606,
+    -0.8726735906996863,
+    -0.3783063480421341
+  ],
+  "observer_source": "astropy builtin ERFA geocentre, Earth minus Sun",
+  "prior_bits": {
+    "ZTF": 0,
+    "DES": 1
+  },
+  "physical_inputs": "all 100000 records identical to p9-core v2 input fixture"
+}

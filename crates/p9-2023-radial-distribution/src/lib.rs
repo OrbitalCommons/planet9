@@ -71,7 +71,7 @@
 //! | K-S vs DES, Cluster2, 60–500 au | 82% | 7.25% (10 Myr full run); 7.84% (16-geometry window) |
 //! | best encounter distance | 175 au (the one tried) | 75–175 au not separated; 500 au excluded |
 //! | Cold Classical delta i | ∼ 1° | 0.78° |
-//! | P(d < 200 au), Monte Carlo of the recipe | 25% | 24.0% |
+//! | P(d < 200 au), Monte Carlo of the recipe (the film ledger's graded number) | 25% | 24.0% |
 //!
 //! The table uses the depth-20 integrator audit of 2026-12-31 (`d978b8b`).
 //! It supersedes the old full-run implantation count 3/1200 (0.25%), FC

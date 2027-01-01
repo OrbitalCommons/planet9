@@ -3,12 +3,10 @@
 //! This is NOT a model of seven nightly detections or a new exclusion fraction.
 //! The map does not contain the nightly asteroid recovery probabilities needed
 //! for that computation. Never use this threshold classification as that result.
-use p9_core::analysis::photometry::{absolute_magnitude, apparent_magnitude};
-use p9_core::constants::{EARTH_RADIUS_KM, GM_SUN};
 use p9_core::coords::healpix::ang2pix_ring;
-use p9_core::coords::sky::ecliptic_to_equatorial_matrix;
-use p9_core::data::published_population::{PublishedPlanet, BB21_POPULATION};
-use p9_core::types::elements_to_cartesian;
+use p9_core::data::published_population::{
+    catalogue_observables, PublishedPlanet, BB21_POPULATION,
+};
 use serde::{Deserialize, Serialize};
 use std::sync::LazyLock;
 
@@ -62,16 +60,8 @@ pub struct MapObject {
 /// published recovery flag. Geocentric, zero phase, no light-time correction;
 /// the intentionally static map has neither trajectories nor per-night depths.
 pub fn evaluate(row: usize, planet: &PublishedPlanet) -> MapObject {
-    let position = elements_to_cartesian(&planet.elements, GM_SUN).pos;
-    let mut geo = ecliptic_to_equatorial_matrix() * position;
-    for (k, x) in SOURCE.observer_heliocentric_icrs_au.iter().enumerate() {
-        geo[k] -= x;
-    }
-    let delta = geo.norm();
-    let ra_deg = geo.y.atan2(geo.x).to_degrees().rem_euclid(360.0);
-    let dec_deg = (geo.z / delta).asin().to_degrees();
-    let h = absolute_magnitude(planet.radius_earth * EARTH_RADIUS_KM, planet.albedo);
-    let v_mag = apparent_magnitude(h, position.norm(), delta);
+    let (ra_deg, dec_deg, _, v_mag) =
+        catalogue_observables(planet, SOURCE.observer_heliocentric_icrs_au);
     let limit = DEPTH[ang2pix_ring(32, ra_deg, dec_deg)];
     MapObject {
         row,

@@ -17,6 +17,7 @@ use p9_core::coords::sky::{
 };
 use p9_core::types::OrbitalElements;
 
+use crate::population_audit::{PAPER_LINKED, PAPER_UNIQUE};
 use crate::survey_model::Ps1Survey;
 
 /// Summary of PS1 detection results from the synthetic population analysis.
@@ -29,14 +30,13 @@ pub struct Ps1Result {
 }
 
 impl Ps1Result {
-    /// Paper's reported values (Brown, Holman & Batygin 2024): of the
-    /// 100,000-member reference population, 69,082 are detected nine or
-    /// more times by PS1, of which 17,054 are unique to PS1 (17.1% of the
-    /// population, the shared p9-core figure).
+    /// The section-5 linked count, not the larger qualifying-injection count.
+    /// The archive and a later paragraph disagree; population_audit records
+    /// all three without substituting flags for predicted recovery.
     pub fn paper_values() -> Self {
         Self {
-            n_detected: 69_082,
-            n_unique: 17_054,
+            n_detected: PAPER_LINKED as u32,
+            n_unique: PAPER_UNIQUE as u32,
         }
     }
 
@@ -144,7 +144,7 @@ mod tests {
     #[test]
     fn paper_values_consistent_with_shared_unique_fraction() {
         let result = Ps1Result::paper_values();
-        assert_eq!(result.n_detected, 69_082);
+        assert_eq!(result.n_detected, PAPER_LINKED as u32);
         assert_eq!(result.n_unique, 17_054);
         // 17,054 / 100,000 is the shared p9-core PS1 unique fraction.
         let shared = p9_core::analysis::surveys::EXCLUSION_FRACTIONS

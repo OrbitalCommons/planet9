@@ -5,15 +5,12 @@ arxiv: '2506.02144'
 date: 2025-06
 kind: search
 headline: Pan-STARRS again, every exposure
-claim: Linking detections from 708,554 Pan-STARRS1 exposures, calibrated with injected synthetic
-  objects, should find any planet bright enough out to 1600 AU.
-adds: 'The paper stacks 692 PS1 fields, including 109 new ones, and reports 76% excluded by this search alone versus 69% in 2024. Our population model gives 86.4% for this search alone; cumulative exclusion is a separate quantity.'
-track: excluded
-excluded:
-  label: PS1 2025
-  cumulative: '@cumulative'
+claim: An independent catalogue search links Pan-STARRS1 detections and tests its recovery with injected synthetic objects.
+adds: 'The paper finds 692 objects, including 109 new ones, and excludes 75.769% of its reference planets. Our brightness screen cannot replace its linking model or be combined independently with the overlapping 2024 search.'
+track: none
 result:
-  label: ruled out by this search alone
-  key: alone
+  label: above the brightness screen threshold
+  key: brightness_above_half
   fmt: pct1
-  published: 0.758
+  published: '@published_fraction'
+  comparison: '@comparison'
