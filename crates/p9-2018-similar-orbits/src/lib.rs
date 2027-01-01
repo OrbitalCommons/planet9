@@ -37,14 +37,24 @@
 //!
 //! # Model and simplifications
 //!
-//! The metric is Eq. (1) as printed: a sum over ordered pairs j ≠ k of the
-//! squared differences in a, e and i, each scaled by the pair mean, without
-//! a square root. The triplet's "current average distance" averages the
-//! metric over clone combinations; the paper draws clones from the fit
-//! covariance matrices, which are not published, so the clones here are
-//! independent Gaussians with the Table 1 1σ widths. The dlFM control
-//! population is sampled uniformly in a, e and i, with q = a(1 − e) kept in
-//! (30, 90) AU by rejection.
+//! [`clone_audit`] audits an explicit 50^3 finite-clone-product variant
+//! using Table 1 marginal widths. The paper gives 125,000 distinct combinations
+//! but does not state a 50-clone pool. This variant gives 1.0888%; the retained
+//! baseline gives 1.08904% versus 0.9096%. Both remain mismatches.
+//!
+//! [`covariance`] draws correlated Cartesian clones from the public DES Y4
+//! covariance of 2016 QV89. This later catalogue lacks UH15 and QU89; their
+//! covariances are not invented. Replacing QV89 alone gives 1.08908%, not a
+//! solution of the gap. An explicitly separate selection variant applies the
+//! cited dlFM perigee/declination cuts and gives 0.70244%; it is not chosen as
+//! a replacement to improve agreement. See `data/README.md` for provenance.
+//!
+//! The average metric is a sum of one-element pair expectations. Keeping
+//! those marginals fixed while changing within-object cross-element pairing
+//! leaves the full Cartesian-product average exactly unchanged. Missing
+//! cross-element correlations alone therefore do not explain the mismatch;
+//! nonlinear marginal shapes, the original fits and control-population
+//! selection remain unresolved. The cause is not quantitatively isolated.
 //!
 //! Not reproduced: the MPC Set 1 / Set 2 fractions (3.2%, 0.077%; Set 1 a-only
 //! 0.08%) need the 9 June 2018 MPC orbit file; the Haumea-family range
@@ -55,3 +65,6 @@
 
 pub mod elements;
 pub mod metric;
+
+pub mod clone_audit;
+pub mod covariance;

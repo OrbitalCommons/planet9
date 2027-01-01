@@ -121,9 +121,8 @@ const CONTROL_TRIALS: usize = 20 * PAPER_TRIALS;
 
 /// Section 3.2, Eq. (1): 0.9096% of dlFM triplets are more similar than
 /// the observed one. Ours 1.089%, ratio 1.20. The paper's own binomial
-/// error (1137 hits) is 3%, so the 20% excess is a model difference, most
-/// likely the clone covariances and the exact dlFM sampling, neither of
-/// which is published. Asserted: ratio in [1.1, 1.3].
+/// error (1137 hits) is 3%, so the 20% excess is a model difference, not traced to a specific cause. Cross-element clone correlations alone
+/// cannot change the mean of this separable metric (see clone_audit). Asserted: ratio in [1.1, 1.3].
 #[test]
 fn dlfm_full_metric_fraction() {
     let d = triplet_mean_distance(PAPER_TRIALS, Metric::Full, 1);
