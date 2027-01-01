@@ -27,4 +27,4 @@ result:
   comparison:
     kind: context_only
     within: null
-    note: calibrated, not reproduced; our heat flow was set to land 10 M⊕ in the paper's band
+    note: calibrated, not reproduced; we set the heat flow to land in the paper's band

@@ -185,8 +185,8 @@ class HolmanPayne2016(Scene):
         self.play(FadeIn(box, scale=1.4), FadeIn(found[0]), run_time=0.8)
         self.play(FadeIn(spot, scale=2.0), FadeIn(found[1]), run_time=0.6)
         cap = layout.say(
-            self, f"Searched only on the outbound half that holds the paper's patch, our "
-                  f"quietest spot lands {d['offset_deg']:.0f}° from its centre: not a test.", cap)
+            self, f"Ours lands {d['offset_deg']:.0f}° away, but we only searched this "
+                  "half of the orbit: not a test", cap)
         self.play(FadeOut(cap), run_time=0.3)
 
         # the planet walks out from perihelion to the favoured spot under the takeaway
