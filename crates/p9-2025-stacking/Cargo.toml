@@ -5,6 +5,7 @@ edition = "2021"
 description = "Reproduction of Geringer-Sameth, Golovich & Iwabuchi (2025) 'Multi-year stacking searches for solar system bodies' — matched-filter digital tracking, the orbit-parameter metric, and the look-elsewhere trials penalty"
 
 [dependencies]
+nalgebra = { workspace = true }
 p9-core = { path = "../p9-core" }
 rand = { workspace = true }
 rand_distr = { workspace = true }

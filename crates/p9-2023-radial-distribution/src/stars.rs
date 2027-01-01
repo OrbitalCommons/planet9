@@ -20,12 +20,13 @@ use nalgebra::Vector3;
 use p9_core::constants::{GM_SUN, KMS_TO_AUDAY, PC_AU, YEAR_DAYS};
 use p9_core::integrator::kepler_step::kepler_drift;
 use p9_core::types::StateVector;
-use rand::Rng;
+use rand::rngs::StdRng;
+use rand::{Rng, SeedableRng};
 use std::f64::consts::PI;
 
 use crate::encounter::{
-    expected_encounters, maxwell_scale_kms, CLUSTER2_STAR_MASS_MSUN, CLUSTER2_STAR_T_MYR,
-    MEAN_STELLAR_MASS_MSUN,
+    expected_encounters, maxwell_scale_kms, CLOSE_ENCOUNTER_AU, CLUSTER2_STAR_MASS_MSUN,
+    CLUSTER2_STAR_T_MYR, MEAN_STELLAR_MASS_MSUN, NOMINAL_CHI_MYR_PC3,
 };
 
 /// Heliocentric distance at which stars are released and removed, pc
@@ -301,6 +302,27 @@ pub fn mc_close_encounter_probability<R: Rng>(
         }
     }
     hits as f64 / trials as f64
+}
+
+/// Seed of the nominal Sect. 5 Monte Carlo.
+pub const NOMINAL_MC_SEED: u64 = 2023;
+
+/// Trials of the nominal Sect. 5 Monte Carlo: binomial standard error
+/// `sqrt(p (1 - p) / n)` ≈ 0.2 percentage points at p ≈ 0.24.
+pub const NOMINAL_MC_TRIALS: usize = 40_000;
+
+/// The paper's Sect. 5 experiment at its nominal cluster: P(d < 200 au) in
+/// 10 Myr at `chi = 10^4 Myr pc^-3`, drawn from the Sect. 2 recipe with
+/// Kroupa (2001) masses ([`NOMINAL_MC_TRIALS`] histories, seed
+/// [`NOMINAL_MC_SEED`]).
+pub fn nominal_close_encounter_probability() -> f64 {
+    let mut rng = StdRng::seed_from_u64(NOMINAL_MC_SEED);
+    mc_close_encounter_probability(
+        &mut rng,
+        CLOSE_ENCOUNTER_AU,
+        NOMINAL_CHI_MYR_PC3,
+        NOMINAL_MC_TRIALS,
+    )
 }
 
 #[cfg(test)]

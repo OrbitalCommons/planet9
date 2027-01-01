@@ -128,19 +128,21 @@
 
 - scene: Ps1Holman2025
   say: >-
-    Three searches in, the teal dots are still possible. Now the same
-    telescope, every exposure, a magnitude deeper than the 2024 pass. No
-    planet, so more teal turns red. Look where the survivors live: far south,
-    where this telescope cannot see, or in the galactic plane, where it is
-    crowded. Along the way the search found a crop of ordinary solar system
-    objects. Just not the one it came for.
+    This search links detections from individual catalogues. It does not stack
+    images. Planted objects calibrate how often the full linking pipeline
+    succeeds. We can compute brightness for the original reference planets,
+    but a uniform depth cannot replace the missing exposure histories and
+    trained recovery model. The paper's linked fraction and our brightness
+    screen measure different things. The overlapping Pan-STARRS searches
+    also cannot be combined as independent experiments.
 
 - scene: Adds_p9_2025_ps1_holman
   say: >-
-    Here we part company. For this search alone the paper excludes seventy six
-    percent. Our simpler survey model says
-    {papers.p9-2025-ps1-holman.alone|.0%}, about ten points more generous.
-    They measured their efficiency with planted fakes. We did not.
+    The paper predicts recovery for
+    {papers.p9-2025-ps1-holman.published_fraction|.1%} of the reference planets.
+    Our brightness screen puts
+    {papers.p9-2025-ps1-holman.brightness_above_half|.1%} above its threshold.
+    That is not a discovery probability, so this result is uncompared.
 
 - scene: Claim_p9_2025_russell_albedo
   say: >-
@@ -167,19 +169,20 @@
 
 - scene: Stacking2025
   say: >-
-    Stack more images and fainter things appear. Enough Z T F frames reach
-    about as deep as one from Rubin. But only along the right orbit.
-    Over six years a slightly wrong motion smears the signal away, so the
-    trial orbits must be packed closely. That means a great many trials,
-    and with that many tries noise gets lucky, so the bar rises. It costs
-    little. The payoff: most planets not yet ruled out come within
-    reach.
+    Stacking follows a proposed orbit through every useful exposure. The gain
+    depends on the observing history, and a wrong track smears the signal.
+    We now use real public image metadata for a fixed sample of surviving
+    reference planets. The older survey results are inputs, not fresh
+    reproductions. Science-image depths still cannot replace the paper's
+    measured difference-image noise or test its recovery pipeline.
 
 - scene: Adds_p9_2025_stacking
   say: >-
-    The paper puts another eighteen percent of its original population within
-    a six year stack. Our model says {papers.p9-2025-stacking.p9_new|.0%}.
-    Near, not matching, and marked so. Mind the denominators.
+    The paper forecasts reaching another eighteen percent of the original
+    population. Our sampled forecast is
+    {papers.p9-2025-stacking.p9_new|.1%}, with sampling uncertainty and a
+    different image-noise model. The paper lies above our sampling interval,
+    so this remains a miss.
 
 - scene: Claim_p9_2026_alpha_slope
   say: >-
@@ -234,6 +237,6 @@
   say: >-
     Each step is a search that found nothing and removed the orbits it would
     have seen. By our recomputed running total,
-    {papers.p9-2025-ps1-holman.cumulative|.0%} of the predicted orbits are
+    {papers.p9-2024-panstarrs.cumulative|.0%} of the predicted orbits are
     gone. Each total assumes a model of where the planet could be. The rest
     is where it hides, if it exists.
