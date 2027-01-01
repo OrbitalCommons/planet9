@@ -46,6 +46,13 @@
 //!     suggestive arrangement, not a statistically significant excess. The
 //!     residual is documented in REPRODUCTION_NOTES.md.
 //!
+//! Stability sensitivity audit: the film's 30 Myr drift diagnostic gives two,
+//! versus the paper's three strongly unstable objects. VN112 is the missing
+//! object (4.912% drift, below our 5% threshold). Extending to 60 Myr gives
+//! three; step halving gives three then four; the paper's P9 phase changes
+//! identities. No setting is promoted to a MATCH. See
+//! reports/numerics/commensurabilities/README.md and integration.rs.
+//!
 //! Published reference values are kept as labelled constants in `published`.
 //!
 //! This crate reuses, and never duplicates, `p9_core`: the ETNO table
@@ -54,6 +61,7 @@
 
 pub mod clustering;
 pub mod commensurability;
+pub mod integration;
 pub mod sample;
 
 /// Published reference values from de la Fuente Marcos, de la Fuente Marcos &

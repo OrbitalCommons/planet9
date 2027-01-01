@@ -37,15 +37,16 @@
     closest approach. The dashed line is Neptune, and whatever sinks to it
     gets kicked. {papers.p9-2016-commensurabilities.n_stable|.0f} hold;
     {papers.p9-2016-commensurabilities.n_unstable|.0f} drift. This reduced run
-    unsettles fewer objects than the paper reports. This short run misses its
-    instability count.
+    measures semimajor-axis drift, not the paper's severe instability events.
+    V N one twelve sits just below our threshold. Changing the duration or
+    timestep changes the count, so apparent agreement would not establish accuracy.
 
 - scene: Adds_p9_2016_commensurabilities
   say: >-
     Our reduced run unsettles {papers.p9-2016-commensurabilities.n_unstable|.0f}
     objects, fewer than the paper reports. We count that as a miss.
-    The paper challenges the nominal orbit; this short run does not reproduce
-    its instability count.
+    The paper challenges the nominal orbit; our drift diagnostic uses a different
+    threshold and shorter run. Its count changes with timestep and duration.
 
 - scene: Claim_p9_2016_secular_resonance
   say: >-
