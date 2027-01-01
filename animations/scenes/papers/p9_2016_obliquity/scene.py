@@ -168,7 +168,7 @@ class Obliquity2016(Scene):
             survey_panel(s, a_grid, e_grid, lo, hi, show_e=(k == 0))
             for k, s in enumerate(d["surveys"])
         ]).arrange(RIGHT, buff=0.5, aligned_edge=DOWN)
-        panels.move_to([0.3, 0.65, 0])
+        panels.move_to([0.3, 0.9, 0])
         xlab = layout.label("semi-major axis  (AU)", font_size=18)
         xlab.next_to(panels, DOWN, buff=0.15)
         ylab = layout.label("eccentricity", font_size=18).rotate(np.pi / 2)
@@ -181,11 +181,11 @@ class Obliquity2016(Scene):
             for k in range(12)
         ]).arrange(RIGHT, buff=0)
         key = VGroup(
-            layout.label(f"inclination needed:  {lo:.0f}°", font_size=16),
+            layout.label(f"mutual inclination:  {lo:.0f}°", font_size=16),
             bar,
             layout.label(f"{hi:.0f}°", font_size=16),
             Rectangle(width=0.32, height=0.24, stroke_width=0).set_fill(P.RED, opacity=0.3),
-            layout.label(f"cannot reach {observed:.0f}° in {age:.1f} Gyr", font_size=16,
+            layout.label("no root bracketed", font_size=16,
                          color=P.RED),
         ).arrange(RIGHT, buff=0.15)
         key[3].shift(RIGHT * 0.5)
@@ -197,7 +197,7 @@ class Obliquity2016(Scene):
                   FadeOut(cap), FadeIn(panels[0]), FadeIn(xlab), FadeIn(ylab), FadeIn(key),
                   run_time=0.9)
         cap = layout.say(
-            self, f"{d['cells_total']} orbits, each solved for the inclination that gives "
+            self, f"{d['cells_total']} orbits tested for the inclination that gives "
                   f"{observed:.0f}°.", hold=False)
         self.play(FadeIn(panels[1], lag_ratio=0.05), run_time=1.3)
         self.play(FadeIn(panels[2], lag_ratio=0.05), run_time=1.3)
@@ -216,11 +216,10 @@ class Obliquity2016(Scene):
             cap)
         self.play(Create(ring_n), run_time=0.6)
         cap = layout.say(
-            self, f"Blue box: the {nominal['a_au']:.0f} AU planet never gets to "
-                  f"{observed:.0f}°.", cap)
+            self, f"Blue box: no solution was bracketed for the {nominal['a_au']:.0f} AU planet.", cap)
         self.play(FadeOut(cap), run_time=0.3)
 
         need_lo, need_hi = pub["required_i_deg"]
         layout.show_takeaway(
-            self, f"A {observed:.0f}° solar tilt needs Planet9 inclined {lo:.0f}° to "
-                  f"{hi:.0f}° (paper: {need_lo:.0f}° to {need_hi:.0f}°).", settle=1.0)
+            self, f"Our grid needs {lo:.0f}°–{hi:.0f}°; the paper’s typical range is "
+                  f"{need_lo:.0f}°–{need_hi:.0f}°.", settle=1.0)
