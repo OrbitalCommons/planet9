@@ -8,12 +8,11 @@ kind: forecast
 headline: Probe deflections need a force budget
 claim: Which gravitational and non-gravitational effects compete with a distant planet's
   deflection of a small probe?
-adds: 'The integrated magnetic deflection stays below the paper’s angular threshold. Our three-body calculation partly misses one flyby ordering, and the drag speed trend still differs.'
+adds: 'Our integrated magnetic deflection is far below the paper’s loose bound; it remains ungraded. One flyby ordering and the drag speed trend still differ.'
 track: none
 result:
   label: maximum integrated magnetic deflection
   key: maximum_magnetic_rad
   fmt: '{:.2e} rad'
-  published: '@threshold_rad'
-  # Section 6 states the integrated magnetic effect is below the Section 2 threshold.
+  # The printed bound is too loose to grade; the plotted value needs digitising.
   comparison: '@comparison'

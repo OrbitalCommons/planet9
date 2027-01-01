@@ -5,15 +5,19 @@ by `integrated::compute()` and anim-data. The output includes both three-body
 cases, four impact parameters, four speeds, and magnetic/drag/radiation/giant
 ratios. No plotted point was digitized or used as a fitted target.
 
-## The graded statement
+## Why the result remains context-only
 
 [Koprucu & Tekin §6](https://arxiv.org/html/2309.11863v2) says the integrated
 magnetic angular deflection is below the detection threshold; §2 gives that
 threshold as 1e-9 rad. Our largest transverse magnetic deflection over the
-paper's sampled speed range is **1.21924e-13 rad**. This is an upper-bound
-comparison, not agreement with a printed point estimate. It replaces the
-ungraded two-body formula evaluation (1.23e-8 rad versus about 1e-8 rad).
-Only this integrated bound is graded; it does not validate the entire mission.
+paper's sampled speed range is **1.21924e-13 rad**, nearly four orders of
+magnitude below that bound. A model wrong by several thousand could still
+pass, so the bound is too loose to validate the calculation. The paper prints
+only the bound; comparing the plotted magnetic value would require digitising,
+which is outside this task. No suitable printed integration value was found
+for a graded comparison. The entry remains **context-only**, now showing the
+integrated value instead of the former two-body formula evaluation. No
+MATCH is awarded and the ledger tally is unchanged from main.
 
 The integration is the existing linearised Encke/RK4 calculation along the
 Sun-bound nominal path, with case B geometry, the printed spacecraft and

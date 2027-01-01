@@ -17,6 +17,6 @@ pub fn export() -> Value {
         .collect();
     json!({"integrated":integrated,"maximum_magnetic_rad":integrated.maximum_magnetic_rad,
         "published_giant_ratio_approx":PUBLISHED_GIANT_RATIO_APPROX,
-        "comparison": Comparison::UpperLimit(THRESHOLD_RAD).evaluate(integrated.maximum_magnetic_rad, "below the paper's angular threshold"),
-        "planet_mass_earth":MU_P9_EARTH,"reference_speed_au_year":v*YEAR_DAYS,"deflection_rad":deflection_angle(v,IMPACT_AU),"published":DEFLECTION_RAD,"threshold_rad":THRESHOLD_RAD,"impact_au":IMPACT_AU,"curve":curve,"scope":"integrated magnetic bound only is graded; case-B 50 AU ordering partly misses and drag speed trend misses; giant phases are unspecified"})
+        "comparison": Comparison::ContextOnly.evaluate(integrated.maximum_magnetic_rad, "paper prints only a bound; plotted value needs digitising"),
+        "planet_mass_earth":MU_P9_EARTH,"reference_speed_au_year":v*YEAR_DAYS,"deflection_rad":deflection_angle(v,IMPACT_AU),"published":DEFLECTION_RAD,"threshold_rad":THRESHOLD_RAD,"impact_au":IMPACT_AU,"curve":curve,"scope":"integrated values are context-only; the printed magnetic bound is too loose to test the model; case-B 50 AU ordering partly misses and drag speed trend misses; giant phases are unspecified"})
 }

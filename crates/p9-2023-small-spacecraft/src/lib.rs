@@ -52,11 +52,12 @@
 //! times the signal at 15 AU/yr.
 //!
 //! [`integrated`] exports all of these ratios, including every tested giant
-//! longitude and separate transverse/full-vector observables. The film grades
-//! only the integrated magnetic upper bound: maximum 1.21924e-13 rad versus
-//! the printed 1e-9 rad threshold (Sections 2 and 6). The other trend misses
-//! and the unspecified giant phases remain explicit; the Eq. 15 formula value
-//! is not a graded independent comparison.
+//! longitude and separate transverse/full-vector observables. All film values
+//! remain context-only: the magnetic maximum 1.21924e-13 rad is nearly four
+//! orders below the printed 1e-9 rad bound, too loose to validate the model.
+//! The paper prints only that bound; its plotted value cannot be compared
+//! without digitising. Other trend misses and unspecified giant phases remain
+//! explicit; the Eq. 15 formula value is not an independent comparison.
 
 pub mod flyby;
 pub mod orders;

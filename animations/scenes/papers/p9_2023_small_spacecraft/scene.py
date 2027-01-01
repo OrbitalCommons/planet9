@@ -1,4 +1,4 @@
-"""Integrated force checks; the magnetic upper bound alone is graded."""
+"""Integrated force checks; all values remain context-only."""
 
 from manim import Scene, VGroup, Create, FadeIn, FadeOut
 import p9_manim as P
@@ -109,6 +109,6 @@ class SmallSpacecraft2023(Scene):
         self.play(FadeOut(cap))
         layout.show_takeaway(
             self,
-            "The magnetic bound is reproduced; some other force trends still differ.",
+            "The paper prints only a loose bound; our magnetic value remains ungraded.",
             settle=1.2,
         )

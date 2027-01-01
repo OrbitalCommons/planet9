@@ -42,13 +42,14 @@
   say: A probe’s encounter speed controls how much gravity can bend its trajectory.
 - scene: SmallSpacecraft2023
   say: We now integrate the perturbations along the probe's trajectory. The magnetic
-    deflection stays below the paper's tracking threshold; that is the bound we
-    compare. The Sun changes the planet's motion and the three-body deflection.
+    deflection is far below the paper's loose threshold, so that bound cannot
+    validate the calculation. The Sun changes the planet's motion and the three-body deflection.
     Case B at fifty A U partly misses the paper's ordering, and the drag speed
     trend still differs. A bound on one force is not validation of the whole mission.
 - scene: Adds_p9_2023_small_spacecraft
-  say: The integrated magnetic effect is below the published threshold. Other
-    force ratios are exported with their assumptions and misses; they are not all matches.
+  say: Our integrated magnetic value remains context. The paper prints only a loose
+    bound; comparing its plotted value would require digitising. The flyby-ordering
+    and drag-speed-trend misses remain.
 - scene: Claim_p9_2024_neptune_discovery
   say: Historical planetary inference motivates another small-perturbation check.
 - scene: NeptuneDiscovery2024
