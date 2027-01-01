@@ -1978,6 +1978,7 @@ dependencies = [
  "approx",
  "nalgebra",
  "p9-core",
+ "starfield",
 ]
 
 [[package]]
