@@ -19,6 +19,19 @@ class ComparisonTests(unittest.TestCase):
                 self.assertEqual(ledger.agreement(e), (None, within))
                 self.assertEqual(acts.status(e), acts.WITHIN if within else acts.OUTSIDE)
 
+    def test_card_heading_follows_the_verdict(self):
+        self.assertEqual(ledger.value_heading(self.entry(reproduced=0.5)), "reproduced here")
+        self.assertEqual(ledger.value_heading(self.entry()), "recomputed here")
+        self.assertEqual(ledger.value_heading(self.entry(published=None)), "computed here")
+        # A context-only comparison never claims a reproduction, even when the
+        # two numbers happen to be equal.
+        context = self.entry(reproduced=0.5, comparison={
+            "kind": "context_only", "within": None, "note": "calibrated"})
+        self.assertEqual(ledger.value_heading(context), "computed here")
+        for within, heading in ((True, "reproduced here"), (False, "recomputed here")):
+            bound = self.entry(comparison={"kind": "upper_limit", "within": within, "note": "b"})
+            self.assertEqual(ledger.value_heading(bound), heading)
+
     def test_context_is_neutral_even_when_scalar_values_match(self):
         e = self.entry(reproduced=0.5, comparison={
             "kind": "context_only", "within": None, "note": "different run lengths"})
