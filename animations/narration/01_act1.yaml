@@ -384,8 +384,9 @@
 - scene: Adds_p9_2026_apsidal_clustering
   say: >-
     The paper's clustering falls from two point seven sigma to one point nine
-    as its stable sample grows. Ours, on a smaller frozen sample, lands on the
-    same final figure, with the direction poorly pinned down. More orbits,
+    as its stable sample grows. Ours, on a smaller frozen sample and a simpler
+    fit, lands near that final figure, with the direction poorly pinned down.
+    Different objects, so it goes unscored. More orbits,
     less certainty.
 
 - scene: ActRecap_I

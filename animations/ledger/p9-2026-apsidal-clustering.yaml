@@ -7,7 +7,7 @@ kind: critique
 headline: The clustering, remeasured
 claim: A likelihood method that does not care where surveys pointed, applied to every distant
   object on a long-term stable orbit, measures how real the clustering is.
-adds: 'The paper grows its stable sample from 21 to 25 objects and reports clustering falling from 2.7σ to 1.9σ. Our frozen ten-object sample plus two discoveries gives 1.9σ two-sided (1.6σ one-sided on the gauge), with a poorly constrained direction.'
+adds: 'The paper grows its stable sample from 21 to 25 objects and reports clustering falling from 2.7σ to 1.9σ. Our frozen ten-object sample plus two discoveries gives 1.8σ two-sided (1.4σ one-sided on the gauge), with a poorly constrained direction.'
 track: clustering
 clustering:
   sigma: '@sigma'
@@ -17,6 +17,16 @@ sample:
   n: '@paper_n_sample'
   what: distant objects on long-term stable orbits
 result:
+  # Skipped in round 15. The 2.7σ and 1.9σ are the 3D conditional-likelihood
+  # results of Table 1 (abstract; Sect. 7), Z = sqrt(2 ΔlogL), for the SCT25
+  # (21) and SCT26 (25) samples. The paper names only the four added objects
+  # (Sect. 5: 2017 OF201, 2021 RR205, 2023 KQ14, 2024 FX26); the 21 are "the
+  # 21-object subset ... that appears in Siraj et al. (2025a)", not listed
+  # here, so the paper's own sample cannot be assembled from this paper.
+  # Also: our estimator is the plain von Mises likelihood on ϖ (the paper's
+  # Appendix A naive form, with a chi-square(2) p-value converted to σ), not
+  # the conditional likelihood of Eqs. (13)/(23), which also needs each
+  # object's sky position, distance and orbital pole.
   label: significance after adding off-cluster objects
   key: sigma_real_plus_two_sided
   fmt: sigma
@@ -24,4 +34,4 @@ result:
   comparison:
     kind: context_only
     within: null
-    note: different samples, 10 + 2 objects here, 21 + 4 in the paper
+    note: different sample (paper's 21 unlisted) and estimator (plain von Mises)
