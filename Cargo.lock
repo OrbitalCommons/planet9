@@ -1240,6 +1240,7 @@ dependencies = [
  "p9-core",
  "serde",
  "serde_json",
+ "starfield",
  "uom 0.38.0",
 ]
 
@@ -1633,9 +1634,13 @@ dependencies = [
 name = "p9-2018-similar-orbits"
 version = "0.1.0"
 dependencies = [
+ "nalgebra",
+ "p9-2017-binary-stripping",
  "p9-core",
  "rand 0.8.5",
  "rand_distr",
+ "serde",
+ "serde_json",
 ]
 
 [[package]]

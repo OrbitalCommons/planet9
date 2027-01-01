@@ -33,8 +33,8 @@ says which.
 | Bougakov+ 2026 (Galactic tides) | Nominal time series, CC-BY-4.0, <https://zenodo.org/records/20933813> | The nominal run: G3 max/min is 3.21 there, not the abstract's "order 10" |
 | de León+ 2017 (VN112 pair) | Common-epoch elements in the follow-up, arXiv:1709.06813 Table 1 | The pole separation: 4.0557° from those elements against the published 4.056° |
 | Iorio 2009 (Saturn) | arXiv version history | The sign: v1–v5 print the Galactic Centre at λ = 183.15°, v6 corrects the direction but not the coefficients |
-| Fienga+ 2016 (Cassini ranging) | Cassini range points at JPL, <https://ssd.jpl.nasa.gov/dat/planets/cassini_range_avg.txt> | The real residual series (the ephemeris refit stays approximate) |
-| Gomes+ 2023 (tracking) | INPOP Cassini normal points, <http://www.geoazur.fr/astrogeo/observations/base/saturn_div2b.html> | The real Cassini sampling for 2014–2017 |
+| Fienga+ 2016 (Cassini ranging) | Cassini range points at JPL, <https://ssd.jpl.nasa.gov/dat/planets/cassini_range_avg.txt> | Raw corrected light times, not residuals; later INPOP19a residuals are now in p9-core/data/cassini/ |
+| Gomes+ 2023 (tracking) | INPOP Cassini normal points, <http://www.geoazur.fr/astrogeo/observations/base/saturn_div2b.html> | Real Cassini sampling over 2006–2017; no per-point sigma column |
 | Siraj+ 2026 (cold classicals) | Free-element catalogue (ApJL 994, L36, machine-readable Table 1) and <https://github.com/katvolk/TNO-classifications> | The observed sample; not the mass arithmetic |
 
 ## All papers
@@ -164,7 +164,7 @@ says which.
 
 ## p9-2016-cassini-ranging (Fienga et al., 1602.06116)
 
-**Missing:** the real Cassini range data and the full INPOP refit (we use a line-of-sight proxy).
+**Missing:** the original INPOP15b residual series and global adjustment. Later INPOP19a normal points are public and now archived in `crates/p9-core/data/cassini/`, with units, provenance and checksums.
 
 **Checked**
 - https://arxiv.org/abs/1602.06116 : 3 versions, no ancillary files; no data statement. Paper says the Cassini data are "as described in (Folkner et al. 2014), (Hees et al. 2014)" and uses data to 2014.4.
@@ -177,7 +177,7 @@ says which.
 - https://ssd.jpl.nasa.gov/dat/planets/cassini_range_avg.txt : 36 kB, 196 Cassini range points 2004-05-29 to 2014-05-18, header credits Hees, Folkner, Jacobson & Park 2014; columns: UTC, DSN station, round-trip light time, spacecraft position/velocity relative to Saturn barycentre (ICRF). This is the dataset and span the paper cites. US government page, no licence text.
 - INPOP ephemeris files (inpop10a ... inpop21a; binary, ASCII, SPICE) at https://ftp.imcce.fr/pub/ephem/planets/ ; README says use "is subjected to conditions". No INPOP fitting code and no INPOP residual files there.
 
-**Use:** replace the synthetic residual series with real Earth-Saturn ranges reduced against DE440, then fit P9 plus Saturn/Earth state corrections. Removes the "proxy data" half of the miss; the global refit stays approximate. 2-4 days.
+**Round 11 correction:** the JPL light times are not residuals and are not used as such. The 623 later INPOP19a normal points from Di Ruscio et al. (2020) are two-way residuals in metres; no per-point uncertainties are supplied. A conditional Earth/Saturn state fit now uses these actual epochs and residuals with DE421 response geometry. It is not a DSN reduction or the original INPOP15b global fit, so the result is context-only. See `crates/p9-2016-cassini-ranging/data/README.md`.
 
 ## p9-2016-constraints (Brown & Batygin, 1603.05712)
 
@@ -502,10 +502,10 @@ says which.
 
 **Found (confirmed)**
 - JPL files `https://ssd.jpl.nasa.gov/planets/obs_data.html` (per-point epochs and sigmas; already used by us as bin counts).
-- INPOP Astrometric Planetary Data Base, Saturn spacecraft page `http://www.geoazur.fr/astrogeo/observations/base/saturn_div2b.html`: `cassini_apdb/Cass_Nav.txt` (572 points, 2006–2016), `Cass_TGF.txt` (42), `Cass_GF.txt` (9, 2017), with `ReadMe.txt` (Di Ruscio et al. 2020, 623 normal points). Columns: station, decimal year, residual (m). 16 kB total. This is the paper's "complete set of Cassini data points" from footnote 4.
+- INPOP Astrometric Planetary Data Base, Saturn spacecraft page `http://www.geoazur.fr/astrogeo/observations/base/saturn_div2b.html`: `cassini_apdb/Cass_Nav.txt` (572 points, 2006–2016), `Cass_TGF.txt` (42), `Cass_GF.txt` (9, 2017), with `ReadMe.txt` (Di Ruscio et al. 2020, 623 normal points). Columns: station, decimal-year UTC, two-way range residual relative to INPOP19a (m); no per-point sigma. 16 kB total. This is the paper's "complete set of Cassini data points" from footnote 4.
 - REBOUND (ascl:1110.016), REBOUNDx (ascl:2011.020): public, GPL-3.
 
-**Use:** replace the filled Cassini years with the 623 real epochs and use per-point JPL sigmas. That tests whether real sampling breaks the ring–planet degeneracy at the pole. 1–2 days. The H-based asteroid masses remain unpublished. Verdict: UNDERLYING TOOL PUBLIC.
+**Use:** replace the filled Cassini years with the 623 real epochs from the canonical `p9-core/data/cassini/` table. The files supply no per-point sigmas; any adopted weighting must be explicit. That tests whether real sampling breaks the ring–planet degeneracy at the pole. 1–2 days. The H-based asteroid masses remain unpublished. Verdict: UNDERLYING TOOL PUBLIC.
 
 ## p9-2022-iras-candidate — Rowan-Robinson 2022 (MNRAS 510, 3716)
 

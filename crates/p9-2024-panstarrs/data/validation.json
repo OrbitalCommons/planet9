@@ -1,0 +1,23 @@
+{
+  "author_flags": {
+    "combined": 78260,
+    "ps1": 68745,
+    "ps1_unique": 17054
+  },
+  "brier_score": 0.12151651525000307,
+  "classification_threshold": 0.5,
+  "confusion": {
+    "fn": 1394,
+    "fp": 11678,
+    "tn": 19577,
+    "tp": 67351
+  },
+  "model": {
+    "combined": 0.8174593922063289,
+    "expected_ps1": 0.7829906563320908,
+    "expected_unique": 0.20539939220632888,
+    "n": 100000,
+    "prior_fraction": 0.61206
+  },
+  "scope": "aggregate calibrated proxy, not nightly recovery"
+}

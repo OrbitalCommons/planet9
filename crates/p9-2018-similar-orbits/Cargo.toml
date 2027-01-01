@@ -8,3 +8,7 @@ description = "Reproduction of Khain et al. (2018) 'Dynamical Analysis of Three 
 p9-core = { path = "../p9-core" }
 rand = { workspace = true }
 rand_distr = { workspace = true }
+nalgebra = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+p9-2017-binary-stripping = { path = "../p9-2017-binary-stripping" }
