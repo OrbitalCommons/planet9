@@ -118,8 +118,10 @@ its plotted comparison now uses the same physical inclination on both sides.
 No other consumer of the constructor exists outside the crate's own tests.
 
 The ledger retains its existing characteristic-lower-end benchmark and remains
-**DIFFERS**, with its limitations now explicit. On the PR base the film totals
-remain **38 match / 29 differ / 52 uncompared**. This is an interface correction,
+**DIFFERS**, with its limitations now explicit. On the original audit base `c2fe38b`, film totals were unchanged at
+**38 match / 29 differ / 52 uncompared**. After merging the independent
+Round-15 additions through `5e1455f`, the combined export/Python gate gives
+**40 match / 32 differ / 47 uncompared**; this coordinate fix changes no verdict. This is an interface correction,
 not a claim that characteristic prose is a strict physical bound or that our
 vector model exactly reproduces the paper's Hamiltonian.
 
