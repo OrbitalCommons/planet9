@@ -6,18 +6,40 @@
 //! to land in the paper's published ranges.
 //!
 //! Computed values (this build):
-//!   small/warm (2.0 R⊕, p = 0.33, 0.6% H-He): H ≈ −5.21,  m ≈ 22.74
-//!   large/cold (2.6 R⊕, p = 0.47, 3.5% H-He): H ≈ −6.17,  m ≈ 21.79
-//!   most-likely heliocentric distance solved to ≈ 625 AU.
+//!   small/warm (2.0 R⊕, p = 0.33, 0.6% H-He): H ≈ −5.21,  m ≈ 22.78
+//!   large/cold (2.6 R⊕, p = 0.47, 3.5% H-He): H ≈ −6.17,  m ≈ 21.82
+//!   at the paper's 630 au aphelion.
 //! Published: H = −6.1..−5.2, m = +21.9..+22.7.
+//!
+//! The albedo fit (Sect. 5b, Fig. 1) is recomputed from Mallama et al.'s
+//! giant-planet albedos and checked against the printed coefficients.
 
+use p9_2025_russell_albedo::albedo::giant_power_law;
 use p9_2025_russell_albedo::{
-    absolute_h, apparent_v_most_likely, Composition, LARGE_COLD, MOST_LIKELY_DISTANCE_AU,
-    PUBLISHED_ALBEDO_MAX, PUBLISHED_ALBEDO_MIN, PUBLISHED_APPARENT_BRIGHT,
+    absolute_h, apparent_v_aphelion, Composition, APHELION_AU, LARGE_COLD, PUBLISHED_ALBEDO_MAX,
+    PUBLISHED_ALBEDO_MIN, PUBLISHED_ALBEDO_POWER_LAW, PUBLISHED_APPARENT_BRIGHT,
     PUBLISHED_APPARENT_FAINT, PUBLISHED_ENVELOPE_FRAC_MAX, PUBLISHED_ENVELOPE_FRAC_MIN,
-    PUBLISHED_H_BRIGHT, PUBLISHED_H_FAINT, PUBLISHED_RADIUS_MAX_EARTH, PUBLISHED_RADIUS_MIN_EARTH,
-    SMALL_WARM,
+    PUBLISHED_H_BRIGHT, PUBLISHED_H_FAINT, PUBLISHED_POWER_LAW_FIT, PUBLISHED_RADIUS_MAX_EARTH,
+    PUBLISHED_RADIUS_MIN_EARTH, SMALL_WARM,
 };
+
+#[test]
+fn power_law_albedo_matches_fig1() {
+    let fit = giant_power_law();
+    let [c, k, r2] = PUBLISHED_POWER_LAW_FIT;
+    assert!((fit.coeff - c).abs() < 5e-5, "coeff = {}", fit.coeff);
+    assert!(
+        (fit.exponent - k).abs() < 5e-5,
+        "exponent = {}",
+        fit.exponent
+    );
+    assert!((fit.r_squared - r2).abs() < 5e-5, "R2 = {}", fit.r_squared);
+    let a9 = fit.at(APHELION_AU);
+    assert!(
+        (a9 / PUBLISHED_ALBEDO_POWER_LAW - 1.0).abs() < 0.05,
+        "A9 = {a9}"
+    );
+}
 
 fn assert_in(x: f64, lo: f64, hi: f64, tol: f64, label: &str) {
     assert!(
@@ -99,9 +121,9 @@ fn absolute_magnitude_recomputed_in_published_band() {
 
 #[test]
 fn apparent_magnitude_recomputed_in_published_band() {
-    // Computed at the Reference Population 3.0 most-likely distance.
-    let m_bright = apparent_v_most_likely(&LARGE_COLD);
-    let m_faint = apparent_v_most_likely(&SMALL_WARM);
+    // Computed at the Reference Population 3.0 aphelion, 630 au.
+    let m_bright = apparent_v_aphelion(&LARGE_COLD);
+    let m_faint = apparent_v_aphelion(&SMALL_WARM);
     assert_in(
         m_bright,
         PUBLISHED_APPARENT_BRIGHT,
@@ -121,15 +143,6 @@ fn apparent_magnitude_recomputed_in_published_band() {
 }
 
 #[test]
-fn most_likely_distance_is_few_hundred_au() {
-    // Solved from the reflected-light law to straddle the published m band.
-    assert!(
-        (300.0..=900.0).contains(&MOST_LIKELY_DISTANCE_AU),
-        "most-likely distance = {MOST_LIKELY_DISTANCE_AU} AU"
-    );
-}
-
-#[test]
 fn h_and_m_are_monotone_across_the_endpoints() {
     // Sanity: a fabricated intermediate composition lands between the two
     // endpoints for both H and m, confirming the endpoints truly bracket.
@@ -140,8 +153,6 @@ fn h_and_m_are_monotone_across_the_endpoints() {
     };
     let h_mid = absolute_h(&mid);
     assert!(absolute_h(&LARGE_COLD) < h_mid && h_mid < absolute_h(&SMALL_WARM));
-    let m_mid = apparent_v_most_likely(&mid);
-    assert!(
-        apparent_v_most_likely(&LARGE_COLD) < m_mid && m_mid < apparent_v_most_likely(&SMALL_WARM)
-    );
+    let m_mid = apparent_v_aphelion(&mid);
+    assert!(apparent_v_aphelion(&LARGE_COLD) < m_mid && m_mid < apparent_v_aphelion(&SMALL_WARM));
 }
