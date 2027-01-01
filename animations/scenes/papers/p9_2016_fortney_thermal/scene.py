@@ -3,9 +3,10 @@
 Interior models leave Planet Nine at no more than 35-50 K, held there by its
 own heat rather than by sunlight. At that temperature methane condenses, and
 the clear hydrogen atmosphere lets 3-5 µm light escape some twenty orders of
-magnitude above what a blackbody of the same temperature emits. Reproduced in
-p9-2016-fortney-thermal, whose energy balance (with the heat flow scaled to the
-paper's models) gives the temperatures and the blackbody spectrum shown here
+magnitude above what a blackbody of the same temperature emits. Illustrated by
+p9-2016-fortney-thermal, whose energy balance (with the heat flow calibrated to
+the paper's models, so not a reproduction) gives the temperatures and the
+blackbody spectrum shown here
 (anim.json -> papers -> p9-2016-fortney-thermal).
 """
 import numpy as np
@@ -71,7 +72,8 @@ class FortneyThermal2016(Scene):
         self.play(Create(own), run_time=1.4)
         self.play(FadeIn(own_lab), run_time=0.4)
         cap = layout.say(
-            self, f"Heat left from its formation holds it at {d['teff_10me']:.0f} K instead",
+            self, f"Heat left from its formation holds it at {d['teff_10me']:.0f} K instead "
+                  "(heat flow scaled to the paper)",
             cap)
 
         # lighter and heavier planets, labelled outside the paper's band
