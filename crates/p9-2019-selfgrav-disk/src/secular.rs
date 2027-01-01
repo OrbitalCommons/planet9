@@ -289,7 +289,8 @@ mod tests {
     #[test]
     fn test_precession_period_order_of_magnitude() {
         // 10 M_earth disk, test particle at 250 AU: secular period of order
-        // 1e8-1e9 yr (paper Sec. 3).
+        // 1e8-1e9 yr (scaled from the paper's Sect. 4 timescale; see
+        // `reference::PRECESSION_PERIOD_LO_YR`).
         let sol = solve(250.0, &DiskProfile::fiducial(10.0));
         let p = sol.precession_period_yr();
         assert!(

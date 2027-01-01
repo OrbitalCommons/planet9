@@ -27,9 +27,15 @@ pub mod reference {
     /// Disk longitude of perihelion in the paper's frame (deg). The test
     /// particles confine ANTI-aligned, i.e. near varpi_disk + 180 deg.
     pub const VARPI_DISK_DEG: f64 = 0.0;
-    /// Secular precession period induced by a ~10 M_earth disk on a ~250 AU
-    /// test particle is of order 1e8-1e9 yr (paper Sec. 3, their Fig. 2-3
-    /// libration periods). Documented order of magnitude, not a point value.
+    /// Order-of-magnitude band for the disk-driven apsidal period of a
+    /// 10 M_earth disk, scaled from what the paper prints. Sect. 4 ("Disk
+    /// Precession") gives the secular timescale ≃ (M_sun/M_d) T_Kepler ≃ 1e10 yr
+    /// for a circular TNO orbit in a 1 M_earth axisymmetric disk; its footnote 7
+    /// adds that the rate scales with M_d and that disk and TNO eccentricities
+    /// shorten the timescale by at least an order of magnitude. For 10 M_earth
+    /// that is ~1e9 yr (circular, HI) and ≲1e8 yr (eccentric, LO). The paper
+    /// prints neither number; a previous version attributed "1e8-1e9 yr" to
+    /// Sect. 3 / Figs. 2-3, which carry no such periods.
     pub const PRECESSION_PERIOD_LO_YR: f64 = 1.0e8;
     pub const PRECESSION_PERIOD_HI_YR: f64 = 1.0e9;
 }

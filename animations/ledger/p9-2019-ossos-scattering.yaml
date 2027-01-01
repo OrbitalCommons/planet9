@@ -7,7 +7,10 @@ kind: dynamics
 headline: What the scattering objects allow
 claim: The 69 scattering objects and centaurs from OSSOS, with biases known, test whether
   a distant planet or the Oort cloud supplies the steeply tilted ones.
-adds: 'In the paper’s 69-object comparison, a five Earth-mass planet overproduces detached objects overall, despite matching their high-inclination share; its Oort-cloud model produces too few. Our row uses a reduced secular model.'
+adds: 'In the paper’s 69-object comparison, a distant five Earth-mass planet matches the share of
+  scatterers tilted above 45° (6.3% against 5.8% observed) but leaves the inclinations as a whole
+  too excited (median 18.4° against 13.7°); the Oort cloud alone gives about three times too few
+  steep ones. Our row uses a reduced secular model.'
 track: none
 result:
   label: scattering orbits lifted clear of Neptune (secular model)
