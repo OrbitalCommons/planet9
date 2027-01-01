@@ -11,8 +11,8 @@ use crate::population_comparison::{semi_major_axis_distribution, PopulationCompa
 
 /// Generate a bar chart comparing f_varpi confinement between populations.
 ///
-/// The IOC population shows weaker confinement (~67%) compared to the
-/// scattered disk (~88%), visualized as side-by-side bars.
+/// Legacy end-state fractions supplied by the caller, visualized side by
+/// side. These are not the paper's 67%/88% time-footprint observable.
 pub fn confinement_comparison_plot(
     comparison: &PopulationComparison,
     width: u32,

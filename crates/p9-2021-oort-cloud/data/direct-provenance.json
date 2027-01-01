@@ -1,0 +1,36 @@
+{
+  "source_commit": "7c170ffeb4c250f1b52dc9559b4fd87c47a228a0",
+  "paper": "https://arxiv.org/html/2104.05799v1",
+  "purpose": "reduced-population physical time-footprint experiment; not paper cluster snapshots",
+  "limits": [
+    "synthetic IOC initial conditions",
+    "96 particles per cohort, one seed",
+    "field stellar encounters omitted",
+    "vertical Galactic tide only"
+  ],
+  "rustc": "rustc 1.90.0 (1159e78c4 2025-09-14)",
+  "runs": {
+    "ioc": {
+      "sha256": "ee19f0d28d5b48d58b0883f6d9b37c4c55efe819921224219aee546be16d6415",
+      "recipe": "cargo run --release -p p9-2021-oort-cloud --example direct_footprints -- ioc direct-ioc.json",
+      "observable_footprints": 212,
+      "anti_aligned_footprints": 145,
+      "distinct_bodies": 14,
+      "fraction": 0.6839622641509434,
+      "elapsed_seconds": 2451.020133399,
+      "unresolved": 0,
+      "boundary_removed": 17
+    },
+    "disk": {
+      "sha256": "8f860e277f40df47fc40a621588b73fe4089370398cc9f26b99448370ae2020f",
+      "recipe": "cargo run --release -p p9-2021-oort-cloud --example direct_footprints -- disk direct-disk.json",
+      "observable_footprints": 4264,
+      "anti_aligned_footprints": 2963,
+      "distinct_bodies": 42,
+      "fraction": 0.6948874296435272,
+      "elapsed_seconds": 2747.476870247,
+      "unresolved": 0,
+      "boundary_removed": 33
+    }
+  }
+}

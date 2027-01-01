@@ -69,18 +69,23 @@
 
 - scene: OortCloud2021
   say: >-
-    Inner Oort cloud orbits keep well away from the planets, and left alone
-    they stay there. Add Planet Nine for billions of years and its slow pull
-    walks a good many down into the belt. Without it, none move. Now ask which
-    way everything points. The natives mostly point away from the planet. The
-    recruits are herded less tightly. Our simplified model lands below the
-    paper on both counts, but keeps the order.
+    The paper measures how often qualifying orbits point away from Planet Nine,
+    using time samples rather than just the surviving end states. Our new
+    experiment follows two small populations for
+    {papers.p9-2021-oort-cloud.paper_duration_gyr|.1f} billion years and applies
+    the same late-time orbital cuts. Repeated samples of one body are not
+    independent evidence. Our cloud starts synthetically, and we omit passing
+    stars, so the comparison still has physical limitations.
 
 - scene: Adds_p9_2021_oort_cloud
   say: >-
-    Here we differ from the paper, and plainly: our reduced runs confine far
-    fewer orbits than it reports. The ordering survives. So does the moral:
-    mix two populations, and the planet you infer changes.
+    The paper finds a large difference between its two populations. Our
+    cloud is close to its fraction, but only
+    {papers.p9-2021-oort-cloud.ioc.n_distinct_observable|d} bodies contribute;
+    that small synthetic population is ungraded. The disk gives
+    {papers.p9-2021-oort-cloud.disk.fraction|.1%} against the paper's
+    {papers.p9-2021-oort-cloud.published.f_varpi_scattered|.0%}.
+    We have not reproduced the paper's population contrast.
 
 - scene: Claim_p9_2021_perihelion_gap
   say: >-
