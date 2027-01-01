@@ -51,7 +51,7 @@ class SmallSpacecraft2023(Scene):
             f"paper limit: {d['threshold_rad']:.0e} rad",
             font_size=18,
             color=P.SUBTLE,
-        ).move_to([0, -2.05, 0])
+        ).move_to([0, -2.6, 0])
         self.play(FadeIn(bound))
         timing.hold_to_read(self, bound, settle=0.5)
         self.play(FadeOut(VGroup(pl, signal, magnetic, limit, key, bound, cap)))
