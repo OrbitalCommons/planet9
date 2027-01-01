@@ -121,6 +121,7 @@ members = [
     "crates/p9-2026-flyby-survival",
     "crates/p9-2023-dark-satellites",
     "crates/p9-2009-iorio-tidal",
+    "crates/p9-2005-astrometric-microlensing",
 ]
 
 [workspace.dependencies]
