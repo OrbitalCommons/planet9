@@ -7,19 +7,30 @@ kind: critique
 headline: The clustering, remeasured
 claim: A likelihood method that does not care where surveys pointed, applied to every distant
   object on a long-term stable orbit, measures how real the clustering is.
-adds: 'The paper grows its stable sample from 21 to 25 objects and reports clustering falling from 2.7σ to 1.9σ. Its survey-aware fit needs inputs the paper does not print. A plain von Mises fit on our ten objects plus two discoveries gives 1.8σ two-sided (1.4σ one-sided on the gauge).'
+adds: 'Its survey-aware fit, 2.7σ falling to 1.9σ, is not reproduced: positions at observation are unprinted, and 2021 RR205 and 2024 FX26 lack usable orbits here. Its simple method on its 21 objects gives 2.80σ (11 objects: 2.55σ against 2.5σ). Our von Mises fit, ten plus two: 1.76σ, 1.4σ one-sided on the gauge.'
 track: clustering
 clustering:
   sigma: '@sigma'
   stance: con
-  label: Siraj+ 2026
+  # Our von Mises fit (vetted ten plus two discoveries), one-sided; not the
+  # paper's 1.9σ. The label says so on the gauge and the trend scene.
+  label: Siraj+ 2026, our fit
 sample:
   n: '@paper_n_sample'
   what: distant objects on long-term stable orbits
 result:
-  # Context only. The 2.7σ and 1.9σ are the 3D conditional-likelihood column
-  # of Table 1 (abstract; Sect. 7), Z = sqrt(2 ΔlogL), for SCT25 (21 objects)
-  # and SCT26 (25). Sample: SCT25 is the 21 stable/metastable objects of
+  # Graded: the paper's Sect. 6 simple method on SCT25 (21 objects), Table 1
+  # Simple column 2.8σ. Both sides compute the same statistic on the same
+  # objects: mean resultant length R of ϖ, Monte Carlo p = fraction of
+  # uniform trials with R_MC > R, one-sided Gaussian σ. Ours (400 000 trials,
+  # seed 2026) is 2.80σ (R = 0.520, p = 0.0026). Default sigma rule, absolute
+  # 0.2. Context, not graded: BB21 (11 objects) 2.55σ against 2.5σ; our von
+  # Mises fit on the vetted ten plus OF201 and Ammonite, 1.76σ two-sided
+  # (`sigma_real_plus_two_sided`; 1.4σ one-sided on the gauge).
+  # NOT reproduced: the headline. The 2.7σ and 1.9σ are the 3D
+  # conditional-likelihood column of Table 1 (abstract; Sect. 7),
+  # Z = sqrt(2 ΔlogL), for SCT25 (21 objects) and SCT26 (25).
+  # Sample: SCT25 is the 21 stable/metastable objects of
   # Siraj et al. (2025a) Table 1 with a > 160 AU, and BB21 the 11 flagged
   # there; both load from p9-2024-siraj-orbit (`sct25_varpi`, `bb21_varpi`).
   # SCT26 cannot be assembled: of the four added objects (Sect. 5: 2017 OF201,
@@ -29,15 +40,9 @@ result:
   # (3D) orbital pole at the observation epoch; none is printed and the epoch
   # is unstated, so it is not implemented. Ours is a plain von Mises fit on
   # ϖ (Appendix A naive form, Eq. A4) with Wilks' chi-square(2) p converted
-  # to σ. The paper's Sect. 6 simple method (mean resultant length, uniform
-  # Monte Carlo, one-sided σ) on BB21 and SCT25 gives 2.55σ and 2.80σ
-  # against the printed 2.5σ and 2.8σ (`paper_samples`); that is a different
-  # column and is not graded here.
-  label: von Mises fit, our ten objects plus two discoveries
-  key: sigma_real_plus_two_sided
+  # to σ; it is context only.
+  # Before: `sigma_real_plus_two_sided` 1.76σ against 1.9σ, context only.
+  label: Sect. 6 simple method, 21 objects (Table 1)
+  key: simple_sigma_sct25
   fmt: sigma
-  published: 1.9
-  comparison:
-    kind: context_only
-    within: null
-    note: not the paper's estimator or its 25 objects
+  published: '@published_simple_sigma_sct25'

@@ -381,16 +381,17 @@
     bump. Each object votes, according to whether it sits where the bump is
     high. On our ten objects, the bump wins. Now add the two discoveries from
     2025. Both sit where the bump is low, so both vote against, and the
-    refitted bump sags. The paper sees the same slide in its own larger sample.
+    refitted bump sags. That is our simple fit. The paper reports a similar
+    slide with its own estimator on a larger sample, which we cannot reproduce.
 
 - scene: Adds_p9_2026_apsidal_clustering
   say: >-
-    The paper's clustering falls from two point seven sigma to one point nine
-    as its stable sample grows. Its survey-aware fit needs inputs the paper
-    does not print, so we cannot run it. A plain von Mises fit on our smaller
-    frozen sample lands near that final figure, and the paper's simpler test
-    on its own samples gives its printed numbers. Different method, different
-    objects, so it goes unscored. More orbits, less certainty.
+    The paper's survey-aware fit falls from two point seven sigma to one point
+    nine as its sample grows. We do not reproduce that: the positions it needs
+    are not printed, and two of the four new objects lack the needed orbits here. What we
+    grade is the simpler test in the paper's table, on its twenty-one objects:
+    two point eight sigma, as printed. On eleven objects it is close too. Our
+    own plain fit on a smaller sample is context. More orbits, less certainty.
 
 - scene: ActRecap_I
   say: >-
