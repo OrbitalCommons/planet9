@@ -186,5 +186,5 @@ class Commensurabilities2016(Scene):
         self.play(FadeOut(cap), run_time=0.3)
 
         layout.show_takeaway(
-            self, f"Here: {d['n_unstable']} unstable orbits; "
-            f"paper: {ledger.entry(CRATE)['result']['published']:.0f}.", settle=1.0)
+            self, f"Here: {d['n_unstable']} drift over {100 * d['unstable_excursion']:.0f}%; "
+            f"paper: {ledger.entry(CRATE)['result']['published']:.0f} strongly unstable.", settle=1.0)

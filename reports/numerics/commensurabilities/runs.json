@@ -1,0 +1,645 @@
+{
+  "source_url": "https://arxiv.org/html/1604.06241v2",
+  "paper_html_sha256": "7e0af9471642c37b8b892e1dbfe904f0d3724482e1843d04f78f4f652826ebc0",
+  "runs": [
+    {
+      "dt_days": 3000.0,
+      "elapsed_seconds": 6.302224355,
+      "mode": "baseline",
+      "objects": [
+        {
+          "a_excursion": 0.014751718846540663,
+          "lost_myr": null,
+          "max_i_deg": 13.716271556590346,
+          "min_q_au": 76.04146600127997,
+          "name": "Sedna",
+          "unresolved": 0,
+          "unstable_myr": null
+        },
+        {
+          "a_excursion": 0.011616424246710973,
+          "lost_myr": null,
+          "max_i_deg": 24.046800000000005,
+          "min_q_au": 60.348314230417955,
+          "name": "2012 VP113",
+          "unresolved": 0,
+          "unstable_myr": null
+        },
+        {
+          "a_excursion": 0.032122022681780826,
+          "lost_myr": null,
+          "max_i_deg": 27.302487026022046,
+          "min_q_au": 48.64670771806624,
+          "name": "2010 GB174",
+          "unresolved": 0,
+          "unstable_myr": null
+        },
+        {
+          "a_excursion": 0.04911992983258548,
+          "lost_myr": null,
+          "max_i_deg": 25.562949999999997,
+          "min_q_au": 35.926581708109126,
+          "name": "2004 VN112",
+          "unresolved": 0,
+          "unstable_myr": null
+        },
+        {
+          "a_excursion": 0.2638279458563385,
+          "lost_myr": null,
+          "max_i_deg": 29.61401999999999,
+          "min_q_au": 23.454381699942445,
+          "name": "2013 RF98",
+          "unresolved": 0,
+          "unstable_myr": 2.4
+        },
+        {
+          "a_excursion": 0.3533848715837143,
+          "lost_myr": null,
+          "max_i_deg": 19.46977177762324,
+          "min_q_au": 30.755793683325642,
+          "name": "2007 TG422",
+          "unresolved": 0,
+          "unstable_myr": 0.2
+        }
+      ],
+      "planet": {
+        "a": 700.0,
+        "e": 0.6,
+        "i": 0.5235987755982988,
+        "mass_earth": 10.0,
+        "mean_anomaly": 3.141592653589793,
+        "omega": 2.6179938779914944,
+        "omega_big": 1.9722220547535925
+      },
+      "t_myr": 30.0
+    },
+    {
+      "dt_days": 3000.0,
+      "elapsed_seconds": 10.307258588,
+      "mode": "long",
+      "objects": [
+        {
+          "a_excursion": 0.014882110782237454,
+          "lost_myr": null,
+          "max_i_deg": 15.484086156214492,
+          "min_q_au": 76.04146600127997,
+          "name": "Sedna",
+          "unresolved": 0,
+          "unstable_myr": null
+        },
+        {
+          "a_excursion": 0.01214830333890844,
+          "lost_myr": null,
+          "max_i_deg": 24.046800000000005,
+          "min_q_au": 48.946503210689755,
+          "name": "2012 VP113",
+          "unresolved": 0,
+          "unstable_myr": null
+        },
+        {
+          "a_excursion": 0.032122022681780826,
+          "lost_myr": null,
+          "max_i_deg": 31.41612263645704,
+          "min_q_au": 48.64670771806624,
+          "name": "2010 GB174",
+          "unresolved": 0,
+          "unstable_myr": null
+        },
+        {
+          "a_excursion": 0.24444926918007934,
+          "lost_myr": null,
+          "max_i_deg": 25.562949999999997,
+          "min_q_au": 28.765560744364866,
+          "name": "2004 VN112",
+          "unresolved": 0,
+          "unstable_myr": 45.2
+        },
+        {
+          "a_excursion": 0.8327173909223966,
+          "lost_myr": null,
+          "max_i_deg": 31.816656464654812,
+          "min_q_au": 14.038484638899796,
+          "name": "2013 RF98",
+          "unresolved": 0,
+          "unstable_myr": 2.4
+        },
+        {
+          "a_excursion": 0.6802404943679521,
+          "lost_myr": null,
+          "max_i_deg": 20.047606539371525,
+          "min_q_au": 29.75976172012002,
+          "name": "2007 TG422",
+          "unresolved": 0,
+          "unstable_myr": 0.2
+        }
+      ],
+      "planet": {
+        "a": 700.0,
+        "e": 0.6,
+        "i": 0.5235987755982988,
+        "mass_earth": 10.0,
+        "mean_anomaly": 3.141592653589793,
+        "omega": 2.6179938779914944,
+        "omega_big": 1.9722220547535925
+      },
+      "t_myr": 60.0
+    },
+    {
+      "dt_days": 3000.0,
+      "elapsed_seconds": 28.093894893,
+      "mode": "paper-duration",
+      "objects": [
+        {
+          "a_excursion": 0.015193734684477371,
+          "lost_myr": null,
+          "max_i_deg": 23.43560898424803,
+          "min_q_au": 76.04146600127997,
+          "name": "Sedna",
+          "unresolved": 0,
+          "unstable_myr": null
+        },
+        {
+          "a_excursion": 0.04055362156663986,
+          "lost_myr": null,
+          "max_i_deg": 24.046800000000005,
+          "min_q_au": 45.65589275723613,
+          "name": "2012 VP113",
+          "unresolved": 0,
+          "unstable_myr": null
+        },
+        {
+          "a_excursion": 0.032122022681780826,
+          "lost_myr": null,
+          "max_i_deg": 31.41612263645704,
+          "min_q_au": 48.64670771806624,
+          "name": "2010 GB174",
+          "unresolved": 0,
+          "unstable_myr": null
+        },
+        {
+          "a_excursion": 0.38353136208096267,
+          "lost_myr": null,
+          "max_i_deg": 37.00893153889091,
+          "min_q_au": 28.765560744364866,
+          "name": "2004 VN112",
+          "unresolved": 0,
+          "unstable_myr": 45.2
+        },
+        {
+          "a_excursion": 31.720193063046416,
+          "lost_myr": 81.0,
+          "max_i_deg": 40.40315546585808,
+          "min_q_au": 9.976621395327639,
+          "name": "2013 RF98",
+          "unresolved": 0,
+          "unstable_myr": 2.4
+        },
+        {
+          "a_excursion": 6.481186971489021,
+          "lost_myr": 173.4,
+          "max_i_deg": 34.3732639733073,
+          "min_q_au": 8.609833413972114,
+          "name": "2007 TG422",
+          "unresolved": 0,
+          "unstable_myr": 0.2
+        }
+      ],
+      "planet": {
+        "a": 700.0,
+        "e": 0.6,
+        "i": 0.5235987755982988,
+        "mass_earth": 10.0,
+        "mean_anomaly": 3.141592653589793,
+        "omega": 2.6179938779914944,
+        "omega_big": 1.9722220547535925
+      },
+      "t_myr": 200.0
+    },
+    {
+      "dt_days": 1500.0,
+      "elapsed_seconds": 9.162962513,
+      "mode": "half-step",
+      "objects": [
+        {
+          "a_excursion": 0.014671402526096023,
+          "lost_myr": null,
+          "max_i_deg": 13.723559226342433,
+          "min_q_au": 76.04146600127997,
+          "name": "Sedna",
+          "unresolved": 0,
+          "unstable_myr": null
+        },
+        {
+          "a_excursion": 0.011338243694138878,
+          "lost_myr": null,
+          "max_i_deg": 24.046800000000005,
+          "min_q_au": 60.88945820156224,
+          "name": "2012 VP113",
+          "unresolved": 0,
+          "unstable_myr": null
+        },
+        {
+          "a_excursion": 0.03092337774362537,
+          "lost_myr": null,
+          "max_i_deg": 27.910475827941912,
+          "min_q_au": 48.55610312054415,
+          "name": "2010 GB174",
+          "unresolved": 0,
+          "unstable_myr": null
+        },
+        {
+          "a_excursion": 0.19964200326924997,
+          "lost_myr": null,
+          "max_i_deg": 25.562949999999997,
+          "min_q_au": 35.12372585595164,
+          "name": "2004 VN112",
+          "unresolved": 0,
+          "unstable_myr": 19.8
+        },
+        {
+          "a_excursion": 0.6378399123128119,
+          "lost_myr": null,
+          "max_i_deg": 29.61401999999999,
+          "min_q_au": 23.822172981340184,
+          "name": "2013 RF98",
+          "unresolved": 0,
+          "unstable_myr": 10.8
+        },
+        {
+          "a_excursion": 0.9950749089768146,
+          "lost_myr": null,
+          "max_i_deg": 18.946816708883816,
+          "min_q_au": 30.73433898387761,
+          "name": "2007 TG422",
+          "unresolved": 0,
+          "unstable_myr": 0.4
+        }
+      ],
+      "planet": {
+        "a": 700.0,
+        "e": 0.6,
+        "i": 0.5235987755982988,
+        "mass_earth": 10.0,
+        "mean_anomaly": 3.141592653589793,
+        "omega": 2.6179938779914944,
+        "omega_big": 1.9722220547535925
+      },
+      "t_myr": 30.0
+    },
+    {
+      "dt_days": 750.0,
+      "elapsed_seconds": 19.045872758,
+      "mode": "quarter-step",
+      "objects": [
+        {
+          "a_excursion": 0.014671578727132536,
+          "lost_myr": null,
+          "max_i_deg": 13.719983078524688,
+          "min_q_au": 76.04146600127997,
+          "name": "Sedna",
+          "unresolved": 0,
+          "unstable_myr": null
+        },
+        {
+          "a_excursion": 0.011376729303169027,
+          "lost_myr": null,
+          "max_i_deg": 24.046800000000005,
+          "min_q_au": 58.493671315386074,
+          "name": "2012 VP113",
+          "unresolved": 0,
+          "unstable_myr": null
+        },
+        {
+          "a_excursion": 0.06326009834959986,
+          "lost_myr": null,
+          "max_i_deg": 29.6476100425609,
+          "min_q_au": 48.72449272530012,
+          "name": "2010 GB174",
+          "unresolved": 0,
+          "unstable_myr": 8.2
+        },
+        {
+          "a_excursion": 0.21477726131086292,
+          "lost_myr": null,
+          "max_i_deg": 25.562949999999997,
+          "min_q_au": 36.0446699400016,
+          "name": "2004 VN112",
+          "unresolved": 0,
+          "unstable_myr": 17.0
+        },
+        {
+          "a_excursion": 0.23250242726275752,
+          "lost_myr": null,
+          "max_i_deg": 29.61401999999999,
+          "min_q_au": 22.00769443836286,
+          "name": "2013 RF98",
+          "unresolved": 0,
+          "unstable_myr": 7.0
+        },
+        {
+          "a_excursion": 0.2520024632739039,
+          "lost_myr": null,
+          "max_i_deg": 20.060828058981215,
+          "min_q_au": 30.051054543288455,
+          "name": "2007 TG422",
+          "unresolved": 0,
+          "unstable_myr": 0.2
+        }
+      ],
+      "planet": {
+        "a": 700.0,
+        "e": 0.6,
+        "i": 0.5235987755982988,
+        "mass_earth": 10.0,
+        "mean_anomaly": 3.141592653589793,
+        "omega": 2.6179938779914944,
+        "omega_big": 1.9722220547535925
+      },
+      "t_myr": 30.0
+    },
+    {
+      "dt_days": 375.0,
+      "elapsed_seconds": 34.112069217,
+      "mode": "eighth-step",
+      "objects": [
+        {
+          "a_excursion": 0.014671614094698564,
+          "lost_myr": null,
+          "max_i_deg": 13.73287975046304,
+          "min_q_au": 76.04146600127997,
+          "name": "Sedna",
+          "unresolved": 0,
+          "unstable_myr": null
+        },
+        {
+          "a_excursion": 0.011420189447874565,
+          "lost_myr": null,
+          "max_i_deg": 24.046800000000005,
+          "min_q_au": 61.117610818274144,
+          "name": "2012 VP113",
+          "unresolved": 0,
+          "unstable_myr": null
+        },
+        {
+          "a_excursion": 0.07873403994311867,
+          "lost_myr": null,
+          "max_i_deg": 28.657110556439566,
+          "min_q_au": 48.72449272530012,
+          "name": "2010 GB174",
+          "unresolved": 0,
+          "unstable_myr": 22.0
+        },
+        {
+          "a_excursion": 0.14773870416569004,
+          "lost_myr": null,
+          "max_i_deg": 25.562949999999997,
+          "min_q_au": 35.79797384599381,
+          "name": "2004 VN112",
+          "unresolved": 0,
+          "unstable_myr": 14.8
+        },
+        {
+          "a_excursion": 1.4227154081300317,
+          "lost_myr": null,
+          "max_i_deg": 29.679180612368942,
+          "min_q_au": 25.916555501072878,
+          "name": "2013 RF98",
+          "unresolved": 0,
+          "unstable_myr": 4.0
+        },
+        {
+          "a_excursion": 0.2967843171520288,
+          "lost_myr": null,
+          "max_i_deg": 19.787379594914814,
+          "min_q_au": 29.22483942443062,
+          "name": "2007 TG422",
+          "unresolved": 0,
+          "unstable_myr": 0.8
+        }
+      ],
+      "planet": {
+        "a": 700.0,
+        "e": 0.6,
+        "i": 0.5235987755982988,
+        "mass_earth": 10.0,
+        "mean_anomaly": 3.141592653589793,
+        "omega": 2.6179938779914944,
+        "omega_big": 1.9722220547535925
+      },
+      "t_myr": 30.0
+    },
+    {
+      "dt_days": 3000.0,
+      "elapsed_seconds": 5.076545065,
+      "mode": "paper-phase",
+      "objects": [
+        {
+          "a_excursion": 0.014986046467632687,
+          "lost_myr": null,
+          "max_i_deg": 13.736549229280932,
+          "min_q_au": 76.04146600127997,
+          "name": "Sedna",
+          "unresolved": 0,
+          "unstable_myr": null
+        },
+        {
+          "a_excursion": 0.007571887649223105,
+          "lost_myr": null,
+          "max_i_deg": 24.046800000000005,
+          "min_q_au": 60.251227406364556,
+          "name": "2012 VP113",
+          "unresolved": 0,
+          "unstable_myr": null
+        },
+        {
+          "a_excursion": 0.037713184740526616,
+          "lost_myr": null,
+          "max_i_deg": 27.816090052469498,
+          "min_q_au": 48.72449272530012,
+          "name": "2010 GB174",
+          "unresolved": 0,
+          "unstable_myr": null
+        },
+        {
+          "a_excursion": 0.1518252020010935,
+          "lost_myr": null,
+          "max_i_deg": 25.562949999999997,
+          "min_q_au": 35.28953832076336,
+          "name": "2004 VN112",
+          "unresolved": 0,
+          "unstable_myr": 18.2
+        },
+        {
+          "a_excursion": 0.032462653502712206,
+          "lost_myr": null,
+          "max_i_deg": 29.61401999999999,
+          "min_q_au": 18.425365016278118,
+          "name": "2013 RF98",
+          "unresolved": 0,
+          "unstable_myr": null
+        },
+        {
+          "a_excursion": 0.23853928733642782,
+          "lost_myr": null,
+          "max_i_deg": 20.188258404888135,
+          "min_q_au": 29.3525096830655,
+          "name": "2007 TG422",
+          "unresolved": 0,
+          "unstable_myr": 3.8
+        }
+      ],
+      "planet": {
+        "a": 700.0,
+        "e": 0.6,
+        "i": 0.5235987755982988,
+        "mass_earth": 10.0,
+        "mean_anomaly": 0.7946012294934726,
+        "omega": 2.6179938779914944,
+        "omega_big": 1.9722220547535925
+      },
+      "t_myr": 30.0
+    },
+    {
+      "dt_days": 3000.0,
+      "elapsed_seconds": 5.153602765,
+      "mode": "orbit-a",
+      "objects": [
+        {
+          "a_excursion": 0.015417637768652351,
+          "lost_myr": null,
+          "max_i_deg": 14.730672811607157,
+          "min_q_au": 76.04146600127997,
+          "name": "Sedna",
+          "unresolved": 0,
+          "unstable_myr": null
+        },
+        {
+          "a_excursion": 0.010200513111540369,
+          "lost_myr": null,
+          "max_i_deg": 24.305979326989394,
+          "min_q_au": 70.44504064720533,
+          "name": "2012 VP113",
+          "unresolved": 0,
+          "unstable_myr": null
+        },
+        {
+          "a_excursion": 0.02036927373667231,
+          "lost_myr": null,
+          "max_i_deg": 30.890906566365768,
+          "min_q_au": 48.72449272530012,
+          "name": "2010 GB174",
+          "unresolved": 0,
+          "unstable_myr": null
+        },
+        {
+          "a_excursion": 0.03189079280398635,
+          "lost_myr": null,
+          "max_i_deg": 25.562949999999997,
+          "min_q_au": 45.31715903223988,
+          "name": "2004 VN112",
+          "unresolved": 0,
+          "unstable_myr": null
+        },
+        {
+          "a_excursion": 0.15491386191063802,
+          "lost_myr": null,
+          "max_i_deg": 29.61401999999999,
+          "min_q_au": 32.27725431971331,
+          "name": "2013 RF98",
+          "unresolved": 0,
+          "unstable_myr": 7.0
+        },
+        {
+          "a_excursion": 0.228483484179,
+          "lost_myr": null,
+          "max_i_deg": 21.111406026808268,
+          "min_q_au": 34.783463494103074,
+          "name": "2007 TG422",
+          "unresolved": 0,
+          "unstable_myr": 0.6
+        }
+      ],
+      "planet": {
+        "a": 701.0,
+        "e": 0.6,
+        "i": 0.5759586531581288,
+        "mass_earth": 10.0,
+        "mean_anomaly": 3.141592653589793,
+        "omega": 2.478367537831948,
+        "omega_big": 1.5533430342749532
+      },
+      "t_myr": 30.0
+    },
+    {
+      "dt_days": 3000.0,
+      "elapsed_seconds": 4.9624670779999995,
+      "mode": "orbit-b",
+      "objects": [
+        {
+          "a_excursion": 0.015362942551106989,
+          "lost_myr": null,
+          "max_i_deg": 14.73975085885442,
+          "min_q_au": 76.04146600127997,
+          "name": "Sedna",
+          "unresolved": 0,
+          "unstable_myr": null
+        },
+        {
+          "a_excursion": 0.011810468733508132,
+          "lost_myr": null,
+          "max_i_deg": 24.046800000000005,
+          "min_q_au": 71.34389270423982,
+          "name": "2012 VP113",
+          "unresolved": 0,
+          "unstable_myr": null
+        },
+        {
+          "a_excursion": 0.01900012641359626,
+          "lost_myr": null,
+          "max_i_deg": 31.008727583777837,
+          "min_q_au": 48.72449272530012,
+          "name": "2010 GB174",
+          "unresolved": 0,
+          "unstable_myr": null
+        },
+        {
+          "a_excursion": 0.019280239781421852,
+          "lost_myr": null,
+          "max_i_deg": 25.562949999999997,
+          "min_q_au": 39.02822101747817,
+          "name": "2004 VN112",
+          "unresolved": 0,
+          "unstable_myr": null
+        },
+        {
+          "a_excursion": 0.12263904580363345,
+          "lost_myr": null,
+          "max_i_deg": 29.61401999999999,
+          "min_q_au": 30.912561874749976,
+          "name": "2013 RF98",
+          "unresolved": 0,
+          "unstable_myr": 3.6
+        },
+        {
+          "a_excursion": 0.4264399041155287,
+          "lost_myr": null,
+          "max_i_deg": 18.643058373431376,
+          "min_q_au": 34.99331926581336,
+          "name": "2007 TG422",
+          "unresolved": 0,
+          "unstable_myr": 0.6
+        }
+      ],
+      "planet": {
+        "a": 700.0,
+        "e": 0.6,
+        "i": 0.5235987755982988,
+        "mass_earth": 10.0,
+        "mean_anomaly": 3.141592653589793,
+        "omega": 2.3387411976724017,
+        "omega_big": 1.7802358370342162
+      },
+      "t_myr": 30.0
+    }
+  ]
+}
