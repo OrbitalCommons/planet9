@@ -13,9 +13,12 @@
 //! i.e. a /4 denominator — the previous /8 with the 1/2 already inside
 //! J2_eff undercounted the planetary quadrupole by a factor of 2.
 //!
-//! The paper reports the J2 term's share of H at a = 1000 AU as < 2% at
-//! q = 75 AU, ~7% at q = 50 AU and ~25% at q = 30 AU (their Section 2);
-//! `j2_fraction` is tested against the q = 75 AU bound.
+//! The paper reports the J2 term's share of H at a = 1000 AU as "less than
+//! 2%" at q = 75 AU, 7% at q = 50 AU and 25% at q = 30 AU, and at
+//! a = 5000 AU about 10% at q = 30 AU and 2% at q = 50 AU (Section 3, the
+//! paragraph after Fig. 4's caption), for the orbits of its Fig. 3 phase
+//! portraits, whose vertical action is fixed by Eq. (4).
+//! [`j2_fraction_eq4`] evaluates the share on that action.
 //!
 //! The galactic tide is *neglected* in the paper's primary analysis (they
 //! cite Saillenfest et al. for tide-driven chaos); `include_galactic_tide`
@@ -154,18 +157,12 @@ pub fn secular_hamiltonian_full(
 
 /// Fraction of the Hamiltonian's value carried by the planetary J2 term
 /// (the paper's metric: "this term accounts for less than 2% of the
-/// Hamiltonian's value at q = 75 AU", Batygin & Nesvorny 2024, Sec. 2):
+/// Hamiltonian's value at q = 75 AU", Batygin & Nesvorny 2024, Section 3):
 ///
 ///   f = |H_J2| / (|H_J2| + |<Psi_MN>|)
 ///
-/// NOTE (reproduction discrepancy): with the paper's own stated fit
-/// (M_IOC = 3 M_earth, a_tilde = 200 AU, b_tilde/a_tilde = 5) and the
-/// corrected planetary quadrupole, this evaluates to ~7% at
-/// (a, q, i) = (1000 AU, 75 AU, 30 deg) and ~35% at q = 30 AU — larger than
-/// the paper's quoted <2% / 25%. The *trend* (steep growth of the planetary
-/// share as q drops, ~ eta^-3) reproduces; the absolute normalization of the
-/// paper's percentages could not be reproduced from the quantities the paper
-/// defines and is tested here as computed.
+/// The share depends strongly on the inclination through (3 cos^2 i - 1);
+/// the paper's percentages are for its Eq. (4) action, see [`j2_fraction_eq4`].
 pub fn j2_fraction(a: f64, e: f64, i: f64, omega: f64, params: &HamiltonianParams) -> f64 {
     let hj = h_j2(a, e, i, params.j2_eff).abs();
     let hm = orbit_averaged_potential(a, e, i, omega, &params.mn_params, params.n_quadrature).abs();
@@ -173,6 +170,25 @@ pub fn j2_fraction(a: f64, e: f64, i: f64, omega: f64, params: &HamiltonianParam
         return 0.0;
     }
     hj / (hj + hm)
+}
+
+/// The vertical action of the paper's phase portraits, Eq. (4):
+/// J = sqrt(1 - e^2) cos i of a zero-inclination orbit with q = a_N,
+/// J = sqrt(a_N (2a - a_N)) / a.
+pub fn eq4_vertical_action(a: f64) -> f64 {
+    (A_NEPTUNE_AU * (2.0 * a - A_NEPTUNE_AU)).sqrt() / a
+}
+
+/// [`j2_fraction`] at (a, q) on the paper's Eq. (4) action, where
+/// cos i = J / sqrt(1 - e^2). Below q = a_N no inclination has that action
+/// (J exceeds sqrt(1 - e^2)); there the orbit is taken as planar, i = 0,
+/// which at the paper's q = 30 AU (a_N = 30.07 AU) is the Eq. (4) orbit
+/// itself to 0.2% in eta.
+pub fn j2_fraction_eq4(a: f64, q: f64, omega: f64, params: &HamiltonianParams) -> f64 {
+    let e = 1.0 - q / a;
+    let eta = (1.0 - e * e).sqrt();
+    let i = (eq4_vertical_action(a) / eta).min(1.0).acos();
+    j2_fraction(a, e, i, omega, params)
 }
 
 #[cfg(test)]
@@ -238,22 +254,21 @@ mod tests {
     #[test]
     fn test_j2_fraction_small_at_large_q() {
         let params = HamiltonianParams::default_paper();
-        // At a=1000, e=0.925 => q=75 AU, i=30 deg. The paper quotes < 2%;
-        // with its own published fit parameters the computed share is ~7%
-        // (see `j2_fraction` docs). Assert the computed value: small, but
-        // not the paper's number.
+        // At a=1000, e=0.925 => q=75 AU, at a fixed i = 30 deg (not the
+        // paper's Eq. (4) action, which puts this orbit at i = 50 deg): the
+        // share is 6.2%, above the paper's < 2%. The inclination matters;
+        // see `j2_fraction_matches_section_3_on_the_eq4_action`.
         let frac = j2_fraction(1000.0, 0.925, 30.0 * DEG2RAD, 0.0, &params);
         assert!(
             frac > 0.04 && frac < 0.10,
-            "J2 fraction = {frac} at q=75 AU (computed ~7%)"
+            "J2 fraction = {frac} at q=75 AU, i = 30 deg (computed 6.2%)"
         );
     }
 
     #[test]
     fn test_j2_fraction_grows_monotonically_at_small_q() {
-        // The paper's trend — the planetary share grows steeply as q drops
-        // (2% -> 7% -> 25% at q = 75, 50, 30 AU) — must reproduce, with the
-        // q = 30 AU value at ~35% as computed (paper: 25%).
+        // The paper's trend, the planetary share growing steeply as q drops,
+        // holds at a fixed i = 30 deg too: 6.2%, 10.8%, 20.5%.
         let params = HamiltonianParams::default_paper();
         let i = 30.0 * DEG2RAD;
         let f75 = j2_fraction(1000.0, 0.925, i, 0.0, &params);
@@ -264,8 +279,44 @@ mod tests {
             "J2 share must grow as q drops: {f75} {f50} {f30}"
         );
         assert!(
-            f30 > 0.20 && f30 < 0.45,
-            "J2 fraction = {f30} at q=30 AU (computed ~35%, paper 25%)"
+            f30 > 0.20 && f30 < 0.22,
+            "J2 fraction = {f30} at q=30 AU, i = 30 deg (computed 20.5%)"
+        );
+    }
+
+    /// Section 3, on the paper's Eq. (4) action with M_IOC = 3 M_earth:
+    /// at a = 1000 AU "less than 2%" at q = 75 AU, 7% at q = 50 AU and 25%
+    /// at q = 30 AU; at a = 5000 AU "approximately 10%" at q = 30 AU and 2%
+    /// at q = 50 AU. Ours: 1.2%, 7.4%, 29.2%; 10.7%, 2.2%. The percentages
+    /// are printed to the whole percent, so points are held to half a
+    /// percentage point (1 point for "approximately 10%"). Four of the five
+    /// agree; q = 30 AU at a = 1000 AU does not (29.2% against 25%) and is
+    /// asserted as computed. The share hardly depends on omega (1.21% to
+    /// 1.24% at q = 75 AU over omega = 0 to 90 deg); omega = 0 is used.
+    #[test]
+    fn j2_fraction_matches_section_3_on_the_eq4_action() {
+        let p = HamiltonianParams::default_paper();
+        let f = |a: f64, q: f64| j2_fraction_eq4(a, q, 0.0, &p);
+        assert!(f(1000.0, 75.0) < 0.02, "q = 75: {}", f(1000.0, 75.0));
+        assert!(
+            (f(1000.0, 50.0) - 0.07).abs() < 0.005,
+            "q = 50: {}",
+            f(1000.0, 50.0)
+        );
+        assert!(
+            (f(5000.0, 30.0) - 0.10).abs() < 0.01,
+            "a = 5000, q = 30: {}",
+            f(5000.0, 30.0)
+        );
+        assert!(
+            (f(5000.0, 50.0) - 0.02).abs() < 0.005,
+            "a = 5000, q = 50: {}",
+            f(5000.0, 50.0)
+        );
+        let f30 = f(1000.0, 30.0);
+        assert!(
+            (f30 - 0.292).abs() < 0.005,
+            "q = 30: {f30} (paper 25%: a miss)"
         );
     }
 
