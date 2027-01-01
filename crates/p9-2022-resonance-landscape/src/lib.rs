@@ -32,11 +32,13 @@
 //! Sec. 4.2 finds that resonances make the expected number of detections vary
 //! with longitude of perihelion by about 5% for all 23 objects and 9% for the 9
 //! shared with Brown & Batygin (2021), too little to explain the observed
-//! clustering. Reduced runs also give a few percent, but are not converged: 4%
-//! and 8% with 16 clones per object, 3% and 6% with 64, against the paper's
-//! 300. This carries Neptune back to the date of each perihelion passage. The
-//! printed relation, M = psi + lambda_N - varpi, gives 13-20% if psi is taken
-//! at perihelion and lambda_N today; see [`longitude::Epoch`].
+//! clustering. The crate agrees that the effect is a few percent but finds it
+//! smaller: 3.1% and 6.8% with the paper's 300 clones per object, over 4 Myr
+//! instead of 40 (2.8% and 6.0% with 64 clones). The bin width, which the paper
+//! does not give, changes these by at most 0.3% between 10 and 30 degrees. This
+//! carries Neptune back to the date of each perihelion passage. The printed
+//! relation, M = psi + lambda_N - varpi, gives 12-19% if psi is taken at
+//! perihelion and lambda_N today; see [`longitude::Epoch`].
 //!
 //! The maps themselves are not reproduced.
 

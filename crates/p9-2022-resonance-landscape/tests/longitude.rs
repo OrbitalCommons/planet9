@@ -43,30 +43,48 @@ fn rebin_conserves_the_total() {
     assert_relative_eq!(wide.iter().sum::<f64>(), bins.iter().sum::<f64>());
 }
 
-#[test]
-#[ignore = "integrates 1500 Myr of clones: about 20 CPU-minutes"]
-fn detections_vary_by_a_few_percent() {
-    // Reduced from the paper's 300 clones and 40 Myr to 16 and 4 Myr, which is
-    // not converged: this run gives 4.4% and 8.3%, close to the published 5%
-    // and 9%, but 64 clones give 2.8% and 6.0%. So this checks only the size of
-    // the effect, over a range that holds both runs.
-    let phases: Vec<Vec<f64>> = TABLE_1
+fn phase_distributions(clones: usize, span_yr: f64) -> Vec<Vec<f64>> {
+    TABLE_1
         .par_iter()
-        .map(|t| phase_distribution(t, 16, 4e6))
-        .collect();
+        .map(|t| phase_distribution(t, clones, span_yr))
+        .collect()
+}
+
+/// Variation over 20 degree bins for all 23 objects and for the 9 shared ones.
+fn variations(phases: &[Vec<f64>], epoch: Epoch) -> (f64, f64) {
     let (shared, shared_phases): (Vec<Tno>, Vec<Vec<f64>>) = TABLE_1
         .iter()
         .copied()
         .zip(phases.iter().cloned())
         .filter(|(t, _)| SHARED.contains(&t.name))
         .unzip();
-    let varies = |objects: &[Tno], phases: &[Vec<f64>], epoch| {
+    let varies = |objects: &[Tno], phases: &[Vec<f64>]| {
         variation(&rebin(&varpi_distribution(objects, phases, epoch), 20))
     };
-    let all = varies(&TABLE_1, &phases, Epoch::AtPerihelion);
-    assert!((0.02..0.06).contains(&all), "{all}");
-    let nine = varies(&shared, &shared_phases, Epoch::AtPerihelion);
-    assert!((0.04..0.10).contains(&nine), "{nine}");
+    (varies(&TABLE_1, phases), varies(&shared, &shared_phases))
+}
+
+#[test]
+fn detections_vary_by_a_few_percent_reduced() {
+    // 16 clones for 0.25 Myr give 6.5% and 7.9%. So short a span still
+    // remembers the observed phases it starts from, and the value falls as the
+    // span grows, so this checks only that the effect is a few percent.
+    let (all, nine) = variations(&phase_distributions(16, 0.25e6), Epoch::AtPerihelion);
+    assert!((0.02..0.12).contains(&all), "{all}");
+    assert!((0.02..0.12).contains(&nine), "{nine}");
+}
+
+#[test]
+#[ignore = "integrates 5900 Myr of clones: about 1.5 CPU-hours"]
+fn variation_is_smaller_than_published() {
+    // The paper's 300 clones, over 4 Myr instead of 40, give 3.1% and 6.8%:
+    // 0.6 and 0.8 times the published ~5% and ~9%. This uses 64 clones, which
+    // give 2.8% and 6.0%. The tolerance of 0.01 covers that difference, and
+    // excludes the published values.
+    let phases = phase_distributions(64, 4e6);
+    let (all, nine) = variations(&phases, Epoch::AtPerihelion);
+    assert_relative_eq!(all, 0.031, epsilon = 0.01);
+    assert_relative_eq!(nine, 0.068, epsilon = 0.01);
     // Read literally, the paper's M = psi + lambda_N - varpi gives far more.
-    assert!(varies(&TABLE_1, &phases, Epoch::AsPublished) > 2.0 * all);
+    assert!(variations(&phases, Epoch::AsPublished).0 > 2.0 * all);
 }
