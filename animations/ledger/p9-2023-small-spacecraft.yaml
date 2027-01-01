@@ -8,7 +8,7 @@ kind: forecast
 headline: Probe deflections need a force budget
 claim: Which gravitational and non-gravitational effects compete with a distant planet's
   deflection of a small probe?
-adds: 'The integrated magnetic deflection stays below the paper’s angular threshold. Three-body ratios are now exported; one flyby ordering partly misses, and the drag speed trend still differs.'
+adds: 'The integrated magnetic deflection stays below the paper’s angular threshold. Our three-body calculation partly misses one flyby ordering, and the drag speed trend still differs.'
 track: none
 result:
   label: maximum integrated magnetic deflection
