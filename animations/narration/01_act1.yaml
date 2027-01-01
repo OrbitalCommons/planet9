@@ -381,7 +381,8 @@
     bump. Each object votes, according to whether it sits where the bump is
     high. On our ten objects, the bump wins. Now add the two discoveries from
     2025. Both sit where the bump is low, so both vote against, and the
-    refitted bump sags. The paper sees the same slide in its own larger sample.
+    refitted bump sags. That is our simple fit. The paper reports a similar
+    slide with its own estimator on a larger sample, which we cannot reproduce.
 
 - scene: Adds_p9_2026_apsidal_clustering
   say: >-

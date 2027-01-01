@@ -12,7 +12,9 @@ track: clustering
 clustering:
   sigma: '@sigma'
   stance: con
-  label: Siraj+ 2026
+  # Our von Mises fit (vetted ten plus two discoveries), one-sided; not the
+  # paper's 1.9σ. The label says so on the gauge and the trend scene.
+  label: Siraj+ 2026, our fit
 sample:
   n: '@paper_n_sample'
   what: distant objects on long-term stable orbits
