@@ -14,13 +14,13 @@ supersede classifications retained from the baseline.
 | Class | Count |
 |---|---:|
 | OURS-ERROR | 3 |
-| OURS-REDUCED | 11 |
+| OURS-REDUCED | 10 |
 | PAPER-INTERNAL | 6 |
 | STATISTICAL | 0 |
 | UNPUBLISHED | 6 |
 | UNTRACED | 4 |
 | RESOLVED | 8 |
-| UNCOMPARED | 1 |
+| UNCOMPARED | 2 |
 | **Total** | **39** |
 
 No row is assigned STATISTICAL: the small integer discrepancies here are deterministic catalogue cuts, and the identified Monte Carlo residuals exceed their stated counting errors. This does not imply all simulation results are seed-stable.
@@ -31,7 +31,7 @@ No row is assigned STATISTICAL: the small integer discrepancies here are determi
 | OURS-ERROR | `p9-2022-iras-candidate` | 176.8015 → 225 | The export inverts observed 0.57 Jy using an assumed temperature/mass, then grades it against the astrometrically fitted 225 AU; the latter is not a published thermal-inversion output. [crates/p9-anim-data/src/papers/p9_2022_iras_candidate.rs:138](../crates/p9-anim-data/src/papers/p9_2022_iras_candidate.rs#L138) |
 | OURS-ERROR | `p9-2026-stellar-companions` | 40 → 38 | Our anchor is 5 Earth masses at 500 AU (40 at 1000 AU), while the exported paper table identifies the INPOP19a anchor as 10.5 at 650 AU (38.234 at 1000 AU). A different normalization is being graded as replication. [crates/p9-anim-data/src/papers/p9_2026_stellar_companions.rs:17](../crates/p9-anim-data/src/papers/p9_2026_stellar_companions.rs#L17) |
 | OURS-REDUCED | `p9-2015-super-earths` | 24.59324 → 3 | Coarse mass bins and the replacement stirring prescription change the first runaway: small bodies are insufficiently heated; the δ=2 timing is explicitly not converged in bin spacing, with Orchestra’s singly tracked stirring rule unavailable. [crates/p9-2015-super-earths/src/lib.rs:55](../crates/p9-2015-super-earths/src/lib.rs#L55) |
-| OURS-REDUCED | `p9-2016-cassini-ranging` | 135.5 → 117.8 | A line-of-sight displacement with polynomial nuisance subtraction replaces the full INPOP ephemeris refit; its preferred anomaly is a proxy optimum. [crates/p9-2016-cassini-ranging/src/perturbation.rs:147](../crates/p9-2016-cassini-ranging/src/perturbation.rs#L147) |
+| UNCOMPARED (Round 11 later-data fit) | `p9-2016-cassini-ranging` | 119 → 117.8 (before 135.5) | Independent variational Earth/Saturn response and 13 nuisance columns fit 623 real INPOP19a normal points. Equal-group weighting gives 120°, while restricting epochs through 2014.4 gives 102°. These later residuals, DE421 geometry and a partial fit cannot reproduce the INPOP15b global adjustment; proximity is not a MATCH. No per-point uncertainties or exclusion confidence claimed. [Data and numerical checks](../crates/p9-2016-cassini-ranging/data/README.md). |
 | OURS-REDUCED | `p9-2016-constraints` | 0.689 → 0.667 | Counts brightness-selected, uniformly sampled true anomalies at one approximate wide-survey depth; actual sky coverage is explicitly unimplemented. This is an angular-orbit proxy for the paper’s approximate searched share. [crates/p9-2016-constraints/src/detection_limits.rs:93](../crates/p9-2016-constraints/src/detection_limits.rs#L93) |
 | UNPUBLISHED | `p9-2016-iorio-precession` | 117 → ~130 (was 110.5321) | The fixed-direction tide and both INPOP10a bounds replace the ring proxy. Exact Saturn elements for Fig. 1 are unprinted; DE440 J2000 gives an envelope close to its drawn ~120-degree extension but wider than the approximate abstract summary. The missing input is not claimed to explain the entire residual. [Scope and method](../crates/p9-2016-iorio-precession/src/lib.rs) |
 | OURS-REDUCED | `p9-2017-bias` | 0.0379175 → 0.012 | Analytic latitude/brightness selection replaces the paper’s discovery-pointing and depth catalogue; the bias-null distribution therefore differs. [crates/p9-2017-bias/src/lib.rs:9](../crates/p9-2017-bias/src/lib.rs#L9) |
