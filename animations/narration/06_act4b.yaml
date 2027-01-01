@@ -128,19 +128,21 @@
 
 - scene: Ps1Holman2025
   say: >-
-    Three searches in, the teal dots are still possible. Now the same
-    telescope, every exposure, a magnitude deeper than the 2024 pass. No
-    planet, so more teal turns red. Look where the survivors live: far south,
-    where this telescope cannot see, or in the galactic plane, where it is
-    crowded. Along the way the search found a crop of ordinary solar system
-    objects. Just not the one it came for.
+    This search links detections from individual catalogues. It does not stack
+    images. Planted objects calibrate how often the full linking pipeline
+    succeeds. We can compute brightness for the original reference planets,
+    but a uniform depth cannot replace the missing exposure histories and
+    trained recovery model. The paper's linked fraction and our brightness
+    screen measure different things. The overlapping Pan-STARRS searches
+    also cannot be combined as independent experiments.
 
 - scene: Adds_p9_2025_ps1_holman
   say: >-
-    Here we part company. For this search alone the paper excludes seventy six
-    percent. Our simpler survey model says
-    {papers.p9-2025-ps1-holman.alone|.0%}, about ten points more generous.
-    They measured their efficiency with planted fakes. We did not.
+    The paper predicts recovery for
+    {papers.p9-2025-ps1-holman.published_fraction|.1%} of the reference planets.
+    Our brightness screen puts
+    {papers.p9-2025-ps1-holman.brightness_above_half|.1%} above its threshold.
+    That is not a discovery probability, so this result is uncompared.
 
 - scene: Claim_p9_2025_russell_albedo
   say: >-
@@ -234,6 +236,6 @@
   say: >-
     Each step is a search that found nothing and removed the orbits it would
     have seen. By our recomputed running total,
-    {papers.p9-2025-ps1-holman.cumulative|.0%} of the predicted orbits are
+    {papers.p9-2024-panstarrs.cumulative|.0%} of the predicted orbits are
     gone. Each total assumes a model of where the planet could be. The rest
     is where it hides, if it exists.

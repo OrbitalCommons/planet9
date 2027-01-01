@@ -14,13 +14,13 @@ supersede classifications retained from the baseline.
 | Class | Count |
 |---|---:|
 | OURS-ERROR | 3 |
-| OURS-REDUCED | 10 |
+| OURS-REDUCED | 9 |
 | PAPER-INTERNAL | 6 |
 | STATISTICAL | 0 |
 | UNPUBLISHED | 5 |
 | UNTRACED | 5 |
 | RESOLVED | 8 |
-| UNCOMPARED | 2 |
+| UNCOMPARED | 3 |
 | **Total** | **39** |
 
 No row is assigned STATISTICAL: the small integer discrepancies here are deterministic catalogue cuts, and the identified Monte Carlo residuals exceed their stated counting errors. This does not imply all simulation results are seed-stable.
@@ -48,7 +48,7 @@ No row is assigned STATISTICAL: the small integer discrepancies here are determi
 | OURS-REDUCED | `p9-2024-occultation-network` | 0.2062237 → 0.125 | Night-by-night reduced survey yields about 900 rather than 2000–3000 events/hour; doubling the network approximately recovers the map. Fixed giant orbits, synthetic targets and reduced nuisance model remain; the paper’s rate-producing code is unavailable. [crates/p9-2024-occultation-network/src/lib.rs:64](../crates/p9-2024-occultation-network/src/lib.rs#L64) |
 | OURS-REDUCED | `p9-2024-panstarrs` | 0.8174594 → 0.78 (was 0.7196014) | Original 100k physical inputs and published earlier-survey priors replace resampling. PS1 selection remains a calibrated aggregate proxy: 78.2991% standalone vs paper 68.550% / archive 68.745%, with held-out TP/FP/FN/TN 67351/11678/1394/19577. The nightly probability cube and run/version mapping remain unavailable; no flag-counting match. [Audit and source discrepancies](../crates/p9-2024-panstarrs/data/README.md) |
 | OURS-REDUCED | `p9-2024-siraj-orbit` | 5.950424 → 4.4 (was 6.962786) | One-point-calibrated forcing likelihood: the anchor is now the paper's own Table 1 sample beyond 170 AU (n = 20, κ = 1.275; was κ = 1.09 from "2.7σ at n = 21", the 2026 follow-up's numbers); the vetted 10-object sample has κ = 1.725, moving the mass to 5.95 Earth masses. On the paper's sample the result is 4.4 by construction. [crates/p9-2024-siraj-orbit/src/lib.rs:27](../crates/p9-2024-siraj-orbit/src/lib.rs#L27) |
-| OURS-REDUCED | `p9-2025-ps1-holman` | 0.8636037 → 0.758 | Uniform stacked depth, declination footprint and logistic efficiency on the shared reference population replace the actual independent PS1 search’s spatial completeness. [crates/p9-2025-ps1-holman/src/survey_model.rs:1](../crates/p9-2025-ps1-holman/src/survey_model.rs#L1) |
+| UNCOMPARED (Round 11 method correction) | `p9-2025-ps1-holman` | 0.9312 brightness threshold; paper 0.75769 linking threshold (before 0.8636037) | The old crate invented a stacking gain and an independent PS1 union. The paper uses catalogue injections and a trained linking classifier, and explicitly defers combining overlapping PS1 searches. Original 100k inputs and V-to-w colour integration now supply only a labelled brightness diagnostic (mean efficiency 0.921239); linking inputs remain unavailable. Unsupported cumulative gauge removed. [Source audit](../crates/p9-2025-ps1-holman/data/README.md). |
 | OURS-REDUCED | `p9-2025-stacking` | 0.2106248 → 0.18 | Newly reachable probability is calculated from the simplified ZTF/DES/PS1 union plus a single stacked-depth/declination cut, rather than the paper’s Fig. 6 selection. [crates/p9-anim-data/src/papers/p9_2025_stacking.rs:95](../crates/p9-anim-data/src/papers/p9_2025_stacking.rs#L95) |
 | RESOLVED (Round 11) | `p9-2026-iorio-precession` | 562.033873 → ~560 (was 347.7958) | All four fixed-direction rates and the paper’s explicit declination band replace the ring/single-bound proxy. The second sky band still gives 546.6/654.2 AU versus the prose’s rough 600/700; no full ephemeris refit. [Method and misses](../crates/p9-2026-iorio-precession/src/directional.rs) |
 | RESOLVED (source follow-up; Galactic Centre reading stays PAPER-INTERNAL) | `p9-2009-iorio-saturn` | 2.097596e-26 → 2.1e-26 (was -1.435385e-26) | The published K belongs to the direction printed in arXiv v1-v5 and the journal (183.15, -5.61 degrees), where we reproduce it. v6 corrected the direction to 266.744, -5.407 without recomputing; there K is -1.435e-26, so the retrograde residual cannot come from a positive mass toward the Galactic Centre. [Version history and both evaluations](../crates/p9-2009-iorio-saturn/src/lib.rs) |
