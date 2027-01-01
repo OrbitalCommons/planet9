@@ -77,20 +77,18 @@
 
 - scene: Bias2017
   say: >-
-    Here is where the ten known distant orbits come to perihelion on the sky.
-    That matters, because perihelion is the only time they are bright enough
-    to find, and very little gets found in front of the Milky Way. So
-    discovery has favourite directions, and this curve models them. Now line up ten random orbits,
-    over and over. With the bias, strong alignment becomes more common,
-    exactly as you would fear. But it still seldom reaches the real orbits.
-    One caution: our bias is a simplified stand-in, where the paper modelled
-    each survey. Ask for a second alignment as well, and chance all but gives
-    up.
+    These reference orbits come to perihelion in particular directions.
+    Where telescopes looked can bias which ones were discovered. Brown's test
+    measures the empty gaps between directions, allowing one group or two
+    opposite groups. We draw random sets under an analytic survey mask and
+    ask how often their gap statistic reaches the observed value. Our mask
+    does not reconstruct the paper's discovery catalogue. Multiplying this
+    chance by the argument-alignment chance assumes the tests are independent.
 
 - scene: Adds_p9_2017_bias
   say: >-
-    The paper gives the perihelion alignment a one point two percent chance
-    under survey bias. Our simpler model says {papers.p9-2017-bias.p_varpi|.1%}.
+    The paper gives the two-group perihelion gap a one point two percent chance
+    under survey bias. Our simpler model says {papers.p9-2017-bias.p_gap|.2%}.
     A real disagreement, and an instructive one. The answer depends on how you
     model where the telescopes looked.
 

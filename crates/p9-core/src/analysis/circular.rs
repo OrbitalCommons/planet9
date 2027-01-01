@@ -326,3 +326,75 @@ mod tests {
         assert!(bessel_i0(k).is_finite());
     }
 }
+
+/// Largest and second-largest adjacent circular gaps, in descending order.
+/// Angles are radians, reduced modulo 2pi. Includes the gap across the seam.
+/// One observation has one full-circle gap and a second gap of zero.
+/// Empty or non-finite input has no defined spacing and returns None.
+pub fn largest_two_circular_gaps(angles: &[f64]) -> Option<[f64; 2]> {
+    if angles.is_empty() || angles.iter().any(|x| !x.is_finite()) {
+        return None;
+    }
+    let mut sorted: Vec<f64> = angles.iter().map(|x| x.rem_euclid(TWO_PI)).collect();
+    sorted.sort_by(f64::total_cmp);
+    let mut largest = [0.0, 0.0];
+    for gap in sorted
+        .windows(2)
+        .map(|w| w[1] - w[0])
+        .chain(std::iter::once(
+            TWO_PI + sorted[0] - sorted[sorted.len() - 1],
+        ))
+    {
+        if gap >= largest[0] {
+            largest[1] = largest[0];
+            largest[0] = gap;
+        } else if gap > largest[1] {
+            largest[1] = gap;
+        }
+    }
+    Some(largest)
+}
+
+#[cfg(test)]
+mod gap_tests {
+    use super::*;
+    fn near(a: [f64; 2], b: [f64; 2]) {
+        for (x, y) in a.into_iter().zip(b) {
+            assert!((x - y).abs() < 1e-12, "{x} vs {y}");
+        }
+    }
+    #[test]
+    fn handles_degenerate_and_invalid_inputs() {
+        assert_eq!(largest_two_circular_gaps(&[]), None);
+        assert_eq!(largest_two_circular_gaps(&[f64::NAN]), None);
+        assert_eq!(largest_two_circular_gaps(&[0., f64::INFINITY]), None);
+        near(largest_two_circular_gaps(&[2.]).unwrap(), [TWO_PI, 0.]);
+        near(
+            largest_two_circular_gaps(&[2., 2., 2.]).unwrap(),
+            [TWO_PI, 0.],
+        );
+    }
+    #[test]
+    fn includes_wrap_gap_and_respects_rotation_and_permutation() {
+        let input = [0.2, 0.4, 1.2, 1.7];
+        let expected = [TWO_PI - 1.5, 0.8];
+        near(largest_two_circular_gaps(&input).unwrap(), expected);
+        let rotated: Vec<_> = input
+            .into_iter()
+            .rev()
+            .map(|a| a + 5.9 - 3. * TWO_PI)
+            .collect();
+        near(largest_two_circular_gaps(&rotated).unwrap(), expected);
+    }
+    #[test]
+    fn distinguishes_uniform_and_two_cluster_samples() {
+        near(
+            largest_two_circular_gaps(&[0., TWO_PI / 4., TWO_PI / 2., 3. * TWO_PI / 4.]).unwrap(),
+            [TWO_PI / 4., TWO_PI / 4.],
+        );
+        near(
+            largest_two_circular_gaps(&[0., 0.1, TWO_PI / 2., TWO_PI / 2. + 0.1]).unwrap(),
+            [TWO_PI / 2. - 0.1, TWO_PI / 2. - 0.1],
+        );
+    }
+}
