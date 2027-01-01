@@ -1,6 +1,7 @@
 //! Film export for `p9-2023-mond-efe`: the numbers its scene and ledger entry draw.
 
 use nalgebra::Vector3;
+use p9_2023_mond_efe::alignment::{Alignment, STABLE_SIX, alignment};
 use p9_2023_mond_efe::efe::{
     MOND_A0_M_S2, efe_acceleration, galactic_center_ecliptic, galactic_center_ecliptic_lat,
     galactic_center_ecliptic_lon,
@@ -13,7 +14,9 @@ use p9_core::analysis::circular::{circular_mean, mean_resultant_length};
 use p9_core::constants::{AU_M, DAY_S, GM_SUN, TWO_PI, YEAR_DAYS};
 use p9_core::data::etno::BROWN_2017_SAMPLE;
 use p9_core::units::degrees;
+use p9_rubin_watch::ledger::Ledger;
 use serde_json::{Value, json};
+use std::path::Path;
 
 /// Test orbit of the crate's headline tests.
 const A_AU: f64 = 350.0;
@@ -118,6 +121,7 @@ pub fn export() -> Value {
         .collect();
     let mean_varpi = circular_mean(&varpis).unwrap_or(0.0);
     let n_in_lobe = seps.iter().filter(|&&s| s < lobe.to_degrees()).count();
+    let (six, stable_six, epoch) = stable_six_alignment(&n);
 
     json!({
         "a_au": A_AU,
@@ -147,5 +151,67 @@ pub fn export() -> Value {
         "mean_direction_sep_deg": apsidal_line_separation(mean_varpi, gc_lon).to_degrees(),
         "mean_line_sep_deg": seps.iter().sum::<f64>() / seps.len() as f64,
         "random_line_sep_deg": 45.0,
+        "stable_six": stable_six,
+        "stable_six_epoch_jd": epoch,
+        "mean_alignment": six.mean_dot,
+        "ks_distance": six.ks_distance,
+        "ks_p_exact": six.ks_p_value,
     })
+}
+
+/// The paper's Sect. 4 test on the six stable Sedna-family objects, with
+/// elements from the workspace's SBDB catalogue snapshot (one epoch for all
+/// six; p9-core's frozen tables lack 2015 TG387).
+fn stable_six_alignment(n: &Vector3<f64>) -> (Alignment, Vec<Value>, f64) {
+    let path = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../rubin_watch/etno_ledger.json");
+    let ledger = Ledger::load(&path).expect("ETNO ledger");
+    let elements: Vec<_> = STABLE_SIX
+        .iter()
+        .map(|name| {
+            let idx = ledger
+                .find_by_desig(name)
+                .unwrap_or_else(|| panic!("{name} is in the ETNO ledger"));
+            (name, ledger.objects[idx].elements.clone())
+        })
+        .collect();
+    let epoch = elements[0].1.epoch_jd;
+    assert!(elements.iter().all(|(_, el)| el.epoch_jd == epoch));
+    let angles: Vec<(f64, f64, f64)> = elements
+        .iter()
+        .map(|(_, el)| {
+            (
+                el.omega_deg.to_radians(),
+                el.i_deg.to_radians(),
+                el.omega_big_deg.to_radians(),
+            )
+        })
+        .collect();
+    let six = alignment(&angles, n);
+    let rows = elements
+        .iter()
+        .zip(&six.dots)
+        .map(|((name, el), &dot)| {
+            json!({"name": name, "omega_deg": el.omega_deg, "i_deg": el.i_deg,
+                "node_deg": el.omega_big_deg, "dot": dot,
+                "angle_deg": dot.acos().to_degrees(), "u": 0.5 * (1.0 + dot)})
+        })
+        .collect();
+    (six, rows, epoch)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn stable_six_are_the_papers_objects_on_one_epoch() {
+        let (six, rows, _) = stable_six_alignment(&galactic_center_ecliptic());
+        assert_eq!(rows.len(), STABLE_SIX.len());
+        // Every apsidal vector points away from the Galactic centre, as in
+        // the paper's Table 2 (A_K from 110° to 166°).
+        assert!(six.dots.iter().all(|&d| d < 0.0));
+        let mean = six.dots.iter().sum::<f64>() / 6.0;
+        assert!((six.mean_dot - mean).abs() < 1e-15);
+        assert!((0.0..1.0).contains(&six.ks_p_value));
+    }
 }
