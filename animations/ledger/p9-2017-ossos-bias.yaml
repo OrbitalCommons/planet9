@@ -16,6 +16,17 @@ clustering:
   stance: con
   label: Shankman 2017
 result:
+  # Not graded (reviewed in round 15). Section 3.2's Kuiper results (ω of
+  # the 8 OSSOS TNOs with a > 150 au "rejectable at 47%", Ω and ϖ of the 4
+  # with a > 250 au at 61% and 62%) are not a Kuiper test against uniform
+  # angles: each is the fraction of bootstrapped subsamples, drawn from the
+  # OSSOS survey simulator's biased detections of a uniform model, whose
+  # Kuiper distance to that simulated parent exceeds the observed one. The
+  # reference distribution is the simulator's output (OSSOS pointings,
+  # depths and efficiencies), which we do not have; a Kuiper test of the raw
+  # Table 1 angles against uniform would be a different statistic. So there
+  # is no like-for-like number without the simulator, and p_chance (our
+  # mean-resultant-length bootstrap on a stand-in survey) stays ungraded.
   label: chance a uniform sky looks this aligned
   key: p_chance
   fmt: pct0

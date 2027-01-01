@@ -526,6 +526,8 @@ says which.
 
 **Use:** implement the ellipse-plus-drift fit on Table 2 positions and compare that with 225 AU; keep the thermal inversion as a separate, ungraded number (Fig. 9 treats 0.57 Jy at 210/225/240 AU as loci in T–R, not as a distance estimate). About 1 day. Verdict: UNDERLYING TOOL PUBLIC; no author scripts.
 
+**Outcome:** done in `crates/p9-2022-iras-candidate/src/astrometry.rs` (round 15). Correction to the above: the positions are in Table 1 (B1950 RA/Dec of R20593+6413, R20592+6411, R20562+6408); Table 2 is the per-pass detection profile and Table 3 the paper's orbit positions at the four pass epochs. The fit uses exact Earth-to-body geometry (Earth from the JPL approximate Keplerian elements, `KeplerEarth` in p9-core), whose ellipse has semi-minor axis α sin β rather than the text's α cos β; that geometry with the drift at the circular orbital rate 2π d^-1.5 rad/yr reproduces Table 3 to 0.09 arcmin rms (refit 222 AU). On the Table 1 positions (pass 1, pass 1, pass 4): d = 233 AU, 68% profile interval 192.5-247 AU, with a per-coordinate error of 0.87 arcmin estimated from the fit (the paper prints none). Graded as an interval against 225 ± 15 AU: agrees. With the drift read literally as d^-1.5 rad/yr: 219.5 AU (206.5-234.5).
+
 ## p9-2022-uranus-tilt — Lu & Laughlin 2022 (PSJ 3, 221)
 
 **Missing:** the migrating N-body forcing (our smooth Colombo-top sweep peaks at 87.2° vs 103.49°).
