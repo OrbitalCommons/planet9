@@ -119,7 +119,7 @@
 //! | #11 A_i25 | 447.1 au | 384 au | 243 au (n = 3, untested) |
 //!
 //! The PX2 #7 row was re-run on its own (the same 56-particle disk, 4.5 Gyr,
-//! 2578 s at three threads) and came out particle for particle as above; it
+//! 2578 s at three threads) and gave the same counts as above; it
 //! is archived in `crates/p9-anim-data/data/p9-2026-earth-class/` and is
 //! the film ledger's graded number. There the 4 of 16 extreme objects are
 //! graded by their two-sided 95% Clopper-Pearson interval, 7.3%-52.4%,
