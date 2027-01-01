@@ -12,6 +12,29 @@ adds: Neptune triggers them. Its scattering makes semi-major axes diffuse, carry
   alignment is driven by secular, not resonant, interactions.
 track: none
 result:
-  label: synthetic belt outside any resonance
-  key: non_resonant
-  fmt: pct0
+  # Graded: the Neptune-scattering spread Δa/a = √⟨(a_i(t) − a_i(0))²⟩ / a
+  # (the paper's Sect. 3.2 equation) after 500 orbits of 100 particles at
+  # a = 500 AU, q = 50 AU. Published: "the corresponding result
+  # Δa/a = 0.008 shown in the bottom panel of Figure 6" (Sect. 3.2 text).
+  # Both sides integrate the same experiment: the paper with mercury6, ours
+  # with the crate's WHM run in the paper's setup (Jupiter to Neptune active
+  # from their J2000 states, no Planet Nine, every angle zero, mean
+  # anomalies evenly spaced; the paper does not say how it varied them or at
+  # which epoch its planets started), archived in
+  # crates/p9-anim-data/data/p9-2020-resonance-hopping/scattering_a500_q50.json.
+  # Grade: is 0.008 inside our 95% bootstrap interval over the 100
+  # particles? It is not: ours is 0.0022, 3.6 times smaller.
+  # Definition: the paper does not say whether its a is heliocentric or
+  # barycentric. Ours is barycentric. Heliocentric a at 500 AU swings by
+  # tens of AU near perihelion as the Sun circles the barycentre; that
+  # reading gives 0.024, three times above 0.008 and dominated by the
+  # jitter from the first output on, which sits badly with the paper's
+  # statement that Δa/a grows as the square root of time (Sect. 3.2). The
+  # verdict is a miss under either reading.
+  # Before: `non_resonant` = 0.552, a synthetic-belt classification with no
+  # published counterpart (no published value).
+  label: Δa/a after 500 orbits, a = 500 AU, q = 50 AU (graded by 95% interval)
+  key: spread_500_q50
+  fmt: '{:.4f}'
+  published: '@published_spread_500_q50'
+  comparison: '@comparison'
