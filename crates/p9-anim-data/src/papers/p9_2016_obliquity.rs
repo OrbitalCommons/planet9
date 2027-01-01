@@ -47,7 +47,7 @@ const PUBLISHED_NOMINAL_TILT_DEG: (f64, f64) = (3.0, 5.0);
 
 fn history(mass_earth: f64, a9: f64, e9: f64, i9_deg: f64) -> Value {
     let m9_solar = mass_earth * EARTH_MASS_SOLAR;
-    let initial = SpinOrbitState::from_inclinations(
+    let initial = SpinOrbitState::from_mutual_inclination(
         i9_deg.to_radians(),
         PI,
         giant_planet_angular_momentum(),
@@ -158,6 +158,7 @@ pub fn export() -> Value {
     // 15-30 deg: the grid spans the paper's Fig. 2 masses, 400-900 AU and its
     // 150 < q < 350 AU window.
     json!({
+        "inclination_reference": "mutual P9–giant-planet inclination",
         "observed_obliquity_deg": OBSERVED_OBLIQUITY_DEG,
         "age_gyr": AGE_GYR,
         "a_grid_au": A_GRID_AU,
@@ -191,15 +192,15 @@ mod tests {
     use super::*;
 
     #[test]
-    fn solved_range_misses_the_published_low_end() {
+    fn solved_range_misses_the_characteristic_prose_endpoints() {
         let d = export();
         let low = d["required_i_min_deg"].as_f64().unwrap();
         let high = d["required_i_max_deg"].as_f64().unwrap();
         let published_low = d["published_required_i_min_deg"].as_f64().unwrap();
         let published_high = d["published_required_i_max_deg"].as_f64().unwrap();
-        // The low end is a recorded miss (about 9 deg against 15 deg); the high
-        // end sits a little under the paper's 30 deg.
+        // These are explicitly recorded differences from characteristic prose,
+        // not a claim that the paper bounds every contour by 15 and 30 deg.
         assert!(low < 0.95 * published_low, "{low}");
-        assert!(high < published_high, "{high}");
+        assert!(high > 1.05 * published_high, "{high}");
     }
 }

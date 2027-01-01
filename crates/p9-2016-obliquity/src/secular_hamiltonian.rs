@@ -38,7 +38,9 @@ pub struct SpinOrbitState {
 impl SpinOrbitState {
     /// Create initial state from inclinations relative to the total angular momentum.
     ///
-    /// `i_9` is the inclination of Planet Nine relative to the invariable plane.
+    /// `i_9` is relative to the TOTAL orbital-angular-momentum plane, including
+    /// Planet Nine. It is not the mutual inclination to the giant planets.
+    /// Use `from_mutual_inclination` for a paper-specified relative orbit tilt.
     /// The giant planet plane tilts oppositely to conserve total angular momentum.
     /// The solar spin starts aligned with the giant planet plane.
     pub fn from_inclinations(i_9: f64, omega_big_9: f64, l_gp_mag: f64, l_9_mag: f64) -> Self {
@@ -65,6 +67,24 @@ impl SpinOrbitState {
         let l_sun = l_gp;
 
         SpinOrbitState { l_gp, l_9, l_sun }
+    }
+
+    /// Construct the system for a prograde mutual P9–giant-planet inclination
+    /// in [0, pi/2], with positive angular-momentum magnitudes.
+    /// The coordinates still use the total-angular-momentum plane. Resolving
+    /// the angular-momentum triangle gives tan(i9_total) =
+    /// L_gp sin(mutual) / (L_9 + L_gp cos(mutual)). This is a rotation of an
+    /// initially flat giant-planet plane with P9 tilted by `mutual`, not an
+    /// increase in the supplied physical inclination.
+    pub fn from_mutual_inclination(
+        mutual: f64,
+        omega_big_9: f64,
+        l_gp_mag: f64,
+        l_9_mag: f64,
+    ) -> Self {
+        assert!((0.0..=std::f64::consts::FRAC_PI_2).contains(&mutual));
+        let total_plane_i9 = (l_gp_mag * mutual.sin()).atan2(l_9_mag + l_gp_mag * mutual.cos());
+        Self::from_inclinations(total_plane_i9, omega_big_9, l_gp_mag, l_9_mag)
     }
 
     /// Angle between solar spin and giant planet angular momentum (solar
@@ -430,6 +450,21 @@ mod tests {
     use uom::si::angle::radian;
     use uom::si::length::astronomical_unit;
     use uom::si::time::day;
+
+    #[test]
+    fn mutual_constructor_preserves_the_requested_angle_and_total_plane() {
+        for ratio in [0.1, 0.3, 0.8, 2.0] {
+            for mutual in [0.0_f64, 0.1, 0.5, 1.0] {
+                let state = SpinOrbitState::from_mutual_inclination(mutual, 0.7, 1.0, ratio);
+                let actual = dot(&state.l_gp, &state.l_9).clamp(-1.0, 1.0).acos();
+                assert!((actual - mutual).abs() < 2e-8);
+                for k in 0..2 {
+                    assert!((state.l_gp[k] + ratio * state.l_9[k]).abs() < 1e-12);
+                }
+                assert_eq!(state.l_gp, state.l_sun);
+            }
+        }
+    }
 
     #[test]
     fn typed_accessors_match_f64_sources() {
