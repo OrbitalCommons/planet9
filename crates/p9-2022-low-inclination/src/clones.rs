@@ -4,9 +4,9 @@
 //! Clones are drawn from independent Gaussians on the published 1σ
 //! uncertainties, truncated at 3σ (the paper drew 1000 clones within 3σ from
 //! the full orbfit covariance, which is not published). Clone 0 is the
-//! best-fit orbit. The published elements are treated as barycentric
-//! osculating elements at J2000 (the orbfit convention; the paper does not
-//! state the epoch), and the planets start from p9-core's J2000 states. The
+//! best-fit orbit. Section II explicitly calls the published elements
+//! heliocentric. Their osculating epoch is not given: J2000 remains an
+//! explicit assumption, with the planets at p9-core's J2000 states. The
 //! integrator is p9-core's WHM; elements are recorded barycentric.
 
 use nalgebra::Vector3;
@@ -52,8 +52,8 @@ pub fn barycentric_elements(helio: &StateVector, bodies: &[MassiveBody]) -> Orbi
 
 /// Clone 0 is the best fit; the rest are Gaussian draws on the published
 /// 1σ, each coordinate truncated at 3σ. Deterministic in `seed`.
-pub fn sample_clones(n: usize, seed: u64, bodies: &[MassiveBody]) -> Vec<OrbitalElements> {
-    let gm = gm_total(bodies);
+pub fn sample_clones(n: usize, seed: u64) -> Vec<OrbitalElements> {
+    let gm = GM_SUN;
     let mut rng = StdRng::seed_from_u64(seed);
     let unit = Normal::new(0.0, 1.0).expect("unit normal");
     let mut draw = |sigma: f64| loop {
@@ -128,7 +128,7 @@ impl CloneHistory {
     }
 }
 
-/// Integrate `clones` (barycentric elements at J2000) with the four giant
+/// Integrate `clones` (heliocentric elements at assumed J2000) with the four giant
 /// planets for `t_years`, at step `dt_days`, recording `n_samples` + 1
 /// evenly spaced samples (including t = 0).
 pub fn integrate_clones(
@@ -141,16 +141,8 @@ pub fn integrate_clones(
     let pole = invariable_pole(&bodies);
     let u = Vector3::z().cross(&pole).normalize();
     let w = pole.cross(&u);
-    let gm = gm_total(&bodies);
-    let (rs, vs) = sun_barycentric(&bodies);
-
-    let mut particles: Vec<StateVector> = clones
-        .iter()
-        .map(|el| {
-            let bary = el.to_state_vector(gm);
-            StateVector::new(bary.pos - rs, bary.vel - vs)
-        })
-        .collect();
+    let mut particles: Vec<StateVector> =
+        clones.iter().map(|el| el.to_state_vector(GM_SUN)).collect();
     let mut active = vec![true; clones.len()];
     let mut hist = vec![CloneHistory::default(); clones.len()];
 
@@ -199,4 +191,24 @@ pub fn integrate_clones(
         h.survived = *a;
     }
     hist
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::orbit::nominal_elements;
+
+    #[test]
+    fn paper_heliocentric_elements_are_not_reinterpreted_as_barycentric() {
+        let clones = sample_clones(1, 2022);
+        let expected = nominal_elements().to_state_vector(GM_SUN);
+        let actual = clones[0].to_state_vector(GM_SUN);
+        assert!((actual.pos - expected.pos).norm() < 1e-12);
+        assert!((actual.vel - expected.vel).norm() < 1e-12);
+        let bary = barycentric_elements(&expected, &giant_planets_j2000());
+        let history = integrate_clones(&clones, 0.0, DT_DAYS, 1);
+        assert!((history[0].a[0] - bary.a).abs() < 1e-10);
+        // An initial barycentric output need not equal the supplied heliocentric a.
+        assert!((history[0].a[0] - A_AU).abs() > 0.1);
+    }
 }

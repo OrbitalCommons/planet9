@@ -67,7 +67,7 @@ fn main() {
         quadrupole_nodal_period_yr(&el, &bodies, i_free) / 1e6,
     );
 
-    let clones = sample_clones(8, 2022, &bodies);
+    let clones = sample_clones(8, 2022);
     let hist = integrate_clones(&clones, 1.0e6, DT_DAYS, 200);
     let survived = hist.iter().filter(|h| h.survived).count();
     let max_dq = hist.iter().map(|h| h.max_dq()).fold(0.0, f64::max);
