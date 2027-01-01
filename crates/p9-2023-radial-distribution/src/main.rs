@@ -19,9 +19,7 @@ use p9_2023_radial_distribution::populations::{
     count_d10, mass_mearth, rayleigh_mean, CC_SIGMA_I_DEG, CLUSTER2_OUTER,
     CLUSTER_WHOLE_FERNANDEZ_PCT, GALAXY_OUTER, GALAXY_WHOLE_OORT_PCT,
 };
-use p9_2023_radial_distribution::stars::{kroupa_mean_mass, mc_close_encounter_probability};
-use rand::rngs::StdRng;
-use rand::SeedableRng;
+use p9_2023_radial_distribution::stars::{kroupa_mean_mass, nominal_close_encounter_probability};
 
 fn row(name: &str, ours: f64, published: &str) {
     println!("{name:<48} {ours:>12.4e}   published {published}");
@@ -101,10 +99,9 @@ fn main() {
         "4e7 (Sect. 3)",
     );
 
-    let mut rng = StdRng::seed_from_u64(2023);
     row(
         "P(d < 200 au), Monte Carlo of the Sect. 2 recipe",
-        mc_close_encounter_probability(&mut rng, CLOSE_ENCOUNTER_AU, NOMINAL_CHI_MYR_PC3, 40_000),
+        nominal_close_encounter_probability(),
         "0.25 (Sect. 5)",
     );
     row(
