@@ -11,7 +11,7 @@
 
 use p9_2026_cold_classical::geometry::{ejection_ceiling, focusing_factor, match_time};
 use p9_2026_cold_classical::nbody::{run_belt, BeltConfig, BeltRun, Planet, Scored};
-use p9_2026_cold_classical::observed::{bin_index, BIN_CENTRES_AU, SIGMA_E_OBS, SIGMA_I_OBS_DEG};
+use p9_2026_cold_classical::observed::{bin_index, observed_profile, BIN_CENTRES_AU};
 use p9_2026_cold_classical::published::*;
 use p9_2026_cold_classical::secular::{
     forced_inclination, giant_nodal_eigenfrequencies, particle_nodal_rates, ring_nodal_rate, s8,
@@ -210,8 +210,9 @@ fn check_profile(run: &BeltRun) {
     let rise = se[4] / se[0];
     let mean_e = se.iter().sum::<f64>() / 5.0;
     let mean_i = si.iter().sum::<f64>() / 5.0;
-    let obs_e = SIGMA_E_OBS.iter().sum::<f64>() / 5.0;
-    let obs_i = SIGMA_I_OBS_DEG.iter().sum::<f64>() / 5.0;
+    let obs = observed_profile();
+    let obs_e = obs.sigma_e.iter().sum::<f64>() / 5.0;
+    let obs_i = obs.sigma_i_deg.iter().sum::<f64>() / 5.0;
     let last = window.last().expect("window");
     eprintln!(
         "40-60 Myr mean profile: σe {se:.3?} (mean {mean_e:.3}, data {obs_e:.3}); σi {si:.2?} (mean {mean_i:.2}°, data {obs_i:.2}°)"
@@ -287,7 +288,7 @@ fn best_fit_planet_reduced_scale() {
 }
 
 #[test]
-#[ignore = "paper scale: 2 × 800 particles for 100 Myr, ≈ 18 min on a loaded 20-core machine"]
+#[ignore = "paper scale: 2 × 800 particles for 100 Myr, ≈ 47 min on 3 threads"]
 fn best_fit_planet_paper_scale() {
     let run = run_belt(&BeltConfig::paper_scale(Planet::best_fit()));
     report(&run);
