@@ -16,6 +16,7 @@ use p9_2022_gomes_tracking::kuiper::{
     stochastic_covariance, variation_in_paper_units, Frame, MassLaw, Reading, ResonantMotion,
 };
 use p9_2022_gomes_tracking::nbody::Layout;
+use p9_2022_gomes_tracking::observations::inpop_cassini_scatter;
 use p9_2022_gomes_tracking::published::*;
 use p9_core::constants::{EARTH_MASS_SOLAR, GM_MARS, GM_SUN};
 
@@ -132,6 +133,18 @@ fn main() {
         sigma_at_distance(KBO_MASS_UNCERTAINTY_EARTH, 400.0 * 400.0 / KBO_DISTANCE_AU),
         KBO_MASS_FLOOR_EARTH,
         "M_E",
+    );
+
+    println!("\nINPOP19a Cassini residuals (round-trip metres, RMS about zero):");
+    let (groups, collective) = inpop_cassini_scatter();
+    for g in &groups {
+        println!("  {:?}: {} points, RMS {:.2} m", g.group, g.n, g.rms_m);
+    }
+    row(
+        "collective (sum n / rms^2)^-1/2 vs Table 3",
+        collective,
+        0.2,
+        "m",
     );
 
     let reduced = std::env::args().any(|a| a == "--reduced");

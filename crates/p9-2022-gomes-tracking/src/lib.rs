@@ -42,6 +42,9 @@
 //! * [`observations`]: every row of Table 3, at the epochs of the JPL
 //!   observation files the paper used (archived as bin counts) and with the
 //!   table's uncertainties, plus the presumed Juno and Mars ranging;
+//!   Cassini ranging at Saturn uses the JPL file and the 623 INPOP19a
+//!   normal points of Di Ruscio et al. (2020) from `p9_core::data::cassini`,
+//!   the paper's footnote 4;
 //! * [`fisher`]: the Fisher matrix in square-root form, marginalised to the
 //!   five tidal parameters (eq. 17) and contracted for any direction
 //!   (eq. A10), for each data subset of Table 4;
@@ -61,19 +64,19 @@
 //!
 //! | row | published | ours | ratios |
 //! |---|---|---|---|
-//! | Nominal | 0.12 / 0.22 / 1.07, 99.2% / 4.8% | 0.126 / 0.169 / 3.69, 93.9% / 0.0% | 1.05 / 0.77 / 3.45 |
-//! | ...published ranging | 0.12 / 0.24 / 1.27, 94.0% / 1.3% | 0.136 / 0.185 / 3.89, 93.2% / 0.0% | 1.13 / 0.77 / 3.06 |
-//! | ...ranging through 2034 | 0.11 / 0.20 / 0.80, 100% / 8.1% | 0.118 / 0.159 / 3.56, 94.5% / 21.1% | 1.07 / 0.80 / 4.45 |
-//! | Old only | 9.11 / 12.38 / 43.41, 0% / 0% | 5.64 / 8.48 / 130.5, 0% / 0% | 0.62 / 0.69 / 3.01 |
-//! | ...+Juno/Cassini | 0.16 / 0.35 / 2.87, 87.3% / 0% | 0.152 / 0.216 / 3.96, 91.9% / 0% | 0.95 / 0.62 / 1.38 |
-//! | ...+Mars | 1.16 / 1.54 / 4.23, 0% / 0% | 0.911 / 1.235 / 40.2, 18.9% / 0% | 0.79 / 0.80 / 9.50 |
+//! | Nominal | 0.12 / 0.22 / 1.07, 99.2% / 4.8% | 0.129 / 0.175 / 3.70, 93.5% / 0.0% | 1.07 / 0.80 / 3.46 |
+//! | ...published ranging | 0.12 / 0.24 / 1.27, 94.0% / 1.3% | 0.141 / 0.193 / 3.95, 92.7% / 0.0% | 1.17 / 0.80 / 3.11 |
+//! | ...ranging through 2034 | 0.11 / 0.20 / 0.80, 100% / 8.1% | 0.119 / 0.164 / 3.56, 94.2% / 10.7% | 1.09 / 0.82 / 4.45 |
+//! | Old only | 9.11 / 12.38 / 43.41, 0% / 0% | 5.94 / 8.48 / 130.6, 0% / 0% | 0.65 / 0.68 / 3.01 |
+//! | ...+Juno/Cassini | 0.16 / 0.35 / 2.87, 87.3% / 0% | 0.157 / 0.227 / 4.01, 91.3% / 0% | 0.98 / 0.65 / 1.40 |
+//! | ...+Mars | 1.16 / 1.54 / 4.23, 0% / 0% | 0.910 / 1.237 / 40.3, 18.4% / 0% | 0.78 / 0.80 / 9.52 |
 //! | KBO floor | 0.053 / 0.066 / 0.071, 100% / 100% | 0.036 / 0.069 / 0.103, 100% / 100% | 0.68 / 1.05 / 1.45 |
 //!
-//! * **`sigma_M < 0.7 M_earth` over 90% of the sky** (Section 8): 0.646.
+//! * **`sigma_M < 0.7 M_earth` over 90% of the sky** (Section 8): 0.677.
 //! * **Juno/Cassini outweigh Mars** (Section 5.3), and the nominal case is
 //!   far more sensitive to the Juno/Cassini uncertainties than to the Mars
 //!   ones (Section 5.2.2): multiplying them by 100 raises the nominal
-//!   median 4.2 times for Juno/Cassini and 1.15 times for Mars. Mars
+//!   median 5.0 times for Juno/Cassini and 1.17 times for Mars. Mars
 //!   ranging is held back by the asteroid masses: fixing them improves
 //!   Old + Mars eightfold.
 //!
@@ -81,29 +84,32 @@
 //!
 //! * **The maxima of Table 4**, which sit at the ecliptic poles, and the
 //!   sky fractions that depend on that tail. Ours are 3 to 10 times too
-//!   large (1.4 times for Old + Juno/Cassini). Well inside it, a ring of
+//!   large (1.40 times for Old + Juno/Cassini). Well inside it, a ring of
 //!   mass m and radius R acts as a polar Planet X with `M / d^3 = -m / (2
 //!   R^3)`, so the stated 0.5e-2 M_earth priors on the Kuiper-belt rings at
 //!   39.5 and 43 AU are worth 3.3 M_earth at 400 AU; our nominal maximum,
-//!   3.69, is that limit, and the paper's Trojan-only rows (3.40 and 3.88)
+//!   3.70, is that limit, and the paper's Trojan-only rows (3.40 and 3.88)
 //!   sit at it too. Its nominal 1.07 is below it, which needs the data to
 //!   tell ring from planet through the ring's `(r/R)^4` term (7% of the
 //!   signal at Saturn); in our forecast they cannot. With the ring masses
-//!   fixed our polar value is 0.98. For Old + Mars the main-belt rings and
+//!   fixed our polar value is 1.02. For Old + Mars the main-belt rings and
 //!   the common asteroid rescaling play the same part (their priors are
 //!   worth 30 to 120 M_earth at the pole) and our maximum is 40 against
-//!   4.23. What would settle it is not in the paper: the per-point epochs
-//!   and weights it used (Table 3 gives one collective number per set), and
-//!   the nominal masses "based on their H values" of the 323 unmeasured
+//!   4.23. The real Cassini sampling does not change this: with the 623
+//!   INPOP normal points in place of the earlier fill, in any of the
+//!   readings of [`observations::CassiniRanging`], the nominal maximum is
+//!   3.70 to 3.72. What would settle it is not in the paper: the per-point
+//!   weights it used (Table 3 gives one collective number per set; the
+//!   INPOP files give none), and the nominal masses "based on their H values" of the 323 unmeasured
 //!   asteroids, for which the DE430 masses stand in here.
 //! * **f800 of the nominal case**: 0.0% against 4.8%, because our minimum,
-//!   0.126, is just above the 0.125 threshold that the paper's 0.12 is just
+//!   0.129, is just above the 0.125 threshold that the paper's 0.12 is just
 //!   below.
 //! * **The stated size of the Kuiper-belt variations**, "of the order of
 //!   1e-3 M_CFEPS / (40 AU)^3": 1.0e-2 with the reading adopted in
-//!   [`kuiper`]. The reading matters: the nominal median is 0.169 as
-//!   adopted, 0.112 with equal masses, 0.193 with Keplerian mean motions
-//!   and 0.373 if the covariance is taken in fixed axes.
+//!   [`kuiper`]. The reading matters: the nominal median is 0.175 as
+//!   adopted, 0.122 with equal masses, 0.199 with Keplerian mean motions
+//!   and 0.377 if the covariance is taken in fixed axes.
 //!
 //! # Not attempted
 //!
