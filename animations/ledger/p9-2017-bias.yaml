@@ -7,12 +7,12 @@ kind: evidence
 headline: Can the surveys fake the alignment?
 claim: Distant objects are found only near perihelion and only where surveys looked; model
   that bias for each object and ask whether the alignment survives.
-adds: 'The paper finds a 1.2% chance for the two-group perihelion gap. Our analytic survey mask gives 1.32%; the discovery catalogue is missing, so this remains a reduced-model disagreement.'
+adds: 'The paper finds a 1.2% chance for the two-group perihelion gap. Our analytic survey mask gives 1.32%; the discovery catalogue is missing, so this remains a disagreement. The gauge combines two tests assuming independence.'
 track: clustering
 clustering:
   sigma: '@sigma'
   stance: pro
-  label: Brown 2017
+  label: Brown 2017 (product)
 sample:
   n: '@n_sample'
   what: distant objects behind the clustering claim

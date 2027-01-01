@@ -133,7 +133,7 @@ class Bias2017(Scene):
         ax2, labels2 = widgets.labeled_axes(
             [0, 180, 30], [0, top, 2], x_label="two-group gap statistic (degrees)",
             y_label="share of random samples (%)", y_rotate=True, numbers=True,
-            x_length=6.4, y_length=4.2, shift_down=-0.3)
+            x_length=6.4, y_length=3.7, shift_down=-0.5)
         plot = VGroup(ax2, labels2).shift(LEFT * 2.75)
         bars_skew = widgets.histogram(ax2, edges, skew, color=P.PURPLE, opacity=0.45)
         bars_flat = step_outline(ax2, edges, flat, color=P.FG)
