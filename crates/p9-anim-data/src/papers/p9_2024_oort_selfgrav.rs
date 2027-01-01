@@ -1,6 +1,6 @@
 //! Film export for `p9-2024-oort-selfgrav`: the numbers its scene and ledger entry draw.
 
-use p9_2024_oort_selfgrav::hamiltonian::{HamiltonianParams, j2_fraction};
+use p9_2024_oort_selfgrav::hamiltonian::{HamiltonianParams, j2_fraction, j2_fraction_eq4};
 use p9_2024_oort_selfgrav::miyamoto_nagai::MiyamotoNagaiParams;
 use p9_2024_oort_selfgrav::vzlk::{
     VzlkConfig, evolutionary_timescale_gyr, integrate_vzlk, minimum_perihelion,
@@ -110,15 +110,29 @@ pub fn export() -> Value {
         })
         .collect();
 
-    // Planetary share of the Hamiltonian against the paper's quoted values.
+    // Planetary share of the Hamiltonian against the paper's Section 3
+    // values, on the paper's Eq. (4) action ("published" at q = 75 AU is an
+    // upper limit). The fixed i = 30 deg share is kept as context: the
+    // inclination, not the cloud model, moves it.
     let full = HamiltonianParams::default_paper();
-    let share: Vec<Value> = [(75.0, 0.02), (50.0, 0.07), (30.0, 0.25)]
-        .iter()
-        .map(|&(q, published)| {
-            let f = j2_fraction(1000.0, 1.0 - q / 1000.0, 30.0 * DEG2RAD, 0.0, &full);
-            json!({"q_au": q, "computed": f, "published": published})
+    let share: Vec<Value> = [
+        (1000.0, 75.0, 0.02),
+        (1000.0, 50.0, 0.07),
+        (1000.0, 30.0, 0.25),
+        (5000.0, 50.0, 0.02),
+        (5000.0, 30.0, 0.10),
+    ]
+    .iter()
+    .map(|&(a, q, published)| {
+        json!({
+            "a_au": a,
+            "q_au": q,
+            "computed": j2_fraction_eq4(a, q, 0.0, &full),
+            "computed_i30": j2_fraction(a, 1.0 - q / a, 30.0 * DEG2RAD, 0.0, &full),
+            "published": published,
         })
-        .collect();
+    })
+    .collect();
 
     let timescale = evolutionary_timescale_gyr(1000.0, 0.9, 30.0 * DEG2RAD, 0.0, &nominal);
 
@@ -148,6 +162,7 @@ pub fn export() -> Value {
             "curves": curves,
         },
         "j2_share": share,
-        "j2_share_q75": share[0]["computed"],
+        "j2_share_q30": share[2]["computed"],
+        "published_j2_share_q30": share[2]["published"],
     })
 }

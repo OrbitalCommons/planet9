@@ -13,13 +13,13 @@ supersede classifications retained from the baseline.
 
 | Class | Count |
 |---|---:|
-| OURS-ERROR | 3 |
+| OURS-ERROR | 2 |
 | OURS-REDUCED | 8 |
 | PAPER-INTERNAL | 6 |
 | STATISTICAL | 0 |
 | UNPUBLISHED | 5 |
 | UNTRACED | 5 |
-| RESOLVED | 8 |
+| RESOLVED | 9 |
 | UNCOMPARED | 4 |
 | **Total** | **39** |
 
@@ -27,7 +27,7 @@ No row is assigned STATISTICAL: the small integer discrepancies here are determi
 
 | Class | Crate | Ours → paper (native units) | Evidence |
 |---|---|---|
-| OURS-ERROR | `p9-2013-iorio-new-horizons` | 0.1512974 → 10 | The ledger selects the free-falling-Sun countermodel (0.151 m), while the implemented pinned-Sun model reproduces the paper’s six Fig. A curves and approximately 10 m; this is a frame/model comparison, not a failed replication of those curves. The inference about the author’s implementation remains explicitly unconfirmed. [crates/p9-2013-iorio-new-horizons/tests/headline.rs:24](../crates/p9-2013-iorio-new-horizons/tests/headline.rs#L24) |
+| RESOLVED (#481; was OURS-ERROR, then context-only after #436) | `p9-2013-iorio-new-horizons` | 11.01 → about 10 (was 0.1512974) | The ledger now shows the pinned-Sun amplitude of the Fig. A f_X = 0 geometry, the largest of the six panels, whose curve endpoints the crate reproduces to 0.3 m. It stays context-only: it is about 10% above an approximate published figure, which only a 20% tolerance would pass. The free-falling-Sun countermodel (0.151 m) stays in the export as context. That the paper pinned the Sun is still inferred, not stated. [crates/p9-2013-iorio-new-horizons/tests/headline.rs:24](../crates/p9-2013-iorio-new-horizons/tests/headline.rs#L24) |
 | OURS-ERROR | `p9-2022-iras-candidate` | 176.8015 → 225 | The export inverts observed 0.57 Jy using an assumed temperature/mass, then grades it against the astrometrically fitted 225 AU; the latter is not a published thermal-inversion output. [crates/p9-anim-data/src/papers/p9_2022_iras_candidate.rs:138](../crates/p9-anim-data/src/papers/p9_2022_iras_candidate.rs#L138) |
 | OURS-ERROR | `p9-2026-stellar-companions` | 40 → 38 | Our anchor is 5 Earth masses at 500 AU (40 at 1000 AU), while the exported paper table identifies the INPOP19a anchor as 10.5 at 650 AU (38.234 at 1000 AU). A different normalization is being graded as replication. [crates/p9-anim-data/src/papers/p9_2026_stellar_companions.rs:17](../crates/p9-anim-data/src/papers/p9_2026_stellar_companions.rs#L17) |
 | OURS-REDUCED | `p9-2015-super-earths` | 24.59324 → 3 | Coarse mass bins and the replacement stirring prescription change the first runaway: small bodies are insufficiently heated; the δ=2 timing is explicitly not converged in bin spacing, with Orchestra’s singly tracked stirring rule unavailable. [crates/p9-2015-super-earths/src/lib.rs:55](../crates/p9-2015-super-earths/src/lib.rs#L55) |
@@ -362,3 +362,10 @@ paper's full phase-matched experiment. VN112's maximum excursion changes from
 This newly differing entry is outside the historical 39-row baseline table
 and its class-count summary. See the [sample audit](brown-2017-sample-audit.md)
 for every consumer and the new 37/26/56 film tally.
+
+## Ledger compare batch 2 (#481): four uncompared entries converted
+
+Four entries from `reports/ledger-uncompared.md` now show a like-for-like number. Two are graded and differ; they join the ledger outside the 39-row baseline table. The other two stay context-only: New Horizons (the row above) and `p9-2026-flyby-evolution`, whose Table 1 belt share depends on an undefined hot-belt box (0.440 with the crate's grouping, 0.242 with the printed boxes, against 0.416).
+
+- `p9-2022-low-inclination`: 262 Myr → ~100 Myr (Sect. 3). The nodal period of the best-fit orbit from a 320 Myr four-giant integration at the paper's 180 d step (the crate's ignored test, archived in `crates/p9-anim-data/data/p9-2022-low-inclination/`). A factor of 2.6. The paper ran 1000 clones for 1 Gyr and does not say how it measured the period; we follow one orbit. Class: UNTRACED.
+- `p9-2024-oort-selfgrav`: 29.2% → 25% (Sect. 3), the giant planets' share of the Hamiltonian at a = 1000 AU, q = 30 AU, evaluated on the paper's Eq. (4) action. The other four printed shares agree at the paper's whole-percent rounding (1.2% against "less than 2%", 7.4% against 7%, and at a = 5000 AU 10.7% against "approximately 10%" and 2.2% against 2%). The earlier 6.2 / 10.8 / 20.5% were at a fixed i = 30°, not the paper's orbits. Class: UNTRACED.

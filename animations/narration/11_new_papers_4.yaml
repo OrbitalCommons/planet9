@@ -39,12 +39,12 @@
   say: A very flat distant orbit need not keep a fixed orbital pole.
 - scene: LowInclination2022
   say: The giant planets define a slightly tilted reference plane. Precession around
-    its pole makes the object’s ecliptic inclination change even if its tilt to that
-    reference plane stays fixed. The averaged clock is slower than the paper’s direct
-    integration, and clone survival is not tested.
+    its pole makes the object’s ecliptic inclination swing. Integrated directly, the
+    best-fit orbit takes {papers.p9-2022-low-inclination.nbody_period_myr|.0f} million
+    years per swing, not the paper’s hundred. The averaged clock is slower still.
 - scene: Adds_p9_2022_low_inclination
-  say: The small-tilt geometry passes; the long survival ensemble remains outside
-    this export.
+  say: The small tilt and the orbit's survival reproduce; its period misses by more
+    than a factor of two. We followed one orbit, the paper a thousand clones.
 - scene: Claim_p9_2022_tess_matched_filter
   say: An image filter must follow the right displacement to collect a moving target’s
     light.

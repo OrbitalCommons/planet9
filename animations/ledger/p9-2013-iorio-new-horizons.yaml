@@ -5,16 +5,23 @@ title: 'Perspectives on effectively constraining the location of a massive trans
 arxiv: '1301.3831'
 date: 2013-01
 kind: forecast
-headline: Letting the Sun fall changes the signal
+headline: A fixed Sun reproduces the signal
 claim: Could New Horizons ranging reveal a distant planet through its gravitational
   pull?
-adds: The published range curves reproduce with a pinned Sun. Letting the Sun fall
-  with the spacecraft leaves a much smaller tidal signal; the paper does not state
-  its equations of motion.
+adds: With the Sun held fixed the published range curves reproduce; the largest spans
+  11.0 m, against the paper's approximate "about 10 m". Letting the Sun fall too leaves
+  0.15 m. The paper does not state its equations of motion, so the fixed Sun is inferred.
 track: none
 result:
-  label: free-falling range amplitude
-  key: free_amplitude_m
-  fmt: '{:.2f} m'
+  # Section 2.1: for 0.7 Earth masses at 4,500 au the Fig. A-E range signals have
+  # "peak-to-peak amplitudes ... as large as about 10 m". Ours is the largest of the
+  # six Fig. A panels (f_X = 0) with the Sun pinned; the paper's own f_X = 0 curve
+  # ends at -11.0 m, which the crate's test reproduces to 0.3 m. Context only, not
+  # graded: 11.0 m is about 10% above an approximate published figure, which only a
+  # 20% tolerance would pass. The free-falling-Sun countermodel (free_amplitude_m,
+  # 0.15 m) is context too.
+  label: fixed-Sun range amplitude
+  key: pinned_amplitude_m
+  fmt: '{:.1f} m'
   published: '@published'
-  comparison: "@comparison"
+  comparison: '@comparison'
