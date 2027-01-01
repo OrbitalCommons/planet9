@@ -21,11 +21,37 @@
 //!   2014-2034 (the 2013 counts of the archive, 765 and 283, times 21),
 //!   spread evenly.
 //!
-//! One set is incomplete in the archive: the JPL file of Cassini ranges
-//! ends in May 2014, while Table 3 lists 2004-2017 from the INPOP data
-//! base. The remaining years are filled at the mean cadence of the archive.
+//! # Cassini ranging
+//!
+//! Section 5.1 uses "the data currently available on the JPL website, plus
+//! the complete set of Cassini data points available on the INPOP
+//! Astrometric Planetary Database website" (footnote 4), and Table 3 lists
+//! Cassini range over 2004-2017 at 0.2 m "typical uncertainty / sqrt(N)".
+//! The JPL file (`cassini_range_avg`, archived here as epochs) holds 196
+//! points from June 2004 to May 2014. The INPOP set is the 623 normal points
+//! of Di Ruscio et al. (2020), read through
+//! [`p9_core::data::cassini::CASSINI_NORMAL_POINTS`]: 572 navigation points
+//! (2006.01-2009.83), 42 Titan flybys (to 2016.61) and 9 Grand Finale
+//! points (2017.35-2017.55). [`CassiniRanging`] chooses how the two are
+//! combined. The default, [`CassiniRanging::JplPlusInpop`], is the
+//! sentence as written: both sets, 819 points, spanning Table 3's
+//! 2004-2017.
+//!
+//! **Uncertainty model.** Neither source supplies a usable per-point
+//! sigma: the INPOP files have none (their ReadMe: "The associated
+//! uncertainty ... is provided in the paper", Di Ruscio et al. 2020, which
+//! we could not read), and the paper gives only Table 3's collective 0.2 m.
+//! So every Cassini point gets the same sigma, `0.2 m x sqrt(N)` of
+//! round-trip range, as for every other set of Table 3. The INPOP residuals
+//! (two-way metres relative to INPOP19a) do not enter a Fisher forecast;
+//! they serve only as a check on that number ([`inpop_cassini_scatter`]),
+//! and in one labelled diagnostic, [`CassiniRanging::InpopGroupScatter`],
+//! where each group's residual RMS stands in for its sigma. That is a
+//! diagnostic weighting taken from the scatter, not a calibrated one.
 
 use p9_core::constants::{AU_M, YEAR_DAYS};
+use p9_core::data::cassini::{CassiniGroup, CASSINI_NORMAL_POINTS};
+use starfield::time::Timescale;
 use std::collections::HashMap;
 
 const EPOCHS_CSV: &str = include_str!("../data/observation_epochs.csv");
@@ -94,9 +120,8 @@ impl Part {
 enum Epochs {
     /// A set of the archive, by its key.
     Archive(&'static str),
-    /// The archive set, continued at its mean cadence through the last year
-    /// of the span.
-    ArchiveContinued(&'static str),
+    /// Cassini ranging at Saturn, as chosen by [`CassiniRanging`].
+    Cassini,
     /// This many points spread evenly over the span.
     Even(f64),
 }
@@ -163,7 +188,68 @@ const fn presumed(mut s: DataSet) -> DataSet {
     s
 }
 
-use Epochs::{Archive, ArchiveContinued, Even};
+use Epochs::{Archive, Cassini, Even};
+
+/// Which Cassini points stand for Table 3's "Cassini, R, 2004-2017, 0.2 m"
+/// row, and how they are weighted.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum CassiniRanging {
+    /// Section 5.1 as written: the JPL file (196 points, 2004-2014) plus
+    /// the 623 INPOP points, uniform weights giving Table 3's 0.2 m.
+    JplPlusInpop,
+    /// The JPL file, then the INPOP points after its last epoch (the
+    /// Titan flybys of 2014-2016 and the Grand Finale), uniform weights.
+    JplThenInpop,
+    /// The 623 INPOP points alone (2006-2017), uniform weights.
+    Inpop,
+    /// Diagnostic: the 623 INPOP points, each with its group's RMS residual
+    /// as its round-trip sigma (collectively 0.19 m instead of 0.2 m).
+    InpopGroupScatter,
+}
+
+/// RMS about zero of the INPOP19a two-way residuals of one Cassini group.
+#[derive(Debug, Clone, Copy)]
+pub struct GroupScatter {
+    pub group: CassiniGroup,
+    pub n: usize,
+    /// Metres of round-trip range.
+    pub rms_m: f64,
+}
+
+/// The residual scatter of each INPOP Cassini group, and the collective
+/// uncertainty `(sum n / rms^2)^-1/2` the scatter implies, in metres of
+/// round-trip range: the analogue of Table 3's "typical uncertainty /
+/// sqrt(N)".
+pub fn inpop_cassini_scatter() -> (Vec<GroupScatter>, f64) {
+    let groups: Vec<GroupScatter> = [
+        CassiniGroup::Navigation,
+        CassiniGroup::Titan,
+        CassiniGroup::GrandFinale,
+    ]
+    .into_iter()
+    .map(|group| {
+        let residuals: Vec<f64> = CASSINI_NORMAL_POINTS
+            .iter()
+            .filter(|p| p.group == group)
+            .map(|p| p.residual_two_way_m)
+            .collect();
+        let n = residuals.len();
+        let rms_m = (residuals.iter().map(|r| r * r).sum::<f64>() / n as f64).sqrt();
+        GroupScatter { group, n, rms_m }
+    })
+    .collect();
+    let information: f64 = groups.iter().map(|g| g.n as f64 / g.rms_m.powi(2)).sum();
+    (groups, information.sqrt().recip())
+}
+
+/// Cassini points of the INPOP set: (MJD, group).
+fn inpop_epochs() -> Vec<(f64, CassiniGroup)> {
+    let ts = Timescale::default();
+    CASSINI_NORMAL_POINTS
+        .iter()
+        .map(|p| (p.epoch(&ts).tdb() - 2_400_000.5, p.group))
+        .collect()
+}
 
 /// Section 5.1: points added for the presumed Juno, Odyssey and MRO ranging.
 pub const JUNO_PRESUMED_POINTS: f64 = 21.0;
@@ -485,7 +571,7 @@ pub const TABLE_3: [DataSet; 51] = [
         true,
         (2004.0, 2017.0),
         0.2,
-        ArchiveContinued("cassini"),
+        Cassini,
     )),
     set(
         7,
@@ -595,7 +681,11 @@ fn archive() -> Archived {
 }
 
 /// Epochs of one row of Table 3: (planet, MJD, count, baseline angle).
-fn epochs_of(set: &DataSet, archive: &Archived) -> Vec<(usize, f64, f64, Option<f64>)> {
+fn epochs_of(
+    set: &DataSet,
+    archive: &Archived,
+    cassini: CassiniRanging,
+) -> Vec<(usize, f64, f64, Option<f64>)> {
     let first = year_to_mjd(set.years.0);
     let last = year_to_mjd(set.years.1 + 1.0);
     let from_archive = |key: &str| -> Vec<(usize, f64, f64, Option<f64>)> {
@@ -609,17 +699,20 @@ fn epochs_of(set: &DataSet, archive: &Archived) -> Vec<(usize, f64, f64, Option<
     };
     match set.epochs {
         Archive(key) => from_archive(key),
-        ArchiveContinued(key) => {
-            let mut epochs = from_archive(key);
-            let n: f64 = epochs.iter().map(|e| e.2).sum();
-            let (t0, t1) = (epochs[0].1, epochs[epochs.len() - 1].1);
-            let spacing = (t1 - t0) / (n - 1.0);
-            let mut t = t1 + spacing;
-            while t < last {
-                epochs.push((set.planet, t.round(), 1.0, None));
-                t += spacing;
+        Cassini => {
+            let jpl = from_archive("cassini");
+            let jpl_end = jpl[jpl.len() - 1].1;
+            let inpop = inpop_epochs()
+                .into_iter()
+                .map(|(mjd, _)| (set.planet, mjd, 1.0, None));
+            match cassini {
+                CassiniRanging::JplPlusInpop => jpl.into_iter().chain(inpop).collect(),
+                CassiniRanging::JplThenInpop => jpl
+                    .into_iter()
+                    .chain(inpop.filter(|e| e.1 > jpl_end + 1.0))
+                    .collect(),
+                CassiniRanging::Inpop | CassiniRanging::InpopGroupScatter => inpop.collect(),
             }
-            epochs
         }
         Even(n) => {
             // Bins of at least two days, each holding its share of points.
@@ -634,12 +727,15 @@ fn epochs_of(set: &DataSet, archive: &Archived) -> Vec<(usize, f64, f64, Option<
     }
 }
 
-/// Every observation of Table 3, presumed ones included.
-pub fn observations() -> Vec<Observation> {
+/// Every observation of Table 3, presumed ones included, with the Cassini
+/// ranging chosen by `cassini`.
+pub fn observations(cassini: CassiniRanging) -> Vec<Observation> {
     let archive = archive();
+    let (scatter, _) = inpop_cassini_scatter();
+    let inpop = inpop_epochs();
     let mut out = Vec::new();
     for set in TABLE_3 {
-        let epochs = epochs_of(&set, &archive);
+        let epochs = epochs_of(&set, &archive, cassini);
         let n: f64 = epochs.iter().map(|e| e.2).sum();
         assert!(n > 0.0, "{} has no epochs", set.name);
         let sigma = if set.range {
@@ -648,7 +744,15 @@ pub fn observations() -> Vec<Observation> {
         } else {
             set.sigma * n.sqrt() * MAS
         };
-        for (planet, mjd, count, angle) in epochs {
+        let group_scatter = set.epochs == Cassini && cassini == CassiniRanging::InpopGroupScatter;
+        for (k, (planet, mjd, count, angle)) in epochs.into_iter().enumerate() {
+            let sigma = if group_scatter {
+                let group = inpop[k].1;
+                let rms = scatter.iter().find(|g| g.group == group).unwrap().rms_m;
+                0.5 * rms / AU_M
+            } else {
+                sigma
+            };
             let measurement = match (set.range, angle) {
                 (true, _) => Measurement::Range,
                 (false, Some(deg)) => Measurement::Baseline(deg.to_radians()),
@@ -683,7 +787,7 @@ mod tests {
     use approx::assert_relative_eq;
 
     fn count(part: Part) -> f64 {
-        observations()
+        observations(CassiniRanging::JplPlusInpop)
             .iter()
             .filter(|o| o.part == part)
             .map(|o| o.count)
@@ -726,7 +830,7 @@ mod tests {
     /// `count / sigma^2` over a range set is `(2 / sigma_table)^2`.
     #[test]
     fn sets_carry_the_tabulated_weight() {
-        let obs = observations();
+        let obs = observations(CassiniRanging::JplPlusInpop);
         let cassini: f64 = obs
             .iter()
             .filter(|o| o.planet == 6 && o.part == Part::JunoCassini)
@@ -741,5 +845,42 @@ mod tests {
         assert_eq!(juno.iter().map(|o| o.count).sum::<f64>(), 4.0);
         // The nominal case has ten of the presumed Juno points.
         assert_relative_eq!(count(Part::JunoPresumedTo2021), 10.0, max_relative = 1e-12);
+    }
+
+    /// The Cassini choices have the points they describe: 196 from the JPL
+    /// file, 623 from INPOP (572 + 42 + 9), and 16 INPOP points after the
+    /// JPL file ends in May 2014 (the last Titan flybys and the Grand
+    /// Finale). Uniform weights keep Table 3's collective 0.2 m.
+    #[test]
+    fn cassini_choices_use_the_real_points() {
+        let saturn = |choice| -> (f64, f64, f64, f64) {
+            let obs = observations(choice);
+            let cassini: Vec<&Observation> = obs
+                .iter()
+                .filter(|o| o.planet == 6 && o.part == Part::JunoCassini)
+                .collect();
+            let n = cassini.iter().map(|o| o.count).sum();
+            let weight = cassini
+                .iter()
+                .map(|o| o.count / (2.0 * o.sigma * AU_M).powi(2))
+                .sum::<f64>();
+            let first = cassini.iter().map(|o| o.mjd).fold(f64::INFINITY, f64::min);
+            let last = cassini.iter().map(|o| o.mjd).fold(0.0, f64::max);
+            (n, weight.sqrt().recip(), mjd_to_year(first), mjd_to_year(last))
+        };
+        let (n, sigma, first, last) = saturn(CassiniRanging::JplPlusInpop);
+        assert_eq!(n, 819.0);
+        assert_relative_eq!(sigma, 0.2, max_relative = 1e-9);
+        assert!((2004.0..2005.0).contains(&first) && (2017.0..2018.0).contains(&last));
+        let (n, _, _, _) = saturn(CassiniRanging::JplThenInpop);
+        assert_eq!(n, 196.0 + 7.0 + 9.0);
+        let (n, sigma, first, _) = saturn(CassiniRanging::Inpop);
+        assert_eq!(n, 623.0);
+        assert_relative_eq!(sigma, 0.2, max_relative = 1e-9);
+        assert!((2006.0..2006.1).contains(&first));
+        let (_, scatter) = inpop_cassini_scatter();
+        let (n, sigma, _, _) = saturn(CassiniRanging::InpopGroupScatter);
+        assert_eq!(n, 623.0);
+        assert_relative_eq!(sigma, scatter, max_relative = 1e-9);
     }
 }

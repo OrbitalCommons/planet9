@@ -4,6 +4,7 @@
 //! observation of Table 3) at a two-day integration step. The `#[ignore]`d
 //! test repeats it at the half-day step of `ForecastConfig::PAPER`:
 //! `cargo test -p p9-2022-gomes-tracking --release -- --ignored --nocapture`.
+//! A second ignored test compares the readings of the Cassini points.
 
 use nalgebra::{SMatrix, Vector3};
 use p9_2022_gomes_tracking::bodies::{SolarSystem, KUIPER_RING_PRIOR_EARTH};
@@ -18,6 +19,7 @@ use p9_2022_gomes_tracking::kuiper::{
     variation_in_paper_units, MassLaw, Reading,
 };
 use p9_2022_gomes_tracking::nbody::{Layout, D_X_AU, KUIPER_RING_RADII_AU};
+use p9_2022_gomes_tracking::observations::{inpop_cassini_scatter, CassiniRanging};
 use p9_2022_gomes_tracking::published::*;
 use p9_core::constants::{EARTH_MASS_SOLAR, GM_MARS, GM_SUN};
 use std::sync::OnceLock;
@@ -176,18 +178,18 @@ const TABLE_4_TOLERANCE: f64 = 0.40;
 /// at the ecliptic poles and do not reproduce: see
 /// `pole_is_limited_by_the_kuiper_ring_prior`.
 const TABLE_4_OURS: [(usize, f64, [f64; 2]); 7] = [
-    (0, 3.45, [93.9, 0.0]),
-    (1, 3.06, [93.2, 0.0]),
-    (2, 4.45, [94.5, 21.1]),
+    (0, 3.46, [93.5, 0.0]),
+    (1, 3.11, [92.7, 0.0]),
+    (2, 4.45, [94.2, 10.7]),
     (3, 3.01, [0.0, 0.0]),
-    (4, 1.38, [91.9, 0.0]),
+    (4, 1.40, [91.3, 0.0]),
     (5, 9.52, [18.4, 0.0]),
     (13, 1.445, [100.0, 100.0]),
 ];
 
 fn check_table_4(rows: &[(usize, SkySummary)]) {
-    for ((index, ours), (expected_index, max_ratio, fractions)) in rows.iter().zip(TABLE_4_OURS) {
-        assert_eq!(*index, expected_index);
+    // Every row is printed before any is asserted.
+    for (index, ours) in rows {
         let (name, [min, median, max], published_fractions) = TABLE_4[*index];
         eprintln!(
             "{name}: ours {:.3} / {:.3} / {:.2}, {:.1}% / {:.1}%; published {min} / {median} / {max}, \
@@ -203,6 +205,10 @@ fn check_table_4(rows: &[(usize, SkySummary)]) {
             ours.median / median,
             ours.max / max
         );
+    }
+    for ((index, ours), (expected_index, max_ratio, fractions)) in rows.iter().zip(TABLE_4_OURS) {
+        assert_eq!(*index, expected_index);
+        let (name, [min, median, max], _) = TABLE_4[*index];
         assert!(
             (ours.min / min - 1.0).abs() < TABLE_4_TOLERANCE,
             "{name}: minimum"
@@ -233,21 +239,21 @@ fn check_table_4(rows: &[(usize, SkySummary)]) {
 ///
 /// | row | published | ours |
 /// |---|---|---|
-/// | Nominal | 0.12 / 0.22 / 1.07, 99.2% / 4.8% | 0.126 / 0.169 / 3.69, 93.9% / 0.0% |
-/// | ...published ranging | 0.12 / 0.24 / 1.27, 94.0% / 1.3% | 0.136 / 0.185 / 3.89, 93.2% / 0.0% |
-/// | ...ranging through 2034 | 0.11 / 0.20 / 0.80, 100% / 8.1% | 0.118 / 0.159 / 3.56, 94.5% / 21.1% |
+/// | Nominal | 0.12 / 0.22 / 1.07, 99.2% / 4.8% | 0.129 / 0.175 / 3.70, 93.5% / 0.0% |
+/// | ...published ranging | 0.12 / 0.24 / 1.27, 94.0% / 1.3% | 0.141 / 0.193 / 3.95, 92.7% / 0.0% |
+/// | ...ranging through 2034 | 0.11 / 0.20 / 0.80, 100% / 8.1% | 0.119 / 0.164 / 3.56, 94.2% / 10.7% |
 /// | Old only | 9.11 / 12.38 / 43.41, 0% / 0% | 5.94 / 8.48 / 130.6, 0% / 0% |
-/// | ...+Juno/Cassini | 0.16 / 0.35 / 2.87, 87.3% / 0% | 0.153 / 0.216 / 3.96, 91.9% / 0% |
+/// | ...+Juno/Cassini | 0.16 / 0.35 / 2.87, 87.3% / 0% | 0.157 / 0.227 / 4.01, 91.3% / 0% |
 /// | ...+Mars | 1.16 / 1.54 / 4.23, 0% / 0% | 0.910 / 1.237 / 40.3, 18.4% / 0% |
 /// | KBO floor | 0.053 / 0.066 / 0.071, 100% / 100% | 0.036 / 0.069 / 0.103, 100% / 100% |
 ///
-/// REPRODUCES: every minimum and median, within 40% (ratios 0.62 to 1.13).
+/// REPRODUCES: every minimum and median, within 40% (ratios 0.65 to 1.17).
 ///
 /// DOES NOT REPRODUCE: the maxima, which are at the ecliptic poles (3 to 10
-/// times too large except for Old + Juno/Cassini, 1.38), and with them the
+/// times too large except for Old + Juno/Cassini, 1.40), and with them the
 /// sky fractions that hang on the tail of the map: f400 of the nominal case
-/// is 93.9% against 99.2%, and f800 is 0.0% against 4.8% because our
-/// minimum, 0.126, is a hair above the 0.125 threshold that the paper's
+/// is 93.5% against 99.2%, and f800 is 0.0% against 4.8% because our
+/// minimum, 0.129, is a hair above the 0.125 threshold that the paper's
 /// 0.12 is a hair below. The asserted maxima and fractions are the model's.
 #[test]
 fn table_4_major_planet_rows() {
@@ -257,8 +263,8 @@ fn table_4_major_planet_rows() {
 
 /// Abstract: "we forecast a median uncertainty (over all sky positions) of
 /// sigma_M = 0.22 M_earth", and Section 8: "sigma_M < 0.7 M_earth for a
-/// single mass at 400 AU over 90% of the sky". Ours: 0.169 (ratio 0.77)
-/// and 0.646 (ratio 0.92).
+/// single mass at 400 AU over 90% of the sky". Ours: 0.175 (ratio 0.80)
+/// and 0.677 (ratio 0.97).
 #[test]
 fn nominal_median_and_ninety_percent_level() {
     let s = summary(&Scenario::nominal());
@@ -278,7 +284,7 @@ fn nominal_median_and_ninety_percent_level() {
 ///
 /// The published medians are 12.38 (old), 1.54 (+Mars), 0.35 (+J/C), 0.22
 /// (both): ratios 8.0, 4.4 and 1.6 from one to the next. Ours are 8.48,
-/// 1.24, 0.216, 0.169: ratios 6.9, 5.7 and 1.3. The reduced forecast this
+/// 1.24, 0.227, 0.175: ratios 6.9, 5.4 and 1.3. The reduced forecast this
 /// replaces had Mars ranging ahead of Juno/Cassini.
 #[test]
 fn juno_cassini_outweigh_mars() {
@@ -294,12 +300,12 @@ fn juno_cassini_outweigh_mars() {
     let mars_degraded = summary(&Scenario::degraded(1.0, 100.0)).median;
     eprintln!("nominal {both:.3}; J/C x100 {jc_degraded:.3}; Mars x100 {mars_degraded:.3}");
     assert!((mars_degraded / both - 1.15).abs() < 0.1);
-    assert!((jc_degraded / both - 4.2).abs() < 0.4);
+    assert!((jc_degraded / both - 5.0).abs() < 0.4);
 }
 
 /// Mars ranging is held back by the asteroid masses: with the 343 masses
 /// fixed, Old + Mars improves eightfold, from a median of 1.24 to 0.15
-/// M_earth, while Old + Juno/Cassini gains a factor 1.4 (0.216 to 0.15).
+/// M_earth, while Old + Juno/Cassini gains a factor 1.45 (0.227 to 0.157).
 #[test]
 fn asteroid_masses_hold_back_mars_ranging() {
     let (forecast, kuiper) = shared();
@@ -333,12 +339,12 @@ fn asteroid_masses_hold_back_mars_ranging() {
 /// m and radius R is a polar Planet X with `M / d^3 = -m / (2 R^3)`, so the
 /// 0.5e-2 M_earth priors on the rings at 39.5 and 43 AU are worth 2.6 and
 /// 2.0 M_earth at 400 AU, 3.3 together, and the data do not tell ring from
-/// planet any better. The nominal maximum, 3.69, is that number.
+/// planet any better. The nominal maximum, 3.70, is that number.
 ///
 /// This is where Table 4 is not reproduced: the paper's nominal maximum is
 /// 1.07, below what its own ring priors allow unless ranging separates a
 /// ring from a tide through the ring's (r/R)^4 term, 7% of the signal at
-/// Saturn. With the ring masses held fixed our polar value is 0.98.
+/// Saturn. With the ring masses held fixed our polar value is 1.02.
 #[test]
 fn pole_is_limited_by_the_kuiper_ring_prior() {
     let (forecast, kuiper) = shared();
@@ -365,7 +371,7 @@ fn pole_is_limited_by_the_kuiper_ring_prior() {
         .with_added_covariance(kuiper);
     let pole = rings_fixed.sigma_m(&Vector3::z());
     eprintln!("with the ring masses fixed: {pole:.2} (published maximum 1.07)");
-    assert!((pole - 0.98).abs() < 0.06);
+    assert!((pole - 1.02).abs() < 0.06);
 }
 
 /// Table 4, "KBO floor": 0.053 / 0.066 / 0.071 M_earth. Ours is
@@ -379,7 +385,7 @@ fn pole_is_limited_by_the_kuiper_ring_prior() {
 /// The paper's one check, variations "of the order of 1e-3 M_CFEPS /
 /// (40 AU)^3", is not met by the adopted reading: 1.0e-2 in the plane.
 /// Sharing the mass equally instead gives 3.8e-3, a floor of 0.020 / 0.040
-/// / 0.070 and a nominal median of 0.112 instead of 0.169.
+/// / 0.070 and a nominal median of 0.122 instead of 0.175.
 #[test]
 fn kbo_floor() {
     let (_, kuiper) = shared();
@@ -424,6 +430,115 @@ fn j2_prior_reading_does_not_matter() {
     let free = summary(&nominal).median;
     eprintln!("nominal median: {free:.4}; with J2 fixed {fixed:.4}");
     assert!((fixed / free - 1.0).abs() < 0.05);
+}
+
+/// Table 3 gives Cassini ranging a "typical uncertainty / sqrt(N)" of 0.2 m.
+/// The INPOP files carry no sigmas, but their residuals relative to
+/// INPOP19a (round-trip metres) have an RMS about zero of 4.70 m
+/// (navigation, 572 points), 17.48 m (Titan flybys, 42) and 3.24 m (Grand
+/// Finale, 9); weighting each group by its scatter gives
+/// `(sum n / rms^2)^-1/2 = 0.193 m`, 4% below Table 3. The unweighted RMS of
+/// all 623 over sqrt(623) is 0.257 m.
+///
+/// This is a consistency check on the adopted weight, not a reproduction:
+/// the paper does not say how it set 0.2 m, and Di Ruscio et al. (2020),
+/// where the INPOP ReadMe says the point uncertainties are given, was not
+/// readable here.
+#[test]
+fn inpop_scatter_is_consistent_with_table_3() {
+    let (groups, collective) = inpop_cassini_scatter();
+    for g in &groups {
+        eprintln!("{:?}: n {}, RMS {:.2} m", g.group, g.n, g.rms_m);
+    }
+    let rms: Vec<f64> = groups.iter().map(|g| g.rms_m).collect();
+    assert!((rms[0] - 4.70).abs() < 0.01);
+    assert!((rms[1] - 17.48).abs() < 0.01);
+    assert!((rms[2] - 3.24).abs() < 0.01);
+    assert_ratio("Cassini collective sigma (m)", collective, 0.2, 0.05);
+}
+
+/// Cassini choices: the other readings of Section 5.1 and the
+/// scatter-weighted diagnostic, against the adopted JPL + INPOP reading
+/// (min / median / max, f400 / f800):
+///
+/// | Cassini points | Nominal | Old + Juno/Cassini | published ranging |
+/// |---|---|---|---|
+/// | published | 0.12 / 0.22 / 1.07, 99.2 / 4.8 | 0.16 / 0.35 / 2.87, 87.3 / 0 | 0.12 / 0.24 / 1.27, 94.0 / 1.3 |
+/// | JPL + INPOP (adopted, 819) | 0.129 / 0.175 / 3.70, 93.5 / 0 | 0.157 / 0.227 / 4.01, 91.3 / 0 | 0.141 / 0.193 / 3.95, 92.7 / 0 |
+/// | JPL, then INPOP after May 2014 (212) | 0.127 / 0.170 / 3.70, 93.7 / 0 | 0.155 / 0.220 / 3.99, 91.6 / 0 | 0.138 / 0.188 / 3.92, 92.9 / 0 |
+/// | INPOP only (623) | 0.132 / 0.213 / 3.71, 92.1 / 0 | 0.170 / 0.313 / 4.08, 88.2 / 0 | 0.150 / 0.243 / 4.03, 90.8 / 0 |
+/// | INPOP, group-RMS sigmas (623) | 0.140 / 0.235 / 3.72, 91.3 / 0 | 0.189 / 0.368 / 4.13, 86.2 / 0 | 0.158 / 0.272 / 4.03, 89.8 / 0 |
+/// | before: JPL filled at mean cadence | 0.126 / 0.169 / 3.69, 93.9 / 0 | 0.153 / 0.216 / 3.96, 91.9 / 0 | 0.136 / 0.185 / 3.89, 93.2 / 0 |
+///
+/// The INPOP-only readings move the medians toward the paper's (nominal
+/// 0.213 and 0.235 against 0.22), because the navigation points stop in
+/// 2009 and the arc that carries the weight is shorter. None of them moves
+/// the polar maximum: the real Cassini sampling does not separate the
+/// Kuiper-belt rings from a polar Planet X, so the 3.7 against 1.07 stays.
+/// The adopted reading is the one Section 5.1 states, not the one closest
+/// to Table 4.
+#[test]
+#[ignore = "about 5 minutes: three more forecasts at the two-day step"]
+fn cassini_choices() {
+    let system = SolarSystem::archived();
+    let (nominal, kuiper) = shared();
+    let rows = |f: &Forecast| {
+        [
+            Scenario::nominal(),
+            Scenario::old_juno_cassini(),
+            Scenario::published_ranging(),
+        ]
+        .map(|s| f.tidal(&s).with_added_covariance(kuiper).summary(SKY_POINTS))
+    };
+    let show = |label: &str, r: &[SkySummary; 3]| {
+        for (name, s) in ["Nominal", "Old+J/C", "published ranging"].iter().zip(r) {
+            eprintln!(
+                "{label:<22} {name:<18} {:.3} / {:.3} / {:.2}, {:.1}% / {:.1}%",
+                s.min,
+                s.median,
+                s.max,
+                100.0 * s.f400,
+                100.0 * s.f800
+            );
+        }
+    };
+    let check = |r: &[SkySummary; 3], medians: [f64; 3], maxima: [f64; 3]| {
+        for k in 0..3 {
+            assert!((r[k].median / medians[k] - 1.0).abs() < 0.02, "median {k}");
+            assert!((r[k].max / maxima[k] - 1.0).abs() < 0.02, "max {k}");
+        }
+    };
+    let adopted = rows(nominal);
+    show("JPL + INPOP", &adopted);
+    check(&adopted, [0.175, 0.227, 0.193], [3.70, 4.01, 3.95]);
+    for (label, cassini, medians, maxima) in [
+        (
+            "JPL then INPOP",
+            CassiniRanging::JplThenInpop,
+            [0.170, 0.220, 0.188],
+            [3.70, 3.99, 3.92],
+        ),
+        (
+            "INPOP only",
+            CassiniRanging::Inpop,
+            [0.213, 0.313, 0.243],
+            [3.71, 4.08, 4.03],
+        ),
+        (
+            "INPOP group scatter",
+            CassiniRanging::InpopGroupScatter,
+            [0.235, 0.368, 0.272],
+            [3.72, 4.13, 4.03],
+        ),
+    ] {
+        let config = ForecastConfig {
+            cassini,
+            ..ForecastConfig::REDUCED
+        };
+        let r = rows(&Forecast::build(&system, config));
+        show(label, &r);
+        check(&r, medians, maxima);
+    }
 }
 
 /// The paper-scale run: the same forecast at the half-day step. It must
