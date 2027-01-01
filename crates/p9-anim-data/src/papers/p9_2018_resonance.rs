@@ -32,6 +32,7 @@ use p9_2018_resonance::resonance_catalog::{
 use p9_2018_resonance::simulation::{
     ResonanceRunResult, ResonanceSimConfig, classify_particle, run_planar_simulation,
 };
+use p9_core::analysis::stats::clopper_pearson_95;
 use p9_core::constants::{GYR_DAYS, YEAR_DAYS};
 use p9_core::units::au;
 use serde::{Deserialize, Serialize};
@@ -120,33 +121,6 @@ fn census() -> Vec<CensusRun> {
             }
         })
         .collect()
-}
-
-/// Two-sided 95% Clopper-Pearson upper limit on a binomial fraction k/n: the
-/// p at which P(X <= k | n, p) = 0.025 (1 when k = n), found by bisection.
-fn clopper_pearson_upper(k: usize, n: usize) -> f64 {
-    if k >= n {
-        return 1.0;
-    }
-    let cdf = |p: f64| {
-        let mut pmf = (1.0 - p).powi(n as i32);
-        let mut sum = pmf;
-        for i in 0..k {
-            pmf *= (n - i) as f64 / (i + 1) as f64 * p / (1.0 - p);
-            sum += pmf;
-        }
-        sum
-    };
-    let (mut lo, mut hi) = (k as f64 / n as f64, 1.0);
-    for _ in 0..100 {
-        let mid = 0.5 * (lo + hi);
-        if cdf(mid) > 0.025 {
-            lo = mid;
-        } else {
-            hi = mid;
-        }
-    }
-    0.5 * (lo + hi)
 }
 
 /// Resonant angle history (degrees) of one particle in one resonance.
@@ -239,7 +213,7 @@ pub fn export() -> Value {
         .iter()
         .map(|c| {
             let frac = c.n_simple as f64 / c.n_resonant.max(1) as f64;
-            let upper = clopper_pearson_upper(c.n_simple, c.n_resonant);
+            let (_, upper) = clopper_pearson_95(c.n_simple, c.n_resonant);
             let all6_upper = p_all_simple(upper, kbo_axes.len());
             p_all6_upper95_max_e9 = p_all6_upper95_max_e9.max(all6_upper);
             json!({
@@ -330,17 +304,6 @@ pub fn export() -> Value {
 mod tests {
     use super::*;
     use crate::archive::regenerate::{Spec, check_or_write};
-
-    #[test]
-    fn clopper_pearson_matches_closed_forms() {
-        // k = 0: the upper limit solves (1 - p)^n = 0.025.
-        let closed = 1.0 - 0.025f64.powf(1.0 / 10.0);
-        assert!((clopper_pearson_upper(0, 10) - closed).abs() < 1e-9);
-        // k = n - 1: it solves 1 - p^n = 0.025.
-        let closed = 0.975f64.powf(1.0 / 10.0);
-        assert!((clopper_pearson_upper(9, 10) - closed).abs() < 1e-9);
-        assert_eq!(clopper_pearson_upper(5, 5), 1.0);
-    }
 
     /// Rerun the seven paper-scale census runs and compare their counts
     /// with the archive. Each run is seeded and single-threaded, so the

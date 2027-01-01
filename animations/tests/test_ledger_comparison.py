@@ -12,7 +12,7 @@ class ComparisonTests(unittest.TestCase):
         return {"result": {"reproduced": 0.4, "published": 0.5, **result}}
 
     def test_exported_bounds_override_both_tolerances(self):
-        for kind in ("upper_limit", "lower_limit", "range"):
+        for kind in ("upper_limit", "lower_limit", "range", "interval"):
             for within in (True, False):
                 e = self.entry(tolerance=100, tolerance_absolute=100,
                                comparison={"kind": kind, "within": within, "note": "bound"})

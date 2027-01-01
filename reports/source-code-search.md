@@ -726,6 +726,8 @@ The showcase is Table 1 run 43: m9 = 10, e9 = 0.5, i9 = 20°, a9,f = 445.4 AU, a
 
 **Use:** exact Table 2 numbers need the authors' outputs (request only). Swapping in the L7 orbit list is a few hours and tests one assumption; it does not supply the migration-built population.
 
+**Outcome (2026-12-31):** no source was used. The ledger now grades our own 4.5 Gyr PX2 #7 run (56 particles, archived in `crates/p9-anim-data/data/p9-2026-earth-class/px2_7_56p_4500myr.json`): F_ext 4 of 16 = 25%, 95% Clopper-Pearson interval 7.3%-52.4%, against Table 2's 59.3%, which is outside the interval. This is a recorded miss.
+
 ## p9-2026-flyby-evolution — Pfalzner, Wagner & Bischoff 2026
 
 **Missing:** the 4.56 Gyr paper-scale run (about 21 days on our integrator) and the authors' exact post-flyby population.

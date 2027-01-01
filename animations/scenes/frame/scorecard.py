@@ -182,8 +182,11 @@ class Scorecard(Scene):
                                    "so no place on this axis.", cap)
         bounds = compared - len(ratio_papers) - wrong_sign
         if bounds:
-            which = ("One more result is a limit, judged by its bound" if bounds == 1
-                     else f"{bounds} more results are limits, judged by their bounds")
+            # Exported comparisons: upper limits, published ranges and our own
+            # binomial intervals. None has a single ratio to plot.
+            which = ("One more result is judged against a limit, range or interval"
+                     if bounds == 1
+                     else f"{bounds} more results are judged against limits, ranges or intervals")
             cap = layout.say(self, f"{which} and kept off this axis.", cap)
 
         misses = sorted((e for e in ratio_papers if acts.status(e) == acts.OUTSIDE),

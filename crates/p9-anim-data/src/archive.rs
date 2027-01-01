@@ -2,9 +2,11 @@
 //! `make anim-data` (`crates/p9-anim-data/data/<crate>/*.json`).
 //!
 //! Each archive file is `{"provenance": {...}, "result": {...}}`. The
-//! provenance records the generator command, the git commits of the
-//! repository and of the paper crate, the seeds and sizes, the threads and
-//! the wall time. The result holds the crate's raw output (counts, orbits,
+//! provenance records the generator command (without CPU pinning, which does
+//! not change the result), the git commits of the
+//! repository and of the paper crate, the seeds and sizes, the threads, the
+//! wall time and (in archives written since it was added) a 64-bit FNV-1a
+//! checksum of the `result` line. The result holds the crate's raw output (counts, orbits,
 //! chain widths); the export derives every ratio and published comparison
 //! from it live, as it would from a fresh run.
 //!
@@ -72,6 +74,68 @@ pub mod regenerate {
         }
     }
 
+    /// 64-bit FNV-1a hash: the checksum of an archive's `result` line as
+    /// written (compact JSON), recorded in its provenance.
+    fn fnv1a64(bytes: &[u8]) -> u64 {
+        bytes.iter().fold(0xcbf2_9ce4_8422_2325, |h, &b| {
+            (h ^ u64::from(b)).wrapping_mul(0x0100_0000_01b3)
+        })
+    }
+
+    /// The command that regenerates the archive written by `test`.
+    fn generator(test: &str) -> String {
+        format!("{WRITE_VAR}=1 cargo test -p p9-anim-data --release -- --ignored --exact {test}")
+    }
+
+    /// The `result` line of an archive file as written: the compact JSON
+    /// after `"result": ` on its own line.
+    fn result_line(text: &str) -> Option<&str> {
+        text.lines().find_map(|l| l.strip_prefix("\"result\": "))
+    }
+
+    /// Every archive that records a checksum matches its stored result line,
+    /// and its generator is the command the writer emits for its own test.
+    #[test]
+    fn archive_checksums_and_generators() {
+        let data: PathBuf = [env!("CARGO_MANIFEST_DIR"), "data"].iter().collect();
+        let mut checked = 0;
+        for dir in std::fs::read_dir(&data).expect("data dir") {
+            for file in std::fs::read_dir(dir.expect("entry").path()).expect("crate dir") {
+                let path = file.expect("entry").path();
+                if path.extension().is_none_or(|e| e != "json") {
+                    continue;
+                }
+                let text = std::fs::read_to_string(&path).expect("archive reads");
+                let stored: Value = serde_json::from_str(&text).expect("archive parses");
+                let Some(sum) = stored["provenance"]["result_fnv1a64"].as_str() else {
+                    continue;
+                };
+                let line = result_line(&text).expect("result on its own line");
+                assert_eq!(
+                    format!("{:016x}", fnv1a64(line.as_bytes())),
+                    sum,
+                    "{} result checksum",
+                    path.display()
+                );
+                let generator_field = stored["provenance"]["generator"]
+                    .as_str()
+                    .expect("generator");
+                let test = generator_field
+                    .rsplit(' ')
+                    .next()
+                    .expect("generator names its test");
+                assert_eq!(
+                    generator_field,
+                    generator(test),
+                    "{} generator",
+                    path.display()
+                );
+                checked += 1;
+            }
+        }
+        assert!(checked > 0, "no checksummed archives found");
+    }
+
     fn git(args: &[&str]) -> String {
         Command::new("git")
             .args(args)
@@ -105,11 +169,11 @@ pub mod regenerate {
         }
         // Pathspec from the repository root (git runs in this crate's dir).
         let crate_path = format!(":(top)crates/{}", spec.paper_crate);
+        let result_text = serde_json::to_string(&fresh).expect("result serialises");
         let provenance = json!({
-            "generator": format!(
-                "{WRITE_VAR}=1 taskset -c 0-3 cargo test -p p9-anim-data --release -- --ignored --exact {}",
-                spec.test
-            ),
+            // No CPU pinning in the command: it does not change the result,
+            // and the threads actually used are recorded under "threads".
+            "generator": generator(spec.test),
             "repo_commit": git(&["rev-parse", "HEAD"]),
             "crate_commit": git(&["log", "-1", "--format=%H", "--", &crate_path]),
             "crate_dirty": !git(&["status", "--porcelain", "--", &crate_path]).is_empty(),
@@ -119,11 +183,11 @@ pub mod regenerate {
                 None => json!({"rayon_global_pool": cpus, "cpus": cpus}),
             },
             "wall_time_s": (wall_s * 10.0).round() / 10.0,
+            "result_fnv1a64": format!("{:016x}", fnv1a64(result_text.as_bytes())),
         });
         let text = format!(
-            "{{\n\"provenance\": {},\n\"result\": {}\n}}\n",
+            "{{\n\"provenance\": {},\n\"result\": {result_text}\n}}\n",
             serde_json::to_string_pretty(&provenance).expect("provenance serialises"),
-            serde_json::to_string(&fresh).expect("result serialises")
         );
         let path: PathBuf = [
             env!("CARGO_MANIFEST_DIR"),
