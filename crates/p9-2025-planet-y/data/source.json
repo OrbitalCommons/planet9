@@ -1,0 +1,41 @@
+{
+  "paper_url": "https://arxiv.org/html/2508.14156v1",
+  "paper_sha256": "696cebaa335fbbdf0a220091e52194ad1dc80859d515a1aa6caa4faefbef14b1",
+  "mpc_url": "https://www.minorplanetcenter.net/Extended_Files/distant_extended.json.gz",
+  "mpc_sha256": "2e27fc91bf8e8c7949595c5964848dec00f48c2dbe96b9cb588f253f569ff830",
+  "mpc_last_modified": "Wed, 30 Dec 2026 05:54:35 GMT",
+  "mpc_rows": 10438,
+  "selected_rows": 46,
+  "frame_model": "ERFA epv00, J2000 ecliptic",
+  "frames": [
+    {
+      "date": "2025-05-14",
+      "jd": 2460809.5,
+      "sun_pos_au": [
+        -0.0047653273483156955,
+        -0.005292785717195372,
+        0.00016306522753835773
+      ],
+      "sun_vel_au_day": [
+        7.258930324452462e-06,
+        -2.1987071320539973e-06,
+        -1.2675935299518058e-07
+      ]
+    },
+    {
+      "date": "2026-06-09",
+      "jd": 2461200.5,
+      "sun_pos_au": [
+        -0.001962477139584917,
+        -0.005381352073109267,
+        0.00010950071923301703
+      ],
+      "sun_vel_au_day": [
+        6.5911019064140985e-06,
+        1.7235294086244922e-06,
+        -1.3526749224431617e-07
+      ]
+    }
+  ],
+  "note": "Published Table 1 identities and bins; newer heliocentric MPC elements, Kepler propagated then Sun barycentric state added. Original May 2025 SBDB fits and full 154-object list unavailable."
+}
