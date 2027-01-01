@@ -151,9 +151,10 @@
 - scene: Adds_p9_2021_stability
   say: >-
     The boundary now has a formula, and so does the wandering below it. We
-    tested the second with three hundred orbits at thirty five A U: they
+    tested the second with three hundred orbits at thirty five A U. The kick
+    from a single orbit matches the paper, but over a million years they
     spread three times faster than the formula says, and the gap widens
-    closer to Neptune. Most of the aligned orbits sit where Neptune cannot
+    closer to Neptune: the formula's dependence on perihelion is what fails. Most of the aligned orbits sit where Neptune cannot
     scatter them.
 
 - scene: Claim_p9_2024_neptune_crossing
