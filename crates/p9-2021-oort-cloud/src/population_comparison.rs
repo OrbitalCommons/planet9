@@ -1,11 +1,9 @@
 //! Population comparison between IOC-injected and scattered disk objects.
 //!
-//! Implements the key observational predictions from Batygin & Brown (2021):
-//! - IOC-injected objects show weaker longitude-of-perihelion confinement
-//!   than scattered disk objects (the paper's full-scale ensemble gives
-//!   ~67% vs ~88%; this crate measures both from reduced-scale runs and a
-//!   genuine P9-free control)
-//! - IOC injection preferentially populates the large-a region
+//! Legacy mass-boosted ring summaries. The published 67%/88% are late-time
+//! footprint fractions; these helpers instead summarize selected end states
+//! of `InjectionResult`. They must not be graded as that paper observable.
+//! The film now uses the physical-time `footprints` experiment separately.
 //!
 //! The semi-major-axis comparison histogram is filled from the *simulated*
 //! populations carried in `InjectionResult` (the previous version hard-coded
