@@ -1,7 +1,10 @@
 //! Film export for `p9-2016-secular-resonance`: the numbers its scene and ledger entry draw.
 
 use p9_2016_secular_resonance::SecularModel;
-use p9_2016_secular_resonance::published::nominal_p9;
+use p9_2016_secular_resonance::multipole::{PlanarOrbit, multipole_coefficients};
+use p9_2016_secular_resonance::published::{
+    TABLE1, TABLE1_ORDERS, TABLE1_PLANET_A_AU, TABLE1_PLANET_E, nominal_p9,
+};
 use p9_2017_dynamics::hamiltonian::{SecularHamiltonianParams, octupole_term};
 use p9_core::constants::EARTH_MASS_SOLAR;
 use serde_json::{Value, json};
@@ -188,6 +191,7 @@ pub fn export() -> Value {
         .map(|(x, t)| ((t - x) / x).abs())
         .fold(0.0_f64, f64::max);
     let portrait = portrait(A_PORTRAIT);
+    let table1 = table1();
 
     json!({
         "planet": {"mass_earth": p9.mass_earth, "a_au": p9.a, "e": p9.e},
@@ -200,5 +204,67 @@ pub fn export() -> Value {
             "truncated": truncated.iter().map(|v| v / unit).collect::<Vec<_>>(),
         },
         "portrait": portrait,
+        "hk_n_within": table1["n_within"],
+        "hk_n_printed": table1["n_printed"],
+        "hk_max_rel_dev": table1["max_rel_dev"],
+        "table1": table1,
     })
+}
+
+/// Tolerance for one Table 1 coefficient: the ledger's 5% default.
+const HK_TOLERANCE: f64 = 0.05;
+/// Eccentric-anomaly points per orbit for the h_k integrals.
+const HK_GRID: usize = 512;
+
+/// Every printed Table 1 coefficient against our h_k at the same
+/// configuration, with the count that agree within `HK_TOLERANCE`.
+fn table1() -> Value {
+    let outer = PlanarOrbit {
+        a: TABLE1_PLANET_A_AU,
+        e: TABLE1_PLANET_E,
+        varpi: 0.0,
+    };
+    let k_max = *TABLE1_ORDERS.iter().max().unwrap();
+    let mut rows = Vec::new();
+    for &(a, e, printed) in &TABLE1 {
+        let inner = PlanarOrbit { a, e, varpi: 0.0 };
+        let h = multipole_coefficients(&inner, &outer, k_max, HK_GRID);
+        for (&k, &p) in TABLE1_ORDERS.iter().zip(&printed) {
+            let dev = (h[k] / p - 1.0).abs();
+            rows.push(
+                json!({"a_au": a, "e": e, "k": k, "ours": h[k], "printed": p,
+                "rel_dev": dev, "within": dev <= HK_TOLERANCE}),
+            );
+        }
+    }
+    let within = rows.iter().filter(|r| r["within"] == true).count();
+    let max_dev = rows
+        .iter()
+        .map(|r| r["rel_dev"].as_f64().unwrap())
+        .fold(0.0, f64::max);
+    json!({"rows": rows, "n_printed": rows.len(), "n_within": within,
+        "max_rel_dev": max_dev, "tolerance": HK_TOLERANCE})
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn table1_grades_every_printed_coefficient() {
+        let t = table1();
+        assert_eq!(t["n_printed"], 4 * TABLE1_ORDERS.len());
+        let rows = t["rows"].as_array().unwrap();
+        // The divergence the table shows: h_50 grows past h_2 for the
+        // crossing a = 450 AU, e = 0.6 orbit and shrinks for a = 150 AU.
+        let h = |a: f64, e: f64, k: usize| {
+            rows.iter()
+                .find(|r| r["a_au"] == a && r["e"] == e && r["k"] == k)
+                .unwrap()["ours"]
+                .as_f64()
+                .unwrap()
+        };
+        assert!(h(450.0, 0.6, 50) > 1e16);
+        assert!(h(150.0, 0.1, 50) < 1e-14);
+    }
 }
