@@ -35,4 +35,4 @@ class IorioNewHorizons2013(Scene):
         self.play(FadeIn(note),run_time=.8)
         cap = layout.say(self,"The paper does not state that the Sun was held fixed.",cap)
         self.play(FadeOut(cap),run_time=.3)
-        layout.show_takeaway(self,f"Sun fixed: {d['pinned_amplitude_m']:.1f} m, as the paper's about {d['published']:.0f} m; Sun falling: {d['free_amplitude_m']:.2f} m.",settle=1)
+        layout.show_takeaway(self,f"Sun fixed: {d['pinned_amplitude_m']:.1f} m (paper: about {d['published']:.0f} m); Sun falling: {d['free_amplitude_m']:.2f} m.",settle=1)

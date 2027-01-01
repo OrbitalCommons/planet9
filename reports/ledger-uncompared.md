@@ -93,16 +93,16 @@ Rows moved out of the table above once their ledger entry was graded.
 
 | Crate | Graded number | Published (location) | Before → after | Verdict | PR |
 |---|---|---|---|---|---|
-| `p9-2013-iorio-new-horizons` | `pinned_amplitude_m`, pinned-Sun peak-to-peak range signal, Fig. A f_X = 0 (the largest panel) | "as large as about 10 m" (Sect. 2.1) | 0.151 m free-fall, context only → 11.01 m | within, at 20% (one-figure round value); the free-fall countermodel stays as context | ledger compare batch 2 |
+| `p9-2013-iorio-new-horizons` | `pinned_amplitude_m`, pinned-Sun peak-to-peak range signal, Fig. A f_X = 0 (the largest panel) | "as large as about 10 m" (Sect. 2.1) | 0.151 m free-fall, context only → 11.01 m, context only | not graded: about 10% above an approximate published figure, which only a 20% tolerance would pass; the like-for-like number is now the one shown, with the free-fall countermodel beside it | #481 |
 | `p9-2022-low-inclination` | `nbody_period_myr`, nodal period of the best-fit orbit over a 320 Myr four-giant integration (archived) | "an oscillating period of ∼100 Myr" (Sect. 3) | 498 Myr quadrupole clock, context only → 262 Myr | outside, a factor of 2.6 | ledger compare batch 2 |
 | `p9-2024-oort-selfgrav` | `j2_share_q30`, giant planets' share of the Hamiltonian at a = 1000 AU, q = 30 AU on the paper's Eq. (4) action | 25% (Sect. 3) | 12.4 Gyr turning time, no published value → 29.2% | outside (tolerance 0.5 points, whole-percent printing); the other four printed shares agree | ledger compare batch 2 |
-| `p9-2026-flyby-evolution` | `belt_fraction`, cold plus hot Kuiper belt share of the census just after the flyby | 0.185 + 0.231 = 0.416 (Table 1, t = 0) | 9% loss at 5 Myr, context only → 0.440 | within: tolerance 0.040 is the 95% binomial interval of our census (Kish effective N 619) plus the Table's rounding | ledger compare batch 2 |
+| `p9-2026-flyby-evolution` | `belt_fraction`, cold plus hot Kuiper belt share of the census just after the flyby | 0.185 + 0.231 = 0.416 (Table 1, t = 0) | 9% loss at 5 Myr, context only → 0.440, context only | not graded: the hot-belt definition decides the number, 0.440 with the crate's grouping and 0.242 with Table 1's printed boxes (37% of bodies then unassigned), against 0.416 | #481 |
 
 For `p9-2024-oort-selfgrav`, the 6.2 / 10.8 / 20.5% in the original row were evaluated at a fixed i = 30°. On the paper's Eq. (4) action the five printed shares give 1.2% (paper < 2%), 7.4% (7%), 29.2% (25%) at a = 1000 AU and 2.2% (2%), 10.7% (about 10%) at a = 5000 AU. For `p9-2026-flyby-evolution`, our hot belt is the non-cold belt orbits with i < 35°, not Table 1's printed e > 0.15, 10° ≤ i ≤ 35° box; read literally the belt share is 24% and 37% of our census falls in no family, against the 3% the Table's own column leaves.
 
 ## Problems found in the repo while classifying (not fixed here)
 
-- `p9-2013-iorio-new-horizons`: the ledger grades the free-falling-Sun countermodel (`free_amplitude_m`, 0.151 m) while the pinned-Sun number that reproduces the paper's Fig. A (`pinned_amplitude_m`, 11.01 m) is never graded (also listed as OURS-ERROR in `reports/ledger-differs.md`). Fixed in the ledger compare batch 2: the pinned amplitude is graded.
+- `p9-2013-iorio-new-horizons`: the ledger grades the free-falling-Sun countermodel (`free_amplitude_m`, 0.151 m) while the pinned-Sun number that reproduces the paper's Fig. A (`pinned_amplitude_m`, 11.01 m) is never graded (also listed as OURS-ERROR in `reports/ledger-differs.md`). Fixed in #481: the pinned amplitude is now the number shown, as context (about 10% above the approximate "about 10 m").
 - `p9-2017-resonance-hopping`: the "~590 AU" in the ledger is our own overlap number; Becker et al. do not print it.
 - `p9-2019-selfgrav-disk`: the ledger label's "paper: 100-1000 Myr" does not appear in the paper text as extracted; the nearest statement is about 10¹⁰ yr for a circular orbit in a 1 M⊕ disk (Section 4).
 - `p9-2018-chaotic-dynamics`: the export uses a planet eccentricity of 0.2, while the paper's fiducial planet has 0.6.
@@ -125,7 +125,7 @@ For `p9-2024-oort-selfgrav`, the 6.2 / 10.8 / 20.5% in the original row were eva
 - Whether the OSSOS survey simulator and the minion_1016 OpSim database are still publicly downloadable was not checked.
 - `p9-2021-des-catalog`: the Sect. 5.2 Kuiper p-values are quoted from reports/ledger-matches.md, not re-read from the paper.
 - `p9-2019-tess-yield` and `p9-2020-tess-shiftstack`: only the abstracts were read. How the paper's I_C 22.0 depth was measured, and the 900 AU motion limit, were not checked.
-- `p9-2022-low-inclination`: the 262 Myr comes from the test's doc comment (ignored test), not from a run done here. Since checked: the ledger compare batch 2 reran it and archived the result (see Converted).
+- `p9-2022-low-inclination`: the 262 Myr comes from the test's doc comment (ignored test), not from a run done here. Since checked: #481 reran it and archived the result (see Converted); a second run in compare mode reproduced the archive exactly (600 CPU-s, 19 min wall on three busy cores).
 - `p9-2021-stability`: the convention behind `d_measured` (<Δa²>/t or /2t) was not checked against the formula.
 - `p9-2024-oort-selfgrav`: the percentages were read from the arXiv PDF text (Section 3, the paragraph after Fig. 4's caption). The crate's docstring placed them in Section 2 (since fixed).
 - `p9-2025-clustering`, `p9-2025-simons-forecast`, `p9-2025-russell-albedo`, `p9-2025-akari-refutation` (the 5.3 million and two candidates), `p9-2026-apsidal-clustering`: the headline values come from the ledger and crate docs. The paper section or table was not located. The Pichierri & Batygin sample size was not checked.

@@ -7,7 +7,7 @@ date: 2026-09
 kind: alternative
 headline: The flyby, 4.5 billion years on
 claim: 'The paper follows a 0.8 M☉ star’s flyby at 110 AU and 70° inclination, then asks whether the resulting TNO families survive 4.5 Gyr of the giant planets.'
-adds: 'Just after the flyby our two Kuiper belts hold 44% of the census, as the paper''s 41.6%; our tilted and retrograde families come out rarer. The 13% band loss by 10 Myr and 63% by 4.5 Gyr are not compared: our run covers 5 Myr.'
+adds: 'Just after the flyby our Kuiper belts hold 44% of the census with our hot-belt grouping but 24% with Table 1''s printed boxes (paper 41.6%), so this is not scored. Its 13% and 63% band losses come from far longer runs than our 5 Myr.'
 track: none
 result:
   # Table 1, t = 0: cold KB 0.185 plus hot KB 0.231 of the bound census with
@@ -17,10 +17,12 @@ result:
   # Table's t = 0 column sums to 0.97, while the printed boxes taken literally leave
   # 37% of our census unclassified (literal-box belt 24%, context key
   # belt_fraction_printed_boxes). Which reading the paper used is not stated.
-  # Tolerance: 95% binomial interval of our census (Kish effective N) plus the
-  # Table's rounding, computed in the export.
+  # Context only, not graded: the hot-belt definition decides the number. With the
+  # crate's grouping ours is 0.440; with Table 1's printed boxes it is 0.242 and 37%
+  # of bodies are unassigned; against the published 0.416 one reading is close and
+  # the other is far off, and the paper does not say which it used.
   label: Kuiper-belt share just after the flyby
   key: belt_fraction
   fmt: pct1
   published: '@published_belt_fraction'
-  tolerance_absolute: '@belt_fraction_tolerance'
+  comparison: '@belt_comparison'

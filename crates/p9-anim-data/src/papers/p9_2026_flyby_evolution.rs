@@ -1,5 +1,6 @@
 //! Film export for `p9-2026-flyby-evolution`: the numbers its scene and ledger entry draw.
 
+use crate::comparison::Comparison;
 use p9_2026_flyby_evolution::colours::{E_SPLIT, I_SPLIT_DEG, colour_dichotomy};
 use p9_2026_flyby_evolution::evolution::{EvolutionConfig, evolve, near_neptune};
 use p9_2026_flyby_evolution::flyby::{FlybyConfig, run_flyby};
@@ -16,8 +17,6 @@ use serde_json::{Value, json};
 
 /// Tracers sent through the encounter.
 const N_FLYBY: usize = 1500;
-/// Half a unit in the last place of Table 1's three-decimal fractions.
-const TABLE1_ROUNDING: f64 = 0.0005;
 /// Near-Neptune tracers followed afterwards, and for how long. The paper
 /// quotes the loss within 10 Myr; the film follows half of that to keep the
 /// export to tens of CPU-seconds.
@@ -136,6 +135,10 @@ pub fn export() -> Value {
         .filter(|(_, el)| perihelion(el) <= CENSUS_P_MAX && in_printed_belt_boxes(el))
         .map(|(r0, _)| surface_density_weight(*r0))
         .sum();
+    let printed_belt_fraction = printed_belt / census.total;
+    let unclassified = 1.0 - fractions.iter().sum::<f64>();
+    // Read literally, the belt orbits outside the printed boxes join no family.
+    let unclassified_printed = unclassified + belt - printed_belt_fraction;
     let deviation: f64 = fractions
         .iter()
         .zip(&TABLE1_FRACTION_T0)
@@ -243,11 +246,14 @@ pub fn export() -> Value {
         "published_belt_fraction": TABLE1_FRACTION_T0[0] + TABLE1_FRACTION_T0[1],
         "census_effective_n": census.effective_n(),
         "belt_fraction_sigma": census.fraction_sigma(belt),
-        // 95% binomial interval of our census plus the Table's rounding of
-        // its two three-decimal entries.
-        "belt_fraction_tolerance": 1.96 * census.fraction_sigma(belt) + 2.0 * TABLE1_ROUNDING,
-        "belt_fraction_printed_boxes": printed_belt / census.total,
-        "unclassified_fraction": 1.0 - fractions.iter().sum::<f64>(),
+        "belt_fraction_printed_boxes": printed_belt_fraction,
+        "unclassified_fraction": unclassified,
+        "unclassified_fraction_printed_boxes": unclassified_printed,
+        "belt_comparison": Comparison::ContextOnly.evaluate(belt, &format!(
+            "hot belt undefined: {belt:.3} ours, {printed_belt_fraction:.3} by Table 1's boxes \
+             ({:.0}% unassigned)",
+            100.0 * unclassified_printed
+        )),
         "sedna_like_fraction": fractions[3],
         "evolution": {
             "n_followed": followed.len(),

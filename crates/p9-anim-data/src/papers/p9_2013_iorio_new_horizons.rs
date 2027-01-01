@@ -1,10 +1,13 @@
 //! Film data from p9-2013-iorio-new-horizons; see its module documentation and headline tests.
 //!
-//! The graded number is the pinned-Sun peak-to-peak range signal of the Fig. A
+//! The ledger shows the pinned-Sun peak-to-peak range signal of the Fig. A
 //! geometry with f_X = 0, the largest of the six panels (the crate's test
 //! `fig_a_reproduces_with_the_sun_pinned` holds all six curve endpoints to
-//! 0.3 m). The free-falling-Sun countermodel is exported beside it as context.
+//! 0.3 m), beside the paper's approximate "about 10 m". It is context, not
+//! graded: it sits about 10% above a round figure, which only a 20% tolerance
+//! would pass. The free-falling-Sun countermodel is exported beside it.
 
+use crate::comparison::Comparison;
 use p9_2013_iorio_new_horizons::published::{
     RANGE_ACCURACY_M, ROCK_ICE_DISTANCE_AU, ROCK_ICE_MASS_EARTH, SPAN_YEARS,
 };
@@ -21,6 +24,10 @@ pub fn export() -> Value {
     let free = range_signal(&px, SunModel::FreeFalling, SPAN_YEARS);
     json!({
         "pinned_amplitude_m": pinned.peak_to_peak_m(),
+        "comparison": Comparison::ContextOnly.evaluate(
+            pinned.peak_to_peak_m(),
+            "about 10% above an approximate published figure",
+        ),
         "free_amplitude_m": free.peak_to_peak_m(),
         // Section 2.1: peak-to-peak amplitudes "as large as about 10 m", the
         // same 10 m as the assumed range accuracy.
@@ -44,6 +51,8 @@ mod tests {
         let free = d["free_amplitude_m"].as_f64().unwrap();
         let pinned = d["pinned_amplitude_m"].as_f64().unwrap();
         assert!(pinned > 50.0 * free);
+        assert_eq!(d["comparison"]["kind"], "context_only");
+        assert!(d["comparison"]["within"].is_null());
         assert_eq!(
             d["time_years"].as_array().unwrap().len(),
             d["free_range_m"].as_array().unwrap().len()

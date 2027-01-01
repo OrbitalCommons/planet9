@@ -24,8 +24,8 @@
   say: A probe heading outward might also act as a distant gravity detector.
 - scene: IorioNewHorizons2013
   say: Hold the Sun fixed and a distant planet changes the probe's distance by
-    {papers.p9-2013-iorio-new-horizons.pinned_amplitude_m|.0f} metres, as the paper's
-    curves do. But the Sun accelerates too. Let both fall, and almost all of that
+    {papers.p9-2013-iorio-new-horizons.pinned_amplitude_m|.0f} metres; the paper says
+    about ten. But the Sun accelerates too. Let both fall, and almost all of that
     signal cancels.
 - scene: Adds_p9_2013_iorio_new_horizons
   say: The equations of motion matter. The paper does not state them, so the fixed-Sun
