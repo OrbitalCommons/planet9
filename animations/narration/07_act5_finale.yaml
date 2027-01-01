@@ -130,13 +130,15 @@
     in. Our Earth mass sketch manages
     {papers.p9-2025-planet-y.warp_bin_tilt_earth_deg|.0f} degrees, and was
     never fitted to the measurement. Note what is proposed: small and close.
-    Not Planet Nine. The outer Solar System now has a waiting list.
+    Not Planet Nine. A separate likelihood fit to the paper's forty six listed
+    objects, using newer M P C orbits, gives {papers.p9-2025-planet-y.measured_tilt_deg|.0f}
+    degrees. The original solutions and epoch are unverified.
 
 - scene: Adds_p9_2025_planet_y
   say: >-
     A warp at ninety six to ninety eight percent confidence: interesting, in
-    the way that keeps statisticians employed. Our model illustrates the
-    mechanism and is not a fit, so the scorecard leaves it alone.
+    the way that keeps statisticians employed. Our replay uses newer orbit
+    solutions, so the scorecard still leaves it ungraded.
 
 - scene: Claim_p9_2026_flyby_evolution
   say: >-

@@ -1,19 +1,6 @@
-//! Observable mean-plane warp and a simple debiasing of an inclination-limited
-//! sample.
-//!
-//! Siraj et al. (2025) infer the local Laplace plane from the *measured* mean
-//! plane of Kuiper-belt objects binned in semi-major axis. The forced
-//! inclination computed in [`crate::laplace_plane`] is the underlying signal;
-//! what a survey records is the mean pole of objects that pass an
-//! inclination-dependent detectability cut. A flat, isotropic-in-node belt
-//! whose particles librate about the forced plane has a mean pole *at* the
-//! forced plane — but detection efficiency that favours low ecliptic
-//! inclination biases the estimate toward the ecliptic. This module computes
-//! the forced mean-plane pole and applies a first-order debiasing correction.
-//!
-//! The "mean plane" here is expressed as a pole vector via p9-core's pole
-//! geometry conventions, reusing the same (sin i sin Ω, −sin i cos Ω, cos i)
-//! normal used in `p9-2025-clustering::orbital_poles`.
+//! Illustrative forced-plane pole geometry, not the paper's estimator.
+//! The observational likelihood now lives in `crate::estimator`. This module
+//! retains the unfit torque illustration and applies no survey debiasing.
 
 use nalgebra::Vector3;
 use p9_core::constants::DEG2RAD;

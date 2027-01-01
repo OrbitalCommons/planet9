@@ -1,0 +1,202 @@
+{
+  "rust": [
+    {
+      "bins": [
+        {
+          "fit": {
+            "converged": true,
+            "false_alarm_probability": 0.05762768816815231,
+            "gamma": 14.255124231121842,
+            "inclination_deg": 13.280472847739565,
+            "log_likelihood": 56.40022921417335,
+            "n": 33,
+            "node_deg": 114.18823295267565,
+            "null_log_likelihood": 53.54647708475885,
+            "sqrt_2_delta_log_likelihood": 2.3890383544072717
+          },
+          "hi_au": 200.0,
+          "lo_au": 80.0
+        },
+        {
+          "fit": {
+            "converged": true,
+            "false_alarm_probability": 0.5885137108795515,
+            "gamma": 16.800318353651818,
+            "inclination_deg": 11.893148717505628,
+            "log_likelihood": 23.365682937816057,
+            "n": 13,
+            "node_deg": 121.16358780288124,
+            "null_log_likelihood": 22.83552788327399,
+            "sqrt_2_delta_log_likelihood": 1.0297136053700247
+          },
+          "hi_au": 400.0,
+          "lo_au": 200.0
+        },
+        {
+          "fit": {
+            "converged": true,
+            "false_alarm_probability": 0.032391798357682695,
+            "gamma": 14.853721410757755,
+            "inclination_deg": 12.958420805515804,
+            "log_likelihood": 79.64731982126324,
+            "n": 46,
+            "node_deg": 116.45699721892449,
+            "null_log_likelihood": 76.21746979592622,
+            "sqrt_2_delta_log_likelihood": 2.6191029095234186
+          },
+          "hi_au": 400.0,
+          "lo_au": 80.0
+        }
+      ],
+      "date": "2025-05-14",
+      "epoch_jd": 2460809.5
+    },
+    {
+      "bins": [
+        {
+          "fit": {
+            "converged": true,
+            "false_alarm_probability": 0.04965303658418625,
+            "gamma": 14.48065791986829,
+            "inclination_deg": 13.500973867349238,
+            "log_likelihood": 56.65556555183959,
+            "n": 33,
+            "node_deg": 115.74438139283681,
+            "null_log_likelihood": 53.65286982128079,
+            "sqrt_2_delta_log_likelihood": 2.4505900230592625
+          },
+          "hi_au": 200.0,
+          "lo_au": 80.0
+        },
+        {
+          "fit": {
+            "converged": true,
+            "false_alarm_probability": 0.5378327593027218,
+            "gamma": 17.510568626812223,
+            "inclination_deg": 12.625566834705419,
+            "log_likelihood": 23.62940684909252,
+            "n": 13,
+            "node_deg": 122.3915423967709,
+            "null_log_likelihood": 23.009199225631683,
+            "sqrt_2_delta_log_likelihood": 1.1137393083310256
+          },
+          "hi_au": 400.0,
+          "lo_au": 200.0
+        },
+        {
+          "fit": {
+            "converged": true,
+            "false_alarm_probability": 0.025217861184252108,
+            "gamma": 15.189212899032622,
+            "inclination_deg": 13.269369816370132,
+            "log_likelihood": 80.15219673800694,
+            "n": 46,
+            "node_deg": 117.91222917769335,
+            "null_log_likelihood": 76.47199397963114,
+            "sqrt_2_delta_log_likelihood": 2.7130067299495586
+          },
+          "hi_au": 400.0,
+          "lo_au": 80.0
+        }
+      ],
+      "date": "2026-06-09",
+      "epoch_jd": 2461200.5
+    }
+  ],
+  "scipy": [
+    {
+      "epoch_jd": 2460809.5,
+      "bins": [
+        {
+          "lo_au": 80,
+          "hi_au": 200,
+          "fit": {
+            "n": 33,
+            "inclination_deg": 13.280478026817116,
+            "node_deg": 114.18822354430789,
+            "gamma": 14.25512954835092,
+            "log_likelihood": 56.40022834972143,
+            "null_log_likelihood": 53.54647629144284,
+            "sqrt_2_delta_log_likelihood": 2.3890383246313096,
+            "false_alarm_probability": 0.05762769226755078
+          }
+        },
+        {
+          "lo_au": 200,
+          "hi_au": 400,
+          "fit": {
+            "n": 13,
+            "inclination_deg": 11.893173972470093,
+            "node_deg": 121.16358149023552,
+            "gamma": 16.8003522008891,
+            "log_likelihood": 23.36568313649056,
+            "null_log_likelihood": 22.835527779985995,
+            "sqrt_2_delta_log_likelihood": 1.029713898618995,
+            "false_alarm_probability": 0.5885135331705084
+          }
+        },
+        {
+          "lo_au": 80,
+          "hi_au": 400,
+          "fit": {
+            "n": 46,
+            "inclination_deg": 12.958421695291019,
+            "node_deg": 116.45700696331225,
+            "gamma": 14.853734719423922,
+            "log_likelihood": 79.64731893085275,
+            "null_log_likelihood": 76.21746834565835,
+            "sqrt_2_delta_log_likelihood": 2.6191031232826254,
+            "false_alarm_probability": 0.0323917802229003
+          }
+        }
+      ]
+    },
+    {
+      "epoch_jd": 2461200.5,
+      "bins": [
+        {
+          "lo_au": 80,
+          "hi_au": 200,
+          "fit": {
+            "n": 33,
+            "inclination_deg": 13.50096433300482,
+            "node_deg": 115.74438274373861,
+            "gamma": 14.480652927471283,
+            "log_likelihood": 56.655564760112384,
+            "null_log_likelihood": 53.65286899321018,
+            "sqrt_2_delta_log_likelihood": 2.450590037889735,
+            "false_alarm_probability": 0.0496530347796257
+          }
+        },
+        {
+          "lo_au": 200,
+          "hi_au": 400,
+          "fit": {
+            "n": 13,
+            "inclination_deg": 12.625537873096079,
+            "node_deg": 122.39157055572694,
+            "gamma": 17.51058881165444,
+            "log_likelihood": 23.62940721480564,
+            "null_log_likelihood": 23.00919921843206,
+            "sqrt_2_delta_log_likelihood": 1.113739643160447,
+            "false_alarm_probability": 0.5378325587380689
+          }
+        },
+        {
+          "lo_au": 80,
+          "hi_au": 400,
+          "fit": {
+            "n": 46,
+            "inclination_deg": 13.269409685367986,
+            "node_deg": 117.91221710775056,
+            "gamma": 15.18923461133749,
+            "log_likelihood": 80.15219606357573,
+            "null_log_likelihood": 76.47199250602301,
+            "sqrt_2_delta_log_likelihood": 2.7130070245219478,
+            "false_alarm_probability": 0.025217841030727613
+          }
+        }
+      ]
+    }
+  ]
+}
