@@ -11,11 +11,24 @@
 //!      `r ≈ 24.5` at SNR 5; the ten-year co-add of the Wide-Fast-Deep
 //!      footprint reaches `r ≈ 27`. Deeper imaging recovers fainter (more
 //!      distant / lower-mass) Planet Nine solutions.
-//!   2. **Number of visits used for linking.** A slow mover only enters the
-//!      Solar System Processing (SSP) catalog once it has been detected on
-//!      enough separate nights to form linkable tracklets and a confirmed
-//!      orbit. Requiring more independent detections raises the per-object
-//!      completeness threshold and lowers the discoverable fraction.
+//!   2. **Number of nights needed to recover it.** A slow mover is only
+//!      recovered once it has been detected on enough separate nights to
+//!      connect into an orbit. Requiring more independent detections raises
+//!      the per-object completeness threshold and lowers the discoverable
+//!      fraction.
+//!
+//! **Not Rubin's own pipeline.** The paper (Sects. 2.3.4 and 4.4.1) states
+//! that the Solar System Processing (SSP) pipelines as planned cannot detect
+//! bodies beyond about 100-150 au: SSP needs a source to move at least 0.5″
+//! between the two visits of a nightly pair, and a 400+ au Planet Nine moves
+//! far less. It expects Planet Nine to be found, if at all, by community
+//! slow-mover searches of the LSST images (Sect. 4.1.1).
+//! The "linking" probability below is therefore the chance that the planet
+//! is *detected in the images on enough nights* for such a dedicated search,
+//! not the chance that SSP links it. [`ssp_distance_limit_au`] computes the
+//! SSP limit from the paper's Eq. 3 (about 150 au at the 33-minute baseline
+//! pair spacing); all but 1 of the film's 3000 synthetic Planet Nines lie
+//! beyond it.
 //!   3. **Footprint / declination extent.** LSST images the southern sky
 //!      (`δ ≲ +12°`) and avoids the Galactic plane. Shrinking the footprint
 //!      (e.g. a smaller northern dec limit) removes orbits whose current sky
@@ -59,9 +72,11 @@ pub mod published {
     /// the declination band after dithering / rolling cadence).
     pub const COVERAGE_FRACTION: f64 = 0.85;
 
-    /// Number of independent-night detections SSP requires to link a slow
-    /// mover into a confirmed tracklet/orbit (the baseline linking threshold;
-    /// Schwamb et al. discuss the sensitivity of discovery to this choice).
+    /// Number of independent-night detections required to recover a slow
+    /// mover. Borrowed from SSP's discovery rule (3 nightly pairs within 15
+    /// nights, Sect. 2.3.1), applied here to a dedicated slow-mover search
+    /// over the whole survey, since SSP itself cannot see Planet Nine (see
+    /// [`SSP_MIN_PAIR_SHIFT_ARCSEC`]).
     pub const VISITS_FOR_LINKING: u32 = 3;
 
     /// Total number of independent nights a given sky position is visited
@@ -69,6 +84,45 @@ pub mod published {
     /// field accumulates of order this many `r` + adjacent-band epochs that
     /// are usable for slow-mover linking over ten years.
     pub const VISITS_PER_FIELD: u32 = 30;
+
+    /// Smallest motion between the two visits of a nightly pair that SSP
+    /// can detect (arcsec): a 3σ shift for 140 mas astrometry near the
+    /// detection limit, quoted as 0.5″ (Sect. 4.4.1).
+    pub const SSP_MIN_PAIR_SHIFT_ARCSEC: f64 = 0.5;
+
+    /// Baseline separation between the two visits of a nightly pair
+    /// (minutes), the v2.0-onward baseline the paper recommends (Sect. 4.4.1).
+    pub const PAIR_SEPARATION_MIN: f64 = 33.0;
+
+    /// The paper's stated SSP distance limit, "∼100-150 au" (Sects. 2.3.4
+    /// and 4.1.1); reference only.
+    pub const SSP_DISTANCE_LIMIT_AU: (f64, f64) = (100.0, 150.0);
+}
+
+/// On-sky rate of motion at opposition (arcsec/hour) of a body on a circular,
+/// coplanar orbit at heliocentric distance `r_au` > 1 (Schwamb et al. 2023
+/// Eq. 3, after Luu & Jewitt 1988): `148 (1 − r^-1/2) / (r − 1)`.
+pub fn opposition_rate_arcsec_per_hr(r_au: f64) -> f64 {
+    148.0 * (1.0 - r_au.powf(-0.5)) / (r_au - 1.0)
+}
+
+/// Heliocentric distance (au) beyond which a body at opposition moves less
+/// than [`published::SSP_MIN_PAIR_SHIFT_ARCSEC`] between two visits
+/// `pair_minutes` apart, so the SSP pipeline cannot detect it (the paper's
+/// Fig. 25 estimate). Solved by bisection on Eq. 3, which falls monotonically
+/// with distance beyond 1 au.
+pub fn ssp_distance_limit_au(pair_minutes: f64) -> f64 {
+    let rate_needed = published::SSP_MIN_PAIR_SHIFT_ARCSEC / (pair_minutes / 60.0);
+    let (mut lo, mut hi) = (1.0 + 1e-9, 1.0e5);
+    for _ in 0..200 {
+        let mid = 0.5 * (lo + hi);
+        if opposition_rate_arcsec_per_hr(mid) > rate_needed {
+            lo = mid;
+        } else {
+            hi = mid;
+        }
+    }
+    0.5 * (lo + hi)
 }
 
 /// One LSST observing-strategy configuration. The fields are the tunable
@@ -115,7 +169,7 @@ impl LsstStrategy {
 
     /// The baseline LSST strategy from the [`published`] reference constants.
     /// Detection uses the single-visit depth (a slow mover must be detectable
-    /// on individual nights to be *linked*).
+    /// on individual nights to be *linked* by a slow-mover search).
     pub fn baseline() -> Self {
         Self {
             single_visit_depth: published::SINGLE_VISIT_DEPTH_R,
@@ -168,7 +222,9 @@ impl LsstStrategy {
     }
 
     /// Probability that a slow mover at apparent magnitude `m` and the
-    /// declination band test (handled by the caller) is **linked**: it must
+    /// declination band test (handled by the caller) is **linked** by a
+    /// dedicated slow-mover search of the images (not by SSP, which cannot
+    /// detect bodies beyond [`ssp_distance_limit_au`]): it must
     /// be recovered on at least `visits_for_linking` of `visits_per_field`
     /// independent nights, each an independent Bernoulli trial at the
     /// single-visit efficiency `ε(m)`. This is the survival function of a
@@ -276,6 +332,27 @@ mod tests {
             assert!(p <= prev + 1e-12, "linking prob rose at n = {n}");
             prev = p;
         }
+    }
+
+    #[test]
+    fn ssp_distance_limit_matches_the_papers_estimate() {
+        // Sect. 4.4.1: at the 33 min baseline separation SSP reaches the
+        // paper's "∼100-150 au"; "separations longer than 18 minutes are
+        // needed to search for objects beyond 80 au".
+        let (lo, hi) = published::SSP_DISTANCE_LIMIT_AU;
+        let at_33 = ssp_distance_limit_au(published::PAIR_SEPARATION_MIN);
+        assert!(
+            at_33 > lo && at_33 < hi * 1.05,
+            "33 min limit = {at_33:.1} au"
+        );
+        let at_18 = ssp_distance_limit_au(18.0);
+        assert!((at_18 - 80.0).abs() < 5.0, "18 min limit = {at_18:.1} au");
+        // The limit is where the rate equals the required shift per pair.
+        assert_relative_eq!(
+            opposition_rate_arcsec_per_hr(at_33) * published::PAIR_SEPARATION_MIN / 60.0,
+            published::SSP_MIN_PAIR_SHIFT_ARCSEC,
+            epsilon = 1e-9
+        );
     }
 
     #[test]

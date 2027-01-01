@@ -1,5 +1,5 @@
-//! Reproduction of Khain, Becker, Adams et al. (2020),
-//! "Dynamical classification of distant TNOs in the presence of Planet Nine"
+//! Reproduction of Khain, Becker & Adams (2020),
+//! "The Resonance Hopping Effect in the Neptune-Planet Nine System"
 //! (resonance hopping II; arXiv:2010.02234).
 //!
 //! Headline: distant trans-Neptunian objects sort into dynamical CLASSES —

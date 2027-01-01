@@ -205,8 +205,8 @@
 - scene: Adds_p9_2019_ossos_scattering
   say: >-
     The paper's verdict is mixed. A five Earth mass planet gets the steeply
-    tilted share right, but makes too many detached objects overall. Ours is a
-    reduced model, so it stays unscored.
+    tilted share right, but tilts the scattering objects too much overall. Ours
+    is a reduced model, so it stays unscored.
 
 - scene: Claim_p9_2020_des_isotropy
   say: >-
