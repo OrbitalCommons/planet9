@@ -37,7 +37,7 @@
     No planet. Instead a heavy, lopsided disk beyond Neptune, every ring
     pointing the same way. The giant planets slowly turn the long axis of
     every orbit. Far enough out, the disk turns them faster, and our turning
-    time falls inside the paper's range. That is the good news. Now each
+    time falls inside the range the paper's scaling gives. That is the good news. Now each
     curve follows one orbit as the disk tugs on it. Small loops stay locked
     to the disk, large ones wander. The real orbits are far more stretched
     than anything this simple model holds. It holds
@@ -228,7 +228,7 @@
 - scene: WhatRubinTakes
   say: >-
     Enter Rubin: ten years of southern sky, deeper than the rest, stepping
-    around the Milky Way. On this baseline it finds the planet on
+    around the Milky Way. On this baseline its images catch the planet on
     {preface.finale.rubin.of_survivors|.0%} of the surviving orbits. Then the
     careful accounting, which splits the prediction three ways: ruled out,
     Rubin's to search, and a last slice only space can reach.
