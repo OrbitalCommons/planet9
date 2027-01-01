@@ -114,8 +114,8 @@ class SelfgravDisk2019(Scene):
         tag_heavy.next_to(ax.p(700, d["disk_period_yr"][-1]), RIGHT, buff=0.12)
         age_lab = layout.label("age of the Solar System", font_size=16, color=P.RED)
         age_lab.next_to(ax.p(60, d["age_yr"]), UP + RIGHT, buff=0.1)
-        band_lab = layout.label(f"paper: {lo / 1e6:.0f} to {hi / 1e6:.0f} Myr", font_size=16,
-                                color=P.TEAL)
+        band_lab = layout.label(f"paper's scaling: {lo / 1e6:.0f} to {hi / 1e6:.0f} Myr",
+                                font_size=16, color=P.TEAL)
         band_lab.next_to(ax.p(60, lo), UP + RIGHT, buff=0.1)
 
         self.play(FadeOut(VGroup(rings, sun, apse, facts)), FadeOut(cap), FadeIn(ax),

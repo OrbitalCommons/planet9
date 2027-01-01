@@ -3,9 +3,12 @@ science.
 
 Rubin's scheduler can trade depth, revisits and sky coverage against each
 other. In this forecast, coverage has the largest effect; depth and the
-number of detections required for linking also affect recovery. Reproduced in p9-2023-lsst-strategy: the footprint,
-the scored population and the strategy scans are the crate's own
-(anim.json -> papers -> p9-2023-lsst-strategy).
+number of detections required for linking also affect recovery. The paper
+(Sects. 2.3.4, 4.4.1) puts Rubin's own moving-object pipeline out of reach
+beyond about 100-150 au, so "found" here means imaged on enough nights for a
+dedicated slow-mover search. Reproduced in p9-2023-lsst-strategy: the
+footprint, the scored population, the strategy scans and the pipeline's
+distance limit are the crate's own (anim.json -> papers -> p9-2023-lsst-strategy).
 """
 import numpy as np
 from manim import (
@@ -69,12 +72,16 @@ class LsstStrategy2023(Scene):
         cap = layout.say(self, "Rubin will survey the southern sky", cap, hold=False)
         self.play(GrowFromEdge(band, DOWN), FadeIn(foot), run_time=1.6)
         self.wait(1.0)
-        frac = _readout("Rubin would find", f"{100 * d['fraction']:.0f}%", None, P.TEAL)
+        frac = _readout("imaged enough to search", f"{100 * d['fraction']:.0f}%",
+                        f"Rubin's pipeline stops at {d['ssp_limit_au']:.0f} AU", P.TEAL)
         frac.next_to(foot, DOWN, buff=0.35)
-        cap = layout.say(self, "This forecast finds almost every planet inside the footprint.",
+        cap = layout.say(self, "Inside the footprint, almost every planet is imaged often enough.",
                          cap, hold=False)
         self.play(dm.animate.set_color(P.ORANGE).set_opacity(0.45), FadeIn(frac), run_time=1.2)
-        self.wait(2.2)
+        self.wait(1.6)
+        cap = layout.say(
+            self, f"Paper: Rubin's own pipeline misses anything past "
+            f"{d['ssp_limit_au']:.0f} AU.", cap)
         stage1 = VGroup(m, ecl, gal, band, df, dm, foot, frac)
 
         # 2. turn each knob: which one moves the answer?

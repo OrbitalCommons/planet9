@@ -97,6 +97,8 @@ Rows moved out of the table above once their ledger entry was graded.
 
 ## Problems found in the repo while classifying (not fixed here)
 
+Outcome: the items for `p9-2017-resonance-hopping`, `p9-2019-selfgrav-disk`, `p9-2018-chaotic-dynamics`, `p9-2019-ossos-scattering`, `p9-2023-lsst-strategy`, `p9-2022-messenger` and `p9-2020-resonance-hopping` were fixed by the follow-up "Ledger: fix labels and docs that misquote their papers". The LSST crate now treats its recovery fraction as imaging for a dedicated slow-mover search and computes the pipeline's own distance limit from the paper's Eq. 3.
+
 - `p9-2013-iorio-new-horizons`: the ledger grades the free-falling-Sun countermodel (`free_amplitude_m`, 0.151 m) while the pinned-Sun number that reproduces the paper's Fig. A (`pinned_amplitude_m`, 11.01 m) is never graded (also listed as OURS-ERROR in `reports/ledger-differs.md`).
 - `p9-2017-resonance-hopping`: the "~590 AU" in the ledger is our own overlap number; Becker et al. do not print it.
 - `p9-2019-selfgrav-disk`: the ledger label's "paper: 100-1000 Myr" does not appear in the paper text as extracted; the nearest statement is about 10¹⁰ yr for a circular orbit in a 1 M⊕ disk (Section 4).

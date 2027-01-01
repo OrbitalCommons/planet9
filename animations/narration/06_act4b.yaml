@@ -9,8 +9,11 @@
 - scene: LsstStrategy2023
   say: >-
     Every dot is a place Planet Nine could be. Rubin surveys the south, and
-    inside its footprint this forecast finds essentially every one. The catch
-    is the word inside: about half of them sit too far north. Now turn the
+    inside its footprint this forecast images essentially every one often
+    enough to search for it. Rubin's own moving-object pipeline will not find
+    it: a planet that far creeps too slowly, so it needs a search of its own.
+    The other catch is the word inside: about half of them sit too far
+    north. Now turn the
     knobs. Deeper images, a modest gain. Stricter linking, barely a flicker.
     Moving the northern limit, everything. The telescope is good enough. It
     only has to be pointed at the planet.

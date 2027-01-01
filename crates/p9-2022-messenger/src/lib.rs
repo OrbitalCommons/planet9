@@ -8,7 +8,8 @@
 //! 2 GM_sun(1/r-1)). The reduced model omits angular momentum, Earth/Moon
 //! scattering and atmospheric deceleration; it cannot reproduce the radiant
 //! RA=53.0+/-4.3, Dec=9.2+/-1.3 deg or validate an association with Planet Nine.
-//! Section 5 also quotes 12% isotropic incidence within 7 degrees of ecliptic;
+//! Section 3 derives 12% isotropic incidence within 7 degrees of ecliptic,
+//! P(i < 7°) = sin 7° (repeated in Section 4);
 //! we integrate solid-angle area, not a posterior odds of the hypothesis.
 use p9_core::constants::{DEG2RAD, GM_SUN, KMS_TO_AUDAY, YEAR_DAYS};
 /// Midpoint quadrature of the positive outbound time (same magnitude inbound).
