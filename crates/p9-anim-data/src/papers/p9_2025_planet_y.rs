@@ -1,6 +1,7 @@
 //! Film export for `p9-2025-planet-y`: the numbers its scene and ledger entry draw.
 
 use crate::comparison::Comparison;
+use p9_2025_planet_y::estimator::{PUBLISHED_LR_STATISTICS, results};
 use p9_2025_planet_y::laplace_plane::published::{
     A_Y_HIGH_AU, A_Y_LOW_AU, I_Y_DEG, M_Y_HIGH_EARTH, M_Y_LOW_EARTH,
 };
@@ -114,7 +115,15 @@ pub fn export() -> Value {
     let earth = PlanetY::new(M_Y_HIGH_EARTH, 150.0, I_PLANET_DEG);
     let mercury = PlanetY::new(M_Y_LOW_EARTH, 150.0, I_PLANET_DEG);
 
+    let replay = results();
+    let wide = &replay[0]["bins"][2]["fit"];
+    let measured_stat = wide["sqrt_2_delta_log_likelihood"].as_f64().unwrap();
     json!({
+        "mean_plane_statistic": measured_stat,
+        "published_mean_plane_statistic": PUBLISHED_LR_STATISTICS[1],
+        "measured_tilt_deg": wide["inclination_deg"],
+        "measured_n": wide["n"],
+        "mean_plane_replay": replay,
         "bins": BINS.iter().map(|&(lo, hi, warped)| json!({"lo_au": lo, "hi_au": hi, "warped": warped})).collect::<Vec<_>>(),
         "published": {
             // Siraj et al. (2025), Section 3 / Fig. 2,
@@ -141,8 +150,7 @@ pub fn export() -> Value {
         "a_grid_au": a_grid,
         "profiles": profiles,
         "warp_bin_tilt_earth_deg": bin_tilt(BINS[1].0, BINS[1].1, &earth),
-        "comparison": Comparison::ContextOnly.evaluate(bin_tilt(BINS[1].0, BINS[1].1, &earth),
-            "illustrative model, not the measured mean plane"),
+        "comparison": Comparison::ContextOnly.evaluate(measured_stat, "newer MPC solutions; original epoch unverified"),
         "inner_bin_tilt_earth_deg": bin_tilt(BINS[0].0, BINS[0].1, &earth),
         "warp_bin_tilt_mercury_deg": bin_tilt(BINS[1].0, BINS[1].1, &mercury),
         "inner_bin_tilt_mercury_deg": bin_tilt(BINS[0].0, BINS[0].1, &mercury),
