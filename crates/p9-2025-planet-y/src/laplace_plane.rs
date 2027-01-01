@@ -82,7 +82,7 @@ pub mod published {
 /// Semi-major axes (AU) of the four giant planets, used to build the inner
 /// quadrupole torque. The averaged JSU(N) ring is the same construction as
 /// `p9_core::forces::j2_secular::combined_j2_jsu`, extended to include Neptune
-/// because the warp band (50–80 AU) is exterior to Neptune.
+/// because the quiet comparison band (50–80 AU) is exterior to Neptune.
 const GIANT_AU: [(f64, f64); 4] = [
     (MASS_JUPITER_SOLAR, 5.2026),
     (MASS_SATURN_SOLAR, 9.5549),
@@ -288,7 +288,7 @@ pub fn warp_feature(planet_y: &PlanetY) -> WarpFeature {
 }
 
 /// Neptune's mass-ratio contribution, exposed so callers can confirm the inner
-/// field genuinely includes the planet that bounds the warp band on the inside.
+/// field genuinely includes the planet that bounds the quiet comparison band on the inside.
 pub fn neptune_mass_solar() -> f64 {
     MASS_NEPTUNE_SOLAR
 }
@@ -340,11 +340,11 @@ mod tests {
     #[test]
     fn test_outer_dominates_near_planet_y() {
         // The inner giant-planet quadrupole (∝ a^{-7/2}) dominates throughout
-        // the warp band and well beyond; the outer ring torque (∝ a³/a_Y³)
+        // the quiet comparison band and well beyond; the outer ring torque (∝ a³/a_Y³)
         // only overtakes it as the particle approaches Planet Y. With the
         // nominal 0.3 M_⊕ / 150 AU perturber the crossover is at ≈ 128 AU, so
         // "outer wins" must be tested just interior to a_Y, not at 90 AU.
-        // (This is the honest reason the 50–80 AU warp is a small rising
+        // (This is the honest reason the 50–80 AU forced tilt is a small rising
         // shoulder, not full alignment with Y's plane — see REPRODUCTION_NOTES.)
         let py = nominal_planet_y();
         let a = 0.95 * py.a_au; // 142.5 AU, interior to and near Planet Y
@@ -467,7 +467,7 @@ mod tests {
 
     #[test]
     fn test_inner_field_includes_neptune() {
-        // The warp band is exterior to Neptune; the inner torque must include
+        // The quiet comparison band is exterior to Neptune; the inner torque must include
         // Neptune's mass (it is the nearest interior planet to the band).
         assert!(neptune_mass_solar() > 0.0);
         let with_n = inner_torque_coeff(60.0);
