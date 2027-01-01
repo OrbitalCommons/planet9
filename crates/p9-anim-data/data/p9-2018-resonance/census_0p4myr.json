@@ -1,0 +1,38 @@
+{
+"provenance": {
+  "crate_commit": "3b417975426277835b47c69ac967788886685783",
+  "crate_dirty": false,
+  "generator": "P9_ANIM_ARCHIVE_WRITE=1 taskset -c 0-3 cargo test -p p9-anim-data --release -- --ignored --exact papers::p9_2018_resonance::tests::regenerate_census_archive",
+  "inputs": {
+    "angle_samples": 150.0,
+    "call": "run_planar_simulation per e9, classify_particle on extended_catalog()",
+    "e9": [
+      0.1,
+      0.2,
+      0.3,
+      0.4,
+      0.5,
+      0.6,
+      0.7
+    ],
+    "n_particles": "ResonanceSimConfig::for_eccentricity(e9).n_particles",
+    "seeds": [
+      2018,
+      2019,
+      2020,
+      2021,
+      2022,
+      2023,
+      2024
+    ],
+    "t_years": 400000.0
+  },
+  "repo_commit": "4f0a8239c74d4c61afe6408745b560984f433773",
+  "threads": {
+    "cpus": 3,
+    "crate_pool": 7
+  },
+  "wall_time_s": 29.8
+},
+"result": [{"e9":0.1,"n_particles":400,"n_resonant":110,"n_simple":38},{"e9":0.2,"n_particles":400,"n_resonant":81,"n_simple":30},{"e9":0.3,"n_particles":400,"n_resonant":73,"n_simple":19},{"e9":0.4,"n_particles":400,"n_resonant":101,"n_simple":23},{"e9":0.5,"n_particles":400,"n_resonant":102,"n_simple":28},{"e9":0.6,"n_particles":400,"n_resonant":81,"n_simple":26},{"e9":0.7,"n_particles":400,"n_resonant":88,"n_simple":27}]
+}
