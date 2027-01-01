@@ -1,0 +1,45 @@
+{
+  "query": "https://irsa.ipac.caltech.edu/ibe/search/wise/merge/merge_p1bm_frm?POS=21.1%2C0&SIZE=0.01&INTERSECT=COVERS&WHERE=band%3D1+AND+mjd_obs%3C57388&columns=scan_id%2Cframe_num%2Cband%2Cmjd_obs&ct=csv",
+  "response_sha256": "b8280d201bf835ab35b86359f0ca5043574511f15961fbda7552e36f31d7519b",
+  "response_bytes": 4338,
+  "rows": 84,
+  "location_note": "published example tile 0211p000 centre, a 0.01-degree box; not the full survey",
+  "group_rule": "gap >10 days; inventory visits, NOT paper coadd epochs or pixel coverage",
+  "groups": [
+    {
+      "first_mjd": 55203.8474614,
+      "last_mjd": 55204.44302343,
+      "exposures": 7
+    },
+    {
+      "first_mjd": 55389.19149238,
+      "last_mjd": 55390.18370659,
+      "exposures": 13
+    },
+    {
+      "first_mjd": 55565.28024969,
+      "last_mjd": 55566.14003713,
+      "exposures": 10
+    },
+    {
+      "first_mjd": 56662.81931083,
+      "last_mjd": 56666.5748953,
+      "exposures": 22
+    },
+    {
+      "first_mjd": 56851.20117814,
+      "last_mjd": 56856.99032667,
+      "exposures": 13
+    },
+    {
+      "first_mjd": 57029.8238473,
+      "last_mjd": 57030.5466192,
+      "exposures": 8
+    },
+    {
+      "first_mjd": 57215.98001,
+      "last_mjd": 57216.9640756,
+      "exposures": 11
+    }
+  ]
+}
