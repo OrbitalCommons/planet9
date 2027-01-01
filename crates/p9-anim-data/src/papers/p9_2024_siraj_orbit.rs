@@ -1,6 +1,9 @@
 //! Film export for `p9-2024-siraj-orbit`: the numbers its scene and ledger entry draw.
 
 use p9_2024_siraj_orbit::confinement::kappa_from_angles;
+use p9_2024_siraj_orbit::fit_step::{
+    PUBLISHED_MSE, PUBLISHED_MSE_WITHOUT_WORST, check_published_fit,
+};
 use p9_2024_siraj_orbit::forcing::mass_for_strength;
 use p9_2024_siraj_orbit::posterior::{OrbitPoint, calibrated_posterior, kappa_reference};
 use p9_2024_siraj_orbit::tables::{A_SEP_AU, clustered_sample};
@@ -66,8 +69,28 @@ pub fn export() -> Value {
         .collect();
 
     let bb = P9Params::mcmc_2021();
+    let fit = check_published_fit();
+    let sa = fit.covariance[1][1].sqrt();
+    let slope = fit.covariance[0][1] / sa;
+    let sm = (fit.covariance[0][0] - slope * slope).sqrt();
+    let spread: Vec<_> = (0..=100)
+        .map(|k| {
+            let t = std::f64::consts::TAU * k as f64 / 100.;
+            json!({"a":fit.mean[1]+sa*t.cos(),"mass":fit.mean[0]+slope*t.cos()+sm*t.sin()})
+        })
+        .collect();
 
     json!({
+        "fit_step": {
+            "estimate": {"mass":fit.mean[0],"a":fit.mean[1],"e":fit.mean[2],"i":fit.mean[3]},
+            "a_range": [((fit.points.iter().map(|p|p[1]).fold(f64::INFINITY,f64::min)-5.)/50.).floor()*50., ((fit.points.iter().map(|p|p[1]).fold(0.,f64::max)+5.)/50.).ceil()*50.],
+            "mass_max": (fit.points.iter().map(|p|p[0]).fold(0.,f64::max)+0.5).ceil(),
+            "check": fit,
+            "spread": spread,
+            "published_mse": PUBLISHED_MSE,
+            "published_mse_without_worst": PUBLISHED_MSE_WITHOUT_WORST,
+            "scope": "verified fit of published simulation likelihoods; not independent dynamics; not graded",
+        },
         "n_sample": varpis.len(),
         "r_bar": mean_resultant_length(&varpis),
         "kappa": kappa,
@@ -103,4 +126,17 @@ pub fn export() -> Value {
             "i": BB2021_I_DEG,
         },
     })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    #[test]
+    fn verified_fit_step_does_not_replace_graded_mass() {
+        let d = export();
+        assert!(d["map_mass"].as_f64().unwrap() > 1.05 * d["mass"].as_f64().unwrap());
+        assert!((d["fit_step"]["check"]["mean"][0].as_f64().unwrap() - 4.38463357).abs() < 1e-7);
+        assert!(d.get("comparison").is_none());
+        assert_eq!(d["fit_step"]["check"]["n_simulations"], 58);
+    }
 }
