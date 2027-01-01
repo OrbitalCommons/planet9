@@ -4,7 +4,7 @@
 //! # The paper
 //!
 //! The cold classical Kuiper belt (42 ≤ a ≤ 47 AU, free i < 4°, N = 741
-//! objects) has Rayleigh-distributed free eccentricities and inclinations
+//! objects, Sec. 6.3) has Rayleigh-distributed free eccentricities and inclinations
 //! with modes σe ≃ 0.05 and σi ≃ 1.7°, and σe grows outward by a factor
 //! ≃ 2.5 while σi stays flat (abstract; Eqs. 20-21). Sections 2-5 show that
 //! self-stirring, stirring by the hot classicals, primordial excitation and
@@ -44,8 +44,38 @@
 //! s_disk(Neptune) ≈ −4″/yr because the disk profile behind it is not given
 //! (Sec. 5.2). These live in [`geometry`] and the tests.
 //!
-//! The observed profiles (Eqs. 20-23) are data: the free-element catalogue
-//! they are fitted to is not in this repository ([`observed`]).
+//! Observed sample (computed from the archived catalogue, [`observed`]):
+//!
+//! | Quantity | Published | Ours | Where |
+//! |---|---|---|---|
+//! | classicals at 42-47 AU | 1342 | 1345 | Sec. 1 |
+//! | cold sample N (free i < 4°, 42-47 AU) | 741 | 742 | Sec. 6.3 |
+//! | objects per bin | 125, 275, 221, 82, 38 | 125, 276, 221, 82, 38 | Sec. 6.3 |
+//! | σe per bin | 0.033, 0.041, 0.052, 0.070, 0.083 | 0.03262, 0.04057, 0.05145, 0.06959, 0.08303 | Eq. (20) |
+//! | σi per bin (°) | 1.57, 1.46, 1.48, 1.52, 1.69 | 1.565, 1.466, 1.483, 1.519, 1.686 | Eq. (21) |
+//! | bootstrap δσe | 0.0018, 0.0013, 0.0011, 0.0028, 0.0040 | ratios 0.96-1.05 | Eq. (22) |
+//! | bootstrap δσi (°) | 0.060, 0.042, 0.042, 0.078, 0.108 | ratios 0.98-1.04 | Eq. (23) |
+//! | whole-sample σe, σi | ≃ 0.05, ≃ 1.7° | 0.0497, 1.51° | Sec. 1, Fig. 1 |
+//!
+//! The catalogue is the free-element Table 1 of Siraj, Chyba & Tremaine
+//! (2025, ApJL 994, L36) joined to the semimajor axes (frame not stated,
+//! taken as barycentric as in the paper's cut) of the
+//! Volk & Van Laerhoven classification table (both CC-BY-4.0; see
+//! `data/README.md`). The χ²ν of Eq. (24) scores against these computed
+//! profiles and bootstrap errors, not against the printed Eqs. 20-23. The
+//! sample has one object more than the paper's in the 43-44 AU bin; which
+//! one the paper left out cannot be told from the public tables (they give
+//! a to three decimals, and the paper does not say which a it cut on). The
+//! whole-sample σi is the maximum-likelihood fit to the 4°-truncated sample;
+//! the paper's "σi ≃ 1.7°" is the curve of its Fig. 1, and its Sec. 1 gives
+//! the cold width as 1.5-1.7°.
+//!
+//! The catalogue cannot check the M_CC arithmetic. Table 1 of L36 and the
+//! classification table carry no magnitudes or sizes, and 742 detected
+//! objects are not a debiased population; M_CC is the integral of the
+//! Kavelaars et al. (2021) size distribution (Eq. 4) with the paper's
+//! albedo and density, none of which come from this sample. The 0.58
+//! shortfall below stays as it was.
 //!
 //! # Models and simplifications
 //!
@@ -80,14 +110,17 @@
 //!   The first three are low by about the fourth root of the mass ratio
 //!   above, as Eq. (3) predicts.
 //! - N-body, paper scale (2 × 800 particles, 100 Myr; ignored test):
-//!   best χ²ν = 4.44 at t = 46 Myr against 3.02 at 59 Myr (ratio 1.47,
+//!   best χ²ν = 4.45 at t = 46 Myr against 3.02 at 59 Myr (ratio 1.47,
 //!   inside the paper's 1σ seed band [1.96, 4.65] of Table 2); σe rises by
 //!   1.79 from 42.5 to 46.5 AU against 2.5 (ratio 0.72); 40-60 Myr mean
-//!   σe 0.050 (data 0.056) and σi 1.57° (data 1.54°); 81% of the belt bound
+//!   σe 0.050 (data 0.055) and σi 1.57° (data 1.54°); 81% of the belt bound
 //!   at 60 Myr (paper: more than three-quarters). The outer-bin σe sits at
 //!   0.89 of the ejection ceiling and the inner one at 0.21 of its ceiling,
 //!   the shape the paper attributes to q_p ≈ 50 AU. Our σi is highest in
-//!   the innermost bin (≈ 2°), where the paper's is flat.
+//!   the innermost bin (≈ 2°), where the paper's is flat. These are scored
+//!   against the profiles computed from the archived catalogue (run of
+//!   2026-12-31, 47 min on 3 threads); the earlier run scored against the
+//!   printed Eqs. 20-23 gave 4.44 and data mean σe 0.056.
 
 pub mod geometry;
 pub mod nbody;
@@ -132,4 +165,20 @@ pub mod published {
     pub const T_MATCH_150_MYR: f64 = 406.0;
     /// Sec. 6.8: focusing factor at a_p = 55 AU.
     pub const FOCUSING_55: f64 = 2.7;
+
+    /// Sec. 6.3: cold sample size and objects per 1-AU bin.
+    pub const N_COLD: usize = 741;
+    pub const BIN_COUNTS: [usize; 5] = [125, 275, 221, 82, 38];
+    /// Sec. 1: classicals at 42-47 AU (before the inclination cut).
+    pub const N_CLASSICAL_42_47: usize = 1342;
+    /// Sec. 1 and Fig. 1: whole-sample Rayleigh modes, σe ≃ 0.05 and
+    /// σi ≃ 1.7°; Sec. 1 gives the cold width as 1.5-1.7°.
+    pub const SIGMA_E_ALL: f64 = 0.05;
+    pub const SIGMA_I_ALL_DEG: f64 = 1.7;
+    pub const SIGMA_I_COLD_RANGE_DEG: (f64, f64) = (1.5, 1.7);
+    /// Eqs. (20)-(23): binned Rayleigh modes and bootstrap 1σ errors.
+    pub const SIGMA_E_OBS: [f64; 5] = [0.033, 0.041, 0.052, 0.070, 0.083];
+    pub const SIGMA_I_OBS_DEG: [f64; 5] = [1.57, 1.46, 1.48, 1.52, 1.69];
+    pub const D_SIGMA_E_OBS: [f64; 5] = [0.0018, 0.0013, 0.0011, 0.0028, 0.0040];
+    pub const D_SIGMA_I_OBS_DEG: [f64; 5] = [0.060, 0.042, 0.042, 0.078, 0.108];
 }
