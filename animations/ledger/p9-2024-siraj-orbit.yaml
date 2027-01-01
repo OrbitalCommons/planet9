@@ -7,7 +7,7 @@ kind: evidence
 headline: A second fit, a different planet
 claim: Adding distant objects shown to be stable for billions of years, the clustering in
   perihelion longitude can be refitted for the unseen planet's mass and orbit.
-adds: 'The paper fits 4.4 Earth masses at 290 AU. Anchored on its own 20 objects beyond 170 AU, our reduced model gives 5.5 Earth masses for the different Brown-ten reference sample. That remains a miss, not the published posterior.'
+adds: 'The paper fits 4.4 Earth masses at 290 AU. Its 58 published simulation likelihoods give 4.38 Earth masses when re-fitted here, verifying only the final fitting step. Our calibrated model still gives 5.53 versus 4.4 Earth masses.'
 track: orbit
 orbit:
   mass: '@mass'

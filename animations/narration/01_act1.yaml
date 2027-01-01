@@ -305,21 +305,23 @@
 
 - scene: SirajOrbit2024
   say: >-
-    In our calibrated model, how tightly the orbits are confined pins down one thing: the planet's
-    mass divided by its distance cubed. A ridge, not a point: heavy and far
-    does the job of light and near. A prior on distance picks a spot
-    on the ridge. With our ten objects, the spot is heavier than the paper's.
-    Their sample is larger and less tightly aligned; feeding it back into our
-    calibration returns their lighter planet by construction. Drawn as orbits: the 2021 planet, wide and tilted. The 2024
-    planet, closer, lighter and nearly flat. By the paper's own reckoning the
-    two barely overlap. These are competing explanations of the same system.
+    Our reduced model uses the alignment of ten reference objects to set a
+    mass-distance ridge. A calibrated distance prior picks the mass estimate,
+    which still differs from the paper. There is a separate check we can do:
+    re-fit the paper's published simulation likelihoods. That recovers
+    {papers.p9-2024-siraj-orbit.fit_step.estimate.mass|.2f} Earth masses and
+    the fitted spread. It verifies the final fitting step, without repeating
+    the simulations that supplied those likelihoods. The graded calibrated
+    mass estimate remains {papers.p9-2024-siraj-orbit.map_mass|.2f} versus
+    {papers.p9-2024-siraj-orbit.mass|.1f} Earth masses.
 
 - scene: Adds_p9_2024_siraj_orbit
   say: >-
-    The paper fits four point four Earth masses. Our reduced sample gives
-    {papers.p9-2024-siraj-orbit.map_mass|.1f}, which is not their posterior, and
-    we score it a miss. The lesson is the useful part. The fitted planet
-    depends heavily on which orbits you let into the sample.
+    Re-fitting the paper's published simulation likelihoods verifies its
+    final fitting step. That is a separate check, not a graded reproduction
+    of the orbital dynamics. Our calibrated mass estimate remains
+    {papers.p9-2024-siraj-orbit.map_mass|.2f} versus the paper's
+    {papers.p9-2024-siraj-orbit.mass|.1f} Earth masses, and remains a miss.
 
 - scene: Claim_p9_2025_clustering
   say: >-

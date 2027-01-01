@@ -772,6 +772,15 @@ data identically and returned the published orbit for any input; falsifiability 
   `src/posterior.rs` (`test_inference_is_falsifiable`,
   `paper_sample_returns_the_published_orbit_by_construction`), `src/tables.rs`.
 
+The separate `fit_step` check now recovers the paper's Gaussian means and
+covariance from its own 58 plausible Table 2 likelihoods: 4.38463 Earth masses,
+287.217 AU, e = 0.294976 and i = 6.83645°. This verifies the final fitting step,
+not the likelihood calculation, and is not the graded result. Its mean squared
+log-likelihood residual is 0.380720 versus the printed 0.39 (not identical at
+printed precision), or 0.280535 versus 0.28 after removing simulation 237.
+The graded 5.53093 versus 4.4 remains DIFFERS. See the crate README for the
+weighting convention, covariance and remaining limitations.
+
 ### 23c. p9-2016-inclination-instability — C_GROWTH is an ansatz, not a derived eigenvalue
 
 The growth-rate prefactor (γ = (M_d/M_⊙)·n / C_GROWTH with C_GROWTH = 2π, i.e. one e-fold per
