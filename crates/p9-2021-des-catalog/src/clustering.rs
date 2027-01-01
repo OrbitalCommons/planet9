@@ -1,22 +1,7 @@
-//! Orbital-angle clustering statistics of the DES extreme-TNO subset, under a
-//! flat null and under the DES selection function.
-//!
-//! For each angle (ϖ, ω, Ω) we compute the mean resultant length R̄ and the
-//! Rayleigh p-value with `p9_core::analysis::circular`, then a Monte-Carlo
-//! p-value comparing the observed R̄ to two nulls:
-//!
-//!   * `NullModel::Uniform` — isotropic angles, no selection. The "clustering
-//!     vs isotropy" baseline.
-//!   * `NullModel::DesSelection` — isotropic underlying angles folded through a
-//!     documented DES footprint acceptance (perihelion direction must fall in
-//!     the ~5000 deg² southern field). This is the paper's actual null.
-//!
-//! Reproducing Bernardinelli et al. (2021): under the DES selection null, the
-//! extreme-TNO orbital angles — in particular ϖ, the Planet 9 alignment angle
-//! — are consistent with azimuthal isotropy. A small footprint cannot fully
-//! erase the very high Ω concentration of this n = 8 sample (the residual
-//! flagged by the 2020 isotropy paper and its reproduction crate); we report Ω
-//! honestly rather than forcing it to isotropy.
+//! Legacy box-footprint/Rayleigh diagnostic, not the paper's Kuiper test.
+//! The full 16-row journal sample replaces the original hand-selected eight.
+//! `replay` provides the separate real-exposure experiment; no box p-value
+//! is a reproduction of the published 0.9224/0.9514/0.8788 comparison.
 
 use rand::rngs::StdRng;
 use rand::{Rng, SeedableRng};
@@ -47,7 +32,7 @@ pub fn ecliptic_to_equatorial(lambda: f64, beta: f64) -> (f64, f64) {
 pub enum NullModel {
     /// Isotropic angles, no selection (flat baseline).
     Uniform,
-    /// Isotropic angles folded through the DES footprint selection (paper null).
+    /// Isotropic angles folded through the DES footprint selection (legacy approximation).
     DesSelection,
 }
 
@@ -224,7 +209,7 @@ mod tests {
 
     #[test]
     fn node_is_the_labelled_residual() {
-        // Documented residual (cf. the 2020 isotropy crate): the n = 8 sample's
+        // Documented residual (cf. the 2020 isotropy crate): the sample's
         // Omega concentration is extreme; the static footprint cannot fully
         // explain it away. We assert the high observed R-bar rather than
         // forcing Omega to isotropy.
