@@ -40,11 +40,12 @@
 - scene: LowInclination2022
   say: The giant planets define a slightly tilted reference plane. Precession around
     its pole makes the object’s ecliptic inclination swing. Integrated directly, the
-    best-fit orbit takes {papers.p9-2022-low-inclination.nbody_period_myr|.0f} million
-    years per swing, not the paper’s hundred. The averaged clock is slower still.
+    orbit’s fitted pole-turning clock is {papers.p9-2022-low-inclination.nbody_period_myr|.0f}
+    million years, versus the paper’s roughly hundred. We assume the starting epoch.
+    The averaged clock is slower still.
 - scene: Adds_p9_2022_low_inclination
-  say: The small tilt and the orbit's survival reproduce; its period misses by more
-    than a factor of two. We followed one orbit, the paper a thousand clones.
+  say: Our orbit survives the shorter run and keeps a similar tilt range, but the period still misses.
+    We followed one orbit at an assumed starting epoch; the paper followed a thousand clones.
 - scene: Claim_p9_2022_tess_matched_filter
   say: An image filter must follow the right displacement to collect a moving target’s
     light.

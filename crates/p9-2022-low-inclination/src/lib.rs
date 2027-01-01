@@ -23,9 +23,9 @@
 //! | size at p = 0.05 | ∼250 km | §2 | 259.4 km |
 //! | nearest MMRs | 1:40 ∼351 au, 1:41 ∼357 au | §4 | 351.70, 357.54 au |
 //! | ecliptic i range | 4°–7° | §3 | 4.01°–7.17° (secular geometry) |
-//! | i oscillation period | ∼100 Myr | §3 | NOT reproduced: 262 Myr N-body over 320 Myr (ratio 2.6); 498 Myr quadrupole |
+//! | i oscillation period | ∼100 Myr | §3 | NOT reproduced: 302 Myr N-body over 320 Myr (ratio 3.0); 498 Myr quadrupole |
 //! | clone survival | all, 1 Gyr | §3, abstract | all, 1 Myr (default) |
-//! | perihelion change | ∆q < 1 au | §3, Fig. 2 | 0.02 au over 1 Myr; 0.18 au over 320 Myr (ignored test) |
+//! | perihelion change | ∆q < 1 au | §3, Fig. 2 | less than 1 au over 1 Myr; 0.066 au over 320 Myr (archived) |
 //! | clones with a < 1000 au at 1 Gyr | 91.7% | §3 | not run (1 Gyr x 1000 clones) |
 //!
 //! # Model
@@ -49,13 +49,22 @@
 //! - **Inclination period.** The paper says ∼100 Myr. The quadrupole ring
 //!   gives 498 Myr (ratio 5.0). The N-body precession of the nominal orbit
 //!   is faster than the quadrupole (Neptune at q/a_N ≈ 1.4 is not a distant
-//!   ring): a 1 Myr fit gives ~300 Myr and the `#[ignore]` 320 Myr run gives
-//!   262 Myr (ratio 2.6), with ecliptic i 4.33°–7.74°, Δq = 0.18 au and a
-//!   diffusing 354 → 305 au. We cannot tell from the text how ∼100 Myr was
-//!   read off; Fig. 2 shows only three snapshots.
+//!   ring): the corrected heliocentric-input 320 Myr run gives 302.387 Myr,
+//!   with ecliptic i 4.104°–7.346°, Δq = 0.0659 au and barycentric a
+//!   331.245 → 320.921 au. The former barycentric-input 262.292 Myr run
+//!   (i=4.332°–7.740°, Δq=0.1794 au, a=354.23→305.076 au) is superseded.
+//!   Correcting the input frame worsens the period miss; it does not explain
+//!   the paper's ∼100 Myr. Our diagnostic is an unwrapped-node slope, while
+//!   the paper describes inclination oscillations without a period estimator.
 //! - Clones: independent Gaussians on the quoted 1σ, truncated at 3σ (the
-//!   orbfit covariance is not published). The elements are taken as
-//!   barycentric osculating at J2000 (the paper gives no epoch).
+//!   orbfit covariance is not published). Section II explicitly calls the
+//!   elements heliocentric. J2000 remains an assumed osculating epoch, not
+//!   an orbfit convention or a recovered author initial state. A source-only
+//!   comment associates an old distance with JD 2456543.7, but does not
+//!   identify it as the fitted-elements epoch or integration start.
+//! - The corrected 320 Myr archive was generated in 586 s on one thread at
+//!   commit 4965c06. See reports/numerics/low-inclination-frame.md for the
+//!   source trace, before/after histories and unresolved epoch limitations.
 //! - Not attempted: the colours and spectral gradients (photometry), and the
 //!   plutino/twotino/Haumea-family runs with and without the planet (Figs.
 //!   3–4 are heat maps without quoted numbers beyond "over 85%" staying
