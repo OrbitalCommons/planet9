@@ -168,7 +168,7 @@
 
 - scene: Scorecard
   say: >-
-    Time to mark our own homework. Each square is one paper in the ledger. We match, we differ, or we lack a like-for-like comparison. Positive point comparisons share this axis; bounds and wrong-sign results stay separate. The green band marks closeness, while each colour follows its own comparison rule. The misses remain part of the result.
+    Time to mark our own homework. Each square is one paper in the ledger. We match, we differ, or we lack a like-for-like comparison. Positive point comparisons share this axis; limits, ranges, intervals and wrong-sign results stay separate. The green band marks closeness, while each colour follows its own comparison rule. The misses remain part of the result.
 
 - scene: SynthesisReach
   say: >-

@@ -2,7 +2,7 @@
 
 Date: 2026-12-31. Base: origin/main at the time of writing, with a freshly regenerated `animations/data/anim.json`.
 
-The film's Scorecard (`acts.tally(ledger.entries())`) counts 119 ledger entries: 37 within, 28 outside, **54 uncompared**. An entry is uncompared when its result has no published value, or when its comparison is marked `context_only` (for example because the reproduced and published numbers are different quantities). This report classifies each of the 54, following the verdict rule in `reports/ledger-matches.md`: a MATCH must be a number our model independently computes that the paper also had to compute.
+The film's Scorecard (`acts.tally(ledger.entries())`) counts 119 ledger entries: 37 within, 28 outside, **54 uncompared**. An entry is uncompared when its result has no published value, or when its comparison is marked `context_only` (for example because the reproduced and published numbers are different quantities). (Those counts are from when this report was written. After the round-14 conversions, on main at 081b4ad, the Scorecard counts 38 within, 30 outside, 51 uncompared.) This report classifies each of the 54, following the verdict rule in `reports/ledger-matches.md`: a MATCH must be a number our model independently computes that the paper also had to compute.
 
 The list of entries was produced with:
 

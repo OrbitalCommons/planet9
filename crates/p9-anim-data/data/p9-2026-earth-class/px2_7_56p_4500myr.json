@@ -2,7 +2,7 @@
 "provenance": {
   "crate_commit": "a890250a7665f117fc6a15c50b335f49697897b1",
   "crate_dirty": false,
-  "generator": "P9_ANIM_ARCHIVE_WRITE=1 RAYON_NUM_THREADS=3 taskset -c 10-12 cargo test -p p9-anim-data --release -- --ignored --exact papers::p9_2026_earth_class::tests::regenerate_px2_7_paper_scale_archive",
+  "generator": "P9_ANIM_ARCHIVE_WRITE=1 cargo test -p p9-anim-data --release -- --ignored --exact papers::p9_2026_earth_class::tests::regenerate_px2_7_paper_scale_archive",
   "inputs": {
     "call": "nbody::run_models(&[paper_scale_configs()[2].clone()])",
     "giants": "Giants::NeptuneDirect",
