@@ -254,7 +254,11 @@ mod tests {
             (1.0, 400.0, 24.0),
             (3.0, 1120.0, 28.0),
         ];
-        let depths = crate::detection_limits::survey_depths();
+        let depths: Vec<_> = crate::detection_limits::survey_depths()
+            .into_iter()
+            .filter(|s| s.band == "V")
+            .map(|s| (s.name, s.depth))
+            .collect();
         let svg = brightness_curve_plot(&curve, &depths, 600, 400);
         assert!(svg.contains("<svg"));
         assert!(svg.contains("path"));

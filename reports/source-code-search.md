@@ -181,6 +181,8 @@ says which.
 
 ## p9-2016-constraints (Brown & Batygin, 1603.05712)
 
+**Round 11 outcome:** implemented the Section IV physical/orbital prior and corrected radius, physical perihelion direction and native survey bands. The paper's joint survey/Saturn coverage is uncomputed, not comparable to a single V brightness cut; ledger now context-only. Historical masks/linking and consistent band transformations remain missing. [Details](../crates/p9-2016-constraints/README.md).
+
 **Missing:** real survey sky coverage behind "approximately two-thirds of the orbit ruled out".
 
 **Checked**
