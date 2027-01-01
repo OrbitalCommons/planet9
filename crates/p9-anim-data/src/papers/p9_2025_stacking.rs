@@ -1,15 +1,8 @@
 //! Film export for `p9-2025-stacking`: the numbers its scene and ledger entry draw.
 
-use p9_2021_ztf::detection_efficiency::detection_probability_for_orbit as ztf_probability;
-use p9_2021_ztf::survey_model::ZtfSurvey;
-use p9_2022_des::color_models::fiducial;
-use p9_2022_des::survey_model::DesSurvey;
-use p9_2024_panstarrs::detection_pipeline::{
-    detection_probability_for_orbit, equatorial_position_deg,
-};
-use p9_2024_panstarrs::survey_model::Ps1Survey;
+use p9_2025_stacking::metadata::{STACK_THRESHOLD, forecast};
 use p9_2025_stacking::published::{
-    STACKED_DEPTH_REACH, TRIAL_ORBITS_ORDER, ZTF_BASELINE_YEARS, ZTF_SINGLE_DEPTH,
+    RUBIN_ONE_NIGHT_DEPTH, TRIAL_ORBITS_ORDER, ZTF_BASELINE_YEARS, ZTF_SINGLE_DEPTH,
 };
 use p9_2025_stacking::significance::{
     asymptotic_threshold_sigma, look_elsewhere_threshold_sigma, net_depth_gain_mag,
@@ -22,9 +15,6 @@ use p9_core::analysis::stacking::orbit_metric::{
     n_trial_orbits, rate_resolution, snr_retained_exact, snr_retained_quadratic,
 };
 use p9_core::constants::YEAR_DAYS;
-use p9_core::data::reference_population::{generate_reference_population, heliocentric_distance};
-use p9_core::types::{OrbitalElements, P9Params};
-use rand::SeedableRng;
 use serde_json::{Value, json};
 
 /// Images stacked per field: "thousands of images over six years".
@@ -38,15 +28,10 @@ const SNR_TOLERANCE: f64 = 0.9;
 /// Single-trial threshold the trials penalty is measured against, and the
 /// threshold the paper quotes for Planet Nine candidates.
 const BASELINE_SIGMA: f64 = 5.0;
-const P9_SIGMA: f64 = 10.0;
 /// Global false-alarm probability held fixed over the whole search.
 const GLOBAL_ALPHA: f64 = 0.01;
 /// Rubin single-exposure depth the paper compares the stack with.
 const RUBIN_SINGLE_DEPTH: f64 = 24.5;
-/// Population scored for the Planet Nine reach (same draw as the searches).
-const N_POP: usize = 3000;
-const SEED: u64 = 2024;
-
 /// Geringer-Sameth et al. (2025), Fig. 6: share of the reference population
 /// already ruled out, and the share ZTF stacking would newly reach.
 const PUBLISHED_ALREADY: f64 = 0.78;
@@ -93,53 +78,24 @@ pub fn export() -> Value {
     let penalty = trials_penalty_mag(z, BASELINE_SIGMA);
     let net = net_depth_gain_mag(STACK_FRAMES, n_trials, GLOBAL_ALPHA, BASELINE_SIGMA);
 
-    // 4. what that depth means for Planet Nine: the members no search has
-    //    reached that a ZTF stack would see at the paper's 10-sigma threshold
-    let p9_depth = ZTF_SINGLE_DEPTH + gain - trials_penalty_mag(P9_SIGMA, BASELINE_SIGMA);
-    let ztf = ZtfSurvey::default();
-    let des = DesSurvey::default();
-    let des_color = fiducial();
-    let ps1 = Ps1Survey::default();
-    let mut rng = rand::rngs::StdRng::seed_from_u64(SEED);
-    let population = generate_reference_population(N_POP, &mut rng);
-    let (mut already, mut newly) = (0.0, 0.0);
-    let mut v_mag = Vec::with_capacity(N_POP);
-    let mut p_found = Vec::with_capacity(N_POP);
-    let mut in_reach = Vec::with_capacity(N_POP);
-    for obj in &population {
-        let elements = OrbitalElements {
-            a: obj.a,
-            e: obj.e,
-            i: obj.i,
-            omega: obj.omega,
-            omega_big: obj.omega_big,
-            mean_anomaly: obj.mean_anomaly,
-        };
-        let r_au = heliocentric_distance(&P9Params {
-            mass_earth: obj.mass,
-            a: obj.a,
-            e: obj.e,
-            i: obj.i,
-            omega: obj.omega,
-            omega_big: obj.omega_big,
-            mean_anomaly: obj.mean_anomaly,
-        });
-        let p_ztf = ztf_probability(&ztf, &elements, obj.v_magnitude);
-        let p_des = des
-            .detection_probability_for_orbit(&elements, &des_color.band_magnitudes(obj.mass, r_au));
-        let p_ps1 = detection_probability_for_orbit(&ps1, &elements, obj.v_magnitude);
-        let p = 1.0 - (1.0 - p_ztf) * (1.0 - p_des) * (1.0 - p_ps1);
-        let (_, dec) = equatorial_position_deg(&elements);
-        let reach = dec > ztf.dec_limit_deg && obj.v_magnitude < p9_depth;
-        already += p;
-        if reach {
-            newly += 1.0 - p;
-        }
-        v_mag.push(obj.v_magnitude);
-        p_found.push(p);
-        in_reach.push(reach);
-    }
-    let n = N_POP as f64;
+    // A fixed sample of the original surviving population, using real public
+    // science-image intersections. Previous-survey flags are conditional input.
+    let p9 = forecast();
+    let magnitudes: Vec<_> = p9
+        .rows
+        .iter()
+        .flat_map(|r| std::iter::once(r.catalogue_v).chain(r.equivalent_v10))
+        .collect();
+    let plot_lo = magnitudes
+        .iter()
+        .copied()
+        .fold(f64::INFINITY, f64::min)
+        .floor();
+    let plot_hi = magnitudes
+        .iter()
+        .copied()
+        .fold(f64::NEG_INFINITY, f64::max)
+        .ceil();
 
     json!({
         "single_depth": ZTF_SINGLE_DEPTH,
@@ -148,7 +104,7 @@ pub fn export() -> Value {
         "baseline_years": ZTF_BASELINE_YEARS,
         "depth": {"frames": frames, "mag": depth},
         "frames_to_rubin": frames_to_reach_depth(ZTF_SINGLE_DEPTH, RUBIN_SINGLE_DEPTH),
-        "frames_to_27": frames_to_reach_depth(ZTF_SINGLE_DEPTH, STACKED_DEPTH_REACH),
+        "frames_to_rubin_night_depth": frames_to_reach_depth(ZTF_SINGLE_DEPTH, RUBIN_ONE_NIGHT_DEPTH),
         "gain_mag": gain,
         "stacked_depth": stacked_limiting_mag(ZTF_SINGLE_DEPTH, STACK_FRAMES),
         "mismatch": {
@@ -176,21 +132,14 @@ pub fn export() -> Value {
         "penalty_mag": penalty,
         "net_gain_mag": net,
         "net_depth": ZTF_SINGLE_DEPTH + net,
-        "p9": {
-            "sigma": P9_SIGMA,
-            "depth": p9_depth,
-            "dec_limit_deg": ztf.dec_limit_deg,
-            "already": already / n,
-            "new": newly / n,
-            "remaining": 1.0 - (already + newly) / n,
-            "v_mag": v_mag,
-            "p_found": p_found,
-            "in_reach": in_reach,
-        },
-        "p9_new": newly / n,
+        "sample_plot_bounds":[plot_lo,plot_hi],
+        "p9_sigma": STACK_THRESHOLD,
+        "p9_new":p9.newly_reachable_fraction,
+        "sampling_interval_contains_published": (p9.sampling_interval_95[0]..=p9.sampling_interval_95[1]).contains(&PUBLISHED_NEW),
+        "p9":p9,
         "published": {
             "trial_orbits": TRIAL_ORBITS_ORDER,
-            "stacked_depth": STACKED_DEPTH_REACH,
+            "rubin_one_night_depth": RUBIN_ONE_NIGHT_DEPTH,
             "already": PUBLISHED_ALREADY,
             "new": PUBLISHED_NEW,
         },

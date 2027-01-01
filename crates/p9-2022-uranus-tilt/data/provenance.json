@@ -1,0 +1,68 @@
+{
+  "author_parameter_source": "https://github.com/tigerchenlu98/tilting-uranus",
+  "author_repository_commit": "6fd74f9a6ebe3133940b6007aa816ea190391a17",
+  "author_code_used": false,
+  "paper": "https://arxiv.org/html/2207.11823v1",
+  "base_commit": "d3b2132",
+  "implementation_sha256": "449fadfbf012b7305f2cec9fd936c5aa811adf5e728bae99baf48bae9e355500",
+  "implementation_note": "Final checked source; only tests and formatting changed after production run launch. No author code copied or executed.",
+  "runs": [
+    {
+      "file": "paper-tau-step-0.25.json",
+      "sha256": "08a06a0f415cef371145455b0a952c337e37820e63a5cdeece81392273d3a953",
+      "wall_seconds": 59.63,
+      "config": {
+        "duration_yr": 100000000.0,
+        "max_step_yr": 0.25,
+        "migration_tau_yr": 40000000.0,
+        "spin_step_yr": 100.0,
+        "output_step_yr": 20000.0
+      },
+      "status": "Uranus osculating orbit unbound; spin model stopped",
+      "completed_myr": 10.3424,
+      "peak_deg": [
+        124.01456624124162,
+        48.0491384575351
+      ],
+      "final_saved_a9_au": 66.04972256360936
+    },
+    {
+      "file": "paper-tau-step-0.125.json",
+      "sha256": "193a760c582db35a30138bd5bcca17cf43b0167b6925cd2e804d0a0b63dfe88a",
+      "wall_seconds": 1128.15,
+      "config": {
+        "duration_yr": 100000000.0,
+        "max_step_yr": 0.125,
+        "migration_tau_yr": 40000000.0,
+        "spin_step_yr": 100.0,
+        "output_step_yr": 20000.0
+      },
+      "status": "completed",
+      "completed_myr": 100.0,
+      "peak_deg": [
+        91.72385419356269,
+        18.996617247234287
+      ],
+      "final_saved_a9_au": 565.7986201869456
+    },
+    {
+      "file": "source-tau-step-0.125.json",
+      "sha256": "1d3bf8948d9e13e847cfb7508dd85b61213d9dc6a2fc97d6daef4234e72acc39",
+      "wall_seconds": 128.37,
+      "config": {
+        "duration_yr": 100000000.0,
+        "max_step_yr": 0.125,
+        "migration_tau_yr": 40944222.32051197,
+        "spin_step_yr": 100.0,
+        "output_step_yr": 20000.0
+      },
+      "status": "Uranus osculating orbit unbound; spin model stopped",
+      "completed_myr": 11.1527,
+      "peak_deg": [
+        94.88906727264545,
+        32.690113299947974
+      ],
+      "final_saved_a9_au": 53.33749226804483
+    }
+  ]
+}

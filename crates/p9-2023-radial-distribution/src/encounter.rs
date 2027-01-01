@@ -65,6 +65,15 @@ pub fn p_close_encounter(d_au: f64, chi_myr_pc3: f64) -> f64 {
     1.0 - (-expected_encounters(d_au, chi_myr_pc3)).exp()
 }
 
+/// Published chance of at least one encounter closer than 200 au in 10 Myr
+/// at `chi = 10^4 Myr pc^-3`, from the paper's own random encounter
+/// generation (Sect. 5: "This gives the probability of 25%").
+pub const PUBLISHED_P_CLOSE: f64 = 0.25;
+
+/// Published `chi` for a 50% or larger chance of an encounter closer than
+/// 200 au, Myr pc^-3 (Sect. 5: "chi > 2.5 × 10^4 Myr pc^-3").
+pub const PUBLISHED_CHI_EVEN_ODDS: f64 = 2.5e4;
+
 /// `chi` needed for a 50% chance of an encounter closer than `d_au`.
 pub fn chi_for_even_odds(d_au: f64) -> f64 {
     LN_2 / sigma_v_pc3_per_myr(d_au)
