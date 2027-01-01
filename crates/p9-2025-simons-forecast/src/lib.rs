@@ -53,7 +53,7 @@
 //! ([`bands::SO_280_COADDED_1SIGMA_GOAL_MJY`]). It is a survey average, and
 //! the paper prints neither the shallow and deep depths behind 500 and
 //! 900 AU nor the threshold or band choice, so the reach computed from it
-//! (about 990 AU at 2σ, 620 AU at 5σ, goal level) is context, not a
+//! (about 990 AU at 2σ, 630 AU at 5σ, goal level) is context, not a
 //! reproduction of 500 or 900 AU.
 
 pub mod bands;

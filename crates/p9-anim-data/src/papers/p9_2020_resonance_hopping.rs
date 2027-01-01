@@ -55,6 +55,12 @@ const BOOT_SEED: u64 = 1;
 /// grade of the paper's 0.008 against that interval.
 fn scattering_section() -> Value {
     let run: ScatteringRun = archive::result(ARCHIVE);
+    // The archive is the paper's configuration.
+    assert_eq!(
+        (run.a0_au, run.q0_au, run.n_orbits, run.dt_days),
+        (SCATTER_A, SCATTER_Q, SCATTER_ORBITS, SCATTER_DT_DAYS)
+    );
+    assert_eq!(run.delta_a_au.len() + run.n_removed, SCATTER_N);
     let spread = run.relative_spread();
     let n = run.delta_a_au.len();
     let mut rng = rand::rngs::StdRng::seed_from_u64(BOOT_SEED);

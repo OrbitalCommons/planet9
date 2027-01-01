@@ -135,10 +135,14 @@ fn diffusion_section() -> Value {
     .evaluate(formula, &note);
 
     let kicks = &run.kicks_au;
+    assert_eq!(kicks.len(), N_KICKS, "archive holds one kick per run");
     let (mean_abs, lo, hi) = mean_abs_with_interval(kicks);
     let rms = (kicks.iter().map(|k| k * k).sum::<f64>() / kicks.len() as f64).sqrt();
     json!({
         "a_au": A_REF,
+        "q_au": Q_DIFFUSION,
+        "n_particles": N_DIFFUSION,
+        "seed": SEED,
         "t_myr": T_DIFFUSION_YR / 1.0e6,
         "dt_days": DT_DAYS,
         "rows": rows,
@@ -150,7 +154,7 @@ fn diffusion_section() -> Value {
         "kicks": {
             "q_au": KICK_Q,
             "a_range_au": [KICK_A.0, KICK_A.1],
-            "n": kicks.len(),
+            "n": N_KICKS,
             "mean_abs_au": mean_abs,
             "mean_abs_ci95": [lo, hi],
             "rms_au": rms,
