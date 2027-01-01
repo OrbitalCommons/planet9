@@ -10,6 +10,7 @@ import json
 from pathlib import Path
 import numpy as np
 from scipy.stats import kstest
+from astropy.stats import kuiper_false_positive_probability
 
 ROOT = Path(__file__).resolve().parents[3]
 p = argparse.ArgumentParser()
@@ -94,6 +95,7 @@ for k, key in enumerate(["argp_deg", "node_deg", "varpi_deg"]):
         dict(
             angle=train["kuiper"][k]["angle"],
             observed_V=V,
+            asymptotic_p=float(kuiper_false_positive_probability(V, N)),
             observed_p=float(pvalue(transform(observed, f))),
             holdout_observed_p=float(pvalue(transform(observed, f2))),
             same_distribution=summarize(same),
