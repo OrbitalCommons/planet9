@@ -101,9 +101,7 @@ mod tests {
     }
 
     /// The paper's closed forms (A.9) and (A.10) for h_2 and h_3 at Δϖ = 0.
-    /// (A.11) for h_4 is not checked: its e² e'² cos 2Δϖ term is printed as
-    /// (15/256)(21e²/2 + 1), while the integral (and Table 1's h_4 values)
-    /// need (15/256)(21e²/2 + 21).
+    /// (A.11) for h_4 is checked separately below.
     #[test]
     fn low_orders_match_the_papers_closed_forms() {
         for &(a, e) in &[(150.0, 0.1), (150.0, 0.6), (450.0, 0.1), (450.0, 0.6)] {
@@ -117,6 +115,33 @@ mod tests {
             assert!(h[1].abs() < 1e-12);
             assert_relative_eq!(h[2], h2, max_relative = 1e-10);
             assert_relative_eq!(h[3], h3, max_relative = 1e-10);
+        }
+    }
+
+    /// (A.11) as printed: h_4 = (a/a')⁴ (1 − e'²)^(-7/2) [ (15/256)(21e²/2 + 1)
+    /// e² e'² cos 2Δϖ + (9/64)(15e⁴/8 + 5e² + 1)(1 + 3e'²/2) ]. The integral
+    /// (A.8), and Table 1's four h_4 values, need 21 in place of the
+    /// printed 1 in the first bracket; the printed form is 2-18% low here.
+    #[test]
+    fn a11_needs_21_where_it_prints_1() {
+        let published_h4 = [(450.0, 0.1, 0.189), (450.0, 0.6, 0.690)];
+        for &(a, e) in &[(150.0, 0.1), (150.0, 0.6), (450.0, 0.1), (450.0, 0.6)] {
+            let (inner, outer) = pair(a, e);
+            let h4 = multipole_coefficients(&inner, &outer, 4, 256)[4];
+            let (x, ep) = (a / 700.0, 0.6_f64);
+            let closed = |c: f64| {
+                x.powi(4) / (1.0 - ep * ep).powf(3.5)
+                    * (15.0 / 256.0 * (10.5 * e * e + c) * e * e * ep * ep
+                        + 9.0 / 64.0 * (15.0 / 8.0 * e.powi(4) + 5.0 * e * e + 1.0)
+                            * (1.0 + 1.5 * ep * ep))
+            };
+            assert_relative_eq!(h4, closed(21.0), max_relative = 1e-10);
+            assert!((closed(1.0) / h4 - 1.0).abs() > 0.015);
+        }
+        for (a, e, printed) in published_h4 {
+            let (inner, outer) = pair(a, e);
+            let h4 = multipole_coefficients(&inner, &outer, 4, 256)[4];
+            assert_relative_eq!(h4, printed, max_relative = 0.005);
         }
     }
 

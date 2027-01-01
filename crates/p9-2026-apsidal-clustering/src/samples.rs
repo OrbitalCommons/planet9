@@ -29,6 +29,37 @@ pub fn vetted_etno_varpi() -> Vec<f64> {
     p9_core::data::etno::longitudes_of_perihelion()
 }
 
+/// Lower semimajor-axis bound of the paper's samples (Sect. 5: "the 25
+/// stable and metastable objects with a > 160 AU").
+pub const A_MIN_AU: f64 = 160.0;
+
+/// The paper's SCT25 sample, ϖ in radians: "the 21-object subset of this
+/// group that appears in Siraj et al. (2025a)" (Sect. 5). Read from the
+/// archived Siraj et al. (2025a) Table 1 in `p9-2024-siraj-orbit`, cut at
+/// a > 160 AU, which leaves exactly 21 objects. That table's a is
+/// heliocentric while the paper's census uses barycentric a; the nearest
+/// objects to the cut (159.7 and 165.8 AU) would have to move several AU to
+/// change the count, and the count matches the paper's 21.
+pub fn sct25_varpi() -> Vec<f64> {
+    stable_varpi_beyond(A_MIN_AU)
+}
+
+/// The paper's BB21 sample (Brown & Batygin 2021, 11 objects), ϖ in
+/// radians: the asterisked rows of the same archived table.
+pub fn bb21_varpi() -> Vec<f64> {
+    table1()
+        .iter()
+        .filter(|o| o.bb21_sample)
+        .map(|o| o.varpi_deg.to_radians())
+        .collect()
+}
+
+/// The four objects SCT26 adds to SCT25 (Sect. 5). Their elements are not
+/// printed in the paper; 2021 RR205 and 2024 FX26 have no elements anywhere
+/// in this workspace, so SCT26 cannot be assembled here.
+pub const SCT26_ADDITIONS: [&str; 4] = ["2017 OF201", "2021 RR205", "2023 KQ14", "2024 FX26"];
+
+use p9_2024_siraj_orbit::tables::{stable_varpi_beyond, table1};
 use rand::rngs::StdRng;
 use rand::SeedableRng;
 use rand_distr::{Distribution, Normal};
@@ -92,6 +123,16 @@ fn core_21(rng: &mut StdRng) -> Vec<f64> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn paper_samples_have_the_papers_sizes_and_nest() {
+        // Sect. 5: SCT25 has 21 objects, BB21 is "a further subset of 11".
+        let sct25 = sct25_varpi();
+        let bb21 = bb21_varpi();
+        assert_eq!(sct25.len(), 21);
+        assert_eq!(bb21.len(), 11);
+        assert!(bb21.iter().all(|w| sct25.contains(w)));
+    }
 
     #[test]
     fn sample_sizes() {

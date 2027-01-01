@@ -416,3 +416,14 @@ recorded statuses gives 46 tracked rows: OURS-ERROR **2**, OURS-REDUCED **9**,
 PAPER-INTERNAL **6**, STATISTICAL **0**, UNPUBLISHED **7**, UNTRACED **8**,
 RESOLVED **9**, UNCOMPARED **5**. These are audit-history counts, **not** the
 29 current DIFFERS: later verdict changes do not remove historical rows.
+
+## Round 15 additions
+
+Entries graded in round 15 whose miss has an established cause.
+
+| Class | Crate | Ours → paper (native units) | Evidence |
+|---|---|---|---|
+| PAPER-INTERNAL | `p9-2016-secular-resonance` | 27 → 28 Table 1 coefficients within 5% | 27 of the 28 printed h_k agree with our Eq. (A.8) double integral to within 0.34%. The miss is h_2 at a = 450 AU, e = 0.1: Table 1 prints −0.046, identical to the adjacent h_3; ours is +0.2048, which equals the paper's own closed form (A.9). Separately, Eq. (A.11) as printed has (15/256)(21e²/2 + 1) in the e² e'² cos 2Δϖ term, where the integral and Table 1's h_4 values need (21e²/2 + 21). The entry stays outside. [h_2, h_3 against (A.9)-(A.10)](../crates/p9-2016-secular-resonance/src/multipole.rs), test `low_orders_match_the_papers_closed_forms`; [(A.11)](../crates/p9-2016-secular-resonance/src/multipole.rs), test `a11_needs_21_where_it_prints_1`; [printed table](../crates/p9-2016-secular-resonance/src/published.rs) |
+
+With this row the audit history tracks 47 rows: PAPER-INTERNAL **7**, the
+other classes as above.
