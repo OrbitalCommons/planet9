@@ -184,7 +184,9 @@ forcing requires the disk's eccentricity/density gradients (sign of the cross-te
 minimal model omits. The shepherding-into-a-libration-island mechanism itself reproduces; the
 sign is documented rather than asserted.
 
-The ~10⁸–10⁹ yr secular period (paper Sec. 3) is recovered for a fiducial disk softening of ~0.2·a
+The ~10⁸–10⁹ yr secular period (not printed by the paper; scaled from its Sect. 4 timescale of
+~10¹⁰ yr for a circular orbit in a 1 M⊕ disk, ∝ 1/M_d, and at least 10× shorter with
+eccentricities, footnote 7) is recovered for a fiducial disk softening of ~0.2·a
 (a dynamically warm disk's finite radial/vertical thickness); a razor-thin disk precesses ~10×
 faster. The softening is a labelled disk-thickness parameter.
 - Pinned: `crates/p9-2019-selfgrav-disk/src/secular.rs` (linear-mass scaling, period order of

@@ -12,6 +12,22 @@ adds: 'Most resonant objects sit in high-order ratios, not N/1 or N/2, so all si
   resonance fits: resonances cannot locate Planet9.'
 track: none
 result:
-  label: resonant particles in N/1 or N/2
-  key: p_simple
-  fmt: pct0
+  # The paper's one number: the probability that six independently chosen
+  # resonant objects all have N/1 or N/2 period ratios is below 0.05
+  # (Sect. 4 text and the Fig. 5 caption). Both sides compute it the same way,
+  # as the sixth power of the fraction of simulated resonant particles in N/1
+  # or N/2; Fig. 5 draws that fraction against e9 = 0.1 to 0.7. The
+  # reproduced number is an upper limit too: per e9, the fraction's two-sided
+  # 95% Clopper-Pearson upper limit from our own N-body census, raised to the
+  # sixth, and its largest value over the seven e9. A central value would not
+  # do: the scene's 100-particle runs give 9 of 21 at e9 = 0.7, whose upper
+  # limit 0.66 allows 0.66^6 = 0.08. The graded census therefore uses the
+  # crate's paper-scale 400 particles per e9 (archived, about 30 s).
+  # Caveats: 0.4 Myr planar runs here against 4 Gyr in the paper, and we
+  # count every particle whose resonant angle librates, while the paper's
+  # census is of its resonant (confined) objects.
+  label: all six in N/1 or N/2 (95% upper limit, worst-case eccentricity)
+  key: p_all6_upper95_max_e9
+  fmt: pct2
+  published: '@published_p_all6_upper_bound'
+  comparison: '@comparison'
