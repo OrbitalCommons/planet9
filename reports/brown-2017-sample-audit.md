@@ -165,4 +165,30 @@ Frame review also caught a pre-existing Siraj caption attributing the model's
 assumed 20% distance-prior width to the paper. It now says “our distance
 prior” and “calibrated estimate”; the printed paper interval remains separate.
 
-Contact-sheet validation is in progress.
+Final validation after merging main through `88d90de` (#480, #483 and
+#482): the 25 consumer suites passed (708 tests, 18 ignored), followed by the
+updated exporter suite (18 passing, 7 ignored, including one new #482 test).
+That is 709 distinct passing tests and 18 ignored across these suites.
+Release clippy with `-D warnings`, formatting, the complete Rust film export,
+25 Python tests and all 421 narration substitutions pass. The first export
+attempt after the concurrent #482 merge was stale and the Python gate
+rejected its missing key; a fresh build/export passed. No failed data was
+used for the final sheets.
+
+The final merged ledger has **38 match / 27 differ / 54 uncompared**. This
+correction itself still moves only commensurabilities from MATCH to DIFFERS;
+main's independent resonance and obliquity comparisons account for the
+other tally changes. The machine-readable inventory deliberately keeps the
+isolated pre-merge baseline so it does not attribute those changes to this PR.
+
+Thirty affected scenes were rendered sequentially at 12 frames each, and
+every frame was inspected. Targeted repeats plus two post-merge checks total
+41 renders. Local sheets and the frame-review log are under
+`/tmp/p9-round11/brown-sheets/` (`<Scene>.png`, `inspection.tsv`). The review
+caught FE72-driven orbit overflow, an out-of-range precession marker and
+colliding discovery labels; those local layouts now fit. It also corrected
+reference-versus-paper wording and wrapped the Siraj sample label without
+shrinking its font. The post-merge SelfgravDisk2019 and Scorecard sheets
+were inspected against the final export.
+
+Reviewed scenes: `ClementPrecession2020`, `Stability2021`, `Clustering2025`, `ChaoticDynamics2018`, `Commensurabilities2016`, `ResonanceHopping2017`, `SirajOrbit2024`, `Constraints2016`, `Bias2017`, `Bp519Discovery2018`, `LowPerihelion2018`, `Clustering2019`, `SelfgravDisk2019`, `NapierCritique2021`, `PerihelionGap2021`, `MondEfe2023`, `PrimordialAlignment2024`, `NewDiscoveries2025`, `Perturbation2025`, `ApsidalClustering2026`, `P00Hook`, `P04Geography`, `P05Clustering`, `P06Precession`, `P08Herding`, `SynthesisCensus`, `Scorecard`, `Adds_p9_2016_commensurabilities`, `Adds_p9_2024_siraj_orbit`, `Adds_p9_2025_clustering`.
