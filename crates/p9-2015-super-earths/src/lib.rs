@@ -60,7 +60,7 @@
 //! | time to 1 M⊕ | 1–3 Gyr (abstract) | never reached | not reproduced |
 //! | r₀ = 1 km, r_max at 10 Gyr | median 6900 km | 2930 km | ratio 0.42 |
 //! | r₀ = 100 km, 1000 km, r_max at 10 Gyr | 500 km, 1500 km | 327 km, 2350 km | ratios 0.65, 1.57 |
-//! | formation time at 250 AU / at 125 AU (§4.2) | "roughly 3" | 14.8 (100 km), 13.0 (1000 km) | not reproduced |
+//! | time to 100/1000 km at 250 AU / at 125 AU | "roughly 3" for super-Earth formation (§4.2) | 14.8 (100 km), 13.0 (1000 km) | different milestones; not like-for-like |
 //!
 //! Interpretation of the historical misses (not a quantitative attribution):
 //!
@@ -78,11 +78,11 @@
 //!   (eqs. A3–A4) at 2.22 times the published eccentricity. The integrals
 //!   I_e, I_i of Hornung et al. (1985) in eqs. A3–A4 are not reprinted and
 //!   are set to their isotropic value here.
-//! - **250 AU.** The collision rate is n σ v ∝ Σ Ω and the same M₀ at twice
-//!   the distance has Σ Ω smaller by 2^3.5 = 11.3, which is the ratio the
-//!   code gives. The published factor 3 is the orbital-period ratio, which
-//!   holds at fixed Σ; the text does not say what makes its fixed-M₀ runs
-//!   scale that way.
+//! - **250 AU.** The coarse runs give ratios of early 100/1000 km milestone
+//!   times, not the paper's super-Earth formation times. Neither ring reaches
+//!   an Earth mass, so those ratios cannot test the published factor ~3.
+//!   The particle-in-a-box rate Σ Ω alone does not determine the later,
+//!   nonlinear fragmentation and damping history.
 //! - **Super-Earths.** With b = 1 the printed eqs. 3–6 make every small
 //!   impactor on a body larger than 7120 km remove more mass than it brings
 //!   ([`accretion_limit_radius_km`]), yet

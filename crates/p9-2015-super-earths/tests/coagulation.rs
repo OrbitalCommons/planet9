@@ -273,15 +273,17 @@ fn long_run(a_au: f64, r0_cm: f64, b: f64, q: f64) -> Outcome {
     out
 }
 
-/// Tolerance on asserted results of the 10 Gyr runs. Each run is one draw of
-/// a stochastic calculation: changing only where the step boundaries fall
-/// moves r_max(10 Gyr) by up to 15% (the paper quotes 8–10% within its suites
-/// of 5–10 runs), so the assertions catch a change of behaviour, not a digit.
+/// Historical regression allowance for the 10 Gyr single-seed runs, kept
+/// unchanged during the distinct-body correction. This is not a statistical
+/// confidence interval: the current paper-spacing seed/tolerance audit shows
+/// much larger scatter at 60 Myr. Passing this window does not establish
+/// convergence or agreement with the paper's ensemble results.
 const LONG_TOL: f64 = 0.25;
 
 /// The fiducial calculation at the paper's mass spacing, δ = 2^(1/4), for the
-/// first 60 Myr (about a minute on four cores; the cascade that follows needs
-/// hours at this spacing and is not run).
+/// first 60 Myr (23–38 seconds in the current six/four-thread runs). The
+/// longer cascade at this spacing is not run here; a 10 Gyr runtime has not
+/// been measured and must not be inferred from the coarse-bin tests.
 ///
 /// | r_max reaches | published (§4.1.1–4.1.2) | ours, δ = 2^(1/4) | ours, δ = 2 |
 /// |---|---|---|---|
@@ -445,13 +447,11 @@ fn fragmentation_q45() {
 /// times longer to form than those at 125 AU ... 1 Gyr formation times at
 /// 125 AU become 3 Gyr time scales at 250 AU".
 ///
-/// NOT reproduced. Ours, from the two simulations rather than from eq. 11:
-/// 100 km at 1.31 Gyr against 88 Myr (ratio 14.8) and 1000 km at 4.47 Gyr
-/// against 345 Myr (ratio 13.0). A particle-in-a-box rate is n σ v ∝ Σ Ω, and
-/// the same M₀ in a ring twice as far out has Σ ∝ a⁻², so Σ Ω ∝ a^(−7/2):
-/// 2^3.5 = 11.3, which is what the code gives. The published "∝ orbital
-/// period" (2^1.5 = 2.83) holds at fixed Σ, not at fixed M₀; the text does
-/// not say what else makes its 250 AU runs that fast.
+/// Historical early-milestone ratios: 100 km at 1.31 Gyr against 88 Myr
+/// (14.8), and 1000 km at 4.47 Gyr against 345 Myr (13.0). Neither ring
+/// reaches an Earth mass, so these are not the paper's super-Earth formation
+/// times and cannot grade its factor ~3. These assertions retain regression
+/// coverage of our coarse runs; they are not a like-for-like paper comparison.
 #[test]
 #[ignore = "10 Gyr run, minutes"]
 fn ring_250au() {
