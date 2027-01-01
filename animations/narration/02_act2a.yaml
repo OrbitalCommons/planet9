@@ -64,9 +64,11 @@
 
 - scene: Adds_p9_2016_secular_resonance
   say: >-
-    No published number to match here, only our own. The point is the idea:
-    the planet's steady, averaged pull can hold orbits opposite it. Resonance
-    becomes one route to clustering, not the only one.
+    The point is the idea: the planet's steady, averaged pull can hold orbits
+    opposite it. Resonance becomes one route to clustering, not the only one.
+    We recomputed the paper's table of series terms. Twenty-seven of
+    twenty-eight agree. The last is printed with the wrong sign and size,
+    copied, it seems, from the entry beside it. It still counts as a miss.
 
 - scene: Claim_p9_2016_inclined_tnos
   say: >-

@@ -47,6 +47,7 @@ class SimonsForecast2025(Scene):
         d = (dataio.section("papers") or {})[CRATE]
         pub = d["published"]
         body = d["body"]
+        t3 = d["table3"]
 
         self.add(paper.scene_header(CRATE))
 
@@ -80,6 +81,8 @@ class SimonsForecast2025(Scene):
             layout.label(f"SO {pub['so_shallow_5']:.0f} to {pub['so_deep_5']:.0f} AU",
                          font_size=16, color=P.FG),
             layout.label("(SO depths set from that reach)", font_size=16, color=P.SUBTLE),
+            layout.label(f"paper's printed 280 GHz noise: {t3['reach_5_goal_2sigma']:.0f} AU",
+                         font_size=16, color=P.FG),
         ).arrange(DOWN, buff=0.1, aligned_edge=LEFT)
         legend = VGroup(head, key, note).arrange(DOWN, buff=0.3, aligned_edge=LEFT)
         legend.move_to([4.5, 1.0, 0])
@@ -157,5 +160,6 @@ class SimonsForecast2025(Scene):
         self.play(FadeOut(cap), run_time=0.3)
 
         layout.show_takeaway(
-            self, f"Simons Observatory could see a {d['reference_mass_earth']:g} M⊕ Planet9 out to "
-                  f"{d['so_deep_reach_5']:.0f} AU.", settle=1.0)
+            self, f"At its printed 280 GHz depth, Simons could rule out a "
+                  f"{d['reference_mass_earth']:g} M⊕ Planet9 out to "
+                  f"{t3['reach_5_goal_2sigma']:.0f} AU.", settle=1.0)

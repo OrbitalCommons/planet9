@@ -13,11 +13,28 @@ adds: A forecast, not a search. A 5 Earth-mass planet would be detected out to 5
   AU and ruled out 17% of the orbits.
 track: none
 result:
-  label: reach for 5 Earth masses, deep fields
-  key: so_deep_reach_5
+  # Published (Sect. 3.8 and Table 2): a 5 M⊕ Planet Nine "can be detected
+  # with SO, at distances ranging from 500 AU in the more shallowly observed
+  # regions over half the sky, to 900 AU over large parts of the sky"; the
+  # Summary calls it the ability to "rule out" such a planet to 500-900 AU.
+  # Before: `so_deep_reach_5` = 900 AU from a 4.4 mJy limit chosen to
+  # reproduce 900 AU (calibrated, context only).
+  # After: the reach from the paper's own printed depth, Table 3's co-added
+  # 280 GHz 1σ point-source noise at the goal level the forecasts use
+  # (1.8 mJy), with the crate's 2σ (95%) flux limit: `so_table3_reach_5`.
+  # Still context only, because the paper does not fix what would make this
+  # like-for-like: Table 3 is a survey-average depth (spread evenly over
+  # f_sky = 0.61, Appendix A), while 500 and 900 AU refer to shallow and deep
+  # regions whose depths are not printed; the detection threshold, the band
+  # or band combination and the thermal model (it cites Naess et al. 2021)
+  # are not given either. Readings from the same table: goal 2σ 993 AU,
+  # goal 5σ 628 AU, baseline 2σ 842 AU, baseline 5σ 533 AU; the span covers
+  # both published reaches.
+  label: reach for 5 Earth masses from the paper's printed 280 GHz noise (2σ)
+  key: so_table3_reach_5
   fmt: au
   published: 900
   comparison:
     kind: context_only
     within: null
-    note: flux limit calibrated to the paper's reach
+    note: Table 3 prints a survey-average depth; 500 and 900 AU refer to shallow and deep regions whose depths, threshold and band choice are not printed

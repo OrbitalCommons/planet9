@@ -60,9 +60,10 @@
 
 - scene: Adds_p9_2025_simons_forecast
   say: >-
-    A forecast, not a search, so nothing is ruled out yet. Our reach matches
-    the paper's. One confession from the small print: we set our survey depths
-    from that reach, so this agreement is partly arranged.
+    A forecast, not a search, so nothing is ruled out yet. The curves use
+    depths we set from the paper's own reach. The noise the paper prints gives
+    about a thousand A U, but it never says which depth, threshold or band its
+    five hundred and nine hundred came from, so we do not score it.
 
 - scene: Claim_p9_2025_iras_akari
   say: >-

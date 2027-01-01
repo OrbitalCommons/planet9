@@ -1,7 +1,8 @@
 //! Film export for `p9-2025-simons-forecast`: the numbers its scene and ledger entry draw.
 
 use p9_2025_simons_forecast::bands::{
-    ACT_SENSITIVITY, MmSensitivity, SO_SENSITIVITY, SO_SENSITIVITY_SHALLOW,
+    ACT_SENSITIVITY, MmSensitivity, SO_280_COADDED_1SIGMA_BASELINE_MJY,
+    SO_280_COADDED_1SIGMA_GOAL_MJY, SO_SENSITIVITY, SO_SENSITIVITY_SHALLOW, so_280_from_table3,
 };
 use p9_2025_simons_forecast::forecast::{
     ReferenceBox, detection_significance, max_detectable_distance,
@@ -87,6 +88,29 @@ pub fn export() -> Value {
         "act_reach_5".into(),
         json!(reach_au(REFERENCE_MASS_EARTH, &ACT_SENSITIVITY)),
     );
+    // Reach from the paper's own printed depth (Table 3, co-added 280 GHz 1σ
+    // point-source noise) instead of the calibrated limits above. The flux
+    // limit is n_sigma times that noise; 2σ is the crate's 95% convention
+    // (the ACT limits it uses are 95% upper limits), 5σ a detection.
+    let table3 = |sigma: f64, n_sigma: f64| {
+        reach_au(REFERENCE_MASS_EARTH, &so_280_from_table3(sigma, n_sigma))
+    };
+    let (goal, baseline) = (
+        SO_280_COADDED_1SIGMA_GOAL_MJY,
+        SO_280_COADDED_1SIGMA_BASELINE_MJY,
+    );
+    out.insert(
+        "table3".into(),
+        json!({
+            "sigma_goal_mjy": goal,
+            "sigma_baseline_mjy": baseline,
+            "reach_5_goal_2sigma": table3(goal, 2.0),
+            "reach_5_goal_5sigma": table3(goal, 5.0),
+            "reach_5_baseline_2sigma": table3(baseline, 2.0),
+            "reach_5_baseline_5sigma": table3(baseline, 5.0),
+        }),
+    );
+    out.insert("so_table3_reach_5".into(), json!(table3(goal, 2.0)));
     out.insert("reference_mass_earth".into(), json!(REFERENCE_MASS_EARTH));
     out.insert("mass_earth".into(), json!(masses));
     out.insert("distance_au".into(), json!(distances));

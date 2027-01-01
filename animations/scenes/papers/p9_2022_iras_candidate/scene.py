@@ -5,7 +5,8 @@ hundred AU away shifts by arcminutes between passes because the Earth itself
 moves, so Planet Nine would appear as a 60 µm source seen on some passes and
 a lone detection nearby on another. Of several hundred such pairings one
 survives: a 0.57 Jy source that moved 20 arcmin in 12 weeks. Reproduced in
-p9-2022-iras-candidate: the chance-pairing estimate, the flux-distance curves
+p9-2022-iras-candidate: the chance-pairing estimate, the flux-distance curves,
+the refit of the Sect. 6.5 parallax-plus-drift orbit to the Table 1 positions
 and the predicted population are the crate's own
 (anim.json -> papers -> p9-2022-iras-candidate).
 """
@@ -93,7 +94,7 @@ class IrasCandidate2022(Scene):
         cap = layout.say(self, "IRAS saw it twice in one place, then once nearby", cap,
                          hold=False)
         self.play(th.animate.set_value(FIRST_SIGHTING + sweep), run_time=1.8)
-        l3 = layout.label("pass 3", font_size=18, color=P.GREEN)
+        l3 = layout.label("pass 4", font_size=18, color=P.GREEN)
         l3.next_to(p3, LEFT, buff=0.28)
         hop = Arrow(p1, p3, buff=0.14, color=P.ORANGE, stroke_width=3)
         hop_lab = layout.label(
@@ -168,14 +169,19 @@ class IrasCandidate2022(Scene):
             f"paper’s orbit fit: {pub_au:.0f} ± {pub_err:.0f} AU\nneeds {min(temps):.0f}-{max(temps):.0f} K",
             font_size=17, color=P.FG, line_spacing=0.9)
         pub_lab.next_to(plot.p(pub_au + pub_err, 3.0), DOWN + RIGHT, buff=0.12)
+        fit = d["orbit_fit"]["fit"]
         box = _readout("thermal-model distance", f"{lo:.0f}-{hi:.0f} AU",
-                       f"orbit fit: {pub_au:.0f} ± {pub_err:.0f} AU", P.GREEN)
+                       f"paper's orbit fit: {pub_au:.0f} ± {pub_err:.0f} AU\n"
+                       f"our refit of its positions: {fit['distance_au']:.0f} AU\n"
+                       f"({fit['distance_lo_au']:.0f}-{fit['distance_hi_au']:.0f} AU)",
+                       P.GREEN)
         box.to_edge(RIGHT, buff=0.5).align_to(plot.p(0, 2.2), UP)
         self.play(FadeIn(hits), FadeIn(box), run_time=0.6)
         self.play(FadeIn(pub), FadeIn(pub_lab), run_time=0.6)
         cap = layout.say(
             self, f"At {d['model_temp_k']:.0f} K it sits {lo:.0f}-{hi:.0f} AU away, "
-            "from heat alone, not from fitting its motion.", cap)
+            "from heat alone. Fitting its motion again gives "
+            f"{fit['distance_au']:.0f} AU.", cap)
         self.play(FadeOut(VGroup(plot, curves, cl, flux, flux_lab, planet, hits, pub, pub_lab,
                                  box, cap)), run_time=0.4)
 

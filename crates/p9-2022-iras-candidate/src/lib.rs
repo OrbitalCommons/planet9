@@ -33,6 +33,9 @@
 //!   `d`, given a flux, temperature and mass.
 //! - [`distance::CandidateInversion`] bundles the implied distance with the
 //!   cross-check flux a P9 at that distance would emit in each IRAS band.
+//! - [`astrometry::fit_orbit`] redoes the paper's Sect. 6.5 orbit fit
+//!   (parallactic ellipse plus linear drift) on the Table 1 positions: 233 AU,
+//!   68% interval 192.5-247 AU, against the published 225 ± 15 AU.
 //! - [`chance::chance_alignment_probability`] estimates the probability that
 //!   a single-HCON association arises by chance given the IRAS source
 //!   surface density.
@@ -49,6 +52,7 @@
 //! for round-trip tests at 225 AU; it is not the observed candidate flux.
 //! Source: <https://arxiv.org/html/2111.03831v2#S6.SS5>.
 
+pub mod astrometry;
 pub mod chance;
 pub mod distance;
 
