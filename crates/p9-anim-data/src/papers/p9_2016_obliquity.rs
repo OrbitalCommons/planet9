@@ -38,8 +38,10 @@ const NOMINAL: (f64, f64, f64, f64) = (10.0, 700.0, 0.6, 30.0);
 /// Inclinations whose 4.5 Gyr histories are drawn (degrees).
 const HISTORY_INCLINATIONS_DEG: [f64; 3] = [10.0, 20.0, 30.0];
 
-/// Published: inclinations needed across the surveyed grid (degrees), and the
-/// tilt the nominal Batygin & Brown perturber reaches (degrees).
+/// Published, Section 3 (with Fig. 2): "For the considered range of m9, a9 and
+/// e9, characteristic inclinations of i9 ~ 15 - 30 deg are required" (degrees);
+/// and "spin-orbit misalignments of i ~ 3 - 5 deg are typically obtained" by
+/// the nominal Batygin & Brown perturber (degrees).
 const PUBLISHED_REQUIRED_I_DEG: (f64, f64) = (15.0, 30.0);
 const PUBLISHED_NOMINAL_TILT_DEG: (f64, f64) = (3.0, 5.0);
 
@@ -152,6 +154,9 @@ pub fn export() -> Value {
         .and_then(|c| c.required_i_deg);
     let nominal = history(NOMINAL.0, NOMINAL.1, NOMINAL.2, NOMINAL.3);
 
+    // The ledger grades the ends of the solved range against the published
+    // 15-30 deg: the grid spans the paper's Fig. 2 masses, 400-900 AU and its
+    // 150 < q < 350 AU window.
     json!({
         "observed_obliquity_deg": OBSERVED_OBLIQUITY_DEG,
         "age_gyr": AGE_GYR,
@@ -163,6 +168,8 @@ pub fn export() -> Value {
         "required_i_min_deg": sorted.first(),
         "required_i_max_deg": sorted.last(),
         "required_i_median_deg": sorted.get(sorted.len() / 2),
+        "published_required_i_min_deg": PUBLISHED_REQUIRED_I_DEG.0,
+        "published_required_i_max_deg": PUBLISHED_REQUIRED_I_DEG.1,
         "showcase": {
             "mass_earth": SHOWCASE.0,
             "a_au": SHOWCASE.1,
@@ -177,4 +184,22 @@ pub fn export() -> Value {
             "nominal_tilt_deg": PUBLISHED_NOMINAL_TILT_DEG,
         },
     })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn solved_range_misses_the_published_low_end() {
+        let d = export();
+        let low = d["required_i_min_deg"].as_f64().unwrap();
+        let high = d["required_i_max_deg"].as_f64().unwrap();
+        let published_low = d["published_required_i_min_deg"].as_f64().unwrap();
+        let published_high = d["published_required_i_max_deg"].as_f64().unwrap();
+        // The low end is a recorded miss (about 9 deg against 15 deg); the high
+        // end sits a little under the paper's 30 deg.
+        assert!(low < 0.95 * published_low, "{low}");
+        assert!(high < published_high, "{high}");
+    }
 }
