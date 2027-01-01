@@ -14,13 +14,13 @@ supersede classifications retained from the baseline.
 | Class | Count |
 |---|---:|
 | OURS-ERROR | 3 |
-| OURS-REDUCED | 9 |
+| OURS-REDUCED | 8 |
 | PAPER-INTERNAL | 6 |
 | STATISTICAL | 0 |
 | UNPUBLISHED | 5 |
 | UNTRACED | 5 |
 | RESOLVED | 8 |
-| UNCOMPARED | 3 |
+| UNCOMPARED | 4 |
 | **Total** | **39** |
 
 No row is assigned STATISTICAL: the small integer discrepancies here are deterministic catalogue cuts, and the identified Monte Carlo residuals exceed their stated counting errors. This does not imply all simulation results are seed-stable.
@@ -32,7 +32,7 @@ No row is assigned STATISTICAL: the small integer discrepancies here are determi
 | OURS-ERROR | `p9-2026-stellar-companions` | 40 → 38 | Our anchor is 5 Earth masses at 500 AU (40 at 1000 AU), while the exported paper table identifies the INPOP19a anchor as 10.5 at 650 AU (38.234 at 1000 AU). A different normalization is being graded as replication. [crates/p9-anim-data/src/papers/p9_2026_stellar_companions.rs:17](../crates/p9-anim-data/src/papers/p9_2026_stellar_companions.rs#L17) |
 | OURS-REDUCED | `p9-2015-super-earths` | 24.59324 → 3 | Coarse mass bins and the replacement stirring prescription change the first runaway: small bodies are insufficiently heated; the δ=2 timing is explicitly not converged in bin spacing, with Orchestra’s singly tracked stirring rule unavailable. [crates/p9-2015-super-earths/src/lib.rs:55](../crates/p9-2015-super-earths/src/lib.rs#L55) |
 | UNCOMPARED (Round 11 later-data fit) | `p9-2016-cassini-ranging` | 119 → 117.8 (before 135.5) | Independent variational Earth/Saturn response and 13 nuisance columns fit 623 real INPOP19a normal points. Equal-group weighting gives 120°, while restricting epochs through 2014.4 gives 102°. These later residuals, DE421 geometry and a partial fit cannot reproduce the INPOP15b global adjustment; proximity is not a MATCH. No per-point uncertainties or exclusion confidence claimed. [Data and numerical checks](../crates/p9-2016-cassini-ranging/data/README.md). |
-| OURS-REDUCED | `p9-2016-constraints` | 0.689 → 0.667 | Counts brightness-selected, uniformly sampled true anomalies at one approximate wide-survey depth; actual sky coverage is explicitly unimplemented. This is an angular-orbit proxy for the paper’s approximate searched share. [crates/p9-2016-constraints/src/detection_limits.rs:93](../crates/p9-2016-constraints/src/detection_limits.rs#L93) |
+| UNCOMPARED (Round 11 source correction) | `p9-2016-constraints` | joint coverage not computed → ~0.667 (before brightness proxy 0.689) | Source-derived physical-prior brightness replaces the Neptune radius prior and the wrong perihelion direction; survey limits retain native bands. The paper combines sky coverage, linking and Saturn constraints, not one V threshold. The angular brightness diagnostic cannot grade that result. [Method and missing inputs](../crates/p9-2016-constraints/README.md). |
 | UNPUBLISHED | `p9-2016-iorio-precession` | 117 → ~130 (was 110.5321) | The fixed-direction tide and both INPOP10a bounds replace the ring proxy. Exact Saturn elements for Fig. 1 are unprinted; DE440 J2000 gives an envelope close to its drawn ~120-degree extension but wider than the approximate abstract summary. The missing input is not claimed to explain the entire residual. [Scope and method](../crates/p9-2016-iorio-precession/src/lib.rs) |
 | OURS-REDUCED | `p9-2017-bias` | 0.0379175 → 0.012 | Analytic latitude/brightness selection replaces the paper’s discovery-pointing and depth catalogue; the bias-null distribution therefore differs. [crates/p9-2017-bias/src/lib.rs:9](../crates/p9-2017-bias/src/lib.rs#L9) |
 | RESOLVED (Round 12) | `p9-2018-secular-dynamics` | 181.5 → 180 (was 218.5986 → 250) | Round 12: now matches. The model is the paper's: exact ring average, all four giants in the J2 term (Neptune was missing), P9's Eq. 4–5 precession, and the paper's Fig. 17 criterion (the anti-aligned energy maximum overtaking the circular orbit) in place of a linear |B| > |A| test; the three-dimensional secular model is added. The row now grades Fig. 17's circle (180 AU on a 10 AU grid; all eight circles within one step) instead of the abstract's rounded 250 AU. Our 500-particle population librates from about 200 AU, inside §2.2.1's "a ≲ 200 AU circulates, ∼210–300 AU librates". Not a ledger row, still a miss: 77 of 500 go retrograde against the paper's 105. [crates/p9-2018-secular-dynamics/tests/headline.rs:35](../crates/p9-2018-secular-dynamics/tests/headline.rs#L35) |
