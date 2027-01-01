@@ -60,7 +60,8 @@
   say: >-
     Neptune does the pushing. And since aligned orbits survive without any
     resonance, the alignment comes from slow, steady gravity, not from
-    resonances. Our figures are our own model's; nothing to mark.
+    resonances. We reran the paper's Neptune test at five hundred A U: after
+    five hundred orbits our spread is about a quarter of theirs.
 
 - scene: Claim_p9_2021_oort_cloud
   say: >-
@@ -149,9 +150,11 @@
 
 - scene: Adds_p9_2021_stability
   say: >-
-    The boundary now has a formula, and our evaluation of it lands on the
-    paper's value almost exactly. Most of the aligned orbits sit where Neptune
-    cannot scatter them.
+    The boundary now has a formula, and so does the wandering below it. We
+    tested the second with three hundred orbits at thirty five A U: they
+    spread three times faster than the formula says, and the gap widens
+    closer to Neptune. Most of the aligned orbits sit where Neptune cannot
+    scatter them.
 
 - scene: Claim_p9_2024_neptune_crossing
   say: >-
