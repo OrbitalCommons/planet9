@@ -56,7 +56,7 @@ class RussellAlbedo2025(Scene):
         d = (dataio.section("papers") or {})[CRATE]
         pub = d["published"]
         faint, bright, nep = d["faint"], d["bright"], d["scaled_neptune"]
-        r_star = d["most_likely_distance_au"]
+        r_star = d["aphelion_au"]
 
         self.add(paper.scene_header(CRATE))
 
@@ -132,8 +132,7 @@ class RussellAlbedo2025(Scene):
             (f"at {r_star:.0f} AU", P.FG),
             (f"V = {d['v_bright']:.1f} to {d['v_faint']:.1f}", P.TEAL),
             (f"paper: {pub['v'][0]:.1f} to {pub['v'][1]:.1f}", P.FG),
-            ("(distance fitted here to", P.SUBTLE),
-            ("the paper's magnitudes)", P.SUBTLE),
+            ("(the paper's aphelion)", P.SUBTLE),
         ])
         side = VGroup(key, facts_h, facts_v).arrange(DOWN, buff=0.4, aligned_edge=LEFT)
         side.move_to([4.5, 0.6, 0])

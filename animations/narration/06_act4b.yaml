@@ -162,9 +162,11 @@
 
 - scene: Adds_p9_2025_russell_albedo
   say: >-
-    Our bright end lands a tenth of a magnitude from the paper's, which counts
-    as agreement. The awkward lesson: the planet may be fainter than the
-    searches assumed.
+    The low albedo is a power law through the four giant planets, carried out
+    to six hundred thirty A U. Refitting their albedos gives the same law
+    and the same {papers.p9-2025-russell-albedo.albedo_power_law_aphelion|.2f},
+    but that only re-runs the paper's arithmetic, so it is not a match.
+    The awkward lesson: the planet may be fainter than the searches assumed.
 
 - scene: Claim_p9_2025_stacking
   say: >-
