@@ -508,6 +508,31 @@ mod tests {
         );
     }
     #[test]
+    fn near_tno_spatial_index_preserves_full_scan_with_real_node_geometry() {
+        let mut total = 0;
+        for node in [45_f64, 90., 135.] {
+            let el = OrbitalElements {
+                a: 170.,
+                e: 0.8,
+                i: 30_f64.to_radians(),
+                omega: 270_f64.to_radians(),
+                omega_big: node.to_radians(),
+                mean_anomaly: 0.,
+            };
+            let indexed = observations_orbit_impl(&el, 2457389.0, 6., BAND_OFFSETS, true);
+            let full = observations_orbit_impl(&el, 2457389.0, 6., BAND_OFFSETS, false);
+            total += full.len();
+            assert_eq!(
+                serde_json::to_value(indexed).unwrap(),
+                serde_json::to_value(full).unwrap()
+            );
+        }
+        assert!(
+            total > 0,
+            "control must exercise actual exposure intersections"
+        );
+    }
+    #[test]
     fn spatial_index_preserves_intersections_at_footprint_edges() {
         for i in [0, 4, 5, 8, 15, 99] {
             let a = observations_impl(&BB21_POPULATION[i], true);
