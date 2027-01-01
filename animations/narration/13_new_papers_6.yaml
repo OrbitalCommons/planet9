@@ -3,8 +3,7 @@
 - scene: OccultationNetwork2024
   say: The forecast combines many brief events and then accounts for shared uncertainties.
     The modeled event rate is lower than the paper quotes, leaving a weaker mass constraint.
-    The miss is retained rather than increasing the event rate by hand to recover
-    the headline.
+    Published asteroid albedos barely change that shortfall, which remains unresolved.
 - scene: Adds_p9_2024_occultation_network
   say: The event-rate shortfall propagates into a weaker mass forecast. The headline
     remains a miss.
