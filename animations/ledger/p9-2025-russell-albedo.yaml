@@ -8,7 +8,7 @@ kind: physical
 headline: A mini-Neptune at magnitude 22
 claim: Cold exoplanets of measured mass and radius show what a 6.6 Earth-mass planet is made
   of, and therefore how large and how reflective Planet9 should be.
-adds: 'The paper models a 6.6 Earth-mass planet with radius 2–2.6 Earths and a 0.6%–3.5% gas envelope: albedo 0.33–0.47, H = −6.1 to −5.2 and V = 21.9–22.7 at a 630 AU aphelion. Its low albedo comes from a power law through the four giant planets'' albedos, carried out to 630 AU; refitting those albedos gives the same law and 0.333. The radius and envelope are medians of the paper''s own exoplanet table, not re-derived here.'
+adds: 'The paper models a 6.6 Earth-mass planet with radius 2–2.6 Earths and a 0.6%–3.5% gas envelope: albedo 0.33–0.47, H = −6.1 to −5.2 and V = 21.9–22.7 at a 630 AU aphelion. Its low albedo comes from a power law through the four giant planets'' albedos, carried out to 630 AU; refitting those albedos gives the same law and 0.333, which re-runs the paper''s arithmetic rather than testing it. The radius and envelope are medians of the paper''s own exoplanet table, not re-derived here.'
 track: none
 result:
   # Sect. 5b and Fig. 1: a two-parameter power law through the V-band
@@ -19,10 +19,10 @@ result:
   # 630 au aphelion: "Using power law scaling A9 = 0.333". Ours fits the same
   # four albedos against p9-core's giant-planet semi-major axes by least
   # squares in log-log space and gets 0.6343, -0.1002, R2 0.9112 and
-  # A9 = 0.3326. The paper does not name its fitting method; the log-log fit
-  # reproduces every printed digit. Caveat: this is a four-point regression on
-  # albedos the paper takes from Mallama, so it checks the paper's fit, not
-  # its physics. Default 5% tolerance.
+  # A9 = 0.3326. Context only (lead decision): a four-point log-log
+  # regression on inputs the paper took from Mallama et al. is the paper's
+  # arithmetic re-run, and reproducing every printed digit (0.6343, -0.1002,
+  # R2 0.9112) shows exactly that; it is not an independent computation.
   # Not graded: the radius (2.0 to 2.6) and envelope (0.6 to 3.5%) are
   # medians of the 27 radii printed in Table 3 (ours 2.071, 2.444, 2.733
   # against the printed 2.07, 2.44, 2.73), moved to 0.1 F_earth with the
@@ -35,3 +35,7 @@ result:
   key: albedo_power_law_aphelion
   fmt: '{:.3f}'
   published: 0.333
+  comparison:
+    kind: context_only
+    within: null
+    note: the paper's own four-point fit re-run on its inputs

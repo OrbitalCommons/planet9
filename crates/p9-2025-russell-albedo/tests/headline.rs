@@ -24,7 +24,7 @@ use p9_2025_russell_albedo::{
 };
 
 #[test]
-fn power_law_albedo_matches_fig1() {
+fn power_law_albedo_reproduces_fig1_legend() {
     let fit = giant_power_law();
     let [c, k, r2] = PUBLISHED_POWER_LAW_FIT;
     assert!((fit.coeff - c).abs() < 5e-5, "coeff = {}", fit.coeff);

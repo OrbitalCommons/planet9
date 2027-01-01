@@ -49,7 +49,8 @@ pub fn export() -> Value {
     let faint = endpoint("smaller, warmer, darker", &SMALL_WARM, &distances);
 
     // Sect. 5b: power law through the giant planets' V albedos (Mallama et
-    // al.), extrapolated to the aphelion. This is the graded number.
+    // al.), extrapolated to the aphelion. The ledger's number, shown as
+    // context: it re-runs the paper's own fit on the same inputs.
     let fit = giant_power_law();
 
     json!({
@@ -96,7 +97,7 @@ mod tests {
     use super::*;
 
     #[test]
-    fn graded_albedo_is_exported_at_the_aphelion() {
+    fn power_law_albedo_is_exported_at_the_aphelion() {
         let v = export();
         let a9 = v["albedo_power_law_aphelion"].as_f64().unwrap();
         assert!(
