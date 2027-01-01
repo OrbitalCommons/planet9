@@ -19,3 +19,6 @@
 //!   break distances D_b = (4470, 1550, 780) AU.
 //! * Sec. 3.1 and Fig. 2: 3000 M_earth at 10^4 AU gives a total S/N of 94.4
 //!   near the bulge, 16.5 near the anticentre and 1.4 near the pole.
+
+pub mod lens;
+pub mod reach;

@@ -6,3 +6,5 @@ description = "Reproduction of Gaudi & Bloom (2005) 'Astrometric Microlensing Co
 
 [dependencies]
 p9-core = { version = "0.1.0", path = "../p9-core" }
+rand.workspace = true
+rayon.workspace = true
