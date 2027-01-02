@@ -1181,6 +1181,17 @@ dependencies = [
 ]
 
 [[package]]
+name = "p9-2002-cometary-biases"
+version = "0.1.0"
+dependencies = [
+ "nalgebra",
+ "p9-core",
+ "rand 0.8.5",
+ "rand_distr",
+ "rayon",
+]
+
+[[package]]
 name = "p9-2009-iorio-saturn"
 version = "0.1.0"
 dependencies = [

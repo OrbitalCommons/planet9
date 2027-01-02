@@ -1,0 +1,12 @@
+[package]
+name = "p9-2002-cometary-biases"
+version = "0.1.0"
+edition = "2021"
+description = "Reproduction of Horner & Evans (2002) 'Biases in Cometary Catalogues and Planet X' (arXiv:astro-ph/0205150)"
+
+[dependencies]
+nalgebra.workspace = true
+p9-core = { path = "../p9-core" }
+rand.workspace = true
+rand_distr.workspace = true
+rayon.workspace = true
