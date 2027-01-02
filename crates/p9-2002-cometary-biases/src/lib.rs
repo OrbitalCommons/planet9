@@ -17,3 +17,14 @@
 //! - Sec. 4.2, integration: a 3 Jupiter-mass planet on a circular orbit at
 //!   25000 au brings 19 of the clones in its plane, and none of those out of
 //!   it, inside 5 au in 30 Myr; hence a parent population of ~3e9 comets.
+//!
+//! Table 2, the 24-of-51 probability and the in-plane/out-of-plane contrast
+//! reproduce. Murray's two probabilities do not, and the other two of Matese et
+//! al.'s are off by a factor of two; `tests/headline.rs` gives the ratios.
+//! Not reproduced: the discovery-probability model of Sec. 3, whose results are
+//! contour plots, and the GAIA forecast of ~1000 comets.
+
+pub mod bands;
+pub mod catalogue;
+pub mod clones;
+pub mod isotropy;
